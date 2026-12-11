@@ -2,6 +2,8 @@ import cors from "cors";
 import dotenv from "dotenv";
 import express from "express";
 import { connectDatabase } from "./src/config/db.js";
+import authRouter from "./src/routers/authRoutes.js";
+import storeRouter from "./src/routers/storeRoutes.js";
 
 dotenv.config();
 
@@ -13,6 +15,8 @@ const origins = process.env.CORS_ORIGINS
 
 app.use(cors({ origin: origins.includes("*") ? "*" : origins }));
 app.use(express.json());
+app.use("/api/auth", authRouter);
+app.use("/api", storeRouter);
 
 app.get("/", (_request, response) => {
   response.json({ name: "Fashion Hub & Dress Studio API", status: "running" });

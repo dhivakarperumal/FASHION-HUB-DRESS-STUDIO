@@ -5,14 +5,26 @@
   "type": "module",
   "scripts": {
     "dev": "node ./node_modules/vite/bin/vite.js",
-    "build": "vite build",
+    "build": "node ./node_modules/vite/bin/vite.js build",
     "lint": "oxlint",
     "preview": "vite preview"
   },
   "dependencies": {
+    "@react-oauth/google": "^0.13.5",
     "@tailwindcss/vite": "^4.3.5",
+    "axios": "^1.22.0",
+    "browser-image-compression": "^2.0.2",
+    "chart.js": "^4.6.3",
+    "jspdf": "^4.2.1",
+    "jwt-decode": "^4.0.0",
+    "lucide-react": "^1.90.0",
     "react": "^19.3.1",
+    "react-chartjs-2": "^6.0.0",
     "react-dom": "^19.3.1",
+    "react-hot-toast": "^2.6.1",
+    "react-icons": "^5.7.0",
+    "react-router-dom": "^7.18.7",
+    "react-toastify": "^11.2.0",
     "tailwindcss": "^4.3.5"
   },
   "devDependencies": {

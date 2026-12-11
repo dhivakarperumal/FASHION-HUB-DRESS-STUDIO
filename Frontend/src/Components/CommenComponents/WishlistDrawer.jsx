@@ -1,0 +1,121 @@
+import { useEffect, useContext } from "react";
+import { Link } from "react-router-dom";
+import { FiHeart, FiShoppingBag, FiTrash2, FiX } from "react-icons/fi";
+import { StoreContext } from "../../PrivateRouter/StoreContext";
+import { formatCurrency } from "../../utils/currency";
+import { getDiscountPercentage } from "../../utils/productPricing";
+
+function resolveImageUrl(image) {
+  if (!image || /^(https?:|data:|blob:)/i.test(image)) return image;
+  const backendUrl = (
+    import.meta.env.VITE_BACKEND_URL
+    || import.meta.env.VITE_API_URL?.replace(/\/api\/?$/, "")
+    || "http://localhost:5000"
+  ).replace(/\/$/, "");
+  return `${backendUrl}${image.startsWith("/") ? image : `/${image}`}`;
+}
+
+export default function WishlistDrawer({ isOpen, onClose }) {
+  const { wishlist, loadingWishlist, toggleWishlist } = useContext(StoreContext);
+
+  useEffect(() => {
+    if (!isOpen) return undefined;
+    const handleKeyDown = (event) => {
+      if (event.key === "Escape") onClose();
+    };
+    document.addEventListener("keydown", handleKeyDown);
+    return () => document.removeEventListener("keydown", handleKeyDown);
+  }, [isOpen, onClose]);
+
+  if (!isOpen) return null;
+
+  return (
+    <div className="fixed inset-0 z-[60]">
+      <button
+        type="button"
+        aria-label="Close wishlist"
+        onClick={onClose}
+        className="absolute inset-0 h-full w-full bg-black/50"
+      />
+      <aside
+        role="dialog"
+        aria-modal="true"
+        aria-label="My wishlist"
+        className="absolute right-0 top-0 flex h-full w-full max-w-sm flex-col bg-[#F7F3EE] shadow-2xl"
+      >
+        <header className="flex items-center justify-between bg-[#004D40] px-5 py-4 text-white">
+          <div>
+            <h2 className="text-lg font-bold">My Wishlist</h2>
+            <p className="text-xs text-emerald-100">{wishlist.length} saved items</p>
+          </div>
+          <button type="button" onClick={onClose} aria-label="Close wishlist" className="rounded-full p-2 hover:bg-white/10">
+            <FiX size={20} />
+          </button>
+        </header>
+
+        <div className="flex-1 overflow-y-auto p-4">
+          {loadingWishlist ? (
+            <p className="py-12 text-center text-sm text-gray-500">Loading your wishlist...</p>
+          ) : wishlist.length === 0 ? (
+            <div className="flex h-full flex-col items-center justify-center text-center">
+              <FiHeart className="mb-4 text-emerald-800/40" size={40} />
+              <h3 className="font-semibold text-gray-700">Your wishlist is empty</h3>
+              <p className="mt-2 text-sm text-gray-500">Save products you love to find them here.</p>
+              <Link to="/explore" onClick={onClose} className="mt-5 rounded-lg bg-emerald-800 px-5 py-3 text-sm font-semibold text-white">
+                Continue shopping
+              </Link>
+            </div>
+          ) : (
+            <ul className="space-y-3">
+              {wishlist.map((item) => {
+                const productId = item.product_id ?? item.productId ?? item.id;
+                const price = Number(item.price);
+                const discount = getDiscountPercentage(item);
+                const image = resolveImageUrl(item.image);
+
+                return (
+                  <li key={item.id ?? productId} className="flex gap-3 rounded-xl bg-white p-3 shadow-sm">
+                    <Link to={`/product/${productId}`} onClick={onClose} className="h-20 w-16 shrink-0 overflow-hidden rounded-lg bg-gray-100">
+                      {image ? <img src={image} alt={item.name || "Product"} className="h-full w-full object-cover" /> : <FiHeart className="m-auto mt-7 text-gray-400" />}
+                    </Link>
+                    <div className="min-w-0 flex-1">
+                      <Link to={`/product/${productId}`} onClick={onClose} className="line-clamp-2 text-sm font-semibold text-gray-800">
+                        {item.name || "Product"}
+                      </Link>
+                      <p className="mt-1 text-xs text-gray-500">
+                        {[item.colorName || item.variant_color, item.size || item.variant_size].filter(Boolean).join(" · ")}
+                      </p>
+                      {Number.isFinite(price) && price > 0 && (
+                        <div className="mt-2 flex items-center gap-2">
+                          <span className="text-sm font-bold text-emerald-800">{formatCurrency(price)}</span>
+                          {discount > 0 && <span className="text-xs font-semibold text-emerald-700">{discount}% off</span>}
+                        </div>
+                      )}
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => toggleWishlist(item)}
+                      aria-label={`Remove ${item.name || "product"} from wishlist`}
+                      className="h-fit rounded p-1 text-rose-500 hover:bg-rose-50"
+                    >
+                      <FiTrash2 size={16} />
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </div>
+
+        {wishlist.length > 0 && !loadingWishlist && (
+          <footer className="border-t bg-white p-4">
+            <Link to="/explore" onClick={onClose} className="flex items-center justify-center gap-2 rounded-full bg-emerald-800 py-3 text-sm font-bold text-white">
+              <FiShoppingBag size={16} />
+              Continue shopping
+            </Link>
+          </footer>
+        )}
+      </aside>
+    </div>
+  );
+}
