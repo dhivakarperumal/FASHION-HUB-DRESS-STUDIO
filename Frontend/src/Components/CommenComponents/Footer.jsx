@@ -13,7 +13,8 @@ import {
   Mail,
   Phone,
   MapPin,
-  Gem,
+  Shirt,
+  Scissors,
   Sparkles,
   ShieldCheck,
   Truck,
@@ -39,16 +40,16 @@ const Footer = () => {
     { label: "Home", to: "/" },
     { label: "About Us", to: "/about" },
     { label: "Explore", to: "/explore" },
-    { label: "Metal Rates", to: "/metal" },
+    { label: "New Arrivals", to: "/explore" },
     { label: "Contact Us", to: "/contactus" },
   ];
 
   const collections = [
-    { label: "Gold Jewellery", to: "/explore?category=Gold%20Jewellery" },
-    { label: "Diamond Jewellery", to: "/explore?category=Diamond%20Jewellery" },
-    { label: "Silver Articles", to: "/explore?category=Silver%20Articles" },
-    { label: "Bridal Collection", to: "/explore?search=Bridal%20Collection" },
-    { label: "Earrings & Pendants", to: "/explore?search=Earrings%20%26%20Pendants" },
+    { label: "Dresses", to: "/explore?search=Dresses" },
+    { label: "Everyday Wear", to: "/explore?search=Everyday%20Wear" },
+    { label: "Occasion Wear", to: "/explore?search=Occasion%20Wear" },
+    { label: "Tops & Sets", to: "/explore?search=Tops%20%26%20Sets" },
+    { label: "Accessories", to: "/explore?search=Accessories" },
     { label: "New Arrivals", to: "/explore" },
   ];
 
@@ -83,7 +84,7 @@ const Footer = () => {
   const columnHeading =
     "font-serif text-xl font-semibold text-accent";
 
-  const goldDivider =
+  const accentDivider =
     "relative mb-6 mt-4 h-px w-full bg-gradient-to-r from-accent/20 via-accent to-accent/20";
 
   const footerLink =
@@ -92,7 +93,7 @@ const Footer = () => {
   return (
     <footer className="relative overflow-hidden bg-primary text-white">
 
-      {/* Luxury background decoration */}
+      {/* Subtle background decoration */}
       <div className="pointer-events-none absolute -left-28 top-20 h-72 w-72 rounded-full border border-accent/10" />
       <div className="pointer-events-none absolute -right-28 bottom-12 h-80 w-80 rounded-full border border-accent/10" />
 
@@ -108,18 +109,18 @@ const Footer = () => {
           {[
             {
               icon: <Sparkles size={25} strokeWidth={1.5} />,
-              title: "TIMELESS DESIGNS",
-              subtitle: "Traditional styles for every occasion",
+              title: "TIMELESS STYLES",
+              subtitle: "Looks for every occasion",
             },
             {
               icon: <ShieldCheck size={25} strokeWidth={1.5} />,
-              title: "CERTIFIED JEWELLERY",
-              subtitle: "Quality you can trust",
+              title: "QUALITY FABRICS",
+              subtitle: "Comfort you can trust",
             },
             {
-              icon: <Gem size={25} strokeWidth={1.5} />,
-              title: "PREMIUM COLLECTIONS",
-              subtitle: "Gold · Diamond · Silver",
+              icon: <Shirt size={25} strokeWidth={1.5} />,
+              title: "FRESH COLLECTIONS",
+              subtitle: "Everyday and occasion wear",
             },
             {
               icon: <Headset size={25} strokeWidth={1.5} />,
@@ -160,16 +161,15 @@ const Footer = () => {
 
             <Link to="/" className="inline-flex items-center">
               <img
-                src="/images/logo.png"
-                alt="Sri Golds"
+                src="/Images/logo.png"
+                alt="Fashion Hub & Dress Studio"
                 className="h-24 w-60 object-contain object-left"
               />
             </Link>
 
             <p className="mt-5 max-w-sm text-sm leading-7 text-white/75">
-              Where tradition meets timeless beauty. Explore our
-              exquisite collection of gold, diamond and silver jewellery,
-              crafted for your most cherished moments.
+              Discover stylish clothing for everyday moments and special
+              occasions, with fresh looks to make your wardrobe your own.
             </p>
 
             <div className="mt-7 flex flex-wrap gap-3">
@@ -193,7 +193,7 @@ const Footer = () => {
           <div className="lg:col-span-2">
 
             <h3 className={columnHeading}>Quick Links</h3>
-            <div className={goldDivider}>
+            <div className={accentDivider}>
               <span className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 bg-primary px-2 text-accent">
                 ❖
               </span>
@@ -218,7 +218,7 @@ const Footer = () => {
           <div className="lg:col-span-2">
 
             <h3 className={columnHeading}>Our Collections</h3>
-            <div className={goldDivider}>
+            <div className={accentDivider}>
               <span className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 bg-primary px-2 text-accent">
                 ❖
               </span>
@@ -243,7 +243,7 @@ const Footer = () => {
           <div className="lg:col-span-2">
 
             <h3 className={columnHeading}>Contact Us</h3>
-            <div className={goldDivider}>
+            <div className={accentDivider}>
               <span className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 bg-primary px-2 text-accent">
                 ❖
               </span>
@@ -296,15 +296,15 @@ const Footer = () => {
               Subscribe to Our Newsletter
             </h3>
 
-            <div className={goldDivider}>
+            <div className={accentDivider}>
               <span className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 bg-primary px-2 text-accent">
                 ❖
               </span>
             </div>
 
             <p className="text-sm leading-7 text-white/75">
-              Get the latest collections, exclusive offers and jewellery
-              inspiration delivered to your inbox.
+              Get the latest styles, new arrivals, and outfit inspiration
+              delivered to your inbox.
             </p>
 
             <form
@@ -355,23 +355,23 @@ const Footer = () => {
             <div className="mt-7 grid grid-cols-2 gap-y-5">
 
               <div className="flex items-center gap-2 text-xs text-white/80">
-                <Gem size={18} className="text-accent" />
-                <span>Exclusive Offers</span>
+                <Shirt size={18} className="text-accent" />
+                <span>Style Inspiration</span>
               </div>
 
               <div className="flex items-center gap-2 text-xs text-white/80">
-                <ShieldCheck size={18} className="text-accent" />
+                <Sparkles size={18} className="text-accent" />
                 <span>New Arrivals</span>
               </div>
 
               <div className="flex items-center gap-2 text-xs text-white/80">
                 <Truck size={18} className="text-accent" />
-                <span>Special Collections</span>
+                <span>Delivery Updates</span>
               </div>
 
               <div className="flex items-center gap-2 text-xs text-white/80">
-                <Gem size={18} className="text-accent" />
-                <span>Member Updates</span>
+                <Scissors size={18} className="text-accent" />
+                <span>Made for Your Style</span>
               </div>
 
             </div>
@@ -392,7 +392,7 @@ const Footer = () => {
         <div className="flex flex-col items-center justify-between gap-5 py-6 text-center sm:flex-row sm:text-left">
 
           <p className="text-xs text-white/65">
-            © {new Date().getFullYear()} Sri Golds. All Rights Reserved.
+            © {new Date().getFullYear()} Fashion Hub & Dress Studio. All Rights Reserved.
           </p>
 
           <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs text-white/65">

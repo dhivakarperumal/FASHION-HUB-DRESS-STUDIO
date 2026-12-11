@@ -10,7 +10,7 @@ import {
   ChevronRight,
   Menu,
   X,
-  Gem,
+  Shirt,
   Truck,
   ShieldCheck,
   Headset,
@@ -46,7 +46,6 @@ const Navbar = () => {
   const [accountOpen, setAccountOpen] = useState(false);
   const [wishlistOpen, setWishlistOpen] = useState(false);
   const [categories, setCategories] = useState([]);
-  const [metals, setMetals] = useState([]);
   const [selectedCategory, setSelectedCategory] = useState(null);
 
   const wishlistCount = wishlist.length;
@@ -56,14 +55,10 @@ const Navbar = () => {
   const isSuperAdmin = userRole === "superadmin";
   const currentParams = new URLSearchParams(location.search);
   const selectedCategories = currentParams.getAll("category");
-  const selectedMetals = currentParams.getAll("metal");
   const isCategoryActive = (name) =>
     selectedCategories.some((category) => category.toLowerCase() === name.toLowerCase());
-  const isMetalActive = (name) =>
-    selectedMetals.some((metal) => metal.toLowerCase() === name.toLowerCase());
   const hasCategoryFilter = selectedCategories.length > 0;
-  const hasMetalFilter = selectedMetals.length > 0;
-  const hasCollectionFilter = hasCategoryFilter || hasMetalFilter;
+  const hasCollectionFilter = hasCategoryFilter;
   const isInfoPageActive = INFO_PAGES.some((page) => page.to === location.pathname);
 
   useEffect(() => {
@@ -105,31 +100,23 @@ const Navbar = () => {
     const controller = new AbortController();
 
     const loadNavigationOptions = async () => {
-      const [categoryResult, metalResult] = await Promise.allSettled([
-        api.get("/categories", { signal: controller.signal }),
-        api.get("/metals", { signal: controller.signal }),
-      ]);
+      try {
+        const response = await api.get("/categories", { signal: controller.signal });
+        if (controller.signal.aborted) return;
+        if (!Array.isArray(response.data)) {
+          console.error("Navbar category response must be an array");
+          return;
+        }
 
-      if (controller.signal.aborted) return;
-
-      if (categoryResult.status === "fulfilled" && Array.isArray(categoryResult.value.data)) {
-        const activeCategories = categoryResult.value.data
+        const activeCategories = response.data
           .filter((category) => (category.status || "Active") === "Active")
           .sort((first, second) => Number(first.id) - Number(second.id));
         setCategories(activeCategories);
         setSelectedCategory(activeCategories[0] || null);
-      } else if (categoryResult.status === "rejected") {
-        console.error("Failed to load navbar categories:", categoryResult.reason);
-      } else {
-        console.error("Navbar category response must be an array");
-      }
-
-      if (metalResult.status === "fulfilled" && Array.isArray(metalResult.value.data)) {
-        setMetals(metalResult.value.data.filter((metal) => metal.status === "Active"));
-      } else if (metalResult.status === "rejected") {
-        console.error("Failed to load navbar metals:", metalResult.reason);
-      } else {
-        console.error("Navbar metal response must be an array");
+      } catch (error) {
+        if (!controller.signal.aborted) {
+          console.error("Failed to load navbar categories:", error);
+        }
       }
     };
 
@@ -143,7 +130,7 @@ const Navbar = () => {
     ${
       isActive
         ? "text-accent after:w-8"
-        : "text-white/90 after:w-0 hover:text-accent hover:after:w-7"
+        : "text-primary after:w-0 hover:text-accent hover:after:w-7"
     }`;
 
   const iconCircleClass =
@@ -207,13 +194,13 @@ const Navbar = () => {
                   {image ? (
                     <img src={image} alt="" className="h-full w-full object-cover" loading="lazy" />
                   ) : (
-                    <Gem size={18} className="text-[#174a38]" aria-hidden="true" />
+                    <Shirt size={18} className="text-[#174a38]" aria-hidden="true" />
                   )}
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-sm font-semibold text-[#30271b]">{product.name}</span>
                   <span className="mt-0.5 block truncate text-xs text-[#746b5d]">
-                    {[product.category, product.metal_type, product.product_code].filter(Boolean).join(" · ")}
+                    {[product.category, product.colorName || product.color, product.size, product.product_code].filter(Boolean).join(" · ")}
                   </span>
                 </span>
                 <span className="shrink-0 text-sm font-bold text-[#174a38]">
@@ -252,11 +239,6 @@ const Navbar = () => {
     navigate(`/explore?${params.toString()}`);
   };
 
-  const handleMetalClick = (metalName) => {
-    closeMenus();
-    navigate(`/explore?metal=${encodeURIComponent(metalName)}`);
-  };
-
   const getImageUrl = (image) => {
     if (!image || /^(https?:|data:|blob:)/i.test(image)) return image || "";
     const backendUrl = (
@@ -282,14 +264,7 @@ const Navbar = () => {
       
 
       {/* Main navbar */}
-      <nav className="relative border-b-2 border-accent bg-primary shadow-[0_5px_18px_rgba(16,0,43,0.3)]">
-
-        {/* Subtle ornamental background */}
-        <div className="pointer-events-none absolute inset-0 overflow-hidden opacity-30">
-          <div className="absolute -left-12 -top-20 h-48 w-48 rounded-full border border-accent/30" />
-          <div className="absolute -right-12 -top-20 h-48 w-48 rounded-full border border-accent/30" />
-        </div>
-
+      <nav className="relative bg-transparent">
         <PageContainer>
           <div className="relative flex min-h-[65px] items-center justify-between gap-3 py-1 lg:min-h-[74px] lg:gap-4">
 
@@ -298,11 +273,11 @@ const Navbar = () => {
               to="/"
               onClick={closeMenus}
               className="flex shrink-0 items-center"
-              aria-label="Sri Golds home"
+              aria-label="Fashion Hub & Dress Studio home"
             >
               <img
-                src="/images/logo.png"
-                alt="Sri Golds"
+                src="/Images/logo.png"
+                alt="Fashion Hub & Dress Studio"
                 className="h-12 w-24 object-contain sm:h-14 sm:w-28 lg:h-[62px] lg:w-36"
               />
             </Link>
@@ -341,10 +316,10 @@ const Navbar = () => {
                   className={`relative flex h-[76px] items-center gap-2 px-3 text-[15px] font-semibold transition duration-300 after:absolute after:bottom-3 after:left-1/2 after:h-[2px] after:-translate-x-1/2 after:bg-accent after:transition-all xl:px-4 ${
                     openDropdown === "categories" || hasCategoryFilter
                       ? "text-accent after:w-8"
-                      : "text-white/90 after:w-0 hover:text-accent hover:after:w-7"
+                      : "text-primary after:w-0 hover:text-accent hover:after:w-7"
                   }`}
                 >
-                  Category
+                  Collections
                   <ChevronDown
                     size={17}
                     className={`transition-transform duration-300 ${
@@ -384,7 +359,7 @@ const Navbar = () => {
                                 {image ? (
                                   <img src={image} alt="" className="h-8 w-8 object-contain" loading="lazy" />
                                 ) : (
-                                  <Gem size={17} className="text-[#174a38]" aria-hidden="true" />
+                                  <Shirt size={17} className="text-primary" aria-hidden="true" />
                                 )}
                               </span>
                               <span className="truncate">{category.name}</span>
@@ -427,67 +402,6 @@ const Navbar = () => {
                 )}
               </div>
 
-              {/* Metal dropdown */}
-              <div
-                className="relative"
-                onMouseEnter={() => setOpenDropdown("metals")}
-                onMouseLeave={() => setOpenDropdown(null)}
-              >
-                <button
-                  type="button"
-                  onClick={() =>
-                    setOpenDropdown(
-                      openDropdown === "metals" ? null : "metals"
-                    )
-                  }
-                  aria-expanded={openDropdown === "metals"}
-                  className={`relative flex h-[76px] items-center gap-2 px-3 text-[15px] font-semibold transition duration-300 after:absolute after:bottom-3 after:left-1/2 after:h-[2px] after:-translate-x-1/2 after:bg-accent after:transition-all xl:px-4 ${
-                    openDropdown === "metals" || hasMetalFilter
-                      ? "text-accent after:w-8"
-                      : "text-white/90 after:w-0 hover:text-accent hover:after:w-7"
-                  }`}
-                >
-                  Metal
-                  <ChevronDown
-                    size={17}
-                    className={`transition-transform duration-300 ${
-                      openDropdown === "metals" ? "rotate-180" : ""
-                    }`}
-                  />
-                </button>
-
-                {openDropdown === "metals" && (
-                  <div className="absolute left-0 top-full z-50 w-[250px] rounded-xl border border-[#e6d5b2] bg-[#fffdf7] p-2 shadow-[0_12px_28px_rgba(30,50,35,0.16)]">
-                    <div className="border-b border-[#eee4d0] px-4 py-3">
-                      <p className="font-serif text-base text-[#064638]">
-                        Shop by Metal
-                      </p>
-                    </div>
-
-                    {metals.map((metal) => (
-                      <button
-                        key={metal.id}
-                        type="button"
-                        onClick={() => handleMetalClick(metal.name)}
-                        aria-current={isMetalActive(metal.name) ? "page" : undefined}
-                        className={`flex w-full items-center gap-3 rounded-lg px-2 py-2.5 text-left text-sm font-medium transition hover:bg-[#fff8e9] hover:text-[#8c5e13] ${
-                          isMetalActive(metal.name) ? "bg-[#fff0cf] text-[#8c5e13]" : "text-[#30271b]"
-                        }`}
-                      >
-                        <span className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full border border-[#efe5d4] bg-[#fbf5e9]">
-                          {metal.image ? (
-                            <img src={getImageUrl(metal.image)} alt="" className="h-full w-full object-cover" loading="lazy" />
-                          ) : (
-                            <Gem size={17} className="text-[#174a38]" aria-hidden="true" />
-                          )}
-                        </span>
-                        {metal.name}
-                      </button>
-                    ))}
-                  </div>
-                )}
-              </div>
-
               <div
                 className="relative"
                 onMouseEnter={() => setOpenDropdown("pages")}
@@ -501,7 +415,7 @@ const Navbar = () => {
                   className={`relative flex h-[76px] items-center gap-2 px-3 text-[15px] font-semibold transition duration-300 after:absolute after:bottom-3 after:left-1/2 after:h-[2px] after:-translate-x-1/2 after:bg-accent after:transition-all xl:px-4 ${
                     openDropdown === "pages" || isInfoPageActive
                       ? "text-accent after:w-8"
-                      : "text-white/90 after:w-0 hover:text-accent hover:after:w-7"
+                      : "text-primary after:w-0 hover:text-accent hover:after:w-7"
                   }`}
                 >
                   Pages
@@ -558,8 +472,8 @@ const Navbar = () => {
                       setSearchError(false);
                       setSearching(event.target.value.trim().length >= 2);
                     }}
-                    placeholder="Search for jewellery..."
-                    aria-label="Search jewellery"
+                    placeholder="Search dresses and styles..."
+                    aria-label="Search clothing"
                     aria-controls="desktop-product-search-results"
                     aria-autocomplete="list"
                     className="min-w-0 flex-1 bg-transparent px-2 py-2.5 text-xs text-[#173f33] outline-none placeholder:text-[#8a8d81]"
@@ -580,7 +494,7 @@ const Navbar = () => {
               <button
                 type="button"
                 onClick={() => setWishlistOpen(true)}
-                className="group relative flex min-w-[48px] flex-col items-center gap-1 text-white/90 transition hover:text-accent"
+                className="group relative flex min-w-[48px] flex-col items-center gap-1 text-primary transition hover:text-accent"
                 aria-label={`Wishlist, ${wishlistCount} items`}
               >
                 <span className={iconCircleClass}>
@@ -602,7 +516,7 @@ const Navbar = () => {
                   type="button"
                   onClick={() => setAccountOpen(!accountOpen)}
                   aria-expanded={accountOpen}
-                  className="group flex min-w-[48px] flex-col items-center gap-1 text-white/90 transition hover:text-accent"
+                  className="group flex min-w-[48px] flex-col items-center gap-1 text-primary transition hover:text-accent"
                 >
                   <span className={iconCircleClass}>
                     {user ? (
@@ -693,7 +607,7 @@ const Navbar = () => {
                   setWishlistOpen(true);
                 }}
                 aria-label="Wishlist"
-                className="relative rounded-full p-2 text-white/90 transition hover:bg-white/10 hover:text-accent"
+                className="relative rounded-full p-2 text-primary transition hover:bg-primary/5 hover:text-accent"
               >
                 <Heart size={21} />
                 {wishlistCount > 0 && (
@@ -708,7 +622,7 @@ const Navbar = () => {
                 onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
                 aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
                 aria-expanded={mobileMenuOpen}
-                className="rounded-full border border-white/40 p-2 text-white/90 transition hover:bg-white/10 hover:text-accent"
+                className="rounded-full border border-primary/30 p-2 text-primary transition hover:bg-primary/5 hover:text-accent"
               >
                 {mobileMenuOpen ? <X size={23} /> : <Menu size={23} />}
               </button>
@@ -731,8 +645,8 @@ const Navbar = () => {
                   setSearchError(false);
                   setSearching(event.target.value.trim().length >= 2);
                 }}
-                placeholder="Search for jewellery..."
-                aria-label="Search jewellery"
+                placeholder="Search dresses and styles..."
+                aria-label="Search clothing"
                 aria-controls="mobile-product-search-results"
                 aria-autocomplete="list"
                 className="min-w-0 flex-1 bg-transparent px-3 py-2.5 text-sm text-[#173f33] outline-none placeholder:text-[#8a8d81]"
@@ -750,7 +664,7 @@ const Navbar = () => {
 
           {/* Mobile menu */}
           {mobileMenuOpen && (
-            <div className="relative z-20 border-t border-[#dfc68f] pb-5 pt-3 lg:hidden">
+            <div className="relative z-20 mt-2 rounded-xl border border-border bg-surface px-2 pb-5 pt-3 shadow-lg lg:hidden">
 
               <NavLink
                 to="/"
@@ -759,8 +673,8 @@ const Navbar = () => {
                 className={({ isActive }) =>
                   `block rounded-lg px-4 py-3 text-sm font-semibold ${
                     isActive
-                      ? "bg-primary-dark text-accent"
-                      : "text-white/90 hover:bg-white/10"
+                      ? "bg-primary text-white"
+                      : "text-primary hover:bg-background"
                   }`
                 }
               >
@@ -773,8 +687,8 @@ const Navbar = () => {
                 className={({ isActive }) =>
                   `block rounded-lg px-4 py-3 text-sm font-semibold ${
                     isActive && !hasCollectionFilter
-                      ? "bg-primary-dark text-accent"
-                      : "text-white/90 hover:bg-white/10"
+                      ? "bg-primary text-white"
+                      : "text-primary hover:bg-background"
                   }`
                 }
               >
@@ -788,11 +702,11 @@ const Navbar = () => {
                     openDropdown === "categories" ? null : "categories"
                   )
                 }
-                className={`flex w-full items-center justify-between rounded-lg px-4 py-3 text-sm font-semibold hover:bg-white/10 ${
-                  hasCategoryFilter ? "bg-white/10 text-accent" : "text-white/90"
+                className={`flex w-full items-center justify-between rounded-lg px-4 py-3 text-sm font-semibold hover:bg-background ${
+                  hasCategoryFilter ? "bg-primary/5 text-primary" : "text-primary"
                 }`}
               >
-                Category
+                Collections
                 <ChevronDown
                   size={17}
                   className={`transition ${
@@ -809,8 +723,8 @@ const Navbar = () => {
                       type="button"
                       onClick={() => handleCategoryClick(category)}
                       aria-current={isCategoryActive(category.name) ? "page" : undefined}
-                      className={`block w-full rounded-lg px-3 py-2.5 text-left text-sm hover:bg-white/10 ${
-                        isCategoryActive(category.name) ? "bg-primary-dark font-semibold text-accent" : "text-white/85"
+                      className={`block w-full rounded-lg px-3 py-2.5 text-left text-sm hover:bg-background ${
+                        isCategoryActive(category.name) ? "bg-primary font-semibold text-white" : "text-primary"
                       }`}
                     >
                       {category.name}
@@ -821,48 +735,10 @@ const Navbar = () => {
 
               <button
                 type="button"
-                onClick={() =>
-                  setOpenDropdown(
-                    openDropdown === "metals" ? null : "metals"
-                  )
-                }
-                className={`flex w-full items-center justify-between rounded-lg px-4 py-3 text-sm font-semibold hover:bg-white/10 ${
-                  hasMetalFilter ? "bg-white/10 text-accent" : "text-white/90"
-                }`}
-              >
-                Metal
-                <ChevronDown
-                  size={17}
-                  className={`transition ${
-                    openDropdown === "metals" ? "rotate-180" : ""
-                  }`}
-                />
-              </button>
-
-              {openDropdown === "metals" && (
-                <div className="ml-4 border-l-2 border-[#d4aa59] pl-3">
-                  {metals.map((metal) => (
-                    <button
-                      key={metal.id}
-                      type="button"
-                      onClick={() => handleMetalClick(metal.name)}
-                      aria-current={isMetalActive(metal.name) ? "page" : undefined}
-                      className={`block w-full rounded-lg px-3 py-2.5 text-left text-sm hover:bg-white/10 ${
-                        isMetalActive(metal.name) ? "bg-primary-dark font-semibold text-accent" : "text-white/85"
-                      }`}
-                    >
-                      {metal.name}
-                    </button>
-                  ))}
-                </div>
-              )}
-
-              <button
-                type="button"
                 onClick={() => setOpenDropdown(openDropdown === "pages" ? null : "pages")}
                 aria-expanded={openDropdown === "pages"}
-                className={`flex w-full items-center justify-between rounded-lg px-4 py-3 text-sm font-semibold hover:bg-white/10 ${
-                  isInfoPageActive ? "bg-white/10 text-accent" : "text-white/90"
+                className={`flex w-full items-center justify-between rounded-lg px-4 py-3 text-sm font-semibold hover:bg-background ${
+                  isInfoPageActive ? "bg-primary/5 text-primary" : "text-primary"
                 }`}
               >
                 Pages
@@ -882,8 +758,8 @@ const Navbar = () => {
                       className={({ isActive }) =>
                         `block rounded-lg px-3 py-2.5 text-sm transition ${
                           isActive
-                            ? "bg-primary-dark font-semibold text-accent"
-                            : "text-white/85 hover:bg-white/10"
+                            ? "bg-primary font-semibold text-white"
+                            : "text-primary hover:bg-background"
                         }`
                       }
                     >
@@ -909,7 +785,7 @@ const Navbar = () => {
           )}
         </PageContainer>
 
-        {/* Gold bottom border */}
+        {/* Accent bottom border */}
         <div className="pointer-events-none absolute bottom-0 left-0 right-0 h-[3px] bg-gradient-to-r from-[#b8872e]/30 via-[#e8c574] to-[#b8872e]/30" />
       </nav>
     </header>

@@ -92,7 +92,7 @@ export default function AuthLayout({
             </div>
 
             <div className={`flex justify-center ${wideFormPanel ? "mt-2 lg:mt-1" : "mt-4 lg:mt-2"}`}>
-              <img src="/images/logo.png" alt="Sri Golds" className={wideFormPanel ? "h-14 w-36 object-contain sm:h-16 sm:w-40" : "h-20 w-48 object-contain sm:h-24 sm:w-56"} />
+              <img src="/Images/logo.png" alt="Sri Golds" className={wideFormPanel ? "h-14 w-36 object-contain sm:h-16 sm:w-40" : "h-20 w-48 object-contain sm:h-24 sm:w-56"} />
             </div>
 
             {!hideHeader && (

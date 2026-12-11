@@ -124,7 +124,7 @@ const SuperSidebar = ({ isOpen, onClose, collapsed, onToggleCollapse }) => {
           <div className={`relative flex min-w-0 items-center ${collapsed ? "lg:justify-center gap-3 lg:gap-0" : "gap-3"}`}>
             <div className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-white shadow-lg shadow-black/15 ring-1 ring-white/30 transition-transform duration-200 hover:scale-[1.03]">
               <img
-                src="/images/logo.png"
+                src="/Images/logo.png"
                 alt="Sri Golds"
                 className="h-12 w-12 object-contain"
               />

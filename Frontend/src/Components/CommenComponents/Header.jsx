@@ -1,10 +1,6 @@
 
 import React from "react";
-import {
-  Gem,
-  Headset,
-  Sparkles,
-} from "lucide-react";
+import { Headset, Shirt, Sparkles } from "lucide-react";
 import PageContainer from "./PageContainer";
 
 const Header = () => {
@@ -15,15 +11,15 @@ const Header = () => {
         <div className="flex min-h-8 flex-wrap items-center justify-between gap-2 py-1 text-[9px] font-semibold tracking-[0.1em] sm:text-[10px]">
 
           <div className="hidden items-center gap-2 text-[#f3cc72] lg:flex">
-            <Gem size={15} strokeWidth={1.7} />
+            <Shirt size={15} strokeWidth={1.7} />
             <span>FIND YOUR SIGNATURE STYLE</span>
           </div>
 
           <div className="flex flex-1 items-center justify-center gap-4 sm:gap-6">
 
             <span className="flex shrink-0 items-center gap-2 transition-colors duration-300 hover:text-[#f3cc72]">
-              <Gem size={16} className="text-[#f3bd4f]" />
-              <span>TIMELESS DESIGNS</span>
+              <Shirt size={16} className="text-[#f3bd4f]" />
+              <span>VERSATILE STYLES</span>
             </span>
 
             <span className="hidden h-4 w-px bg-[#d9b568]/60 sm:block" />
@@ -44,14 +40,14 @@ const Header = () => {
 
           <div className="hidden items-center gap-2 text-[#f3cc72] xl:flex">
             <span aria-hidden="true" className="text-base">❧</span>
-            <span>JEWELLERY THAT TELLS YOUR STORY</span>
+            <span>FASHION THAT TELLS YOUR STORY</span>
             <span aria-hidden="true" className="text-base">❧</span>
           </div>
 
         </div>
       </PageContainer>
 
-      {/* Subtle gold bottom accent */}
+      {/* Subtle bottom accent */}
       <div
         aria-hidden="true"
         className="h-[1px] bg-gradient-to-r from-transparent via-[#d9b568]/80 to-transparent"
