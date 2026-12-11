@@ -1,0 +1,42 @@
+import cors from "cors";
+import dotenv from "dotenv";
+import express from "express";
+import { connectDatabase } from "./src/config/db.js";
+
+dotenv.config();
+
+const app = express();
+const port = Number(process.env.PORT) || 5000;
+const origins = process.env.CORS_ORIGINS
+  ? process.env.CORS_ORIGINS.split(",").map((origin) => origin.trim())
+  : ["http://localhost:5173"];
+
+app.use(cors({ origin: origins.includes("*") ? "*" : origins }));
+app.use(express.json());
+
+app.get("/", (_request, response) => {
+  response.json({ name: "Fashion Hub & Dress Studio API", status: "running" });
+});
+
+app.get("/api/health", (_request, response) => {
+  response.json({
+    status: "ok",
+    database: process.env.DB_NAME ? "configured" : "not configured",
+  });
+});
+
+async function startServer() {
+  await connectDatabase();
+  app.listen(port, () => {
+    console.log(`Backend server running at http://localhost:${port}`);
+  });
+}
+
+if (process.env.NODE_ENV !== "test") {
+  startServer().catch((error) => {
+    console.error("Failed to start backend:", error.message);
+    process.exit(1);
+  });
+}
+
+export { app, startServer };
