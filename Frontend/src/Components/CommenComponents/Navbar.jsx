@@ -19,6 +19,7 @@ import {
   LogOut,
 } from "lucide-react";
 import PageContainer from "./PageContainer";
+import CartDrawer from "./CartDrawer";
 import WishlistDrawer from "./WishlistDrawer";
 import { useAuth } from "../../PrivateRouter/AuthContext";
 import { StoreContext } from "../../PrivateRouter/StoreContext";
@@ -38,18 +39,40 @@ const Navbar = () => {
   const { cart, wishlist } = useContext(StoreContext);
 
   const [search, setSearch] = useState("");
+  const [searchOpen, setSearchOpen] = useState(false);
   const [searchResults, setSearchResults] = useState([]);
   const [searching, setSearching] = useState(false);
   const [searchError, setSearchError] = useState(false);
   const [openDropdown, setOpenDropdown] = useState(null);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [accountOpen, setAccountOpen] = useState(false);
+  const [cartOpen, setCartOpen] = useState(false);
   const [wishlistOpen, setWishlistOpen] = useState(false);
   const [categories, setCategories] = useState([]);
   const [selectedCategory, setSelectedCategory] = useState(null);
 
+  useEffect(() => {
+    if (!searchOpen) return undefined;
+
+    const handlePointerDown = (event) => {
+      if (!(event.target instanceof Element) || !event.target.closest("[data-navbar-search]")) {
+        setSearchOpen(false);
+      }
+    };
+    const handleKeyDown = (event) => {
+      if (event.key === "Escape") setSearchOpen(false);
+    };
+
+    document.addEventListener("pointerdown", handlePointerDown);
+    document.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.removeEventListener("pointerdown", handlePointerDown);
+      document.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [searchOpen]);
+
   const wishlistCount = wishlist.length;
-  const cartCount = cart.length;
+  const cartCount = cart.reduce((total, item) => total + Number(item.quantity || 0), 0);
   const userRole = String(user?.role || "").trim().toLowerCase();
   const isAdmin = userRole === "admin";
   const isSuperAdmin = userRole === "superadmin";
@@ -143,6 +166,7 @@ const Navbar = () => {
     if (!query) return;
 
     // Keep this route aligned with your existing shop search implementation.
+    setSearchOpen(false);
     navigate(`/explore?search=${encodeURIComponent(query)}`);
   };
 
@@ -160,6 +184,7 @@ const Navbar = () => {
       console.error("Cannot open a search result without a product ID:", product);
       return;
     }
+    setSearchOpen(false);
     navigate(`/product/${productId}`);
   };
 
@@ -296,7 +321,7 @@ const Navbar = () => {
                   isActive: navState.isActive && !hasCollectionFilter,
                 })}
               >
-                Explore
+                Shop
               </NavLink>
 
               {/* Category dropdown */}
@@ -319,7 +344,7 @@ const Navbar = () => {
                       : "text-primary after:w-0 hover:text-accent hover:after:w-7"
                   }`}
                 >
-                  Collections
+                  Category
                   <ChevronDown
                     size={17}
                     className={`transition-transform duration-300 ${
@@ -453,42 +478,72 @@ const Navbar = () => {
             {/* Desktop search and actions */}
             <div className="hidden shrink-0 items-center gap-3 lg:flex xl:gap-5">
 
-              <div className="relative">
-                <form
-                  onSubmit={handleSearch}
-                  className="flex w-[210px] items-center overflow-hidden rounded-full border border-[#d4aa59] bg-white/80 p-1 shadow-sm transition focus-within:ring-2 focus-within:ring-[#d4aa59]/20 xl:w-[260px] 2xl:w-[300px]"
+              <div className="relative" data-navbar-search>
+                <button
+                  type="button"
+                  onClick={() => {
+                    closeMenus();
+                    setSearchOpen((open) => !open);
+                  }}
+                  aria-label={searchOpen ? "Close search" : "Open search"}
+                  aria-expanded={searchOpen}
+                  className={`flex h-10 w-10 items-center justify-center rounded-full border border-[#e9dfc9] bg-white/80 text-primary shadow-sm transition hover:border-[#d4aa59] hover:bg-[#fff7e6] hover:text-accent ${
+                    searchOpen ? "border-[#d4aa59] bg-[#fff7e6]" : ""
+                  }`}
                 >
-                  <Search
-                    size={20}
-                    className="ml-2 shrink-0 text-[#174638]"
-                  />
-
-                  <input
-                    type="search"
-                    value={search}
-                    onChange={(event) => {
-                      setSearch(event.target.value);
-                      setSearchResults([]);
-                      setSearchError(false);
-                      setSearching(event.target.value.trim().length >= 2);
-                    }}
-                    placeholder="Search dresses and styles..."
-                    aria-label="Search clothing"
-                    aria-controls="desktop-product-search-results"
-                    aria-autocomplete="list"
-                    className="min-w-0 flex-1 bg-transparent px-2 py-2.5 text-xs text-[#173f33] outline-none placeholder:text-[#8a8d81]"
-                  />
-
-                  <button
-                    type="submit"
-                    aria-label="Submit search"
-                    className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-accent text-primary-dark transition hover:bg-secondary-light"
-                  >
-                    <Search size={20} />
-                  </button>
-                </form>
-                {renderSearchResults("desktop-product-search-results")}
+                  {searchOpen ? <X size={20} /> : <Search size={20} />}
+                </button>
+                {searchOpen && (
+                  <div className="absolute right-0 top-full z-[70] mt-3 w-[min(90vw,340px)]">
+                    <form
+                      onSubmit={handleSearch}
+                      className="flex items-center overflow-hidden rounded-full border border-[#d4aa59] bg-white p-1 shadow-lg focus-within:ring-2 focus-within:ring-[#d4aa59]/20"
+                    >
+                      <input
+                        type="search"
+                        value={search}
+                        onChange={(event) => {
+                          setSearch(event.target.value);
+                          setSearchResults([]);
+                          setSearchError(false);
+                          setSearching(event.target.value.trim().length >= 2);
+                        }}
+                        placeholder="Search dresses and styles..."
+                        aria-label="Search clothing"
+                        aria-controls="desktop-product-search-results"
+                        aria-autocomplete="list"
+                        className="min-w-0 flex-1 bg-transparent px-3 py-2.5 text-sm text-[#173f33] outline-none placeholder:text-[#8a8d81]"
+                      />
+                      <button
+                        type="submit"
+                        aria-label="Submit search"
+                        className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-accent text-primary-dark transition hover:bg-secondary-light"
+                      >
+                        <Search size={20} />
+                      </button>
+                    </form>
+                    {renderSearchResults("desktop-product-search-results")}
+                  </div>
+                )}
               </div>
+
+              {/* Cart */}
+              <button
+                type="button"
+                onClick={() => setCartOpen(true)}
+                className="group relative flex min-w-[48px] flex-col items-center gap-1 text-primary transition hover:text-accent"
+                aria-label={`Shopping cart, ${cartCount} items`}
+              >
+                <span className={iconCircleClass}>
+                  <ShoppingBag size={21} />
+                </span>
+                {cartCount > 0 && (
+                  <span className="absolute right-0 top-0 flex h-5 min-w-5 items-center justify-center rounded-full bg-[#c78b20] px-1 text-[10px] font-bold text-white">
+                    {cartCount}
+                  </span>
+                )}
+                <span className="text-xs font-medium">Cart</span>
+              </button>
 
               {/* Wishlist */}
               <button
@@ -599,7 +654,38 @@ const Navbar = () => {
             </div>
 
             {/* Mobile actions */}
-            <div className="flex items-center gap-2 lg:hidden">
+            <div className="flex items-center gap-1 lg:hidden">
+              <button
+                type="button"
+                onClick={() => {
+                  closeMenus();
+                  setSearchOpen((open) => !open);
+                }}
+                aria-label={searchOpen ? "Close search" : "Open search"}
+                aria-expanded={searchOpen}
+                data-navbar-search
+                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[#e9dfc9] bg-white/80 text-primary shadow-sm transition hover:border-[#d4aa59] hover:bg-[#fff7e6] hover:text-accent"
+              >
+                {searchOpen ? <X size={21} /> : <Search size={21} />}
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  closeMenus();
+                  setCartOpen(true);
+                }}
+                aria-label={`Shopping cart, ${cartCount} items`}
+                className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[#e9dfc9] bg-white/80 text-primary shadow-sm transition hover:border-[#d4aa59] hover:bg-[#fff7e6] hover:text-accent"
+              >
+                <ShoppingBag size={21} />
+                {cartCount > 0 && (
+                  <span className="absolute right-0 top-0 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#c78b20] px-1 text-[9px] text-white">
+                    {cartCount}
+                  </span>
+                )}
+              </button>
+
               <button
                 type="button"
                 onClick={() => {
@@ -607,7 +693,7 @@ const Navbar = () => {
                   setWishlistOpen(true);
                 }}
                 aria-label="Wishlist"
-                className="relative rounded-full p-2 text-primary transition hover:bg-primary/5 hover:text-accent"
+                className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[#e9dfc9] bg-white/80 text-primary shadow-sm transition hover:border-[#d4aa59] hover:bg-[#fff7e6] hover:text-accent"
               >
                 <Heart size={21} />
                 {wishlistCount > 0 && (
@@ -622,45 +708,46 @@ const Navbar = () => {
                 onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
                 aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
                 aria-expanded={mobileMenuOpen}
-                className="rounded-full border border-primary/30 p-2 text-primary transition hover:bg-primary/5 hover:text-accent"
+                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[#e9dfc9] bg-white/80 text-primary shadow-sm transition hover:border-[#d4aa59] hover:bg-[#fff7e6] hover:text-accent"
               >
-                {mobileMenuOpen ? <X size={23} /> : <Menu size={23} />}
+                {mobileMenuOpen ? <X size={21} /> : <Menu size={21} />}
               </button>
             </div>
           </div>
 
           {/* Mobile search */}
-          <div className="relative z-30 mb-3 lg:hidden">
-            <form
-              onSubmit={handleSearch}
-              className="flex items-center overflow-hidden rounded-full border border-[#d4aa59] bg-white/90 p-1"
-            >
-              <Search size={19} className="ml-3 shrink-0 text-[#174638]" />
-              <input
-                type="search"
-                value={search}
-                onChange={(event) => {
-                  setSearch(event.target.value);
-                  setSearchResults([]);
-                  setSearchError(false);
-                  setSearching(event.target.value.trim().length >= 2);
-                }}
-                placeholder="Search dresses and styles..."
-                aria-label="Search clothing"
-                aria-controls="mobile-product-search-results"
-                aria-autocomplete="list"
-                className="min-w-0 flex-1 bg-transparent px-3 py-2.5 text-sm text-[#173f33] outline-none placeholder:text-[#8a8d81]"
-              />
-              <button
-                type="submit"
-                aria-label="Submit search"
-                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-accent text-primary-dark"
+          {searchOpen && (
+            <div className="relative z-30 mb-3 lg:hidden" data-navbar-search>
+              <form
+                onSubmit={handleSearch}
+                className="flex items-center overflow-hidden rounded-full border border-[#d4aa59] bg-white/90 p-1"
               >
-                <Search size={18} />
-              </button>
-            </form>
-            {renderSearchResults("mobile-product-search-results")}
-          </div>
+                <input
+                  type="search"
+                  value={search}
+                  onChange={(event) => {
+                    setSearch(event.target.value);
+                    setSearchResults([]);
+                    setSearchError(false);
+                    setSearching(event.target.value.trim().length >= 2);
+                  }}
+                  placeholder="Search dresses and styles..."
+                  aria-label="Search clothing"
+                  aria-controls="mobile-product-search-results"
+                  aria-autocomplete="list"
+                  className="min-w-0 flex-1 bg-transparent px-3 py-2.5 text-sm text-[#173f33] outline-none placeholder:text-[#8a8d81]"
+                />
+                <button
+                  type="submit"
+                  aria-label="Submit search"
+                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-accent text-primary-dark"
+                >
+                  <Search size={18} />
+                </button>
+              </form>
+              {renderSearchResults("mobile-product-search-results")}
+            </div>
+          )}
 
           {/* Mobile menu */}
           {mobileMenuOpen && (
@@ -692,7 +779,7 @@ const Navbar = () => {
                   }`
                 }
               >
-                Explore
+                Shop
               </NavLink>
 
               <button
@@ -706,7 +793,7 @@ const Navbar = () => {
                   hasCategoryFilter ? "bg-primary/5 text-primary" : "text-primary"
                 }`}
               >
-                Collections
+                Category
                 <ChevronDown
                   size={17}
                   className={`transition ${
@@ -789,6 +876,7 @@ const Navbar = () => {
         <div className="pointer-events-none absolute bottom-0 left-0 right-0 h-[3px] bg-gradient-to-r from-[#b8872e]/30 via-[#e8c574] to-[#b8872e]/30" />
       </nav>
     </header>
+    <CartDrawer isOpen={cartOpen} onClose={() => setCartOpen(false)} />
     <WishlistDrawer isOpen={wishlistOpen} onClose={() => setWishlistOpen(false)} />
     </>
   );
