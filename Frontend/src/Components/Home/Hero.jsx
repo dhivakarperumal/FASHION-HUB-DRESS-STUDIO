@@ -41,10 +41,10 @@ const Hero = () => {
   }, [banners.length]);
 
   const banner = banners[activeIndex];
-  const bannerLink = banner?.link?.trim();
+  const bannerLink = banner?.link?.trim() || "/explore";
   const bannerContent = banner && (
-    <div className="relative isolate flex h-full items-center">
-      <picture className="absolute inset-0 -z-20">
+    <div className="relative flex h-full items-center">
+      <picture className="absolute inset-0 z-0">
         {banner.mobile_image && (
           <source
             media="(max-width: 767px)"
@@ -57,9 +57,9 @@ const Hero = () => {
           className="h-full w-full object-cover"
         />
       </picture>
-      <div className="absolute inset-0 -z-10 bg-gradient-to-r from-[#fffaf2]/95 via-[#fffaf2]/85 via-55% to-transparent" />
+      <div className="absolute inset-0 z-10 bg-gradient-to-r from-[#fffaf2]/95 via-[#fffaf2]/85 via-55% to-transparent" />
 
-      <div className="w-full max-w-[1440px] px-6 py-12 sm:px-10 lg:px-20">
+      <div className="relative z-20 w-full max-w-[1440px] px-6 py-12 sm:px-10 lg:px-20">
         <div className="max-w-[620px]">
           <p className="mb-4 flex items-center gap-3 font-serif text-xl italic text-[#7a1f5c] sm:text-2xl">
             <span className="h-px w-9 bg-[#d4a017]" />
@@ -76,14 +76,12 @@ const Hero = () => {
               {banner.description}
             </p>
           )}
-          {bannerLink && (
-            <span className="mt-6 inline-flex items-center gap-3 rounded-full bg-gradient-to-r from-[#d29a2e] to-[#f5d17c] px-7 py-3 text-sm font-bold text-[#321a20] shadow-[0_8px_24px_rgba(171,112,26,0.28)] transition hover:-translate-y-0.5 hover:shadow-[0_12px_28px_rgba(171,112,26,0.34)]">
-              Shop Now
-              <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#4a0f35] text-white">
-                <ArrowUpRight size={15} aria-hidden="true" />
-              </span>
+          <span className="mt-6 inline-flex items-center gap-3 rounded-full bg-gradient-to-r from-[#d29a2e] to-[#f5d17c] px-7 py-3 text-sm font-bold text-[#321a20] shadow-[0_8px_24px_rgba(171,112,26,0.28)] transition hover:-translate-y-0.5 hover:shadow-[0_12px_28px_rgba(171,112,26,0.34)]">
+            Shop Now
+            <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#4a0f35] text-white">
+              <ArrowUpRight size={15} aria-hidden="true" />
             </span>
-          )}
+          </span>
 
           <div className="mt-9 hidden items-center gap-5 text-[#30271b] sm:flex">
             <div className="flex items-center gap-2.5">
