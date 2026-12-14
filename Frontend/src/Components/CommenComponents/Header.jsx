@@ -5,12 +5,12 @@ import PageContainer from "./PageContainer";
 
 const Header = () => {
   return (
-    <header className="relative hidden overflow-hidden border-b border-border/60 bg-white text-[var(--brand-text)] md:block">
+    <header className="relative hidden overflow-hidden border-b border-[var(--brand-gold)]/25 bg-[#351027] text-[#fff7e8] md:block">
 
       <PageContainer className="relative px-4 sm:px-5 lg:px-[3%]">
         <div className="flex min-h-8 flex-wrap items-center justify-between gap-2 py-1 text-[9px] font-semibold tracking-[0.1em] sm:text-[10px]">
 
-          <div className="hidden items-center gap-2 text-[var(--brand-text)] lg:flex">
+          <div className="hidden items-center gap-2 text-[#fff7e8]/90 lg:flex">
             <Shirt size={15} strokeWidth={1.7} />
             <span>FIND YOUR SIGNATURE STYLE</span>
           </div>
@@ -38,7 +38,7 @@ const Header = () => {
 
           </div>
 
-          <div className="hidden items-center gap-2 text-[var(--brand-text)] xl:flex">
+          <div className="hidden items-center gap-2 text-[#fff7e8]/90 xl:flex">
             <span aria-hidden="true" className="text-base">❧</span>
             <span>FASHION THAT TELLS YOUR STORY</span>
             <span aria-hidden="true" className="text-base">❧</span>
