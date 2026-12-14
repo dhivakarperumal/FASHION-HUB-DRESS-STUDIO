@@ -57,8 +57,6 @@ const Hero = () => {
           className="h-full w-full object-cover"
         />
       </picture>
-      <div className="absolute inset-0 z-10 bg-gradient-to-r from-[#fffaf2]/95 via-[#fffaf2]/85 via-55% to-transparent" />
-
       <div className="relative z-20 w-full max-w-[1440px] px-6 py-12 sm:px-10 lg:px-20">
         <div className="max-w-[620px]">
           <p className="mb-4 flex items-center gap-3 font-serif text-xl italic text-[#7a1f5c] sm:text-2xl">
