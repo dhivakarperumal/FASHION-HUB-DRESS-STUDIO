@@ -114,7 +114,7 @@ function FundManagement() {
   return (
     <main className="space-y-6">
       {loadError && (
-        <div role="alert" className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm font-semibold text-rose-800">
+        <div role="alert" className="rounded-xl border border-[var(--brand-danger)] bg-[var(--brand-danger)] px-4 py-3 text-sm font-semibold text-[var(--brand-danger)]">
           {loadError}
           <button onClick={() => fetchData()} className="ml-2 underline">Retry</button>
         </div>
@@ -124,35 +124,35 @@ function FundManagement() {
         {statCards.map(({ label, value, detail, icon: Icon, color }) => (
           <article
             key={label}
-            className={`relative flex min-h-44 min-w-0 items-center gap-3 overflow-hidden rounded-2xl border-y border-r border-l-4 p-4 shadow-[0_3px_12px_rgba(30,41,59,0.1)] transition-all hover:-translate-y-0.5 hover:shadow-md ${
-              color === "emerald" ? "border-l-emerald-500 border-y-emerald-900/20 border-r-emerald-900/20 bg-[#123f35]" :
-              color === "amber" ? "border-l-amber-500 border-y-amber-900/20 border-r-amber-900/20 bg-[#40351c]" :
-              color === "sky" ? "border-l-sky-500 border-y-sky-900/20 border-r-sky-900/20 bg-[#173750]" :
-              color === "rose" ? "border-l-rose-500 border-y-rose-900/20 border-r-rose-900/20 bg-[#4a2a22]" :
-              "border-l-teal-500 border-y-teal-900/20 border-r-teal-900/20 bg-[#123d3b]"
+            className={`relative flex min-h-44 min-w-0 items-center gap-3 overflow-hidden rounded-2xl border-y border-r border-l-4 p-4 shadow-[0_3px_12px_rgba(var(--brand-info-rgb), 0.1)] transition-all hover:-translate-y-0.5 hover:shadow-md ${
+              color === "emerald" ? "border-l-emerald-500 border-y-emerald-900/20 border-r-emerald-900/20 bg-[var(--brand-primary-dark)]" :
+              color === "amber" ? "border-l-amber-500 border-y-amber-900/20 border-r-amber-900/20 bg-[var(--brand-gold-dark)]" :
+              color === "sky" ? "border-l-sky-500 border-y-sky-900/20 border-r-sky-900/20 bg-[var(--brand-info)]" :
+              color === "rose" ? "border-l-rose-500 border-y-rose-900/20 border-r-rose-900/20 bg-[var(--brand-danger)]" :
+              "border-l-teal-500 border-y-teal-900/20 border-r-teal-900/20 bg-[var(--brand-primary-dark)]"
             }`}
           >
-            <span className={`z-10 grid h-12 w-12 shrink-0 place-items-center rounded-xl text-xl text-white shadow-md ${
-              color === "emerald" ? "bg-emerald-700" :
-              color === "amber" ? "bg-amber-500" :
-              color === "sky" ? "bg-cyan-700" :
-              color === "rose" ? "bg-rose-700" : "bg-teal-700"
+            <span className={`z-10 grid h-12 w-12 shrink-0 place-items-center rounded-xl text-xl text-[var(--brand-surface)] shadow-md ${
+              color === "emerald" ? "bg-[var(--brand-primary)]" :
+              color === "amber" ? "bg-[var(--brand-gold)]" :
+              color === "sky" ? "bg-[var(--brand-primary)]" :
+              color === "rose" ? "bg-[var(--brand-danger)]" : "bg-[var(--brand-primary)]"
             }`}><Icon size={21} /></span>
             <div className="relative z-10 min-w-0 self-center">
-              <p className="truncate text-[11px] font-semibold text-slate-200">{label}</p>
-              <p title={loading ? "—" : money(value)} className="mt-1 truncate text-lg font-black leading-tight tracking-tight text-white">{loading && value == null ? "—" : formatCompactCurrency(value)}</p>
-              <p className="mt-2 flex items-center gap-1 text-[11px] font-extrabold text-emerald-300">
+              <p className="truncate text-[11px] font-semibold text-[var(--brand-border)]">{label}</p>
+              <p title={loading ? "—" : money(value)} className="mt-1 truncate text-lg font-black leading-tight tracking-tight text-[var(--brand-surface)]">{loading && value == null ? "—" : formatCompactCurrency(value)}</p>
+              <p className="mt-2 flex items-center gap-1 text-[11px] font-extrabold text-[var(--brand-primary)]">
                 <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-current" />
                 <span className="truncate">{detail}</span>
               </p>
-              <p className="mt-0.5 text-[10px] font-medium text-slate-300">Based on fund ledger</p>
+              <p className="mt-0.5 text-[10px] font-medium text-[var(--brand-border)]">Based on fund ledger</p>
             </div>
-            <span aria-hidden="true" className="absolute right-2 top-2 flex h-5 w-5 items-center justify-center rounded-full border border-black/5 bg-white/65 text-slate-700"><ChevronRight size={12} /></span>
+            <span aria-hidden="true" className="absolute right-2 top-2 flex h-5 w-5 items-center justify-center rounded-full border border-[var(--brand-text)]/5 bg-[var(--brand-surface)]/65 text-[var(--brand-text)]"><ChevronRight size={12} /></span>
             <div aria-hidden="true" className={`absolute bottom-3 right-3 flex h-7 items-end gap-[3px] ${
-              color === "emerald" ? "text-emerald-300" :
-              color === "amber" ? "text-amber-300" :
-              color === "sky" ? "text-sky-300" :
-              color === "rose" ? "text-rose-300" : "text-teal-300"
+              color === "emerald" ? "text-[var(--brand-primary)]" :
+              color === "amber" ? "text-[var(--brand-gold)]" :
+              color === "sky" ? "text-[var(--brand-primary)]" :
+              color === "rose" ? "text-[var(--brand-danger)]" : "text-[var(--brand-primary)]"
             }`}>
               {[11, 17, 13, 23].map((height, index) => (
                 <span key={index} className="w-[4px] rounded-t-sm bg-current" style={{ height: `${height}px` }} />
@@ -162,15 +162,15 @@ function FundManagement() {
         ))}
       </section>
 
-      <section aria-label="Search and filter fund entries" className="flex flex-col gap-3 rounded-2xl border border-slate-200 bg-white p-3 shadow-sm sm:p-4 lg:flex-row lg:items-center">
+      <section aria-label="Search and filter fund entries" className="flex flex-col gap-3 rounded-2xl border border-[var(--brand-border)] bg-[var(--brand-surface)] p-3 shadow-sm sm:p-4 lg:flex-row lg:items-center">
         <label className="relative min-w-[220px] flex-1 lg:max-w-[480px]">
-          <Search size={17} className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" />
+          <Search size={17} className="absolute left-4 top-1/2 -translate-y-1/2 text-[var(--brand-muted)]" />
           <input
             value={filters.search}
             onChange={(event) => updateFilter("search", event.target.value)}
             placeholder="Search fund entries"
             aria-label="Search fund entries"
-            className="h-[52px] w-full rounded-xl border border-slate-200 bg-slate-50/70 pl-11 pr-4 text-sm text-slate-700 outline-none placeholder:text-slate-400 focus:border-[#00695C] focus:ring-2 focus:ring-emerald-100"
+            className="h-[52px] w-full rounded-xl border border-[var(--brand-border)] bg-[var(--brand-surface)]/70 pl-11 pr-4 text-sm text-[var(--brand-text)] outline-none placeholder:text-[var(--brand-muted)] focus:border-[var(--brand-primary-dark)] focus:ring-2 focus:ring-[var(--brand-primary)]"
           />
         </label>
         <div className="flex flex-wrap items-center gap-3 lg:ml-auto lg:justify-end">
@@ -181,19 +181,19 @@ function FundManagement() {
           <CustomSelect
             value={filters.transaction_type}
             onChange={(event) => updateFilter("transaction_type", event.target.value)}
-            className="h-[52px] min-w-[160px] rounded-xl border border-slate-200 bg-slate-50/70 px-4 text-sm font-semibold text-slate-600 outline-none focus:border-[#00695C] focus:ring-2 focus:ring-emerald-100"
+            className="h-[52px] min-w-[160px] rounded-xl border border-[var(--brand-border)] bg-[var(--brand-surface)]/70 px-4 text-sm font-semibold text-[var(--brand-text)] outline-none focus:border-[var(--brand-primary-dark)] focus:ring-2 focus:ring-[var(--brand-primary)]"
             aria-label="Filter by transaction type"
           >
             <option value="ALL">All transaction types</option>
             {TRANSACTION_TYPES.map(([type, label]) => <option key={type} value={type}>{label}</option>)}
           </CustomSelect>
-          <div role="group" aria-label="Transaction view" className="flex h-[52px] items-center rounded-xl bg-slate-100 p-1">
+          <div role="group" aria-label="Transaction view" className="flex h-[52px] items-center rounded-xl bg-[var(--brand-surface)] p-1">
             <button
               type="button"
               onClick={() => setViewMode("list")}
               aria-label="Show transactions as a list"
               aria-pressed={viewMode === "list"}
-              className={`flex h-10 w-10 items-center justify-center rounded-lg transition ${viewMode === "list" ? "bg-[#004D40] text-white shadow-sm" : "text-slate-500 hover:bg-white"}`}
+              className={`flex h-10 w-10 items-center justify-center rounded-lg transition ${viewMode === "list" ? "bg-[var(--brand-primary-dark)] text-[var(--brand-surface)] shadow-sm" : "text-[var(--brand-muted)] hover:bg-[var(--brand-surface)]"}`}
             >
               <List size={19} />
             </button>
@@ -202,22 +202,22 @@ function FundManagement() {
               onClick={() => setViewMode("grid")}
               aria-label="Show transactions as cards"
               aria-pressed={viewMode === "grid"}
-              className={`flex h-10 w-10 items-center justify-center rounded-lg transition ${viewMode === "grid" ? "bg-[#004D40] text-white shadow-sm" : "text-slate-500 hover:bg-white"}`}
+              className={`flex h-10 w-10 items-center justify-center rounded-lg transition ${viewMode === "grid" ? "bg-[var(--brand-primary-dark)] text-[var(--brand-surface)] shadow-sm" : "text-[var(--brand-muted)] hover:bg-[var(--brand-surface)]"}`}
             >
               <LayoutGrid size={18} />
             </button>
           </div>
-          <button type="button" onClick={openForm} className="inline-flex h-[52px] items-center gap-2 rounded-xl bg-[#004D40] px-5 text-sm font-bold text-white shadow-[0_8px_18px_rgba(0,77,64,0.2)] transition hover:bg-[#00695C]">
+          <button type="button" onClick={openForm} className="inline-flex h-[52px] items-center gap-2 rounded-xl bg-[var(--brand-primary-dark)] px-5 text-sm font-bold text-[var(--brand-surface)] shadow-[0_8px_18px_rgba(var(--brand-primary-rgb), 0.2)] transition hover:bg-[var(--brand-primary-dark)]">
             <Plus size={18} /> Add Fund Entry
           </button>
         </div>
       </section>
 
-      <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+      <section className="overflow-hidden rounded-2xl border border-[var(--brand-border)] bg-[var(--brand-surface)] shadow-sm">
         {viewMode === "list" ? (
         <div className="overflow-x-auto">
           <table className="w-full min-w-[1000px] text-left text-sm">
-            <thead className="bg-[#00695C] text-xs uppercase tracking-wide text-white">
+            <thead className="bg-[var(--brand-primary-dark)] text-xs uppercase tracking-wide text-[var(--brand-surface)]">
               <tr>
                 <th className="px-5 py-4">S.No.</th>
                 <th className="px-5 py-4">Date</th>
@@ -229,26 +229,26 @@ function FundManagement() {
                 <th className="px-5 py-4 text-right">Running Balance</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100">
+            <tbody className="divide-y divide-[var(--brand-surface)]">
               {transactions.map((transaction, index) => (
-                <tr key={transaction.id} className="transition-colors hover:bg-emerald-50/40">
-                  <td className="px-5 py-5 text-slate-500">{(page - 1) * 20 + index + 1}</td>
-                  <td className="px-5 py-5 text-slate-600">{displayDate(transaction.transaction_date)}</td>
-                  <td className="px-5 py-5 font-semibold text-slate-700">{typeLabel(transaction.transaction_type)}</td>
-                  <td className={`px-5 py-5 text-right font-bold ${transaction.transaction_type === "DEBIT" ? "text-rose-700" : "text-emerald-700"}`}>
+                <tr key={transaction.id} className="transition-colors hover:bg-[var(--brand-primary)]/40">
+                  <td className="px-5 py-5 text-[var(--brand-muted)]">{(page - 1) * 20 + index + 1}</td>
+                  <td className="px-5 py-5 text-[var(--brand-text)]">{displayDate(transaction.transaction_date)}</td>
+                  <td className="px-5 py-5 font-semibold text-[var(--brand-text)]">{typeLabel(transaction.transaction_type)}</td>
+                  <td className={`px-5 py-5 text-right font-bold ${transaction.transaction_type === "DEBIT" ? "text-[var(--brand-danger)]" : "text-[var(--brand-primary)]"}`}>
                     {money(transaction.amount)}
                   </td>
-                  <td className="px-5 py-5 text-slate-600">{transaction.payment_method}</td>
-                  <td className="px-5 py-5 text-slate-600">{transaction.admin_name}</td>
-                  <td className="max-w-sm px-5 py-5 text-slate-600">{transaction.description || "—"}</td>
-                  <td className="px-5 py-5 text-right font-semibold text-slate-700">{money(transaction.running_balance)}</td>
+                  <td className="px-5 py-5 text-[var(--brand-text)]">{transaction.payment_method}</td>
+                  <td className="px-5 py-5 text-[var(--brand-text)]">{transaction.admin_name}</td>
+                  <td className="max-w-sm px-5 py-5 text-[var(--brand-text)]">{transaction.description || "—"}</td>
+                  <td className="px-5 py-5 text-right font-semibold text-[var(--brand-text)]">{money(transaction.running_balance)}</td>
                 </tr>
               ))}
               {!loading && transactions.length === 0 && (
-                <tr><td colSpan="8" className="px-4 py-12 text-center text-slate-500">No fund entries found for this admin.</td></tr>
+                <tr><td colSpan="8" className="px-4 py-12 text-center text-[var(--brand-muted)]">No fund entries found for this admin.</td></tr>
               )}
               {loading && transactions.length === 0 && (
-                <tr><td colSpan="8" className="px-4 py-12 text-center text-slate-500">Loading fund entries…</td></tr>
+                <tr><td colSpan="8" className="px-4 py-12 text-center text-[var(--brand-muted)]">Loading fund entries…</td></tr>
               )}
             </tbody>
           </table>
@@ -256,32 +256,32 @@ function FundManagement() {
         ) : (
           <div className="grid gap-4 p-4 sm:grid-cols-2 2xl:grid-cols-3">
             {loading && transactions.length === 0 ? (
-              <p className="col-span-full py-10 text-center text-sm text-slate-500">Loading fund entries…</p>
+              <p className="col-span-full py-10 text-center text-sm text-[var(--brand-muted)]">Loading fund entries…</p>
             ) : transactions.length === 0 ? (
-              <p className="col-span-full py-10 text-center text-sm text-slate-500">No fund entries found for this admin.</p>
+              <p className="col-span-full py-10 text-center text-sm text-[var(--brand-muted)]">No fund entries found for this admin.</p>
             ) : transactions.map((transaction, index) => (
-              <article key={transaction.id} className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:border-emerald-200 hover:shadow-md">
+              <article key={transaction.id} className="rounded-2xl border border-[var(--brand-border)] bg-[var(--brand-surface)] p-5 shadow-sm transition hover:-translate-y-0.5 hover:border-[var(--brand-primary)] hover:shadow-md">
                 <div className="flex items-start justify-between gap-3">
                   <div>
-                    <p className="text-xs font-medium text-slate-400">S.No. {(page - 1) * 20 + index + 1}</p>
-                    <p className="mt-1 text-sm font-semibold text-slate-700">{displayDate(transaction.transaction_date)}</p>
+                    <p className="text-xs font-medium text-[var(--brand-muted)]">S.No. {(page - 1) * 20 + index + 1}</p>
+                    <p className="mt-1 text-sm font-semibold text-[var(--brand-text)]">{displayDate(transaction.transaction_date)}</p>
                   </div>
-                  <span className={`shrink-0 rounded-full px-2.5 py-1 text-[11px] font-bold ${transaction.transaction_type === "DEBIT" ? "bg-rose-50 text-rose-700" : "bg-emerald-50 text-emerald-700"}`}>
+                  <span className={`shrink-0 rounded-full px-2.5 py-1 text-[11px] font-bold ${transaction.transaction_type === "DEBIT" ? "bg-[var(--brand-danger)] text-[var(--brand-danger)]" : "bg-[var(--brand-primary)] text-[var(--brand-primary)]"}`}>
                     {typeLabel(transaction.transaction_type)}
                   </span>
                 </div>
-                <p className={`mt-4 text-xl font-black ${transaction.transaction_type === "DEBIT" ? "text-rose-700" : "text-emerald-700"}`}>{money(transaction.amount)}</p>
-                <div className="mt-4 space-y-2 border-t border-slate-100 pt-3 text-sm">
-                  <p className="text-slate-600">Payment: {transaction.payment_method || "—"}</p>
-                  <p className="text-slate-600">Admin: {transaction.admin_name || "—"}</p>
-                  <p className="text-slate-600">Description: {transaction.description || "—"}</p>
-                  <p className="font-semibold text-slate-700">Running Balance: {money(transaction.running_balance)}</p>
+                <p className={`mt-4 text-xl font-black ${transaction.transaction_type === "DEBIT" ? "text-[var(--brand-danger)]" : "text-[var(--brand-primary)]"}`}>{money(transaction.amount)}</p>
+                <div className="mt-4 space-y-2 border-t border-[var(--brand-surface)] pt-3 text-sm">
+                  <p className="text-[var(--brand-text)]">Payment: {transaction.payment_method || "—"}</p>
+                  <p className="text-[var(--brand-text)]">Admin: {transaction.admin_name || "—"}</p>
+                  <p className="text-[var(--brand-text)]">Description: {transaction.description || "—"}</p>
+                  <p className="font-semibold text-[var(--brand-text)]">Running Balance: {money(transaction.running_balance)}</p>
                 </div>
               </article>
             ))}
           </div>
         )}
-        <footer className="flex flex-col gap-3 border-t border-slate-100 px-5 py-4 text-sm text-slate-500 sm:flex-row sm:items-center sm:justify-between">
+        <footer className="flex flex-col gap-3 border-t border-[var(--brand-surface)] px-5 py-4 text-sm text-[var(--brand-muted)] sm:flex-row sm:items-center sm:justify-between">
           <span>Showing {firstEntry} to {lastEntry} of {total} entries</span>
           <div className="flex items-center justify-end gap-1.5">
             <button
@@ -289,17 +289,17 @@ function FundManagement() {
               disabled={page <= 1}
               onClick={() => setPage((current) => current - 1)}
               aria-label="Previous page"
-              className="grid h-9 w-9 place-items-center rounded-xl border border-slate-200 bg-white text-slate-500 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
+              className="grid h-9 w-9 place-items-center rounded-xl border border-[var(--brand-border)] bg-[var(--brand-surface)] text-[var(--brand-muted)] transition hover:bg-[var(--brand-surface)] disabled:cursor-not-allowed disabled:opacity-40"
             >
               <ChevronLeft size={17} />
             </button>
-            <span aria-current="page" className="grid h-9 min-w-9 place-items-center rounded-xl bg-[#008577] px-3 font-semibold text-white shadow-sm">{page}</span>
+            <span aria-current="page" className="grid h-9 min-w-9 place-items-center rounded-xl bg-[var(--brand-primary)] px-3 font-semibold text-[var(--brand-surface)] shadow-sm">{page}</span>
             <button
               type="button"
               disabled={page >= pageCount}
               onClick={() => setPage((current) => current + 1)}
               aria-label="Next page"
-              className="grid h-9 w-9 place-items-center rounded-xl border border-slate-200 bg-white text-slate-500 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
+              className="grid h-9 w-9 place-items-center rounded-xl border border-[var(--brand-border)] bg-[var(--brand-surface)] text-[var(--brand-muted)] transition hover:bg-[var(--brand-surface)] disabled:cursor-not-allowed disabled:opacity-40"
             >
               <ChevronRight size={17} />
             </button>
@@ -308,48 +308,48 @@ function FundManagement() {
       </section>
 
       {showForm && (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/50 p-4" onMouseDown={(event) => { if (event.target === event.currentTarget) setShowForm(false); }}>
-          <form onSubmit={saveEntry} className="w-full max-w-xl overflow-hidden rounded-2xl bg-white shadow-2xl">
-            <header className="flex items-center justify-between border-b border-slate-100 px-5 py-4">
+        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-[var(--brand-text)]/50 p-4" onMouseDown={(event) => { if (event.target === event.currentTarget) setShowForm(false); }}>
+          <form onSubmit={saveEntry} className="w-full max-w-xl overflow-hidden rounded-2xl bg-[var(--brand-surface)] shadow-2xl">
+            <header className="flex items-center justify-between border-b border-[var(--brand-surface)] px-5 py-4">
               <div>
-                <h2 className="text-lg font-black text-slate-800">Add Fund Entry</h2>
-                <p className="text-xs text-slate-500">The entry will be attached to your admin account.</p>
+                <h2 className="text-lg font-black text-[var(--brand-text)]">Add Fund Entry</h2>
+                <p className="text-xs text-[var(--brand-muted)]">The entry will be attached to your admin account.</p>
               </div>
-              <button type="button" onClick={() => setShowForm(false)} aria-label="Close" className="rounded-lg p-2 text-slate-500 hover:bg-slate-100"><X size={18} /></button>
+              <button type="button" onClick={() => setShowForm(false)} aria-label="Close" className="rounded-lg p-2 text-[var(--brand-muted)] hover:bg-[var(--brand-surface)]"><X size={18} /></button>
             </header>
             <div className="grid gap-4 p-5 sm:grid-cols-2">
-              <label className="text-xs font-bold text-slate-600">
+              <label className="text-xs font-bold text-[var(--brand-text)]">
                 Transaction Type
-                <CustomSelect required value={entry.transaction_type} onChange={(event) => setEntry({ ...entry, transaction_type: event.target.value })} className="mt-1 w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm font-normal">
+                <CustomSelect required value={entry.transaction_type} onChange={(event) => setEntry({ ...entry, transaction_type: event.target.value })} className="mt-1 w-full rounded-lg border border-[var(--brand-border)] px-3 py-2.5 text-sm font-normal">
                   {TRANSACTION_TYPES.map(([type, label]) => <option key={type} value={type}>{label}</option>)}
                 </CustomSelect>
               </label>
-              <label className="text-xs font-bold text-slate-600">
+              <label className="text-xs font-bold text-[var(--brand-text)]">
                 Transaction Date
-                <input required type="datetime-local" value={entry.transaction_date} onChange={(event) => setEntry({ ...entry, transaction_date: event.target.value })} className="mt-1 w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm font-normal" />
+                <input required type="datetime-local" value={entry.transaction_date} onChange={(event) => setEntry({ ...entry, transaction_date: event.target.value })} className="mt-1 w-full rounded-lg border border-[var(--brand-border)] px-3 py-2.5 text-sm font-normal" />
               </label>
-              <label className="text-xs font-bold text-slate-600">
+              <label className="text-xs font-bold text-[var(--brand-text)]">
                 Amount (₹)
-                <input required type="number" min="0.01" step="0.01" value={entry.amount} onChange={(event) => setEntry({ ...entry, amount: event.target.value })} placeholder="Enter amount" className="mt-1 w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm font-normal" />
+                <input required type="number" min="0.01" step="0.01" value={entry.amount} onChange={(event) => setEntry({ ...entry, amount: event.target.value })} placeholder="Enter amount" className="mt-1 w-full rounded-lg border border-[var(--brand-border)] px-3 py-2.5 text-sm font-normal" />
               </label>
-              <label className="text-xs font-bold text-slate-600">
+              <label className="text-xs font-bold text-[var(--brand-text)]">
                 Payment Method
-                <CustomSelect required value={entry.payment_method} onChange={(event) => setEntry({ ...entry, payment_method: event.target.value })} className="mt-1 w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm font-normal">
+                <CustomSelect required value={entry.payment_method} onChange={(event) => setEntry({ ...entry, payment_method: event.target.value })} className="mt-1 w-full rounded-lg border border-[var(--brand-border)] px-3 py-2.5 text-sm font-normal">
                   {PAYMENT_METHODS.map((method) => <option key={method}>{method}</option>)}
                 </CustomSelect>
               </label>
-              <label className="text-xs font-bold text-slate-600 sm:col-span-2">
+              <label className="text-xs font-bold text-[var(--brand-text)] sm:col-span-2">
                 Description
-                <textarea required maxLength={2000} rows="3" value={entry.description} onChange={(event) => setEntry({ ...entry, description: event.target.value })} placeholder="Enter a description for this fund transaction" className="mt-1 w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm font-normal" />
+                <textarea required maxLength={2000} rows="3" value={entry.description} onChange={(event) => setEntry({ ...entry, description: event.target.value })} placeholder="Enter a description for this fund transaction" className="mt-1 w-full rounded-lg border border-[var(--brand-border)] px-3 py-2.5 text-sm font-normal" />
               </label>
-              <label className="text-xs font-bold text-slate-600 sm:col-span-2">
+              <label className="text-xs font-bold text-[var(--brand-text)] sm:col-span-2">
                 Related Reference (optional)
-                <input maxLength={100} value={entry.related_reference} onChange={(event) => setEntry({ ...entry, related_reference: event.target.value })} placeholder="Invoice, receipt, or loan reference" className="mt-1 w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm font-normal" />
+                <input maxLength={100} value={entry.related_reference} onChange={(event) => setEntry({ ...entry, related_reference: event.target.value })} placeholder="Invoice, receipt, or loan reference" className="mt-1 w-full rounded-lg border border-[var(--brand-border)] px-3 py-2.5 text-sm font-normal" />
               </label>
             </div>
-            <footer className="flex justify-end gap-2 border-t border-slate-100 p-5">
-              <button type="button" onClick={() => setShowForm(false)} className="rounded-lg border border-slate-200 px-4 py-2.5 text-sm font-bold text-slate-600">Cancel</button>
-              <button disabled={saving} className="rounded-lg bg-[#00695C] px-4 py-2.5 text-sm font-extrabold text-white disabled:opacity-50">
+            <footer className="flex justify-end gap-2 border-t border-[var(--brand-surface)] p-5">
+              <button type="button" onClick={() => setShowForm(false)} className="rounded-lg border border-[var(--brand-border)] px-4 py-2.5 text-sm font-bold text-[var(--brand-text)]">Cancel</button>
+              <button disabled={saving} className="rounded-lg bg-[var(--brand-primary-dark)] px-4 py-2.5 text-sm font-extrabold text-[var(--brand-surface)] disabled:opacity-50">
                 {saving ? "Saving…" : "Save Entry"}
               </button>
             </footer>

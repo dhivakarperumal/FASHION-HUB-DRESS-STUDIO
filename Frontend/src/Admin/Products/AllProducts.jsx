@@ -228,10 +228,10 @@ const AllProducts = () => {
 
     const getStatusStyle = (status) => {
         switch (status) {
-            case "Active": return "bg-emerald-50 text-emerald-600 border-emerald-100";
-            case "Low Stock": return "bg-amber-50 text-amber-600 border-amber-100";
-            case "Out of Stock": return "bg-rose-50 text-rose-600 border-rose-100";
-            default: return "bg-gray-50 text-gray-600 border-gray-100";
+            case "Active": return "bg-[var(--brand-primary)] text-[var(--brand-primary)] border-[var(--brand-primary)]";
+            case "Low Stock": return "bg-[var(--brand-gold)] text-[var(--brand-gold)] border-[var(--brand-gold)]";
+            case "Out of Stock": return "bg-[var(--brand-danger)] text-[var(--brand-danger)] border-[var(--brand-danger)]";
+            default: return "bg-[var(--brand-surface)] text-[var(--brand-text)] border-[var(--brand-surface)]";
         }
     };
 
@@ -271,30 +271,30 @@ const AllProducts = () => {
             <Toaster position="top-right" />
 
             {loading ? (
-                <div className="flex flex-col items-center justify-center rounded-2xl border border-slate-200 bg-white py-32 shadow-sm">
-                    <div className="mb-4 h-10 w-10 animate-spin rounded-full border-4 border-[#008577]/20 border-t-[#008577]"></div>
-                    <p className="text-gray-400 font-bold text-sm">Loading products...</p>
+                <div className="flex flex-col items-center justify-center rounded-2xl border border-[var(--brand-border)] bg-[var(--brand-surface)] py-32 shadow-sm">
+                    <div className="mb-4 h-10 w-10 animate-spin rounded-full border-4 border-[var(--brand-primary)]/20 border-t-[var(--brand-primary)]"></div>
+                    <p className="text-[var(--brand-muted)] font-bold text-sm">Loading products...</p>
                 </div>
             ) : (
                 <>
-                    <section className="relative isolate overflow-hidden rounded-[28px] bg-gradient-to-r from-[#064e45] via-[#087968] to-[#008577] px-6 py-7 text-white shadow-[0_20px_45px_rgba(4,78,69,0.18)] sm:px-9 sm:py-8">
-                        <div aria-hidden="true" className="pointer-events-none absolute -right-8 -top-28 -z-10 h-80 w-80 rounded-full border border-white/10">
-                            <div className="absolute inset-8 rounded-full border border-white/10" />
+                    <section className="relative isolate overflow-hidden rounded-[28px] bg-gradient-to-r from-[var(--brand-primary-dark)] via-[var(--brand-primary)] to-[var(--brand-primary)] px-6 py-7 text-[var(--brand-surface)] shadow-[0_20px_45px_rgba(var(--brand-primary-rgb), 0.18)] sm:px-9 sm:py-8">
+                        <div aria-hidden="true" className="pointer-events-none absolute -right-8 -top-28 -z-10 h-80 w-80 rounded-full border border-[var(--brand-surface)]/10">
+                            <div className="absolute inset-8 rounded-full border border-[var(--brand-surface)]/10" />
                         </div>
                         <div className="relative flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
                             <div className="max-w-3xl">
-                                <p className="mb-3 text-[11px] font-extrabold uppercase tracking-[0.2em] text-emerald-100">
-                                    Product Management <span className="mx-1.5 text-emerald-200/70">·</span> Inventory Overview
+                                <p className="mb-3 text-[11px] font-extrabold uppercase tracking-[0.2em] text-[var(--brand-primary)]">
+                                    Product Management <span className="mx-1.5 text-[var(--brand-primary)]/70">·</span> Inventory Overview
                                 </p>
                                 <h1 className="text-3xl font-black tracking-tight sm:text-4xl">All Products</h1>
-                                <p className="mt-2 max-w-2xl text-sm leading-6 text-emerald-50 sm:text-base">
+                                <p className="mt-2 max-w-2xl text-sm leading-6 text-[var(--brand-primary)] sm:text-base">
                                     Manage your jewelry catalog, stock levels, pricing, and product details.
                                 </p>
                             </div>
                             <button
                                 type="button"
                                 onClick={() => navigate("/admin/products/add")}
-                                className="inline-flex min-h-14 shrink-0 items-center justify-center gap-2.5 rounded-2xl bg-white px-6 py-3 text-sm font-extrabold text-[#064e45] shadow-lg shadow-black/10 transition hover:-translate-y-0.5 hover:bg-emerald-50 focus:outline-none focus:ring-4 focus:ring-white/30"
+                                className="inline-flex min-h-14 shrink-0 items-center justify-center gap-2.5 rounded-2xl bg-[var(--brand-surface)] px-6 py-3 text-sm font-extrabold text-[var(--brand-primary-dark)] shadow-lg shadow-black/10 transition hover:-translate-y-0.5 hover:bg-[var(--brand-primary)] focus:outline-none focus:ring-4 focus:ring-[var(--brand-surface)]/30"
                             >
                                 <FiPlus size={18} /> Add New Jewel
                             </button>
@@ -304,21 +304,21 @@ const AllProducts = () => {
                     {/* Stats Cards */}
                     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
                         {[
-                            { label: "Total Products", value: stats.total, sub: "All catalog products", icon: <FiBox size={23} />, card: "border-t-[#00b8a9] bg-gradient-to-br from-[#eefbf9] to-white", iconBg: "bg-[#009b8b]", dot: "bg-[#009b8b]", text: "text-[#007d70]" },
-                            { label: "Active Products", value: stats.active, sub: "Currently active", icon: <FiCheckCircle />, card: "border-t-emerald-500 bg-gradient-to-br from-emerald-50 to-white", iconBg: "bg-emerald-600", dot: "bg-emerald-600", text: "text-emerald-700" },
-                            { label: "Out of Stock", value: stats.outOfStock || 0, sub: "Unavailable products", icon: <FiAlertCircle />, card: "border-t-amber-500 bg-gradient-to-br from-amber-50 to-white", iconBg: "bg-amber-500", dot: "bg-amber-600", text: "text-amber-700" },
-                            { label: "Low Stock", value: stats.lowStock, sub: "Products running low", icon: <FiXCircle />, card: "border-t-rose-500 bg-gradient-to-br from-rose-50 to-white", iconBg: "bg-rose-600", dot: "bg-rose-600", text: "text-rose-700" },
+                            { label: "Total Products", value: stats.total, sub: "All catalog products", icon: <FiBox size={23} />, card: "border-t-[var(--brand-primary)] bg-gradient-to-br from-[var(--brand-surface)] to-[var(--brand-surface)]", iconBg: "bg-[var(--brand-primary)]", dot: "bg-[var(--brand-primary)]", text: "text-[var(--brand-primary)]" },
+                            { label: "Active Products", value: stats.active, sub: "Currently active", icon: <FiCheckCircle />, card: "border-t-emerald-500 bg-gradient-to-br from-[var(--brand-primary)] to-[var(--brand-surface)]", iconBg: "bg-[var(--brand-primary)]", dot: "bg-[var(--brand-primary)]", text: "text-[var(--brand-primary)]" },
+                            { label: "Out of Stock", value: stats.outOfStock || 0, sub: "Unavailable products", icon: <FiAlertCircle />, card: "border-t-amber-500 bg-gradient-to-br from-[var(--brand-gold)] to-[var(--brand-surface)]", iconBg: "bg-[var(--brand-gold)]", dot: "bg-[var(--brand-gold)]", text: "text-[var(--brand-gold)]" },
+                            { label: "Low Stock", value: stats.lowStock, sub: "Products running low", icon: <FiXCircle />, card: "border-t-rose-500 bg-gradient-to-br from-[var(--brand-danger)] to-[var(--brand-surface)]", iconBg: "bg-[var(--brand-danger)]", dot: "bg-[var(--brand-danger)]", text: "text-[var(--brand-danger)]" },
                         ].map((stat, i) => (
-                            <article key={i} className={`relative flex min-h-[154px] items-center justify-between gap-3 overflow-hidden rounded-[22px] border-x border-b border-t-4 border-x-slate-200/70 border-b-slate-200/70 p-5 shadow-[0_5px_15px_rgba(15,23,42,0.055)] transition hover:-translate-y-0.5 hover:shadow-md sm:p-6 ${stat.card}`}>
+                            <article key={i} className={`relative flex min-h-[154px] items-center justify-between gap-3 overflow-hidden rounded-[22px] border-x border-b border-t-4 border-x-slate-200/70 border-b-slate-200/70 p-5 shadow-[0_5px_15px_rgba(var(--brand-text-rgb), 0.055)] transition hover:-translate-y-0.5 hover:shadow-md sm:p-6 ${stat.card}`}>
                                 <div className="min-w-0">
-                                    <p className="truncate text-[11px] font-extrabold uppercase tracking-[0.14em] text-slate-500">{stat.label}</p>
-                                    <p className="my-2 text-4xl font-black leading-none tabular-nums text-slate-950">{stat.value}</p>
+                                    <p className="truncate text-[11px] font-extrabold uppercase tracking-[0.14em] text-[var(--brand-muted)]">{stat.label}</p>
+                                    <p className="my-2 text-4xl font-black leading-none tabular-nums text-[var(--brand-text)]">{stat.value}</p>
                                     <p className={`flex items-center gap-2 text-xs font-bold ${stat.text}`}>
                                         <span className={`h-2 w-2 shrink-0 rounded-full ${stat.dot}`} />
                                         <span className="truncate">{stat.sub}</span>
                                     </p>
                                 </div>
-                                <div className={`flex h-14 w-14 shrink-0 items-center justify-center rounded-[18px] text-white shadow-lg shadow-slate-900/10 ${stat.iconBg}`}>
+                                <div className={`flex h-14 w-14 shrink-0 items-center justify-center rounded-[18px] text-[var(--brand-surface)] shadow-lg shadow-slate-900/10 ${stat.iconBg}`}>
                                     {stat.icon}
                                 </div>
                             </article>
@@ -326,34 +326,34 @@ const AllProducts = () => {
                     </div>
 
                     {/* Filter Bar */}
-                    <section aria-label="Product search and filters" className="space-y-4 rounded-[22px] border border-slate-200/80 bg-white p-4 shadow-[0_8px_24px_rgba(15,23,42,0.045)] sm:p-5">
+                    <section aria-label="Product search and filters" className="space-y-4 rounded-[22px] border border-[var(--brand-border)]/80 bg-[var(--brand-surface)] p-4 shadow-[0_8px_24px_rgba(var(--brand-text-rgb), 0.045)] sm:p-5">
                         <div className="flex flex-wrap items-center gap-x-3 gap-y-3">
                         <label className="relative min-w-[260px] flex-[1_1_320px]">
-                            <FiSearch className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" size={17} aria-hidden="true" />
+                            <FiSearch className="absolute left-4 top-1/2 -translate-y-1/2 text-[var(--brand-muted)]" size={17} aria-hidden="true" />
                             <span className="sr-only">Search products by name or SKU</span>
                             <input
                                 type="search"
                                 placeholder="Search jewelry by name, SKU..."
-                                className="min-h-12 w-full rounded-[14px] border border-slate-200 bg-slate-50/60 py-2.5 pl-11 pr-4 text-sm font-medium text-slate-700 shadow-sm outline-none transition placeholder:font-normal placeholder:text-slate-400 hover:border-slate-300 hover:bg-white focus:border-[#008577] focus:bg-white focus:ring-4 focus:ring-emerald-700/10"
+                                className="min-h-12 w-full rounded-[14px] border border-[var(--brand-border)] bg-[var(--brand-surface)]/60 py-2.5 pl-11 pr-4 text-sm font-medium text-[var(--brand-text)] shadow-sm outline-none transition placeholder:font-normal placeholder:text-[var(--brand-muted)] hover:border-[var(--brand-border)] hover:bg-[var(--brand-surface)] focus:border-[var(--brand-primary)] focus:bg-[var(--brand-surface)] focus:ring-4 focus:ring-[var(--brand-primary)]/10"
                                 value={searchTerm}
                                 onChange={(event) => setSearchTerm(event.target.value)}
                             />
                         </label>
-                            <CustomSelect value={categoryFilter} onChange={(event) => setCategoryFilter(event.target.value)} className="min-h-12 rounded-[14px] border border-slate-200 bg-slate-50/60 px-3.5 text-sm font-semibold text-slate-700 shadow-sm outline-none transition hover:border-emerald-300 hover:bg-white focus:border-[#008577] focus:bg-white focus:ring-4 focus:ring-emerald-700/10">
+                            <CustomSelect value={categoryFilter} onChange={(event) => setCategoryFilter(event.target.value)} className="min-h-12 rounded-[14px] border border-[var(--brand-border)] bg-[var(--brand-surface)]/60 px-3.5 text-sm font-semibold text-[var(--brand-text)] shadow-sm outline-none transition hover:border-[var(--brand-primary)] hover:bg-[var(--brand-surface)] focus:border-[var(--brand-primary)] focus:bg-[var(--brand-surface)] focus:ring-4 focus:ring-[var(--brand-primary)]/10">
                                 <option value="">All categories</option>
                                 {filterOptions.categories.map((category) => <option key={category} value={category}>{category}</option>)}
                             </CustomSelect>
-                            <CustomSelect value={purityFilter} onChange={(event) => setPurityFilter(event.target.value)} className="min-h-12 rounded-[14px] border border-slate-200 bg-slate-50/60 px-3.5 text-sm font-semibold text-slate-700 shadow-sm outline-none transition hover:border-emerald-300 hover:bg-white focus:border-[#008577] focus:bg-white focus:ring-4 focus:ring-emerald-700/10">
+                            <CustomSelect value={purityFilter} onChange={(event) => setPurityFilter(event.target.value)} className="min-h-12 rounded-[14px] border border-[var(--brand-border)] bg-[var(--brand-surface)]/60 px-3.5 text-sm font-semibold text-[var(--brand-text)] shadow-sm outline-none transition hover:border-[var(--brand-primary)] hover:bg-[var(--brand-surface)] focus:border-[var(--brand-primary)] focus:bg-[var(--brand-surface)] focus:ring-4 focus:ring-[var(--brand-primary)]/10">
                                 <option value="">All purities</option>
                                 {filterOptions.purities.map((purity) => <option key={purity} value={purity}>{purity}</option>)}
                             </CustomSelect>
-                            <CustomSelect value={stockFilter} onChange={(event) => setStockFilter(event.target.value)} className="min-h-12 rounded-[14px] border border-slate-200 bg-slate-50/60 px-3.5 text-sm font-semibold text-slate-700 shadow-sm outline-none transition hover:border-emerald-300 hover:bg-white focus:border-[#008577] focus:bg-white focus:ring-4 focus:ring-emerald-700/10">
+                            <CustomSelect value={stockFilter} onChange={(event) => setStockFilter(event.target.value)} className="min-h-12 rounded-[14px] border border-[var(--brand-border)] bg-[var(--brand-surface)]/60 px-3.5 text-sm font-semibold text-[var(--brand-text)] shadow-sm outline-none transition hover:border-[var(--brand-primary)] hover:bg-[var(--brand-surface)] focus:border-[var(--brand-primary)] focus:bg-[var(--brand-surface)] focus:ring-4 focus:ring-[var(--brand-primary)]/10">
                                 <option value="">All stock</option>
                                 <option value="in-stock">In stock</option>
                                 <option value="low-stock">Low stock</option>
                                 <option value="out-of-stock">Out of stock</option>
                             </CustomSelect>
-                            <CustomSelect value={lastPriceUpdateFilter} onChange={(event) => setLastPriceUpdateFilter(event.target.value)} className="min-h-12 rounded-[14px] border border-slate-200 bg-slate-50/60 px-3.5 text-sm font-semibold text-slate-700 shadow-sm outline-none transition hover:border-emerald-300 hover:bg-white focus:border-[#008577] focus:bg-white focus:ring-4 focus:ring-emerald-700/10">
+                            <CustomSelect value={lastPriceUpdateFilter} onChange={(event) => setLastPriceUpdateFilter(event.target.value)} className="min-h-12 rounded-[14px] border border-[var(--brand-border)] bg-[var(--brand-surface)]/60 px-3.5 text-sm font-semibold text-[var(--brand-text)] shadow-sm outline-none transition hover:border-[var(--brand-primary)] hover:bg-[var(--brand-surface)] focus:border-[var(--brand-primary)] focus:bg-[var(--brand-surface)] focus:ring-4 focus:ring-[var(--brand-primary)]/10">
                                 <option value="">All price updates</option>
                                 <option value="updated">Price updated</option>
                                 <option value="not-updated">Never updated</option>
@@ -362,7 +362,7 @@ const AllProducts = () => {
                                 const [nextSortBy, nextSortOrder] = event.target.value.split(":");
                                 setSortBy(nextSortBy);
                                 setSortOrder(nextSortOrder);
-                            }} className="min-h-12 rounded-[14px] border border-slate-200 bg-slate-50/60 px-3.5 text-sm font-semibold text-slate-700 shadow-sm outline-none transition hover:border-emerald-300 hover:bg-white focus:border-[#008577] focus:bg-white focus:ring-4 focus:ring-emerald-700/10">
+                            }} className="min-h-12 rounded-[14px] border border-[var(--brand-border)] bg-[var(--brand-surface)]/60 px-3.5 text-sm font-semibold text-[var(--brand-text)] shadow-sm outline-none transition hover:border-[var(--brand-primary)] hover:bg-[var(--brand-surface)] focus:border-[var(--brand-primary)] focus:bg-[var(--brand-surface)] focus:ring-4 focus:ring-[var(--brand-primary)]/10">
                                 <option value="created_at:desc">Newest first</option>
                                 <option value="name:asc">Name A–Z</option>
                                 <option value="final_selling_price:asc">Price low-high</option>
@@ -371,22 +371,22 @@ const AllProducts = () => {
                                 <option value="price_updated_at:desc">Recently price-updated</option>
                             </CustomSelect>
                         </div>
-                        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-4">
+                        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--brand-surface)] pt-4">
                             <button
                                 type="button"
                                 onClick={refreshPrices}
                                 disabled={refreshingPrices}
-                                className="inline-flex min-h-11 items-center gap-2.5 rounded-xl border border-violet-200 bg-violet-50 px-4 py-2.5 text-sm font-bold text-violet-700 shadow-sm transition hover:border-violet-300 hover:bg-violet-100 disabled:cursor-wait disabled:opacity-60"
+                                className="inline-flex min-h-11 items-center gap-2.5 rounded-xl border border-[var(--brand-accent)] bg-[var(--brand-accent)] px-4 py-2.5 text-sm font-bold text-[var(--brand-accent)] shadow-sm transition hover:border-[var(--brand-accent)] hover:bg-[var(--brand-accent)] disabled:cursor-wait disabled:opacity-60"
                             >
                                 <FiRefreshCw className={refreshingPrices ? "animate-spin" : ""} />
                                 {refreshingPrices ? "Refreshing…" : "Refresh Prices"}
                             </button>
                             <div className="flex flex-wrap items-center gap-3">
-                                <div className="flex rounded-xl border border-slate-200 bg-slate-100/80 p-1 shadow-inner" role="group" aria-label="Product view mode">
-                                    <button type="button" onClick={() => setViewMode("table")} aria-label="Table view" aria-pressed={viewMode === "table"} className={`inline-flex h-9 w-9 items-center justify-center rounded-lg transition-all ${viewMode === "table" ? "bg-[#003B3B] text-white shadow-sm" : "text-slate-400 hover:text-slate-700"}`}>
+                                <div className="flex rounded-xl border border-[var(--brand-border)] bg-[var(--brand-surface)]/80 p-1 shadow-inner" role="group" aria-label="Product view mode">
+                                    <button type="button" onClick={() => setViewMode("table")} aria-label="Table view" aria-pressed={viewMode === "table"} className={`inline-flex h-9 w-9 items-center justify-center rounded-lg transition-all ${viewMode === "table" ? "bg-[var(--brand-primary-dark)] text-[var(--brand-surface)] shadow-sm" : "text-[var(--brand-muted)] hover:text-[var(--brand-text)]"}`}>
                                         <FiList size={17} />
                                     </button>
-                                    <button type="button" onClick={() => setViewMode("grid")} aria-label="Grid view" aria-pressed={viewMode === "grid"} className={`inline-flex h-9 w-9 items-center justify-center rounded-lg transition-all ${viewMode === "grid" ? "bg-[#003B3B] text-white shadow-sm" : "text-slate-400 hover:text-slate-700"}`}>
+                                    <button type="button" onClick={() => setViewMode("grid")} aria-label="Grid view" aria-pressed={viewMode === "grid"} className={`inline-flex h-9 w-9 items-center justify-center rounded-lg transition-all ${viewMode === "grid" ? "bg-[var(--brand-primary-dark)] text-[var(--brand-surface)] shadow-sm" : "text-[var(--brand-muted)] hover:text-[var(--brand-text)]"}`}>
                                         <FiGrid size={17} />
                                     </button>
                                 </div>
@@ -396,7 +396,7 @@ const AllProducts = () => {
 
                     {viewMode === "table" ? (
                         /* Table View */
-                        <div className="overflow-hidden rounded-[22px] border border-slate-200/80 bg-white shadow-[0_8px_24px_rgba(15,23,42,0.08)]">
+                        <div className="overflow-hidden rounded-[22px] border border-[var(--brand-border)]/80 bg-[var(--brand-surface)] shadow-[0_8px_24px_rgba(var(--brand-text-rgb), 0.08)]">
                             <div className="overflow-x-auto">
                                 <table className="w-full min-w-[980px] border-separate border-spacing-0 text-left">
                                     <colgroup>
@@ -409,37 +409,37 @@ const AllProducts = () => {
                                         <col className="w-[19%]" />
                                     </colgroup>
                                     <thead>
-                                        <tr className="bg-gradient-to-r from-[#064e45] via-[#087968] to-[#008577]">
+                                        <tr className="bg-gradient-to-r from-[var(--brand-primary-dark)] via-[var(--brand-primary)] to-[var(--brand-primary)]">
                                             {["S No", "Image", "Product Name", "Category", "Price", "Weight (g)", "Actions"].map((heading) => (
-                                                <th key={heading} scope="col" className="whitespace-nowrap border-b border-white/15 px-5 py-5 text-[11px] font-extrabold uppercase tracking-[0.14em] text-white">{heading}</th>
+                                                <th key={heading} scope="col" className="whitespace-nowrap border-b border-[var(--brand-surface)]/15 px-5 py-5 text-[11px] font-extrabold uppercase tracking-[0.14em] text-[var(--brand-surface)]">{heading}</th>
                                             ))}
                                         </tr>
                                     </thead>
                                     <tbody>
                                         {currentItems.map((product, index) => (
-                                            <tr key={product.id} className="group h-[86px] transition-colors odd:bg-white even:bg-slate-50/60 hover:bg-emerald-50/70">
-                                                <td className="border-b border-slate-100 px-5 py-4 text-sm font-semibold tabular-nums text-slate-500">{(currentPage - 1) * itemsPerPage + index + 1}</td>
-                                                <td className="border-b border-slate-100 px-5 py-4">
+                                            <tr key={product.id} className="group h-[86px] transition-colors odd:bg-[var(--brand-surface)] even:bg-[var(--brand-surface)]/60 hover:bg-[var(--brand-primary)]/70">
+                                                <td className="border-b border-[var(--brand-surface)] px-5 py-4 text-sm font-semibold tabular-nums text-[var(--brand-muted)]">{(currentPage - 1) * itemsPerPage + index + 1}</td>
+                                                <td className="border-b border-[var(--brand-surface)] px-5 py-4">
                                                     <img
                                                         src={getProductImage(product)}
                                                         alt={product.name}
                                                         loading="lazy"
                                                         onError={(event) => { event.currentTarget.src = `https://ui-avatars.com/api/?name=${encodeURIComponent(product.name || "P")}&background=random`; }}
-                                                        className="h-[52px] w-[52px] rounded-xl border border-slate-200 object-cover shadow-sm"
+                                                        className="h-[52px] w-[52px] rounded-xl border border-[var(--brand-border)] object-cover shadow-sm"
                                                     />
                                                 </td>
-                                                <td className="max-w-[260px] border-b border-slate-100 px-5 py-4 text-[15px] font-extrabold text-slate-900">
+                                                <td className="max-w-[260px] border-b border-[var(--brand-surface)] px-5 py-4 text-[15px] font-extrabold text-[var(--brand-text)]">
                                                     <span className="block truncate">{product.name}</span>
                                                 </td>
-                                                <td className="border-b border-slate-100 px-5 py-4 text-sm font-medium text-slate-600">{product.category || "—"}</td>
-                                                <td className="border-b border-slate-100 px-5 py-4 text-[15px] font-black tabular-nums text-[#07564B]">{formatMoney(product.final_selling_price)}</td>
-                                                <td className="border-b border-slate-100 px-5 py-4 text-sm font-medium tabular-nums text-slate-600">{product.gross_weight ?? "—"}</td>
-                                                <td className="border-b border-slate-100 px-5 py-4">
+                                                <td className="border-b border-[var(--brand-surface)] px-5 py-4 text-sm font-medium text-[var(--brand-text)]">{product.category || "—"}</td>
+                                                <td className="border-b border-[var(--brand-surface)] px-5 py-4 text-[15px] font-black tabular-nums text-[var(--brand-primary-dark)]">{formatMoney(product.final_selling_price)}</td>
+                                                <td className="border-b border-[var(--brand-surface)] px-5 py-4 text-sm font-medium tabular-nums text-[var(--brand-text)]">{product.gross_weight ?? "—"}</td>
+                                                <td className="border-b border-[var(--brand-surface)] px-5 py-4">
                                                     <div className="flex items-center gap-2.5">
                                                         <Link
                                                             to={`/admin/products/${product.id}`}
                                                             aria-label={`View ${product.name}`}
-                                                            className="flex h-10 w-10 items-center justify-center rounded-xl bg-slate-100 text-[#07564B] transition hover:bg-[#07564B] hover:text-white focus:outline-none focus:ring-4 focus:ring-emerald-700/15"
+                                                            className="flex h-10 w-10 items-center justify-center rounded-xl bg-[var(--brand-surface)] text-[var(--brand-primary-dark)] transition hover:bg-[var(--brand-primary-dark)] hover:text-[var(--brand-surface)] focus:outline-none focus:ring-4 focus:ring-[var(--brand-primary)]/15"
                                                             title="View"
                                                         >
                                                             <FiEye size={15} />
@@ -447,7 +447,7 @@ const AllProducts = () => {
                                                         <Link
                                                             to={`/admin/products/edit/${product.id}`}
                                                             aria-label={`Edit ${product.name}`}
-                                                            className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-50 text-blue-600 transition hover:bg-blue-600 hover:text-white focus:outline-none focus:ring-4 focus:ring-blue-500/15"
+                                                            className="flex h-10 w-10 items-center justify-center rounded-xl bg-[var(--brand-info)] text-[var(--brand-info)] transition hover:bg-[var(--brand-info)] hover:text-[var(--brand-surface)] focus:outline-none focus:ring-4 focus:ring-[var(--brand-info)]/15"
                                                             title="Edit"
                                                         >
                                                             <FiEdit2 size={15} />
@@ -455,7 +455,7 @@ const AllProducts = () => {
                                                         <button
                                                             onClick={() => handleDelete(product.id)}
                                                             aria-label={`Delete ${product.name}`}
-                                                            className="flex h-10 w-10 items-center justify-center rounded-xl bg-rose-50 text-rose-500 transition hover:bg-rose-500 hover:text-white focus:outline-none focus:ring-4 focus:ring-rose-500/15"
+                                                            className="flex h-10 w-10 items-center justify-center rounded-xl bg-[var(--brand-danger)] text-[var(--brand-danger)] transition hover:bg-[var(--brand-danger)] hover:text-[var(--brand-surface)] focus:outline-none focus:ring-4 focus:ring-[var(--brand-danger)]/15"
                                                             title="Delete"
                                                         >
                                                             <FiTrash2 size={15} />
@@ -469,15 +469,15 @@ const AllProducts = () => {
                             </div>
 
                             {/* Table Footer / Pagination */}
-                            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 bg-white px-5 py-4">
-                                <p className="text-sm font-medium text-slate-500">
+                            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--brand-surface)] bg-[var(--brand-surface)] px-5 py-4">
+                                <p className="text-sm font-medium text-[var(--brand-muted)]">
                                     Showing {(currentPage - 1) * itemsPerPage + 1} to {Math.min(currentPage * itemsPerPage, pagination.total)} of {pagination.total} jewelry products
                                 </p>
                                 <div className="flex items-center gap-2">
                                     <button
                                         onClick={() => setCurrentPage(prev => Math.max(prev - 1, 1))}
                                         disabled={currentPage === 1}
-                                        className="flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-500 transition hover:border-[#008577] hover:text-[#008577] disabled:cursor-not-allowed disabled:opacity-35"
+                                        className="flex h-10 w-10 items-center justify-center rounded-xl border border-[var(--brand-border)] bg-[var(--brand-surface)] text-[var(--brand-muted)] transition hover:border-[var(--brand-primary)] hover:text-[var(--brand-primary)] disabled:cursor-not-allowed disabled:opacity-35"
                                     >‹</button>
                                     {[...Array(Math.min(totalPages, 5))].map((_, i) => {
                                         const page = i + 1;
@@ -485,17 +485,17 @@ const AllProducts = () => {
                                             <button
                                                 key={page}
                                                 onClick={() => setCurrentPage(page)}
-                                                className={`h-10 w-10 rounded-xl text-sm font-bold transition-all border ${currentPage === page ? "bg-[#003B3B] border-[#003B3B] text-white shadow-md shadow-[#003B3B]/20" : "bg-white border-gray-200 text-gray-500 hover:border-[#003B3B]"}`}
+                                                className={`h-10 w-10 rounded-xl text-sm font-bold transition-all border ${currentPage === page ? "bg-[var(--brand-primary-dark)] border-[var(--brand-primary-dark)] text-[var(--brand-surface)] shadow-md shadow-[var(--brand-primary-dark)]/20" : "bg-[var(--brand-surface)] border-[var(--brand-border)] text-[var(--brand-muted)] hover:border-[var(--brand-primary-dark)]"}`}
                                             >
                                                 {page}
                                             </button>
                                         );
                                     })}
-                                    {totalPages > 5 && <span className="text-gray-400 text-sm">...</span>}
+                                    {totalPages > 5 && <span className="text-[var(--brand-muted)] text-sm">...</span>}
                                     {totalPages > 5 && (
                                         <button
                                             onClick={() => setCurrentPage(totalPages)}
-                                            className={`h-10 w-10 rounded-xl text-sm font-bold border ${currentPage === totalPages ? "bg-[#003B3B] border-[#003B3B] text-white" : "bg-white border-gray-200 text-gray-500 hover:border-[#003B3B]"}`}
+                                            className={`h-10 w-10 rounded-xl text-sm font-bold border ${currentPage === totalPages ? "bg-[var(--brand-primary-dark)] border-[var(--brand-primary-dark)] text-[var(--brand-surface)]" : "bg-[var(--brand-surface)] border-[var(--brand-border)] text-[var(--brand-muted)] hover:border-[var(--brand-primary-dark)]"}`}
                                         >
                                             {totalPages}
                                         </button>
@@ -503,7 +503,7 @@ const AllProducts = () => {
                                     <button
                                         onClick={() => setCurrentPage(prev => Math.min(prev + 1, totalPages))}
                                         disabled={currentPage === totalPages}
-                                        className="flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-500 transition hover:border-[#008577] hover:text-[#008577] disabled:cursor-not-allowed disabled:opacity-35"
+                                        className="flex h-10 w-10 items-center justify-center rounded-xl border border-[var(--brand-border)] bg-[var(--brand-surface)] text-[var(--brand-muted)] transition hover:border-[var(--brand-primary)] hover:text-[var(--brand-primary)] disabled:cursor-not-allowed disabled:opacity-35"
                                     >›</button>
                                 </div>
                             </div>
@@ -512,8 +512,8 @@ const AllProducts = () => {
                         /* Grid View */
                         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
                             {currentItems.map((product) => (
-                                <div key={product.id} className="group flex flex-col overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-sm transition-all hover:shadow-lg">
-                                    <div className="relative aspect-[4/5] overflow-hidden bg-gray-100">
+                                <div key={product.id} className="group flex flex-col overflow-hidden rounded-2xl border border-[var(--brand-border)]/80 bg-[var(--brand-surface)] shadow-sm transition-all hover:shadow-lg">
+                                    <div className="relative aspect-[4/5] overflow-hidden bg-[var(--brand-surface)]">
                                         <img
                                             src={getProductImage(product)}
                                             alt={product.name}
@@ -527,28 +527,28 @@ const AllProducts = () => {
                                             </span>
                                         </div>
                                         <div className="absolute top-3 right-3 flex flex-col gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
-                                            <Link to={`/admin/products/edit/${product.id}`} className="w-8 h-8 bg-white rounded-lg flex items-center justify-center text-blue-500 shadow-md hover:bg-blue-500 hover:text-white transition-all">
+                                            <Link to={`/admin/products/edit/${product.id}`} className="w-8 h-8 bg-[var(--brand-surface)] rounded-lg flex items-center justify-center text-[var(--brand-info)] shadow-md hover:bg-[var(--brand-info)] hover:text-[var(--brand-surface)] transition-all">
                                                 <FiEdit2 size={13} />
                                             </Link>
-                                            <button onClick={() => handleDelete(product.id)} className="w-8 h-8 bg-white rounded-lg flex items-center justify-center text-red-400 shadow-md hover:bg-red-500 hover:text-white transition-all">
+                                            <button onClick={() => handleDelete(product.id)} className="w-8 h-8 bg-[var(--brand-surface)] rounded-lg flex items-center justify-center text-[var(--brand-danger)] shadow-md hover:bg-[var(--brand-danger)] hover:text-[var(--brand-surface)] transition-all">
                                                 <FiTrash2 size={13} />
                                             </button>
                                         </div>
                                     </div>
                                     <div className="p-4">
                                         <div className="flex items-center justify-between gap-2">
-                                            <p className="text-[10px] font-bold uppercase tracking-widest text-[#008577] truncate">{product.category || "Uncategorized"}</p>
-                                            <p className="text-[10px] text-gray-500 font-semibold uppercase tracking-wide shrink-0">
+                                            <p className="text-[10px] font-bold uppercase tracking-widest text-[var(--brand-primary)] truncate">{product.category || "Uncategorized"}</p>
+                                            <p className="text-[10px] text-[var(--brand-muted)] font-semibold uppercase tracking-wide shrink-0">
                                                 Metal: {product.metal_type || "—"}
                                             </p>
                                         </div>
-                                        <h4 className="text-sm font-bold text-slate-800 truncate mt-0.5">{product.name}</h4>
-                                        <div className="flex items-center justify-between mt-3 pt-3 border-t border-gray-50">
+                                        <h4 className="text-sm font-bold text-[var(--brand-text)] truncate mt-0.5">{product.name}</h4>
+                                        <div className="flex items-center justify-between mt-3 pt-3 border-t border-[var(--brand-surface)]">
                                             <div>
-                                                <p className="text-base font-black text-slate-800">{formatCurrency(product.offer_price || product.mrp || 0)}</p>
-                                                <p className="text-[10px] text-gray-400">Stock: {product.total_stock ?? 0}</p>
+                                                <p className="text-base font-black text-[var(--brand-text)]">{formatCurrency(product.offer_price || product.mrp || 0)}</p>
+                                                <p className="text-[10px] text-[var(--brand-muted)]">Stock: {product.total_stock ?? 0}</p>
                                             </div>
-                                            <Link to={`/admin/products/${product.id}`} className="px-3 py-1.5 bg-[#003B3B]/10 text-[#003B3B] rounded-lg text-xs font-bold hover:bg-[#003B3B] hover:text-white transition-all">
+                                            <Link to={`/admin/products/${product.id}`} className="px-3 py-1.5 bg-[var(--brand-primary-dark)]/10 text-[var(--brand-primary-dark)] rounded-lg text-xs font-bold hover:bg-[var(--brand-primary-dark)] hover:text-[var(--brand-surface)] transition-all">
                                                 View
                                             </Link>
                                         </div>
@@ -559,12 +559,12 @@ const AllProducts = () => {
                     )}
 
                     {currentItems.length === 0 && (
-                        <div className="text-center py-24 bg-white rounded-2xl border border-gray-100 flex flex-col items-center">
-                            <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-emerald-50 text-emerald-700/50">
+                        <div className="text-center py-24 bg-[var(--brand-surface)] rounded-2xl border border-[var(--brand-surface)] flex flex-col items-center">
+                            <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-[var(--brand-primary)] text-[var(--brand-primary)]/50">
                                 <FiBox size={32} />
                             </div>
-                            <p className="text-slate-500 font-bold text-sm">No products found</p>
-                            <p className="text-slate-400 text-xs mt-1">Try adjusting your search or filters</p>
+                            <p className="text-[var(--brand-muted)] font-bold text-sm">No products found</p>
+                            <p className="text-[var(--brand-muted)] text-xs mt-1">Try adjusting your search or filters</p>
                         </div>
                     )}
                 </>
@@ -574,27 +574,27 @@ const AllProducts = () => {
             {currentProduct && (
                 createPortal(
                 <div className="fixed inset-0 z-[100] flex h-screen w-screen items-center justify-center bg-transparent p-4">
-                    <div className="absolute inset-0 z-0 bg-slate-900/60 backdrop-blur-[3px]" onClick={() => setCurrentProduct(null)}></div>
-                    <div className="relative z-10 bg-white w-full max-w-md rounded-[2.5rem] shadow-2xl overflow-hidden animate-in zoom-in-95 duration-300">
-                        <div className="bg-gradient-to-r from-[#1F0A3C] to-[#3c096c] p-8 text-white relative">
+                    <div className="absolute inset-0 z-0 bg-[var(--brand-text)]/60 backdrop-blur-[3px]" onClick={() => setCurrentProduct(null)}></div>
+                    <div className="relative z-10 bg-[var(--brand-surface)] w-full max-w-md rounded-[2.5rem] shadow-2xl overflow-hidden animate-in zoom-in-95 duration-300">
+                        <div className="bg-gradient-to-r from-[var(--brand-primary-dark)] to-[var(--brand-primary-dark)] p-8 text-[var(--brand-surface)] relative">
                             <div className="absolute top-0 right-0 p-8 opacity-10"><FiPackage size={80} /></div>
                             <h2 className="text-2xl font-black italic uppercase tracking-tight truncate">{currentProduct.name}</h2>
-                            <p className="text-xs text-[#FCD34D]/60 font-bold uppercase tracking-widest mt-1">Stock Controller</p>
+                            <p className="text-xs text-[var(--brand-gold)]/60 font-bold uppercase tracking-widest mt-1">Stock Controller</p>
                         </div>
 
                         <form onSubmit={handleStockUpdate} className="p-8 space-y-6">
                             <div className="space-y-4">
-                                <div className="p-4 bg-gray-50 rounded-2xl border border-gray-100 flex items-center justify-between">
-                                    <span className="text-[10px] font-black text-gray-400 uppercase tracking-widest">Current Inventory</span>
-                                    <span className="text-lg font-black text-slate-800">{currentProduct.total_stock} Units</span>
+                                <div className="p-4 bg-[var(--brand-surface)] rounded-2xl border border-[var(--brand-surface)] flex items-center justify-between">
+                                    <span className="text-[10px] font-black text-[var(--brand-muted)] uppercase tracking-widest">Current Inventory</span>
+                                    <span className="text-lg font-black text-[var(--brand-text)]">{currentProduct.total_stock} Units</span>
                                 </div>
 
                                 <div className="space-y-2">
-                                    <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest ml-1">New Stock Level</label>
+                                    <label className="text-[10px] font-black text-[var(--brand-muted)] uppercase tracking-widest ml-1">New Stock Level</label>
                                     <input
                                         autoFocus
                                         type="number"
-                                        className="w-full px-6 py-4 bg-gray-50 border-2 border-transparent focus:border-[#7b2cbf]/30 rounded-2xl outline-none font-bold text-slate-800 transition-all text-2xl text-center"
+                                        className="w-full px-6 py-4 bg-[var(--brand-surface)] border-2 border-transparent focus:border-[var(--brand-accent)]/30 rounded-2xl outline-none font-bold text-[var(--brand-text)] transition-all text-2xl text-center"
                                         placeholder="0"
                                         value={newStock}
                                         onChange={(e) => setNewStock(e.target.value)}
@@ -606,15 +606,15 @@ const AllProducts = () => {
                             <button
                                 type="submit"
                                 disabled={updatingStock}
-                                className="w-full py-5 bg-[#003B3B] hover:bg-[#008577] text-white rounded-2xl font-black uppercase tracking-widest text-xs transition-all active:scale-95 shadow-xl shadow-[#003B3B]/20 flex items-center justify-center gap-3"
+                                className="w-full py-5 bg-[var(--brand-primary-dark)] hover:bg-[var(--brand-primary)] text-[var(--brand-surface)] rounded-2xl font-black uppercase tracking-widest text-xs transition-all active:scale-95 shadow-xl shadow-[var(--brand-primary-dark)]/20 flex items-center justify-center gap-3"
                             >
-                                {updatingStock ? <div className="w-4 h-4 border-2 border-t-[#FCD34D] rounded-full animate-spin"></div> : "Sync Stock Record"}
+                                {updatingStock ? <div className="w-4 h-4 border-2 border-t-[var(--brand-gold)] rounded-full animate-spin"></div> : "Sync Stock Record"}
                             </button>
 
                             <button
                                 type="button"
                                 onClick={() => setCurrentProduct(null)}
-                                className="w-full py-2 text-[10px] font-black text-gray-400 hover:text-slate-800 uppercase tracking-widest transition-colors"
+                                className="w-full py-2 text-[10px] font-black text-[var(--brand-muted)] hover:text-[var(--brand-text)] uppercase tracking-widest transition-colors"
                             >
                                 Cancel
                             </button>
@@ -629,22 +629,22 @@ const AllProducts = () => {
             {isRapidAddOpen && (
                 createPortal(
                 <div className="fixed inset-0 z-[100] flex h-screen w-screen items-center justify-center bg-transparent p-4">
-                    <div className="absolute inset-0 z-0 bg-slate-900/60 backdrop-blur-[3px]" onClick={() => setIsRapidAddOpen(false)}></div>
-                    <div className="relative z-10 bg-white w-full max-w-md rounded-[2.5rem] shadow-2xl overflow-hidden animate-in zoom-in-95 duration-300">
-                        <div className="bg-gradient-to-r from-[#1F0A3C] to-[#3c096c] p-8 text-white relative">
+                    <div className="absolute inset-0 z-0 bg-[var(--brand-text)]/60 backdrop-blur-[3px]" onClick={() => setIsRapidAddOpen(false)}></div>
+                    <div className="relative z-10 bg-[var(--brand-surface)] w-full max-w-md rounded-[2.5rem] shadow-2xl overflow-hidden animate-in zoom-in-95 duration-300">
+                        <div className="bg-gradient-to-r from-[var(--brand-primary-dark)] to-[var(--brand-primary-dark)] p-8 text-[var(--brand-surface)] relative">
                             <div className="absolute top-0 right-0 p-8 opacity-10"><FiBox size={80} /></div>
                             <h2 className="text-2xl font-black italic uppercase tracking-tight">Rapid Addition</h2>
-                            <p className="text-xs text-[#FCD34D]/60 font-bold uppercase tracking-widest mt-1">Instant AJAX Listing</p>
+                            <p className="text-xs text-[var(--brand-gold)]/60 font-bold uppercase tracking-widest mt-1">Instant AJAX Listing</p>
                         </div>
 
                         <div className="p-8 space-y-6">
                             <div className="space-y-4">
                                 <div className="space-y-2">
-                                    <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest ml-1">Title</label>
+                                    <label className="text-[10px] font-black text-[var(--brand-muted)] uppercase tracking-widest ml-1">Title</label>
                                     <input
                                         autoFocus
                                         type="text"
-                                        className="w-full px-6 py-4 bg-gray-50 border-2 border-transparent focus:border-[#7b2cbf]/30 rounded-2xl outline-none font-bold text-slate-800 transition-all"
+                                        className="w-full px-6 py-4 bg-[var(--brand-surface)] border-2 border-transparent focus:border-[var(--brand-accent)]/30 rounded-2xl outline-none font-bold text-[var(--brand-text)] transition-all"
                                         placeholder="e.g. Traditional Silk"
                                         value={rapidProd.name}
                                         onChange={(e) => setRapidProd({ ...rapidProd, name: e.target.value })}
@@ -652,12 +652,12 @@ const AllProducts = () => {
                                     />
                                 </div>
                                 <div className="space-y-2">
-                                    <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest ml-1">Price (MRP)</label>
+                                    <label className="text-[10px] font-black text-[var(--brand-muted)] uppercase tracking-widest ml-1">Price (MRP)</label>
                                     <div className="relative">
-                                        <FaRupeeSign className="absolute left-6 top-1/2 -translate-y-1/2 text-slate-400" />
+                                        <FaRupeeSign className="absolute left-6 top-1/2 -translate-y-1/2 text-[var(--brand-muted)]" />
                                         <input
                                             type="number"
-                                            className="w-full pl-12 pr-6 py-4 bg-gray-50 border-2 border-transparent focus:border-[#7b2cbf]/30 rounded-2xl outline-none font-bold text-slate-800 transition-all"
+                                            className="w-full pl-12 pr-6 py-4 bg-[var(--brand-surface)] border-2 border-transparent focus:border-[var(--brand-accent)]/30 rounded-2xl outline-none font-bold text-[var(--brand-text)] transition-all"
                                             placeholder="2999"
                                             value={rapidProd.mrp}
                                             onChange={(e) => setRapidProd({ ...rapidProd, mrp: e.target.value })}
@@ -671,23 +671,23 @@ const AllProducts = () => {
                                 <button
                                     onClick={(e) => handleRapidAdd(e, true)}
                                     disabled={rapidSaving}
-                                    className="w-full py-5 bg-white border-2 border-[#003B3B]/20 hover:bg-[#003B3B]/5 text-[#003B3B] rounded-2xl font-black uppercase tracking-widest text-xs transition-all active:scale-95 flex items-center justify-center gap-3"
+                                    className="w-full py-5 bg-[var(--brand-surface)] border-2 border-[var(--brand-primary-dark)]/20 hover:bg-[var(--brand-primary-dark)]/5 text-[var(--brand-primary-dark)] rounded-2xl font-black uppercase tracking-widest text-xs transition-all active:scale-95 flex items-center justify-center gap-3"
                                 >
                                     List & Add Another
                                 </button>
                                 <button
                                     onClick={(e) => handleRapidAdd(e, false)}
                                     disabled={rapidSaving}
-                                    className="w-full py-5 bg-[#003B3B] hover:bg-[#008577] text-white rounded-2xl font-black uppercase tracking-widest text-xs transition-all active:scale-95 shadow-xl shadow-[#003B3B]/20 flex items-center justify-center gap-3"
+                                    className="w-full py-5 bg-[var(--brand-primary-dark)] hover:bg-[var(--brand-primary)] text-[var(--brand-surface)] rounded-2xl font-black uppercase tracking-widest text-xs transition-all active:scale-95 shadow-xl shadow-[var(--brand-primary-dark)]/20 flex items-center justify-center gap-3"
                                 >
-                                    {rapidSaving ? <div className="w-4 h-4 border-2 border-t-[#FCD34D] rounded-full animate-spin"></div> : "Save & Close"}
+                                    {rapidSaving ? <div className="w-4 h-4 border-2 border-t-[var(--brand-gold)] rounded-full animate-spin"></div> : "Save & Close"}
                                 </button>
                             </div>
 
                             <button
                                 type="button"
                                 onClick={() => setIsRapidAddOpen(false)}
-                                className="w-full py-2 text-[10px] font-black text-gray-400 hover:text-slate-800 uppercase tracking-widest transition-colors"
+                                className="w-full py-2 text-[10px] font-black text-[var(--brand-muted)] hover:text-[var(--brand-text)] uppercase tracking-widest transition-colors"
                             >
                                 Cancel
                             </button>

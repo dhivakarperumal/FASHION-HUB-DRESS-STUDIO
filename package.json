@@ -15,5 +15,8 @@
   "type": "commonjs",
   "devDependencies": {
     "concurrently": "^10.1.0"
+  },
+  "dependencies": {
+    "react-router-dom": "^7.18.7"
   }
 }

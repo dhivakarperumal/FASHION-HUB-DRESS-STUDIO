@@ -61,7 +61,7 @@ const INITIAL_FILTERS = {
   paymentMethod: "",
   page: 1
 };
-const inputClass = "h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-700 outline-none transition focus:border-emerald-700 focus:ring-2 focus:ring-emerald-100";
+const inputClass = "h-10 w-full rounded-lg border border-[var(--brand-border)] bg-[var(--brand-surface)] px-3 text-sm text-[var(--brand-text)] outline-none transition focus:border-[var(--brand-primary)] focus:ring-2 focus:ring-[var(--brand-primary)]";
 
 function getColumns(type) {
   if (type === "dealer") {
@@ -547,7 +547,7 @@ const AdminReports = () => {
       datasets: [{
         label: "Amount (INR)",
         data: metrics.map(([, value]) => Number(value) || 0),
-        backgroundColor: ["#0b806b", "#37a987", "#83cdb1", "#b6e4d1"],
+        backgroundColor: ["var(--brand-primary)", "var(--brand-primary-light)", "var(--brand-primary-light)", "var(--brand-primary-light)"],
         borderRadius: 6,
         maxBarThickness: 36
       }]
@@ -568,8 +568,8 @@ const AdminReports = () => {
       labels,
       datasets: [{
         data: labels.map((label) => counts[label]),
-        backgroundColor: ["#0b806b", "#83cdb1", "#f4bb54", "#e36b67", "#64748b"],
-        borderColor: "#ffffff",
+        backgroundColor: ["var(--brand-primary)", "var(--brand-primary-light)", "var(--brand-gold)", "var(--brand-danger)", "var(--brand-info)"],
+        borderColor: "var(--brand-surface)",
         borderWidth: 3
       }]
     };
@@ -589,7 +589,7 @@ const AdminReports = () => {
     scales: {
       x: {
         beginAtZero: true,
-        grid: { color: "#eef2f0" },
+        grid: { color: "var(--brand-surface)" },
         ticks: { callback: (value) => Number(value).toLocaleString("en-IN") }
       },
       y: { grid: { display: false } }
@@ -719,40 +719,40 @@ const AdminReports = () => {
 
   return (
     <main className="mx-auto w-full max-w-[1600px] space-y-5 pb-8">
-      <header className="flex flex-col justify-between gap-5 rounded-2xl bg-gradient-to-r from-[#064e45] to-[#0b806b] p-5 text-white shadow-sm sm:flex-row sm:items-center sm:p-7">
+      <header className="flex flex-col justify-between gap-5 rounded-2xl bg-gradient-to-r from-[var(--brand-primary-dark)] to-[var(--brand-primary)] p-5 text-[var(--brand-surface)] shadow-sm sm:flex-row sm:items-center sm:p-7">
         <div>
-          <div className="mb-2 flex items-center gap-2 text-xs font-bold uppercase tracking-[0.16em] text-emerald-100">
+          <div className="mb-2 flex items-center gap-2 text-xs font-bold uppercase tracking-[0.16em] text-[var(--brand-primary)]">
             <BarChart3 size={15} /> Financial insights
           </div>
           <h1 className="text-2xl font-black tracking-tight sm:text-3xl">Admin Reports</h1>
-          <p className="mt-1 max-w-2xl text-sm text-emerald-50">
+          <p className="mt-1 max-w-2xl text-sm text-[var(--brand-primary)]">
             Explore verified loan, billing, and dealer account records.
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
-          <button type="button" onClick={() => exportReport("pdf")} disabled={!report || loading || exporting} className="inline-flex h-10 items-center gap-2 rounded-lg bg-white px-3.5 text-sm font-bold text-emerald-900 transition hover:bg-emerald-50 disabled:opacity-50">
+          <button type="button" onClick={() => exportReport("pdf")} disabled={!report || loading || exporting} className="inline-flex h-10 items-center gap-2 rounded-lg bg-[var(--brand-surface)] px-3.5 text-sm font-bold text-[var(--brand-primary)] transition hover:bg-[var(--brand-primary)] disabled:opacity-50">
             {exporting ? <LoaderCircle className="animate-spin" size={16} /> : <FileText size={16} />} PDF
           </button>
-          <button type="button" onClick={() => exportReport("xlsx")} disabled={!report || loading || exporting} className="inline-flex h-10 items-center gap-2 rounded-lg bg-white px-3.5 text-sm font-bold text-emerald-900 transition hover:bg-emerald-50 disabled:opacity-50">
+          <button type="button" onClick={() => exportReport("xlsx")} disabled={!report || loading || exporting} className="inline-flex h-10 items-center gap-2 rounded-lg bg-[var(--brand-surface)] px-3.5 text-sm font-bold text-[var(--brand-primary)] transition hover:bg-[var(--brand-primary)] disabled:opacity-50">
             {exporting ? <LoaderCircle className="animate-spin" size={16} /> : <FileSpreadsheet size={16} />} Excel
           </button>
           <div className="relative">
-            <button type="button" onClick={() => setShareMenuOpen((open) => !open)} disabled={!report || loading} className="inline-flex h-10 items-center gap-2 rounded-lg border border-white/30 bg-white/10 px-3.5 text-sm font-bold text-white transition hover:bg-white/20 disabled:opacity-50">
+            <button type="button" onClick={() => setShareMenuOpen((open) => !open)} disabled={!report || loading} className="inline-flex h-10 items-center gap-2 rounded-lg border border-[var(--brand-surface)]/30 bg-[var(--brand-surface)]/10 px-3.5 text-sm font-bold text-[var(--brand-surface)] transition hover:bg-[var(--brand-surface)]/20 disabled:opacity-50">
               <Share2 size={16} /> Share
             </button>
             {shareMenuOpen && (
-              <div className="absolute right-0 z-30 mt-2 w-52 rounded-xl border border-slate-200 bg-white p-1.5 text-slate-700 shadow-xl">
-                <button type="button" onClick={sharePdf} className="flex w-full items-center gap-2 rounded-lg px-3 py-2.5 text-left text-sm font-semibold hover:bg-emerald-50"><FileText size={15} /> Share PDF</button>
-                <button type="button" onClick={() => shareText("whatsapp")} className="flex w-full items-center gap-2 rounded-lg px-3 py-2.5 text-left text-sm font-semibold hover:bg-emerald-50">WhatsApp</button>
-                <button type="button" onClick={() => shareText("email")} className="flex w-full items-center gap-2 rounded-lg px-3 py-2.5 text-left text-sm font-semibold hover:bg-emerald-50">Email</button>
-                <button type="button" onClick={() => shareText("copy")} className="flex w-full items-center gap-2 rounded-lg px-3 py-2.5 text-left text-sm font-semibold hover:bg-emerald-50">Copy report summary</button>
+              <div className="absolute right-0 z-30 mt-2 w-52 rounded-xl border border-[var(--brand-border)] bg-[var(--brand-surface)] p-1.5 text-[var(--brand-text)] shadow-xl">
+                <button type="button" onClick={sharePdf} className="flex w-full items-center gap-2 rounded-lg px-3 py-2.5 text-left text-sm font-semibold hover:bg-[var(--brand-primary)]"><FileText size={15} /> Share PDF</button>
+                <button type="button" onClick={() => shareText("whatsapp")} className="flex w-full items-center gap-2 rounded-lg px-3 py-2.5 text-left text-sm font-semibold hover:bg-[var(--brand-primary)]">WhatsApp</button>
+                <button type="button" onClick={() => shareText("email")} className="flex w-full items-center gap-2 rounded-lg px-3 py-2.5 text-left text-sm font-semibold hover:bg-[var(--brand-primary)]">Email</button>
+                <button type="button" onClick={() => shareText("copy")} className="flex w-full items-center gap-2 rounded-lg px-3 py-2.5 text-left text-sm font-semibold hover:bg-[var(--brand-primary)]">Copy report summary</button>
               </div>
             )}
           </div>
         </div>
       </header>
 
-      <nav aria-label="Report types" className="overflow-x-auto rounded-xl border border-slate-200 bg-white p-1.5 shadow-sm">
+      <nav aria-label="Report types" className="overflow-x-auto rounded-xl border border-[var(--brand-border)] bg-[var(--brand-surface)] p-1.5 shadow-sm">
         <div className="flex min-w-max gap-1">
           {TABS.map(({ id, label, icon: Icon }) => (
             <button
@@ -760,7 +760,7 @@ const AdminReports = () => {
               type="button"
               onClick={() => changeTab(id)}
               aria-current={activeTab === id ? "page" : undefined}
-              className={`inline-flex h-10 items-center gap-2 rounded-lg px-3.5 text-sm font-bold transition sm:px-4 ${activeTab === id ? "bg-emerald-800 text-white shadow-sm" : "text-slate-600 hover:bg-emerald-50 hover:text-emerald-900"}`}
+              className={`inline-flex h-10 items-center gap-2 rounded-lg px-3.5 text-sm font-bold transition sm:px-4 ${activeTab === id ? "bg-[var(--brand-primary)] text-[var(--brand-surface)] shadow-sm" : "text-[var(--brand-text)] hover:bg-[var(--brand-primary)] hover:text-[var(--brand-primary)]"}`}
             >
               <Icon size={16} /> {label}
             </button>
@@ -768,27 +768,27 @@ const AdminReports = () => {
         </div>
       </nav>
 
-      <section aria-label="Report filters" className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+      <section aria-label="Report filters" className="rounded-xl border border-[var(--brand-border)] bg-[var(--brand-surface)] p-4 shadow-sm">
         <div className="mb-3 flex items-center justify-between gap-3">
-          <div className="flex items-center gap-2 text-sm font-extrabold text-slate-800"><Search size={16} className="text-emerald-800" /> Filters</div>
-          <button type="button" onClick={clearFilters} className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-bold text-slate-500 transition hover:bg-slate-100 hover:text-emerald-900"><FilterX size={14} /> Clear filters</button>
+          <div className="flex items-center gap-2 text-sm font-extrabold text-[var(--brand-text)]"><Search size={16} className="text-[var(--brand-primary)]" /> Filters</div>
+          <button type="button" onClick={clearFilters} className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-bold text-[var(--brand-muted)] transition hover:bg-[var(--brand-surface)] hover:text-[var(--brand-primary)]"><FilterX size={14} /> Clear filters</button>
         </div>
         <div className={`grid gap-3 sm:grid-cols-2 lg:grid-cols-3 ${activeTab === "billing" ? "2xl:grid-cols-5" : "2xl:grid-cols-4"}`}>
           <label className="relative block">
-            <span className="mb-1 block text-[11px] font-bold text-slate-500">{activeTab === "dealer" ? "Dealer name, phone or code" : "Customer, mobile or ID"}</span>
-            <Search size={15} className="absolute left-3 top-[34px] text-slate-400" />
+            <span className="mb-1 block text-[11px] font-bold text-[var(--brand-muted)]">{activeTab === "dealer" ? "Dealer name, phone or code" : "Customer, mobile or ID"}</span>
+            <Search size={15} className="absolute left-3 top-[34px] text-[var(--brand-muted)]" />
             <input value={searchInput} onChange={(event) => setSearchInput(event.target.value)} className={`${inputClass} pl-9`} placeholder="Search reports" />
           </label>
           <label>
-            <span className="mb-1 block text-[11px] font-bold text-slate-500">Start date</span>
-            <span className="relative block"><CalendarDays size={15} className="absolute left-3 top-3 text-slate-400" /><input type="date" className={`${inputClass} pl-9`} value={filters.startDate} onChange={(event) => updateFilter("startDate", event.target.value)} /></span>
+            <span className="mb-1 block text-[11px] font-bold text-[var(--brand-muted)]">Start date</span>
+            <span className="relative block"><CalendarDays size={15} className="absolute left-3 top-3 text-[var(--brand-muted)]" /><input type="date" className={`${inputClass} pl-9`} value={filters.startDate} onChange={(event) => updateFilter("startDate", event.target.value)} /></span>
           </label>
           <label>
-            <span className="mb-1 block text-[11px] font-bold text-slate-500">End date</span>
-            <span className="relative block"><CalendarDays size={15} className="absolute left-3 top-3 text-slate-400" /><input type="date" className={`${inputClass} pl-9`} value={filters.endDate} onChange={(event) => updateFilter("endDate", event.target.value)} /></span>
+            <span className="mb-1 block text-[11px] font-bold text-[var(--brand-muted)]">End date</span>
+            <span className="relative block"><CalendarDays size={15} className="absolute left-3 top-3 text-[var(--brand-muted)]" /><input type="date" className={`${inputClass} pl-9`} value={filters.endDate} onChange={(event) => updateFilter("endDate", event.target.value)} /></span>
           </label>
           <label>
-            <span className="mb-1 block text-[11px] font-bold text-slate-500">Status</span>
+            <span className="mb-1 block text-[11px] font-bold text-[var(--brand-muted)]">Status</span>
             <select className={inputClass} value={filters.status} onChange={(event) => updateFilter("status", event.target.value)}>
               <option value="">All statuses</option>
               {(activeTab === "billing"
@@ -800,7 +800,7 @@ const AdminReports = () => {
           </label>
           {activeTab === "billing" ? (
             <label>
-              <span className="mb-1 block text-[11px] font-bold text-slate-500">Payment method</span>
+              <span className="mb-1 block text-[11px] font-bold text-[var(--brand-muted)]">Payment method</span>
               <select className={inputClass} value={filters.paymentMethod} onChange={(event) => updateFilter("paymentMethod", event.target.value)}>
                 <option value="">All methods</option>
                 {PAYMENT_METHODS.map((method) => <option key={method} value={method}>{method}</option>)}
@@ -812,83 +812,83 @@ const AdminReports = () => {
 
       <section aria-label={`${selectedTab.label} summary`} className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         {cards.map(([label, value, kind, Icon], index) => (
-          <button key={label} type="button" onClick={() => handleSummaryClick(index)} className="group min-h-[112px] rounded-xl border border-slate-200 bg-white p-4 text-left shadow-sm transition hover:-translate-y-0.5 hover:border-emerald-200 hover:shadow-md">
+          <button key={label} type="button" onClick={() => handleSummaryClick(index)} className="group min-h-[112px] rounded-xl border border-[var(--brand-border)] bg-[var(--brand-surface)] p-4 text-left shadow-sm transition hover:-translate-y-0.5 hover:border-[var(--brand-primary)] hover:shadow-md">
             <div className="flex items-center justify-between gap-3">
               <div>
-                <p className="text-[11px] font-bold uppercase tracking-wide text-slate-500">{label}</p>
-                {loading ? <div className="mt-3 h-6 w-28 animate-pulse rounded bg-slate-100" /> : <p className="mt-2 text-xl font-black tabular-nums text-slate-900">{kind === "currency" ? formatCurrency(value) : Number(value || 0).toLocaleString("en-IN")}</p>}
+                <p className="text-[11px] font-bold uppercase tracking-wide text-[var(--brand-muted)]">{label}</p>
+                {loading ? <div className="mt-3 h-6 w-28 animate-pulse rounded bg-[var(--brand-surface)]" /> : <p className="mt-2 text-xl font-black tabular-nums text-[var(--brand-text)]">{kind === "currency" ? formatCurrency(value) : Number(value || 0).toLocaleString("en-IN")}</p>}
               </div>
-              <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-emerald-50 text-emerald-800 group-hover:bg-emerald-100"><Icon size={19} /></span>
+              <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-[var(--brand-primary)] text-[var(--brand-primary)] group-hover:bg-[var(--brand-primary)]"><Icon size={19} /></span>
             </div>
           </button>
         ))}
       </section>
 
       <section aria-label="Report charts" className="grid gap-4 lg:grid-cols-2">
-        <article className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
+        <article className="rounded-xl border border-[var(--brand-border)] bg-[var(--brand-surface)] p-4 shadow-sm sm:p-5">
           <div className="mb-4">
-            <h2 className="text-sm font-extrabold text-slate-900">Financial overview</h2>
-            <p className="mt-1 text-xs text-slate-500">Totals for the selected report and filters</p>
+            <h2 className="text-sm font-extrabold text-[var(--brand-text)]">Financial overview</h2>
+            <p className="mt-1 text-xs text-[var(--brand-muted)]">Totals for the selected report and filters</p>
           </div>
           {loading ? (
-            <div className="h-64 animate-pulse rounded-lg bg-slate-100" />
+            <div className="h-64 animate-pulse rounded-lg bg-[var(--brand-surface)]" />
           ) : financialChartData.datasets[0].data.length > 0 ? (
             <div className="h-64"><Bar data={financialChartData} options={financialChartOptions} /></div>
           ) : (
-            <div className="flex h-64 items-center justify-center text-sm text-slate-400">No financial totals available.</div>
+            <div className="flex h-64 items-center justify-center text-sm text-[var(--brand-muted)]">No financial totals available.</div>
           )}
         </article>
-        <article className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
+        <article className="rounded-xl border border-[var(--brand-border)] bg-[var(--brand-surface)] p-4 shadow-sm sm:p-5">
           <div className="mb-4">
-            <h2 className="text-sm font-extrabold text-slate-900">Status distribution</h2>
-            <p className="mt-1 text-xs text-slate-500">Records on this page</p>
+            <h2 className="text-sm font-extrabold text-[var(--brand-text)]">Status distribution</h2>
+            <p className="mt-1 text-xs text-[var(--brand-muted)]">Records on this page</p>
           </div>
           {loading ? (
-            <div className="h-64 animate-pulse rounded-lg bg-slate-100" />
+            <div className="h-64 animate-pulse rounded-lg bg-[var(--brand-surface)]" />
           ) : statusChartData.labels.length > 0 ? (
             <div className="h-64"><Doughnut data={statusChartData} options={statusChartOptions} /></div>
           ) : (
-            <div className="flex h-64 items-center justify-center text-sm text-slate-400">No records to chart.</div>
+            <div className="flex h-64 items-center justify-center text-sm text-[var(--brand-muted)]">No records to chart.</div>
           )}
         </article>
       </section>
 
-      <section id="report-records" className="scroll-mt-5 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-4 py-4 sm:px-5">
+      <section id="report-records" className="scroll-mt-5 overflow-hidden rounded-xl border border-[var(--brand-border)] bg-[var(--brand-surface)] shadow-sm">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--brand-surface)] px-4 py-4 sm:px-5">
           <div>
-            <h2 className="text-base font-black text-slate-900">{selectedTab.label}</h2>
-            <p className="mt-1 flex items-center gap-1.5 text-xs text-slate-500"><Building2 size={13} /> {report?.shopName || "Loading authorized shop scope"}</p>
+            <h2 className="text-base font-black text-[var(--brand-text)]">{selectedTab.label}</h2>
+            <p className="mt-1 flex items-center gap-1.5 text-xs text-[var(--brand-muted)]"><Building2 size={13} /> {report?.shopName || "Loading authorized shop scope"}</p>
           </div>
-          <span className="rounded-full bg-emerald-50 px-3 py-1.5 text-xs font-bold text-emerald-800">{report?.pagination?.totalRecords ?? 0} records</span>
+          <span className="rounded-full bg-[var(--brand-primary)] px-3 py-1.5 text-xs font-bold text-[var(--brand-primary)]">{report?.pagination?.totalRecords ?? 0} records</span>
         </div>
         {error ? (
           <div className="px-5 py-14 text-center">
-            <CircleAlert className="mx-auto text-rose-600" size={28} />
-            <p className="mt-3 font-bold text-slate-800">Could not load this report</p>
-            <p className="mt-1 text-sm text-slate-500">{error}</p>
-            <button type="button" onClick={() => setRetry((current) => current + 1)} className="mt-4 inline-flex items-center gap-2 rounded-lg bg-emerald-800 px-4 py-2.5 text-sm font-bold text-white"><RefreshCw size={15} /> Try again</button>
+            <CircleAlert className="mx-auto text-[var(--brand-danger)]" size={28} />
+            <p className="mt-3 font-bold text-[var(--brand-text)]">Could not load this report</p>
+            <p className="mt-1 text-sm text-[var(--brand-muted)]">{error}</p>
+            <button type="button" onClick={() => setRetry((current) => current + 1)} className="mt-4 inline-flex items-center gap-2 rounded-lg bg-[var(--brand-primary)] px-4 py-2.5 text-sm font-bold text-[var(--brand-surface)]"><RefreshCw size={15} /> Try again</button>
           </div>
         ) : loading ? (
           <div className="space-y-3 p-5" aria-label="Loading report">
-            {[0, 1, 2, 3, 4].map((item) => <div key={item} className="h-12 animate-pulse rounded-lg bg-slate-100" />)}
+            {[0, 1, 2, 3, 4].map((item) => <div key={item} className="h-12 animate-pulse rounded-lg bg-[var(--brand-surface)]" />)}
           </div>
         ) : pageRows.length === 0 ? (
           <div className="px-5 py-16 text-center">
-            <Receipt className="mx-auto text-slate-300" size={32} />
-            <p className="mt-3 font-bold text-slate-800">No records match these filters</p>
-            <p className="mt-1 text-sm text-slate-500">Try clearing one or more filters to see available records.</p>
+            <Receipt className="mx-auto text-[var(--brand-border)]" size={32} />
+            <p className="mt-3 font-bold text-[var(--brand-text)]">No records match these filters</p>
+            <p className="mt-1 text-sm text-[var(--brand-muted)]">Try clearing one or more filters to see available records.</p>
           </div>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full min-w-[1050px] border-collapse text-left text-sm">
-              <thead className="bg-[#075e4e] text-white">
+              <thead className="bg-[var(--brand-primary-dark)] text-[var(--brand-surface)]">
                 <tr>{columns.map((column) => <th key={column.key} scope="col" className="whitespace-nowrap px-4 py-3 text-[10px] font-extrabold uppercase tracking-wide">{column.label}</th>)}<th className="px-4 py-3 text-[10px] font-extrabold uppercase tracking-wide">Actions</th></tr>
               </thead>
               <tbody>
                 {pageRows.map((row) => (
-                  <tr key={`${row.id}-${row.payment_id || "bill"}`} onClick={() => openRow(row)} className="cursor-pointer border-b border-slate-100 transition hover:bg-emerald-50/60">
-                    {columns.map((column) => <td key={column.key} className="whitespace-nowrap px-4 py-3.5 text-xs text-slate-700">{column.key === "loan_status" || column.key === "payment_status" || column.key === "release_status" || column.key === "status" ? <span className={`rounded-full px-2.5 py-1 text-[10px] font-bold ${row.report_status === "Overdue" || row[column.key] === "Overdue" ? "bg-rose-100 text-rose-800" : row[column.key] === "Completed" || row[column.key] === "Released" || row[column.key] === "Paid" || row[column.key] === "Active" ? "bg-emerald-100 text-emerald-800" : row[column.key] === "Pending" || row[column.key] === "On Hold" ? "bg-amber-100 text-amber-800" : "bg-slate-100 text-slate-700"}`}>{column.key === "loan_status" ? row.report_status || row[column.key] || "—" : row[column.key] || "—"}</span> : <span className={column.currency ? "font-bold tabular-nums text-slate-900" : ""}>{displayValue(row, column)}</span>}</td>)}
-                    <td className="px-4 py-3.5"><button type="button" onClick={(event) => { event.stopPropagation(); openRow(row); }} className="rounded-lg border border-emerald-100 px-3 py-1.5 text-xs font-bold text-emerald-800 hover:bg-emerald-50">View</button></td>
+                  <tr key={`${row.id}-${row.payment_id || "bill"}`} onClick={() => openRow(row)} className="cursor-pointer border-b border-[var(--brand-surface)] transition hover:bg-[var(--brand-primary)]/60">
+                    {columns.map((column) => <td key={column.key} className="whitespace-nowrap px-4 py-3.5 text-xs text-[var(--brand-text)]">{column.key === "loan_status" || column.key === "payment_status" || column.key === "release_status" || column.key === "status" ? <span className={`rounded-full px-2.5 py-1 text-[10px] font-bold ${row.report_status === "Overdue" || row[column.key] === "Overdue" ? "bg-[var(--brand-danger)] text-[var(--brand-danger)]" : row[column.key] === "Completed" || row[column.key] === "Released" || row[column.key] === "Paid" || row[column.key] === "Active" ? "bg-[var(--brand-primary)] text-[var(--brand-primary)]" : row[column.key] === "Pending" || row[column.key] === "On Hold" ? "bg-[var(--brand-gold)] text-[var(--brand-gold)]" : "bg-[var(--brand-surface)] text-[var(--brand-text)]"}`}>{column.key === "loan_status" ? row.report_status || row[column.key] || "—" : row[column.key] || "—"}</span> : <span className={column.currency ? "font-bold tabular-nums text-[var(--brand-text)]" : ""}>{displayValue(row, column)}</span>}</td>)}
+                    <td className="px-4 py-3.5"><button type="button" onClick={(event) => { event.stopPropagation(); openRow(row); }} className="rounded-lg border border-[var(--brand-primary)] px-3 py-1.5 text-xs font-bold text-[var(--brand-primary)] hover:bg-[var(--brand-primary)]">View</button></td>
                   </tr>
                 ))}
               </tbody>
@@ -896,27 +896,27 @@ const AdminReports = () => {
           </div>
         )}
         {!error && totalPages > 0 && (
-          <footer className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 px-4 py-3.5">
-            <p className="text-xs font-medium text-slate-500">Page {filters.page} of {totalPages} · {report?.pagination?.totalRecords ?? 0} records</p>
+          <footer className="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--brand-surface)] px-4 py-3.5">
+            <p className="text-xs font-medium text-[var(--brand-muted)]">Page {filters.page} of {totalPages} · {report?.pagination?.totalRecords ?? 0} records</p>
             <div className="flex items-center gap-2">
-              <button type="button" disabled={filters.page <= 1 || loading} onClick={() => updateFilter("page", filters.page - 1)} className="inline-flex h-9 items-center gap-1 rounded-lg border border-slate-200 px-3 text-xs font-bold text-slate-700 disabled:opacity-40"><ChevronLeft size={15} /> Previous</button>
-              <button type="button" disabled={filters.page >= totalPages || loading} onClick={() => updateFilter("page", filters.page + 1)} className="inline-flex h-9 items-center gap-1 rounded-lg border border-slate-200 px-3 text-xs font-bold text-slate-700 disabled:opacity-40">Next <ChevronRight size={15} /></button>
+              <button type="button" disabled={filters.page <= 1 || loading} onClick={() => updateFilter("page", filters.page - 1)} className="inline-flex h-9 items-center gap-1 rounded-lg border border-[var(--brand-border)] px-3 text-xs font-bold text-[var(--brand-text)] disabled:opacity-40"><ChevronLeft size={15} /> Previous</button>
+              <button type="button" disabled={filters.page >= totalPages || loading} onClick={() => updateFilter("page", filters.page + 1)} className="inline-flex h-9 items-center gap-1 rounded-lg border border-[var(--brand-border)] px-3 text-xs font-bold text-[var(--brand-text)] disabled:opacity-40">Next <ChevronRight size={15} /></button>
             </div>
           </footer>
         )}
       </section>
 
       {activeTab === "billing" && (
-        <p className="flex items-start gap-2 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-xs leading-5 text-amber-900">
+        <p className="flex items-start gap-2 rounded-lg border border-[var(--brand-gold)] bg-[var(--brand-gold)] px-4 py-3 text-xs leading-5 text-[var(--brand-gold)]">
           <Download size={15} className="mt-0.5 shrink-0" />
           Existing billing records are not linked to loan records. Loan ID is shown as “—” rather than inferred from a bill or transaction.
         </p>
       )}
       {activeTab === "dealer" && (
-        <p className="text-xs text-slate-500">Purchase and payment totals use the selected date range. Payable and receivable balances reflect each dealer’s full financial ledger; reversed payments are excluded.</p>
+        <p className="text-xs text-[var(--brand-muted)]">Purchase and payment totals use the selected date range. Payable and receivable balances reflect each dealer’s full financial ledger; reversed payments are excluded.</p>
       )}
       {activeTab !== "billing" && activeTab !== "dealer" && (
-        <p className="text-xs text-slate-500">Collections and interest paid come from recorded loan renewal entries. Outstanding balances use the stored principal and the existing loan interest rules.</p>
+        <p className="text-xs text-[var(--brand-muted)]">Collections and interest paid come from recorded loan renewal entries. Outstanding balances use the stored principal and the existing loan interest rules.</p>
       )}
     </main>
   );

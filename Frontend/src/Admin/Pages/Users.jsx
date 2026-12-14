@@ -29,32 +29,32 @@ import useAdminCachedList from "../useAdminCachedList";
 const PAGE_SIZE = 8;
 const superAdminStatTones = {
     forest: {
-        card: "border-[#2F6B59] border-l-emerald-400 bg-[#123B32]",
-        icon: "bg-[#08745D] text-white",
-        label: "text-emerald-50/90",
-        detail: "text-emerald-300",
-        bars: "bg-emerald-300",
+        card: "border-[var(--brand-primary)] border-l-emerald-400 bg-[var(--brand-primary-dark)]",
+        icon: "bg-[var(--brand-primary)] text-[var(--brand-surface)]",
+        label: "text-[var(--brand-primary)]/90",
+        detail: "text-[var(--brand-primary)]",
+        bars: "bg-[var(--brand-primary)]",
     },
     gold: {
-        card: "border-[#8A702E] border-l-amber-400 bg-[#443719]",
-        icon: "bg-[#C58B11] text-white",
-        label: "text-amber-50/90",
-        detail: "text-amber-300",
-        bars: "bg-amber-300",
+        card: "border-[var(--brand-gold-dark)] border-l-amber-400 bg-[var(--brand-gold-dark)]",
+        icon: "bg-[var(--brand-gold)] text-[var(--brand-surface)]",
+        label: "text-[var(--brand-gold)]/90",
+        detail: "text-[var(--brand-gold)]",
+        bars: "bg-[var(--brand-gold)]",
     },
     blue: {
-        card: "border-[#3B7897] border-l-sky-400 bg-[#17364D]",
-        icon: "bg-[#007A61] text-white",
-        label: "text-sky-50/90",
-        detail: "text-sky-300",
-        bars: "bg-sky-300",
+        card: "border-[var(--brand-info)] border-l-sky-400 bg-[var(--brand-info)]",
+        icon: "bg-[var(--brand-primary)] text-[var(--brand-surface)]",
+        label: "text-[var(--brand-primary)]/90",
+        detail: "text-[var(--brand-primary)]",
+        bars: "bg-[var(--brand-primary)]",
     },
     rust: {
-        card: "border-[#905342] border-l-orange-300 bg-[#4A2B25]",
-        icon: "bg-[#C58B11] text-white",
-        label: "text-orange-50/90",
-        detail: "text-orange-200",
-        bars: "bg-orange-200",
+        card: "border-[var(--brand-danger)] border-l-orange-300 bg-[var(--brand-danger)]",
+        icon: "bg-[var(--brand-gold)] text-[var(--brand-surface)]",
+        label: "text-[var(--brand-gold)]/90",
+        detail: "text-[var(--brand-gold)]",
+        bars: "bg-[var(--brand-gold)]",
     },
 };
 
@@ -288,21 +288,21 @@ const Users = () => {
     };
 
     const statCards = [
-        { label: "Total Customers", value: users.length, note: "Registered accounts", icon: FiUserPlus, color: "bg-emerald-100 text-emerald-700", tone: "forest" },
-        { label: "New Today", value: todayCount, note: "Joined today", icon: FiUserCheck, color: "bg-amber-100 text-amber-700", tone: "gold" },
-        { label: "Active Customers", value: activeCount, note: "Active accounts", icon: FiUser, color: "bg-sky-100 text-sky-700", tone: "blue" },
-        { label: "Inactive Customers", value: inactiveCount, note: "Inactive accounts", icon: FiUserX, color: "bg-rose-100 text-rose-600", tone: "rust" },
+        { label: "Total Customers", value: users.length, note: "Registered accounts", icon: FiUserPlus, color: "bg-[var(--brand-primary)] text-[var(--brand-primary)]", tone: "forest" },
+        { label: "New Today", value: todayCount, note: "Joined today", icon: FiUserCheck, color: "bg-[var(--brand-gold)] text-[var(--brand-gold)]", tone: "gold" },
+        { label: "Active Customers", value: activeCount, note: "Active accounts", icon: FiUser, color: "bg-[var(--brand-primary)] text-[var(--brand-primary)]", tone: "blue" },
+        { label: "Inactive Customers", value: inactiveCount, note: "Inactive accounts", icon: FiUserX, color: "bg-[var(--brand-danger)] text-[var(--brand-danger)]", tone: "rust" },
     ];
 
     return (
-        <section className="min-h-screen bg-[#F4F7F6] px-0 py-1 text-slate-800">
+        <section className="min-h-screen bg-[var(--brand-surface)] px-0 py-1 text-[var(--brand-text)]">
             <div className="mx-auto max-w-[1600px] space-y-4">
                 {!isSuperAdminUsersPage && (
                     <header className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
                         <div>
                             <Link
                                 to="/admin/settings"
-                                className="mb-3 inline-flex items-center gap-2 rounded-lg bg-[#00695C] px-3 py-2 text-xs font-bold text-white transition hover:bg-[#008577]"
+                                className="mb-3 inline-flex items-center gap-2 rounded-lg bg-[var(--brand-primary-dark)] px-3 py-2 text-xs font-bold text-[var(--brand-surface)] transition hover:bg-[var(--brand-primary)]"
                             >
                                 <FiChevronLeft size={16} /> Back to Settings
                             </Link>
@@ -311,7 +311,7 @@ const Users = () => {
                             <button
                                 type="button"
                                 onClick={openAddModal}
-                                className="inline-flex items-center justify-center gap-2 rounded-lg bg-[#00695C] px-4 py-2.5 text-sm font-bold text-white shadow-md transition hover:bg-[#008577]"
+                                className="inline-flex items-center justify-center gap-2 rounded-lg bg-[var(--brand-primary-dark)] px-4 py-2.5 text-sm font-bold text-[var(--brand-surface)] shadow-md transition hover:bg-[var(--brand-primary)]"
                             >
                                 <FiPlus /> Add Customer
                             </button>
@@ -331,11 +331,11 @@ const Users = () => {
                                     <div className="min-w-0 flex-1 pb-1">
                                         <p className={`truncate text-sm font-semibold ${colors.label}`}>{label}</p>
                                         {loading
-                                            ? <div className="mt-2 h-8 w-28 animate-pulse rounded bg-white/15" />
-                                            : <p className="mt-1 text-2xl font-bold tracking-tight text-white sm:text-[28px]">{value.toLocaleString()}</p>}
+                                            ? <div className="mt-2 h-8 w-28 animate-pulse rounded bg-[var(--brand-surface)]/15" />
+                                            : <p className="mt-1 text-2xl font-bold tracking-tight text-[var(--brand-surface)] sm:text-[28px]">{value.toLocaleString()}</p>}
                                         <div className={`mt-2 flex min-h-5 items-center gap-1.5 text-xs ${colors.detail}`}>
                                             {loading
-                                                ? <div className="h-3 w-24 animate-pulse rounded bg-white/15" />
+                                                ? <div className="h-3 w-24 animate-pulse rounded bg-[var(--brand-surface)]/15" />
                                                 : (
                                                     <>
                                                         <span className={`h-2 w-2 rounded-full ${colors.bars}`} />
@@ -355,14 +355,14 @@ const Users = () => {
                         }
 
                         return (
-                            <article key={label} className="flex min-h-[88px] items-center gap-3 rounded-xl border border-slate-100 bg-white p-4 shadow-sm">
+                            <article key={label} className="flex min-h-[88px] items-center gap-3 rounded-xl border border-[var(--brand-surface)] bg-[var(--brand-surface)] p-4 shadow-sm">
                                 <div className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-full ${color}`}>
                                     <Icon size={22} />
                                 </div>
                                 <div className="min-w-0">
-                                    <p className="text-xs font-medium text-slate-500">{label}</p>
-                                    <p className="text-2xl font-extrabold leading-tight text-slate-900">{value.toLocaleString()}</p>
-                                    <p className="text-[11px] text-slate-400">{note}</p>
+                                    <p className="text-xs font-medium text-[var(--brand-muted)]">{label}</p>
+                                    <p className="text-2xl font-extrabold leading-tight text-[var(--brand-text)]">{value.toLocaleString()}</p>
+                                    <p className="text-[11px] text-[var(--brand-muted)]">{note}</p>
                                 </div>
                             </article>
                         );
@@ -370,14 +370,14 @@ const Users = () => {
                 </div>
 
                 <div className="grid grid-cols-1 items-start gap-4 xl:grid-cols-[minmax(0,1fr)_280px]">
-                    <div className="flex flex-col gap-2 rounded-xl border border-slate-100 bg-white p-3 shadow-sm lg:flex-row lg:items-center lg:justify-between xl:col-span-2">
+                    <div className="flex flex-col gap-2 rounded-xl border border-[var(--brand-surface)] bg-[var(--brand-surface)] p-3 shadow-sm lg:flex-row lg:items-center lg:justify-between xl:col-span-2">
                         <label className="relative min-w-0 flex-1">
-                            <FiSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+                            <FiSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--brand-muted)]" />
                             <input
                                 value={searchTerm}
                                 onChange={(event) => setSearchTerm(event.target.value)}
                                 placeholder="Search name, phone, email..."
-                                className="w-full rounded-lg border border-slate-200 py-2.5 pl-9 pr-3 text-xs outline-none transition placeholder:text-slate-400 focus:border-[#008577] focus:ring-2 focus:ring-emerald-100"
+                                className="w-full rounded-lg border border-[var(--brand-border)] py-2.5 pl-9 pr-3 text-xs outline-none transition placeholder:text-[var(--brand-muted)] focus:border-[var(--brand-primary)] focus:ring-2 focus:ring-[var(--brand-primary)]"
                             />
                         </label>
                         <div className="flex flex-wrap items-center gap-2 lg:justify-end">
@@ -386,7 +386,7 @@ const Users = () => {
                                 setDateRange(range);
                             }} />
                             {isSuperAdminUsersPage ? (
-                                <div className="inline-flex rounded-lg border border-slate-200 bg-slate-50 p-1" role="group" aria-label="Filter customers by status">
+                                <div className="inline-flex rounded-lg border border-[var(--brand-border)] bg-[var(--brand-surface)] p-1" role="group" aria-label="Filter customers by status">
                                     {[
                                         { value: "all", label: "All" },
                                         { value: "active", label: "Active" },
@@ -397,7 +397,7 @@ const Users = () => {
                                             type="button"
                                             onClick={() => setStatusFilter(value)}
                                             aria-pressed={statusFilter === value}
-                                            className={`rounded-md px-3 py-2 text-xs font-semibold transition ${statusFilter === value ? "bg-[#00695C] text-white shadow-sm" : "text-slate-600 hover:bg-white"}`}
+                                            className={`rounded-md px-3 py-2 text-xs font-semibold transition ${statusFilter === value ? "bg-[var(--brand-primary-dark)] text-[var(--brand-surface)] shadow-sm" : "text-[var(--brand-text)] hover:bg-[var(--brand-surface)]"}`}
                                         >
                                             {label}
                                         </button>
@@ -405,12 +405,12 @@ const Users = () => {
                                 </div>
                             ) : (
                                 <label className="relative">
-                                    <FiFilter className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400" />
+                                    <FiFilter className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-[var(--brand-muted)]" />
                                     <CustomSelect
                                         aria-label="Filter customers by status"
                                         value={statusFilter}
                                         onChange={(event) => setStatusFilter(event.target.value)}
-                                        className="appearance-none rounded-lg border border-slate-200 bg-white py-2.5 pl-8 pr-7 text-xs text-slate-600 outline-none focus:border-[#008577]"
+                                        className="appearance-none rounded-lg border border-[var(--brand-border)] bg-[var(--brand-surface)] py-2.5 pl-8 pr-7 text-xs text-[var(--brand-text)] outline-none focus:border-[var(--brand-primary)]"
                                     >
                                         <option value="all">All Status</option>
                                         <option value="active">Active</option>
@@ -418,14 +418,14 @@ const Users = () => {
                                     </CustomSelect>
                                 </label>
                             )}
-                            <div className="inline-flex rounded-lg border border-slate-200 bg-slate-50 p-1" role="group" aria-label="Customer view mode">
+                            <div className="inline-flex rounded-lg border border-[var(--brand-border)] bg-[var(--brand-surface)] p-1" role="group" aria-label="Customer view mode">
                                 <button
                                     type="button"
                                     onClick={() => setViewMode("card")}
                                     aria-label="Card view"
                                     title="Card view"
                                     aria-pressed={viewMode === "card"}
-                                    className={`inline-flex h-8 w-8 items-center justify-center rounded-md transition ${viewMode === "card" ? "bg-[#008577] text-white shadow-sm" : "text-slate-600 hover:bg-white"}`}
+                                    className={`inline-flex h-8 w-8 items-center justify-center rounded-md transition ${viewMode === "card" ? "bg-[var(--brand-primary)] text-[var(--brand-surface)] shadow-sm" : "text-[var(--brand-text)] hover:bg-[var(--brand-surface)]"}`}
                                 >
                                     <FiGrid size={15} />
                                 </button>
@@ -435,7 +435,7 @@ const Users = () => {
                                     aria-label="Table view"
                                     title="Table view"
                                     aria-pressed={viewMode === "table"}
-                                    className={`inline-flex h-8 w-8 items-center justify-center rounded-md transition ${viewMode === "table" ? "bg-[#008577] text-white shadow-sm" : "text-slate-600 hover:bg-white"}`}
+                                    className={`inline-flex h-8 w-8 items-center justify-center rounded-md transition ${viewMode === "table" ? "bg-[var(--brand-primary)] text-[var(--brand-surface)] shadow-sm" : "text-[var(--brand-text)] hover:bg-[var(--brand-surface)]"}`}
                                 >
                                     <FiList size={15} />
                                 </button>
@@ -444,18 +444,18 @@ const Users = () => {
                                 <button
                                     type="button"
                                     onClick={openAddModal}
-                                    className="inline-flex items-center justify-center gap-2 rounded-lg bg-[#00695C] px-4 py-2.5 text-sm font-bold text-white shadow-md transition hover:bg-[#008577]"
+                                    className="inline-flex items-center justify-center gap-2 rounded-lg bg-[var(--brand-primary-dark)] px-4 py-2.5 text-sm font-bold text-[var(--brand-surface)] shadow-md transition hover:bg-[var(--brand-primary)]"
                                 >
                                     <FiPlus /> Add Customer
                                 </button>
                             )}
                         </div>
                     </div>
-                    <section className="min-w-0 overflow-hidden rounded-xl border border-slate-100 bg-white shadow-sm">
+                    <section className="min-w-0 overflow-hidden rounded-xl border border-[var(--brand-surface)] bg-[var(--brand-surface)] shadow-sm">
                         {viewMode === "table" ? <div className="overflow-x-auto">
                             <table className="w-full min-w-[720px] border-separate border-spacing-0 text-left">
                                 <thead>
-                                    <tr className="bg-gradient-to-r from-[#003B3B] to-[#008577] text-[10px] font-bold uppercase tracking-wide text-white">
+                                    <tr className="bg-gradient-to-r from-[var(--brand-primary-dark)] to-[var(--brand-primary)] text-[10px] font-bold uppercase tracking-wide text-[var(--brand-surface)]">
                                         <th className="rounded-tl-xl px-4 py-4">S No</th>
                                         <th className="px-4 py-4">Customer</th>
                                         <th className="px-4 py-4">Contact</th>
@@ -465,29 +465,29 @@ const Users = () => {
                                         <th className="rounded-tr-xl px-4 py-4 text-right">Actions</th>
                                     </tr>
                                 </thead>
-                                <tbody className="divide-y divide-slate-100">
+                                <tbody className="divide-y divide-[var(--brand-surface)]">
                                     {loading ? (
-                                        <tr><td colSpan="7" className="px-4 py-12 text-center text-sm text-slate-400">Loading customers...</td></tr>
+                                        <tr><td colSpan="7" className="px-4 py-12 text-center text-sm text-[var(--brand-muted)]">Loading customers...</td></tr>
                                     ) : currentItems.length === 0 ? (
-                                        <tr><td colSpan="7" className="px-4 py-12 text-center text-sm text-slate-400">No customers match your search.</td></tr>
+                                        <tr><td colSpan="7" className="px-4 py-12 text-center text-sm text-[var(--brand-muted)]">No customers match your search.</td></tr>
                                     ) : currentItems.map((user, index) => (
                                         <tr
                                             key={user.id ?? `${user.email}-${index}`}
                                             onClick={() => setSelectedUserId(user.id)}
-                                            className={`cursor-pointer transition hover:bg-emerald-50/40 ${String(selectedUserId) === String(user.id) ? "bg-emerald-50/50" : ""}`}
+                                            className={`cursor-pointer transition hover:bg-[var(--brand-primary)]/40 ${String(selectedUserId) === String(user.id) ? "bg-[var(--brand-primary)]/50" : ""}`}
                                         >
-                                            <td className="px-3 py-3 text-xs font-medium text-slate-400">{(safePage - 1) * PAGE_SIZE + index + 1}</td>
+                                            <td className="px-3 py-3 text-xs font-medium text-[var(--brand-muted)]">{(safePage - 1) * PAGE_SIZE + index + 1}</td>
                                             <td className="px-3 py-3">
                                                 <div className="flex items-center gap-2.5">
-                                                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#F7EBCB] text-xs font-bold text-[#795713]">{getInitials(user.name)}</div>
-                                                    <span className="max-w-[150px] truncate text-xs font-bold text-slate-800">{user.name}</span>
+                                                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[var(--brand-surface)] text-xs font-bold text-[var(--brand-gold-dark)]">{getInitials(user.name)}</div>
+                                                    <span className="max-w-[150px] truncate text-xs font-bold text-[var(--brand-text)]">{user.name}</span>
                                                 </div>
                                             </td>
                                             <td className="px-3 py-3">
-                                                <p className="max-w-[190px] truncate text-xs font-medium text-slate-700">{user.email || "Email not provided"}</p>
-                                                <p className="mt-0.5 text-[10px] text-slate-400">{user.phone || "Phone not provided"}</p>
+                                                <p className="max-w-[190px] truncate text-xs font-medium text-[var(--brand-text)]">{user.email || "Email not provided"}</p>
+                                                <p className="mt-0.5 text-[10px] text-[var(--brand-muted)]">{user.phone || "Phone not provided"}</p>
                                             </td>
-                                            <td className="px-3 py-3 text-xs capitalize text-slate-600">{user.role}</td>
+                                            <td className="px-3 py-3 text-xs capitalize text-[var(--brand-text)]">{user.role}</td>
                                             <td className="px-3 py-3">
                                                 {isSuperAdminUsersPage ? (
                                                     <CustomSelect
@@ -497,21 +497,21 @@ const Users = () => {
                                                         disabled={refreshing || statusUpdatingUserId !== null}
                                                         aria-label={`Change status for ${user.name}`}
                                                         title="Change customer status"
-                                                        className={`rounded-md border px-2 py-1 text-[10px] font-bold outline-none transition disabled:cursor-wait disabled:opacity-60 ${user.status === "Active" ? "border-emerald-200 bg-emerald-50 text-emerald-700" : "border-rose-200 bg-rose-50 text-rose-700"}`}
+                                                        className={`rounded-md border px-2 py-1 text-[10px] font-bold outline-none transition disabled:cursor-wait disabled:opacity-60 ${user.status === "Active" ? "border-[var(--brand-primary)] bg-[var(--brand-primary)] text-[var(--brand-primary)]" : "border-[var(--brand-danger)] bg-[var(--brand-danger)] text-[var(--brand-danger)]"}`}
                                                     >
                                                         <option value="Active">Active</option>
                                                         <option value="Inactive">Inactive</option>
                                                     </CustomSelect>
                                                 ) : (
-                                                    <span className={`rounded-md px-2 py-1 text-[10px] font-bold ${user.status === "Active" ? "bg-emerald-100 text-emerald-700" : "bg-rose-100 text-rose-700"}`}>{user.status}</span>
+                                                    <span className={`rounded-md px-2 py-1 text-[10px] font-bold ${user.status === "Active" ? "bg-[var(--brand-primary)] text-[var(--brand-primary)]" : "bg-[var(--brand-danger)] text-[var(--brand-danger)]"}`}>{user.status}</span>
                                                 )}
                                             </td>
-                                            <td className="px-3 py-3 text-xs text-slate-500">{formatJoinDate(user.created_at, { day: "2-digit", month: "short", year: "numeric" })}</td>
+                                            <td className="px-3 py-3 text-xs text-[var(--brand-muted)]">{formatJoinDate(user.created_at, { day: "2-digit", month: "short", year: "numeric" })}</td>
                                             <td className="px-3 py-3">
                                                 <div className="flex justify-end gap-1.5">
-                                                    <button type="button" title="View customer" aria-label={`View ${user.name}`} onClick={(event) => { event.stopPropagation(); setSelectedUserId(user.id); }} className="rounded-md border border-slate-200 p-2 text-slate-600 hover:border-emerald-300 hover:text-[#008577]"><FiEye size={14} /></button>
-                                                    <button type="button" disabled={refreshing} title="Edit customer" aria-label={`Edit ${user.name}`} onClick={(event) => { event.stopPropagation(); openEditModal(user); }} className="rounded-md border border-slate-200 p-2 text-slate-600 hover:border-amber-300 hover:text-amber-700 disabled:cursor-not-allowed disabled:opacity-50"><FiEdit2 size={14} /></button>
-                                                    <button type="button" disabled={refreshing} title="Delete customer" aria-label={`Delete ${user.name}`} onClick={(event) => { event.stopPropagation(); handleDeleteUser(user); }} className="rounded-md border border-rose-100 p-2 text-rose-500 hover:bg-rose-50 disabled:cursor-not-allowed disabled:opacity-50"><FiTrash2 size={14} /></button>
+                                                    <button type="button" title="View customer" aria-label={`View ${user.name}`} onClick={(event) => { event.stopPropagation(); setSelectedUserId(user.id); }} className="rounded-md border border-[var(--brand-border)] p-2 text-[var(--brand-text)] hover:border-[var(--brand-primary)] hover:text-[var(--brand-primary)]"><FiEye size={14} /></button>
+                                                    <button type="button" disabled={refreshing} title="Edit customer" aria-label={`Edit ${user.name}`} onClick={(event) => { event.stopPropagation(); openEditModal(user); }} className="rounded-md border border-[var(--brand-border)] p-2 text-[var(--brand-text)] hover:border-[var(--brand-gold)] hover:text-[var(--brand-gold)] disabled:cursor-not-allowed disabled:opacity-50"><FiEdit2 size={14} /></button>
+                                                    <button type="button" disabled={refreshing} title="Delete customer" aria-label={`Delete ${user.name}`} onClick={(event) => { event.stopPropagation(); handleDeleteUser(user); }} className="rounded-md border border-[var(--brand-danger)] p-2 text-[var(--brand-danger)] hover:bg-[var(--brand-danger)] disabled:cursor-not-allowed disabled:opacity-50"><FiTrash2 size={14} /></button>
                                                 </div>
                                             </td>
                                         </tr>
@@ -521,36 +521,36 @@ const Users = () => {
                         </div> : (
                             <div className="p-4">
                                 {loading ? (
-                                    <p className="py-12 text-center text-sm text-slate-400">Loading customers...</p>
+                                    <p className="py-12 text-center text-sm text-[var(--brand-muted)]">Loading customers...</p>
                                 ) : currentItems.length === 0 ? (
-                                    <p className="py-12 text-center text-sm text-slate-400">No customers match your search.</p>
+                                    <p className="py-12 text-center text-sm text-[var(--brand-muted)]">No customers match your search.</p>
                                 ) : (
                                     <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-1 2xl:grid-cols-2">
                                         {currentItems.map((user) => (
                                             <article
                                                 key={user.id ?? user.email}
                                                 onClick={() => setSelectedUserId(user.id)}
-                                                className={`cursor-pointer rounded-xl border p-4 transition hover:border-emerald-200 hover:bg-emerald-50/30 ${String(selectedUserId) === String(user.id) ? "border-emerald-300 bg-emerald-50/50" : "border-slate-100 bg-white"}`}
+                                                className={`cursor-pointer rounded-xl border p-4 transition hover:border-[var(--brand-primary)] hover:bg-[var(--brand-primary)]/30 ${String(selectedUserId) === String(user.id) ? "border-[var(--brand-primary)] bg-[var(--brand-primary)]/50" : "border-[var(--brand-surface)] bg-[var(--brand-surface)]"}`}
                                             >
                                                 <div className="flex items-start justify-between gap-3">
                                                     <div className="flex min-w-0 items-center gap-2.5">
-                                                        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#F7EBCB] text-xs font-bold text-[#795713]">{getInitials(user.name)}</div>
+                                                        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[var(--brand-surface)] text-xs font-bold text-[var(--brand-gold-dark)]">{getInitials(user.name)}</div>
                                                         <div className="min-w-0">
-                                                            <p className="truncate text-sm font-bold text-slate-800">{user.name}</p>
-                                                            <p className="text-[10px] text-slate-400">Customer #{user.id ?? "—"}</p>
+                                                            <p className="truncate text-sm font-bold text-[var(--brand-text)]">{user.name}</p>
+                                                            <p className="text-[10px] text-[var(--brand-muted)]">Customer #{user.id ?? "—"}</p>
                                                         </div>
                                                     </div>
-                                                    <span className={`shrink-0 rounded-md px-2 py-1 text-[10px] font-bold ${user.status === "Active" ? "bg-emerald-100 text-emerald-700" : "bg-rose-100 text-rose-700"}`}>{user.status}</span>
+                                                    <span className={`shrink-0 rounded-md px-2 py-1 text-[10px] font-bold ${user.status === "Active" ? "bg-[var(--brand-primary)] text-[var(--brand-primary)]" : "bg-[var(--brand-danger)] text-[var(--brand-danger)]"}`}>{user.status}</span>
                                                 </div>
-                                                <div className="mt-3 space-y-1.5 border-t border-slate-100 pt-3 text-xs">
-                                                    <p className="truncate text-slate-700">{user.email || "Email not provided"}</p>
-                                                    <p className="text-slate-500">{user.phone || "Phone not provided"}</p>
-                                                    <p className="capitalize text-slate-500">{user.role} · Joined {formatJoinDate(user.created_at, { day: "2-digit", month: "short", year: "numeric" })}</p>
+                                                <div className="mt-3 space-y-1.5 border-t border-[var(--brand-surface)] pt-3 text-xs">
+                                                    <p className="truncate text-[var(--brand-text)]">{user.email || "Email not provided"}</p>
+                                                    <p className="text-[var(--brand-muted)]">{user.phone || "Phone not provided"}</p>
+                                                    <p className="capitalize text-[var(--brand-muted)]">{user.role} · Joined {formatJoinDate(user.created_at, { day: "2-digit", month: "short", year: "numeric" })}</p>
                                                 </div>
-                                                <div className="mt-3 flex justify-end gap-1.5 border-t border-slate-100 pt-3">
-                                                    <button type="button" title="View customer" aria-label={`View ${user.name}`} onClick={(event) => { event.stopPropagation(); setSelectedUserId(user.id); }} className="rounded-md border border-slate-200 p-2 text-slate-600 hover:border-emerald-300 hover:text-[#008577]"><FiEye size={14} /></button>
-                                                    <button type="button" disabled={refreshing} title="Edit customer" aria-label={`Edit ${user.name}`} onClick={(event) => { event.stopPropagation(); openEditModal(user); }} className="rounded-md border border-slate-200 p-2 text-slate-600 hover:border-amber-300 hover:text-amber-700 disabled:cursor-not-allowed disabled:opacity-50"><FiEdit2 size={14} /></button>
-                                                    <button type="button" disabled={refreshing} title="Delete customer" aria-label={`Delete ${user.name}`} onClick={(event) => { event.stopPropagation(); handleDeleteUser(user); }} className="rounded-md border border-rose-100 p-2 text-rose-500 hover:bg-rose-50 disabled:cursor-not-allowed disabled:opacity-50"><FiTrash2 size={14} /></button>
+                                                <div className="mt-3 flex justify-end gap-1.5 border-t border-[var(--brand-surface)] pt-3">
+                                                    <button type="button" title="View customer" aria-label={`View ${user.name}`} onClick={(event) => { event.stopPropagation(); setSelectedUserId(user.id); }} className="rounded-md border border-[var(--brand-border)] p-2 text-[var(--brand-text)] hover:border-[var(--brand-primary)] hover:text-[var(--brand-primary)]"><FiEye size={14} /></button>
+                                                    <button type="button" disabled={refreshing} title="Edit customer" aria-label={`Edit ${user.name}`} onClick={(event) => { event.stopPropagation(); openEditModal(user); }} className="rounded-md border border-[var(--brand-border)] p-2 text-[var(--brand-text)] hover:border-[var(--brand-gold)] hover:text-[var(--brand-gold)] disabled:cursor-not-allowed disabled:opacity-50"><FiEdit2 size={14} /></button>
+                                                    <button type="button" disabled={refreshing} title="Delete customer" aria-label={`Delete ${user.name}`} onClick={(event) => { event.stopPropagation(); handleDeleteUser(user); }} className="rounded-md border border-[var(--brand-danger)] p-2 text-[var(--brand-danger)] hover:bg-[var(--brand-danger)] disabled:cursor-not-allowed disabled:opacity-50"><FiTrash2 size={14} /></button>
                                                 </div>
                                             </article>
                                         ))}
@@ -559,58 +559,58 @@ const Users = () => {
                             </div>
                         )}
 
-                        <div className="flex flex-col gap-3 border-t border-slate-100 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
-                            <p className="text-xs text-slate-500">
+                        <div className="flex flex-col gap-3 border-t border-[var(--brand-surface)] px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+                            <p className="text-xs text-[var(--brand-muted)]">
                                 Showing {filteredUsers.length ? (safePage - 1) * PAGE_SIZE + 1 : 0} to {Math.min(safePage * PAGE_SIZE, filteredUsers.length)} of {filteredUsers.length} customers
                             </p>
                             <div className="flex items-center justify-end gap-1">
-                                <button type="button" onClick={() => setCurrentPage((page) => Math.max(1, page - 1))} disabled={safePage <= 1 || loading} aria-label="Previous page" className="rounded-md border border-slate-200 p-2 text-slate-500 hover:bg-slate-50 disabled:opacity-40"><FiChevronLeft /></button>
-                                <span className="min-w-9 rounded-md bg-[#008577] px-2.5 py-2 text-center text-xs font-bold text-white">{safePage}</span>
-                                <span className="px-1 text-xs text-slate-400">of {Math.max(totalPages, 1)}</span>
-                                <button type="button" onClick={() => setCurrentPage((page) => Math.min(Math.max(totalPages, 1), page + 1))} disabled={safePage >= totalPages || loading} aria-label="Next page" className="rounded-md border border-slate-200 p-2 text-slate-500 hover:bg-slate-50 disabled:opacity-40"><FiChevronRight /></button>
+                                <button type="button" onClick={() => setCurrentPage((page) => Math.max(1, page - 1))} disabled={safePage <= 1 || loading} aria-label="Previous page" className="rounded-md border border-[var(--brand-border)] p-2 text-[var(--brand-muted)] hover:bg-[var(--brand-surface)] disabled:opacity-40"><FiChevronLeft /></button>
+                                <span className="min-w-9 rounded-md bg-[var(--brand-primary)] px-2.5 py-2 text-center text-xs font-bold text-[var(--brand-surface)]">{safePage}</span>
+                                <span className="px-1 text-xs text-[var(--brand-muted)]">of {Math.max(totalPages, 1)}</span>
+                                <button type="button" onClick={() => setCurrentPage((page) => Math.min(Math.max(totalPages, 1), page + 1))} disabled={safePage >= totalPages || loading} aria-label="Next page" className="rounded-md border border-[var(--brand-border)] p-2 text-[var(--brand-muted)] hover:bg-[var(--brand-surface)] disabled:opacity-40"><FiChevronRight /></button>
                             </div>
                         </div>
                     </section>
 
-                    <aside className="rounded-xl border border-slate-100 bg-white p-4 shadow-sm">
+                    <aside className="rounded-xl border border-[var(--brand-surface)] bg-[var(--brand-surface)] p-4 shadow-sm">
                         <div className="mb-4 flex items-center justify-between">
-                            <h2 className="text-sm font-extrabold text-slate-800">Customer Details</h2>
-                            {selectedUser && <button type="button" onClick={() => setSelectedUserId(null)} aria-label="Clear selected customer" className="text-slate-400 hover:text-slate-700"><FiX /></button>}
+                            <h2 className="text-sm font-extrabold text-[var(--brand-text)]">Customer Details</h2>
+                            {selectedUser && <button type="button" onClick={() => setSelectedUserId(null)} aria-label="Clear selected customer" className="text-[var(--brand-muted)] hover:text-[var(--brand-text)]"><FiX /></button>}
                         </div>
                         {selectedUser ? (
                             <>
-                                <div className="flex items-center gap-3 border-b border-slate-100 pb-4">
-                                    <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-[#F7EBCB] text-lg font-bold text-[#795713]">{getInitials(selectedUser.name)}</div>
+                                <div className="flex items-center gap-3 border-b border-[var(--brand-surface)] pb-4">
+                                    <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-[var(--brand-surface)] text-lg font-bold text-[var(--brand-gold-dark)]">{getInitials(selectedUser.name)}</div>
                                     <div className="min-w-0">
-                                        <p className="truncate text-sm font-bold text-slate-800">{selectedUser.name}</p>
-                                        <p className="text-xs text-slate-400">Customer #{selectedUser.id ?? "—"}</p>
-                                        <span className={`mt-1 inline-block rounded-full px-2 py-0.5 text-[10px] font-bold ${selectedUser.status === "Active" ? "bg-emerald-100 text-emerald-700" : "bg-rose-100 text-rose-700"}`}>{selectedUser.status}</span>
+                                        <p className="truncate text-sm font-bold text-[var(--brand-text)]">{selectedUser.name}</p>
+                                        <p className="text-xs text-[var(--brand-muted)]">Customer #{selectedUser.id ?? "—"}</p>
+                                        <span className={`mt-1 inline-block rounded-full px-2 py-0.5 text-[10px] font-bold ${selectedUser.status === "Active" ? "bg-[var(--brand-primary)] text-[var(--brand-primary)]" : "bg-[var(--brand-danger)] text-[var(--brand-danger)]"}`}>{selectedUser.status}</span>
                                     </div>
                                 </div>
                                 <dl className="space-y-3 py-4 text-xs">
-                                    <div className="flex items-start gap-2"><FiMail className="mt-0.5 shrink-0 text-[#008577]" /><dt className="w-20 shrink-0 text-slate-500">Email</dt><dd className="break-all font-medium text-slate-700">{selectedUser.email || "Not provided"}</dd></div>
-                                    <div className="flex items-start gap-2"><FiPhone className="mt-0.5 shrink-0 text-[#008577]" /><dt className="w-20 shrink-0 text-slate-500">Phone</dt><dd className="font-medium text-slate-700">{selectedUser.phone || "Not provided"}</dd></div>
-                                    <div className="flex items-start gap-2"><FiUser className="mt-0.5 shrink-0 text-[#008577]" /><dt className="w-20 shrink-0 text-slate-500">Role</dt><dd className="font-medium capitalize text-slate-700">{selectedUser.role}</dd></div>
-                                    <div className="flex items-start gap-2"><FiCalendar className="mt-0.5 shrink-0 text-[#008577]" /><dt className="w-20 shrink-0 text-slate-500">Joined</dt><dd className="font-medium text-slate-700">{formatJoinDate(selectedUser.created_at, { day: "numeric", month: "long", year: "numeric" })}</dd></div>
+                                    <div className="flex items-start gap-2"><FiMail className="mt-0.5 shrink-0 text-[var(--brand-primary)]" /><dt className="w-20 shrink-0 text-[var(--brand-muted)]">Email</dt><dd className="break-all font-medium text-[var(--brand-text)]">{selectedUser.email || "Not provided"}</dd></div>
+                                    <div className="flex items-start gap-2"><FiPhone className="mt-0.5 shrink-0 text-[var(--brand-primary)]" /><dt className="w-20 shrink-0 text-[var(--brand-muted)]">Phone</dt><dd className="font-medium text-[var(--brand-text)]">{selectedUser.phone || "Not provided"}</dd></div>
+                                    <div className="flex items-start gap-2"><FiUser className="mt-0.5 shrink-0 text-[var(--brand-primary)]" /><dt className="w-20 shrink-0 text-[var(--brand-muted)]">Role</dt><dd className="font-medium capitalize text-[var(--brand-text)]">{selectedUser.role}</dd></div>
+                                    <div className="flex items-start gap-2"><FiCalendar className="mt-0.5 shrink-0 text-[var(--brand-primary)]" /><dt className="w-20 shrink-0 text-[var(--brand-muted)]">Joined</dt><dd className="font-medium text-[var(--brand-text)]">{formatJoinDate(selectedUser.created_at, { day: "numeric", month: "long", year: "numeric" })}</dd></div>
                                 </dl>
-                                <button type="button" onClick={() => openEditModal(selectedUser)} className="w-full rounded-lg bg-[#00695C] px-3 py-2.5 text-xs font-bold text-white shadow-sm transition hover:bg-[#008577]">Edit Customer</button>
+                                <button type="button" onClick={() => openEditModal(selectedUser)} className="w-full rounded-lg bg-[var(--brand-primary-dark)] px-3 py-2.5 text-xs font-bold text-[var(--brand-surface)] shadow-sm transition hover:bg-[var(--brand-primary)]">Edit Customer</button>
                             </>
                         ) : (
-                            <div className="py-10 text-center text-xs text-slate-400">Choose a customer to view their details.</div>
+                            <div className="py-10 text-center text-xs text-[var(--brand-muted)]">Choose a customer to view their details.</div>
                         )}
                     </aside>
                 </div>
             </div>
 
             {isModalOpen && (
-                <div className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/50 p-4 backdrop-blur-sm">
-                    <form onSubmit={handleSaveUser} className="relative w-full max-w-lg rounded-2xl bg-white shadow-2xl">
-                        <div className="flex items-center justify-between border-b border-slate-100 px-6 py-5">
+                <div className="fixed inset-0 z-[100] flex items-center justify-center bg-[var(--brand-text)]/50 p-4 backdrop-blur-sm">
+                    <form onSubmit={handleSaveUser} className="relative w-full max-w-lg rounded-2xl bg-[var(--brand-surface)] shadow-2xl">
+                        <div className="flex items-center justify-between border-b border-[var(--brand-surface)] px-6 py-5">
                             <div>
-                                <h2 className="text-lg font-extrabold text-slate-800">{isEditing ? "Edit Customer" : "Add Customer"}</h2>
-                                <p className="mt-1 text-xs text-slate-500">{isEditing ? "Update the customer's account details." : "Create a customer account."}</p>
+                                <h2 className="text-lg font-extrabold text-[var(--brand-text)]">{isEditing ? "Edit Customer" : "Add Customer"}</h2>
+                                <p className="mt-1 text-xs text-[var(--brand-muted)]">{isEditing ? "Update the customer's account details." : "Create a customer account."}</p>
                             </div>
-                            <button type="button" onClick={() => setIsModalOpen(false)} aria-label="Close dialog" className="rounded-lg p-2 text-slate-400 hover:bg-slate-100"><FiX /></button>
+                            <button type="button" onClick={() => setIsModalOpen(false)} aria-label="Close dialog" className="rounded-lg p-2 text-[var(--brand-muted)] hover:bg-[var(--brand-surface)]"><FiX /></button>
                         </div>
                         <div className="grid gap-4 p-6 sm:grid-cols-2">
                             {[
@@ -619,7 +619,7 @@ const Users = () => {
                                 { name: "email", label: "Email address", required: true, type: "email" },
                                 { name: "phone", label: "Phone number", type: "tel" },
                             ].map((field) => (
-                                <label key={field.name} className="text-xs font-semibold text-slate-600">
+                                <label key={field.name} className="text-xs font-semibold text-[var(--brand-text)]">
                                     {field.label}{field.required ? " *" : ""}
                                     <input
                                         name={field.name}
@@ -627,13 +627,13 @@ const Users = () => {
                                         required={field.required}
                                         value={formData[field.name]}
                                         onChange={(event) => setFormData((current) => ({ ...current, [field.name]: event.target.value }))}
-                                        className="mt-1.5 w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm font-normal outline-none focus:border-[#008577] focus:ring-2 focus:ring-emerald-100"
+                                        className="mt-1.5 w-full rounded-lg border border-[var(--brand-border)] px-3 py-2.5 text-sm font-normal outline-none focus:border-[var(--brand-primary)] focus:ring-2 focus:ring-[var(--brand-primary)]"
                                     />
                                 </label>
                             ))}
-                            <label className="text-xs font-semibold text-slate-600">
+                            <label className="text-xs font-semibold text-[var(--brand-text)]">
                                 Role
-                                <select name="role" value={formData.role} onChange={(event) => setFormData((current) => ({ ...current, role: event.target.value }))} className="mt-1.5 w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm font-normal outline-none focus:border-[#008577]">
+                                <select name="role" value={formData.role} onChange={(event) => setFormData((current) => ({ ...current, role: event.target.value }))} className="mt-1.5 w-full rounded-lg border border-[var(--brand-border)] bg-[var(--brand-surface)] px-3 py-2.5 text-sm font-normal outline-none focus:border-[var(--brand-primary)]">
                                     {isSuperAdminUsersPage ? (
                                         <option value="admin">Admin</option>
                                     ) : (
@@ -647,16 +647,16 @@ const Users = () => {
                                 </select>
                             </label>
                             {!isEditing && (
-                                <label className="text-xs font-semibold text-slate-600">
+                                <label className="text-xs font-semibold text-[var(--brand-text)]">
                                     Password *
-                                    <input name="password" type="password" required value={formData.password} onChange={(event) => setFormData((current) => ({ ...current, password: event.target.value }))} className="mt-1.5 w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm font-normal outline-none focus:border-[#008577] focus:ring-2 focus:ring-emerald-100" />
+                                    <input name="password" type="password" required value={formData.password} onChange={(event) => setFormData((current) => ({ ...current, password: event.target.value }))} className="mt-1.5 w-full rounded-lg border border-[var(--brand-border)] px-3 py-2.5 text-sm font-normal outline-none focus:border-[var(--brand-primary)] focus:ring-2 focus:ring-[var(--brand-primary)]" />
                                 </label>
                             )}
                         </div>
-                        <div className="flex justify-end gap-2 border-t border-slate-100 px-6 py-4">
-                            <button type="button" onClick={() => setIsModalOpen(false)} className="rounded-lg border border-slate-200 px-4 py-2.5 text-xs font-bold text-slate-600 hover:bg-slate-50">Cancel</button>
-                            <button type="submit" disabled={submitLoading} className="inline-flex min-w-32 items-center justify-center gap-2 rounded-lg bg-[#008577] px-4 py-2.5 text-xs font-bold text-white hover:bg-[#00695C] disabled:cursor-not-allowed disabled:opacity-60">
-                                {submitLoading && <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/40 border-t-white" />}
+                        <div className="flex justify-end gap-2 border-t border-[var(--brand-surface)] px-6 py-4">
+                            <button type="button" onClick={() => setIsModalOpen(false)} className="rounded-lg border border-[var(--brand-border)] px-4 py-2.5 text-xs font-bold text-[var(--brand-text)] hover:bg-[var(--brand-surface)]">Cancel</button>
+                            <button type="submit" disabled={submitLoading} className="inline-flex min-w-32 items-center justify-center gap-2 rounded-lg bg-[var(--brand-primary)] px-4 py-2.5 text-xs font-bold text-[var(--brand-surface)] hover:bg-[var(--brand-primary-dark)] disabled:cursor-not-allowed disabled:opacity-60">
+                                {submitLoading && <span className="h-4 w-4 animate-spin rounded-full border-2 border-[var(--brand-surface)]/40 border-t-white" />}
                                 {isEditing ? "Save Changes" : "Add Customer"}
                             </button>
                         </div>
