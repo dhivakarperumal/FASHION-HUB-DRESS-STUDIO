@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowUpRight, Gem, Shirt, Truck } from "lucide-react";
 import api from "../../api";
+import PageContainer from "../CommenComponents/PageContainer";
 import { resolveBackendImageUrl } from "./productDisplay";
 
 const Hero = () => {
@@ -59,7 +60,7 @@ const Hero = () => {
       </picture>
       <div className="absolute inset-0 z-10 bg-gradient-to-r from-[#fffaf2]/35 via-[#fffaf2]/20 via-55% to-transparent" />
 
-      <div className="relative z-20 w-full max-w-[1440px] px-6 py-12 sm:px-10 lg:px-20">
+      <PageContainer className="relative z-20 py-12">
         <div className="max-w-[620px]">
           <p className="mb-4 flex items-center gap-3 font-serif text-xl italic text-[#7a1f5c] sm:text-2xl">
             <span className="h-px w-9 bg-[#d4a017]" />
@@ -100,7 +101,7 @@ const Hero = () => {
             </div>
           </div>
         </div>
-      </div>
+      </PageContainer>
     </div>
   );
 
@@ -129,21 +130,23 @@ const Hero = () => {
       ) : (
         <section
           aria-label="Featured collection"
-          className="flex min-h-[620px] items-center bg-gradient-to-r from-[#fffaf2] via-[#f8ead5] to-[#ead4b5] px-8 py-16 text-[#4a0f35] sm:min-h-[660px] sm:px-14 lg:min-h-[560px]"
+          className="flex min-h-[620px] items-center bg-gradient-to-r from-[#fffaf2] via-[#f8ead5] to-[#ead4b5] text-[#4a0f35] sm:min-h-[660px] lg:min-h-[560px]"
         >
-          <div className="max-w-2xl">
-            <p className="mb-4 font-serif text-2xl italic text-[#7a1f5c]">
-              Fashion Hub &amp; Dress Studio
-            </p>
-            <h1 className="font-serif text-5xl font-bold leading-tight sm:text-6xl">
-              Discover your next favourite look
-            </h1>
-            <p className="mt-4 text-[#30271b]">
-              {bannerLoadError
-                ? "Featured banners could not be loaded. Please try again later."
-                : "Explore curated fashion and new styles from our studio."}
-            </p>
-          </div>
+          <PageContainer className="py-16">
+            <div className="max-w-2xl">
+              <p className="mb-4 font-serif text-2xl italic text-[#7a1f5c]">
+                Fashion Hub &amp; Dress Studio
+              </p>
+              <h1 className="font-serif text-5xl font-bold leading-tight sm:text-6xl">
+                Discover your next favourite look
+              </h1>
+              <p className="mt-4 text-[#30271b]">
+                {bannerLoadError
+                  ? "Featured banners could not be loaded. Please try again later."
+                  : "Explore curated fashion and new styles from our studio."}
+              </p>
+            </div>
+          </PageContainer>
         </section>
       )}
     </div>
