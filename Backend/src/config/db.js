@@ -11,19 +11,10 @@ export async function connectDatabase() {
     database: process.env.DB_NAME,
   });
   await db.query("SELECT 1");
-  await db.query(`
-    CREATE TABLE IF NOT EXISTS users (
-      id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
-      user_id CHAR(36) NOT NULL UNIQUE,
-      username VARCHAR(100) NOT NULL,
-      email VARCHAR(254) NOT NULL UNIQUE,
-      phone VARCHAR(32) NOT NULL UNIQUE,
-      password_hash VARCHAR(255) NOT NULL,
-      role VARCHAR(32) NOT NULL DEFAULT 'user',
-      status VARCHAR(32) NOT NULL DEFAULT 'Active',
-      created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
-    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
-  `);
+  console.log("MySQL connected");
+}
+
+export async function initializeStoreTables() {
   await db.query(`
     CREATE TABLE IF NOT EXISTS cart_items (
       id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
@@ -56,5 +47,4 @@ export async function connectDatabase() {
       CONSTRAINT wishlist_user_fk FOREIGN KEY (user_id) REFERENCES users(user_id) ON DELETE CASCADE
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
   `);
-  console.log("MySQL connected");
 }

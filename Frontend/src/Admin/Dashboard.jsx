@@ -149,17 +149,17 @@ const CARD_ROUTES = {
   total_products: "/admin/products/all",
   today_sales: "/admin/billings",
   dress_stock_value: "/admin/products/stock",
-  active_orders: "/admin/tackAllOrders",
+  active_orders: "/admin/orders/new",
   total_categories: "/admin/products/category",
-  completed_orders: "/admin/tackAllOrders",
+  completed_orders: "/admin/orders/delivered",
   low_stock_products: "/admin/products/stock"
 };
 
 const QUICK_ACTIONS = [
   { label: "Add Dress", icon: <Shirt size={18} />, color: "from-[#004D40] to-[#008577]", path: "/admin/products/add" },
   { label: "All Dresses", icon: <FiBox size={18} />, color: "from-[#0E7490] to-[#06B6D4]", path: "/admin/products/all" },
-  { label: "Take Order", icon: <ClipboardList size={18} />, color: "from-[#0F766E] to-[#14B8A6]", path: "/admin/tack-orders" },
-  { label: "All Orders", icon: <ShoppingBag size={18} />, color: "from-[#047857] to-[#34D399]", path: "/admin/tackAllOrders" },
+  { label: "New Orders", icon: <ClipboardList size={18} />, color: "from-[#0F766E] to-[#14B8A6]", path: "/admin/orders/new" },
+  { label: "All Orders", icon: <ShoppingBag size={18} />, color: "from-[#047857] to-[#34D399]", path: "/admin/orders/all" },
   { label: "New Bill", icon: <FiFileText size={18} />, color: "from-[#003B3B] to-[#008577]", path: "/admin/billings?new=1" },
   { label: "Dress Stock", icon: <FiLayers size={18} />, color: "from-[#B45309] to-[#F59E0B]", path: "/admin/products/stock" },
   { label: "Categories", icon: <Tag size={18} />, color: "from-[#6D28D9] to-[#8B5CF6]", path: "/admin/products/category" },
@@ -693,7 +693,7 @@ const Dashboard = () => {
             </div>
             <button
               type="button"
-              onClick={() => navigate("/admin/tackAllOrders")}
+              onClick={() => navigate("/admin/orders/all")}
               className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-100 bg-white px-3 py-2 text-[11px] font-extrabold text-[#08796B] shadow-sm transition hover:border-emerald-200 hover:bg-emerald-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
             >
               View All <FiArrowRight className="text-xs" />
@@ -758,7 +758,7 @@ const Dashboard = () => {
                     <td className="px-4 py-3.5 text-center">
                       <button
                         type="button"
-                        onClick={() => navigate("/admin/tackAllOrders")}
+                        onClick={() => navigate("/admin/orders/all")}
                         aria-label={`View order ${order.id}`}
                         className="mx-auto inline-flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-500 shadow-sm transition hover:border-emerald-200 hover:bg-emerald-50 hover:text-emerald-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
                         title="View details"

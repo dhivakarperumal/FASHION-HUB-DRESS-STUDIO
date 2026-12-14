@@ -584,7 +584,11 @@ const AddProducts = () => {
         color,
         colorName: getColorName(color),
         images: colorImages[color] || [],
-        sizes: product.selectedSizes
+        sizes: product.selectedSizes,
+        sizesStock: Object.fromEntries(product.selectedSizes.map((size) => {
+          const quantity = Number(product.quantities?.[`${size}-${color}`] || 0);
+          return [size, Number.isSafeInteger(quantity) && quantity >= 0 ? quantity : 0];
+        }))
       }));
 
       const resolvedImages = previewImg.length > 0 ? previewImg : allColorImageUrls.slice(0, 5);

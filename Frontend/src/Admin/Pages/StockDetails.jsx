@@ -18,6 +18,7 @@ import {
     FiList,
 } from "react-icons/fi";
 import AddStock from "../Products/AddStock";
+import { normalizeStockVariants } from "../Products/stockVariants";
 
 const StockDetails = () => {
     const { stockCache, setStockCached } = useAdmin();
@@ -140,7 +141,7 @@ const StockDetails = () => {
     const openUpdateModal = async (product) => {
         setIsModalOpen(true);
         setSelectedProduct(product);
-        setUpdatedVariants(Array.isArray(product.variants) ? product.variants : []);
+        setUpdatedVariants(normalizeStockVariants(product));
         setVariantAdditions({});
         setManualTotalStock("0");
         setDetailLoadError("");
@@ -149,12 +150,9 @@ const StockDetails = () => {
         try {
             const res = await api.get(`/products/${product.id}`);
             const fullP = res.data;
-            let vars = [];
-            if (fullP.variants) {
-                vars = typeof fullP.variants === 'string' ? JSON.parse(fullP.variants) : fullP.variants;
-            }
-            setSelectedProduct(fullP);
-            setUpdatedVariants(Array.isArray(vars) ? vars : []);
+            const vars = normalizeStockVariants(fullP);
+            setSelectedProduct({ ...fullP, variants: vars });
+            setUpdatedVariants(vars);
             setVariantAdditions({});
             setManualTotalStock("0");
         } catch (e) {
@@ -174,15 +172,20 @@ const StockDetails = () => {
         setVariantAdditions({});
     };
 
-    const handleVariantStockChange = (vIndex, size, value) => {
-        const key = `${vIndex}-${size}`;
+    const handleVariantStockChange = (color, size, value) => {
         if (value === "") {
-            setVariantAdditions((previous) => ({ ...previous, [key]: "" }));
+            setVariantAdditions((previous) => ({
+                ...previous,
+                [color]: { ...previous[color], [size]: "" },
+            }));
             return;
         }
         const quantity = Number(value);
         if (Number.isSafeInteger(quantity) && quantity >= 0) {
-            setVariantAdditions((previous) => ({ ...previous, [key]: quantity }));
+            setVariantAdditions((previous) => ({
+                ...previous,
+                [color]: { ...previous[color], [size]: quantity },
+            }));
         }
     };
 
@@ -207,16 +210,16 @@ const StockDetails = () => {
             const sizeAdditions = [];
 
             if (hasVariantsWithSizes) {
-                vars.forEach((v, vIndex) => {
+                vars.forEach((v) => {
+                    const color = String(v.color || v.colorName || "");
                     Object.keys(v.sizesStock || {}).forEach(size => {
-                        const key = `${vIndex}-${size}`;
                         const currentQty = parseInt(v.sizesStock?.[size] || 0, 10) || 0;
-                        const addedQty = parseInt(variantAdditions[key] || 0, 10) || 0;
+                        const addedQty = parseInt(variantAdditions[color]?.[size] || 0, 10) || 0;
                         const finalQty = currentQty + addedQty;
                         v.sizesStock[size] = finalQty;
                         addedStock += addedQty;
                         if (addedQty > 0) {
-                            sizeAdditions.push({ variantIndex: vIndex, size, quantity: addedQty });
+                            sizeAdditions.push({ color, size, quantity: addedQty });
                         }
                         newTotalStock += finalQty;
                     });
@@ -245,12 +248,17 @@ const StockDetails = () => {
             if (!Number.isSafeInteger(newTotalStock) || !Number.isSafeInteger(previousStock)) {
                 throw new TypeError("The stock update response was invalid.");
             }
-            const savedVariants = Array.isArray(response.data.variants) ? response.data.variants : vars;
+            const savedQuantities = response.data.quantities || selectedProduct.quantities || {};
+            const savedVariants = normalizeStockVariants({
+                ...selectedProduct,
+                variants: response.data.variants || vars,
+                quantities: savedQuantities,
+            });
             const stockStatus = newTotalStock <= 0 ? "Out of Stock" : newTotalStock < 10 ? "Low Stock" : "In Stock";
 
             setProducts((current) => current.map(p =>
                 p.id === selectedProduct.id
-                    ? { ...p, total_stock: newTotalStock, total_quantity: newTotalStock, stock: newTotalStock, stock_status: stockStatus, variants: savedVariants }
+                    ? { ...p, total_stock: newTotalStock, total_quantity: newTotalStock, stock: newTotalStock, stock_status: stockStatus, variants: savedVariants, quantities: savedQuantities }
                     : p
             ));
             setStats((current) => ({
@@ -270,7 +278,7 @@ const StockDetails = () => {
                     [currentCacheKey]: {
                         ...cachedPage,
                         products: cachedPage.products.map((product) => product.id === selectedProduct.id
-                            ? { ...product, total_stock: newTotalStock, total_quantity: newTotalStock, stock: newTotalStock, stock_status: stockStatus, variants: savedVariants }
+                            ? { ...product, total_stock: newTotalStock, total_quantity: newTotalStock, stock: newTotalStock, stock_status: stockStatus, variants: savedVariants, quantities: savedQuantities }
                             : product)
                     }
                 };
@@ -699,8 +707,8 @@ const StockDetails = () => {
                                                                         type="number"
                                                                         min="0"
                                                                         step="1"
-                                                                        value={variantAdditions[`${vIndex}-${size}`] ?? ""}
-                                                                        onChange={(e) => handleVariantStockChange(vIndex, size, e.target.value)}
+                                                                        value={variantAdditions[variant.color]?.[size] ?? ""}
+                                                                        onChange={(e) => handleVariantStockChange(variant.color, size, e.target.value)}
                                                                         className="w-full text-base font-black text-slate-800 outline-none placeholder:text-gray-300 bg-transparent border-b border-gray-100 focus:border-[#008577] transition-colors pb-1"
                                                                         placeholder="Add"
                                                                     />

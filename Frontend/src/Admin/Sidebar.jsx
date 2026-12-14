@@ -32,7 +32,8 @@ import {
   Printer,
   UsersRound,
   Shirt,
-  Scissors
+  Scissors,
+  XCircle
 } from "lucide-react";
 
 /* ================= NAV ITEMS ================= */
@@ -63,7 +64,7 @@ const navItems = [
         icon: Archive
       },
       { path: "/admin/products/category", label: "Categories", icon: Layers },
-      { path: "/admin/metals", label: "Fabrics & Materials", icon: Scissors },
+      // { path: "/admin/metals", label: "Fabrics & Materials", icon: Scissors },
     ],
   },
 
@@ -71,8 +72,10 @@ const navItems = [
     label: "Orders",
     icon: ClipboardList,
     children: [
-      { path: "/admin/tack-orders", label: "Take Order", icon: ClipboardList },
-      { path: "/admin/tackAllOrders", label: "All Orders", icon: Files },
+      { path: "/admin/orders/new", label: "New Orders", icon: Clock3 },
+      { path: "/admin/orders/all", label: "All Orders", icon: Files },
+      { path: "/admin/orders/delivered", label: "Delivered Orders", icon: CheckCircle2 },
+      { path: "/admin/orders/cancelled", label: "Cancelled Orders", icon: XCircle },
     ],
   },
 

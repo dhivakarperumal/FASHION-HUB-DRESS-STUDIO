@@ -1,0 +1,98 @@
+import { db } from "../config/db.js";
+
+const STATUS_FILTERS = {
+  all: null,
+  new: ["pending", "new"],
+  pending: ["pending"],
+  processing: ["processing", "confirmed", "tailoring"],
+  shipped: ["shipped", "dispatched"],
+  delivered: ["delivered", "completed"],
+  completed: ["delivered", "completed"],
+  cancelled: ["cancelled", "canceled"],
+  canceled: ["cancelled", "canceled"],
+};
+
+const quoteColumn = (column) => `\`${column}\``;
+
+export async function getOrders(request, response) {
+  const statusFilter = String(request.query.status || "all").trim().toLowerCase();
+  if (!Object.prototype.hasOwnProperty.call(STATUS_FILTERS, statusFilter)) {
+    return response.status(400).json({ message: "Order status filter is invalid." });
+  }
+
+  try {
+    const [tables] = await db.execute(
+      `SELECT COUNT(*) AS exists_flag
+       FROM information_schema.tables
+       WHERE table_schema = DATABASE() AND table_name = 'orders'`,
+    );
+    if (!Number(tables[0]?.exists_flag)) {
+      return response.json([]);
+    }
+
+    const [columnRows] = await db.execute(
+      `SELECT column_name
+       FROM information_schema.columns
+       WHERE table_schema = DATABASE() AND table_name = 'orders'`,
+    );
+    const columns = new Set(columnRows.map((row) => String(row.column_name).toLowerCase()));
+    if (!columns.has("id")) {
+      return response.status(500).json({ message: "The orders table is missing its id column." });
+    }
+
+    const statusColumn = columns.has("order_status")
+      ? "order_status"
+      : columns.has("status")
+        ? "status"
+        : null;
+    const select = [
+      `${quoteColumn("id")} AS id`,
+      columns.has("customer_name")
+        ? `${quoteColumn("customer_name")} AS customer_name`
+        : "'Walk-in Customer' AS customer_name",
+      columns.has("total_amount")
+        ? `${quoteColumn("total_amount")} AS total_amount`
+        : "0 AS total_amount",
+      statusColumn
+        ? `${quoteColumn(statusColumn)} AS status`
+        : "'Pending' AS status",
+      columns.has("created_at")
+        ? `${quoteColumn("created_at")} AS created_at`
+        : "NULL AS created_at",
+      columns.has("order_type")
+        ? `${quoteColumn("order_type")} AS order_type`
+        : "NULL AS order_type",
+      columns.has("payment_status")
+        ? `${quoteColumn("payment_status")} AS payment_status`
+        : "NULL AS payment_status",
+      columns.has("payment_method")
+        ? `${quoteColumn("payment_method")} AS payment_method`
+        : "NULL AS payment_method",
+    ];
+
+    const statuses = STATUS_FILTERS[statusFilter];
+    const where = [];
+    const params = [];
+    if (statuses && statusColumn) {
+      where.push(`LOWER(COALESCE(${quoteColumn(statusColumn)}, '')) IN (${statuses.map(() => "?").join(", ")})`);
+      params.push(...statuses);
+    } else if (statuses && !statuses.includes("pending")) {
+      where.push("1 = 0");
+    }
+
+    const orderBy = columns.has("created_at")
+      ? `${quoteColumn("created_at")} DESC, ${quoteColumn("id")} DESC`
+      : `${quoteColumn("id")} DESC`;
+    const [orders] = await db.execute(
+      `SELECT ${select.join(", ")}
+       FROM orders
+       ${where.length ? `WHERE ${where.join(" AND ")}` : ""}
+       ORDER BY ${orderBy}`,
+      params,
+    );
+    return response.json(orders);
+  } catch (error) {
+    console.error("Could not load orders:", error);
+    return response.status(500).json({ message: "Could not load orders." });
+  }
+}
