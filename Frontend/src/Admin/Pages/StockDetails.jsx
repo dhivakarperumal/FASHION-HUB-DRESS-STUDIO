@@ -171,11 +171,14 @@ const StockDetails = () => {
 
     const handleVariantStockChange = (vIndex, size, value) => {
         const key = `${vIndex}-${size}`;
-        const numericValue = Number.parseInt(value, 10);
-        setVariantAdditions(prev => ({
-            ...prev,
-            [key]: Number.isFinite(numericValue) ? Math.max(0, numericValue) : 0
-        }));
+        if (value === "") {
+            setVariantAdditions((previous) => ({ ...previous, [key]: "" }));
+            return;
+        }
+        const quantity = Number(value);
+        if (Number.isSafeInteger(quantity) && quantity >= 0) {
+            setVariantAdditions((previous) => ({ ...previous, [key]: quantity }));
+        }
     };
 
     const getCurrentStockValue = (product) => {
@@ -647,6 +650,7 @@ const StockDetails = () => {
                                                                     <input
                                                                         type="number"
                                                                         min="0"
+                                                                        step="1"
                                                                         value={variantAdditions[`${vIndex}-${size}`] ?? ""}
                                                                         onChange={(e) => handleVariantStockChange(vIndex, size, e.target.value)}
                                                                         className="w-full text-base font-black text-slate-800 outline-none placeholder:text-gray-300 bg-transparent border-b border-gray-100 focus:border-[#008577] transition-colors pb-1"
@@ -676,6 +680,7 @@ const StockDetails = () => {
                                                 <input
                                                     type="number"
                                                     min="0"
+                                                    step="1"
                                                     value={manualTotalStock}
                                                     onChange={(e) => setManualTotalStock(e.target.value)}
                                                     className="w-full pl-12 pr-4 py-4 bg-white border border-gray-200 rounded-xl outline-none focus:border-[#008577] transition-all text-xl font-black text-slate-800 shadow-sm"
