@@ -57,6 +57,8 @@ const Hero = () => {
           className="h-full w-full object-cover"
         />
       </picture>
+      <div className="absolute inset-0 z-10 bg-gradient-to-r from-[#fffaf2]/35 via-[#fffaf2]/20 via-55% to-transparent" />
+
       <div className="relative z-20 w-full max-w-[1440px] px-6 py-12 sm:px-10 lg:px-20">
         <div className="max-w-[620px]">
           <p className="mb-4 flex items-center gap-3 font-serif text-xl italic text-[#7a1f5c] sm:text-2xl">
@@ -110,7 +112,7 @@ const Hero = () => {
       {banner ? (
         <section
           aria-label="Featured collections"
-          className="relative h-[560px] overflow-hidden bg-[#fbf2e7] sm:h-[600px] lg:h-[min(74vh,640px)] lg:min-h-[500px]"
+          className="relative h-[580px] overflow-hidden bg-[#fbf2e7] sm:h-[620px] lg:h-[min(76vh,660px)] lg:min-h-[520px]"
         >
           {isExternalLink ? (
             <a href={bannerLink} className="block h-full">
@@ -164,7 +166,7 @@ const Hero = () => {
       ) : (
         <section
           aria-label="Featured collection"
-          className="flex min-h-[560px] items-center bg-gradient-to-r from-[#fffaf2] via-[#f8ead5] to-[#ead4b5] px-8 py-16 text-[#4a0f35] sm:min-h-[600px] sm:px-14 lg:min-h-[500px]"
+          className="flex min-h-[580px] items-center bg-gradient-to-r from-[#fffaf2] via-[#f8ead5] to-[#ead4b5] px-8 py-16 text-[#4a0f35] sm:min-h-[620px] sm:px-14 lg:min-h-[520px]"
         >
           <div className="max-w-2xl">
             <p className="mb-4 font-serif text-2xl italic text-[#7a1f5c]">
