@@ -53,8 +53,12 @@ const Reviews = () => {
   // Add Review State
   const [showAddModal, setShowAddModal] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const [products, setProducts] = useState([]);
+  const [productsLoading, setProductsLoading] = useState(false);
   const [newReview, setNewReview] = useState({
     user_name: "",
+    product_id: "",
+    product_name: "",
     rating: 5,
     comment: "",
     review_image: null
@@ -88,6 +92,26 @@ const Reviews = () => {
     const timeout = setTimeout(() => { void fetchReviews(); }, searchQuery ? 500 : 0);
     return () => clearTimeout(timeout);
   }, [fetchReviews, searchQuery]);
+
+  useEffect(() => {
+    if (!showAddModal || products.length > 0) return;
+    let active = true;
+    const fetchProducts = async () => {
+      setProductsLoading(true);
+      try {
+        const res = await api.get("/products/mine", { params: { limit: 100 } });
+        if (active && Array.isArray(res.data?.products)) {
+          setProducts(res.data.products);
+        }
+      } catch (err) {
+        console.error("Failed to load dresses for review modal:", err);
+      } finally {
+        if (active) setProductsLoading(false);
+      }
+    };
+    void fetchProducts();
+    return () => { active = false; };
+  }, [showAddModal, products.length]);
 
   const handleStatusUpdate = async (id, status) => {
     if (refreshing) return;
@@ -135,11 +159,16 @@ const Reviews = () => {
 
     try {
       setSubmitting(true);
-      await api.post("/reviews", newReview);
+      await api.post("/reviews", {
+        ...newReview,
+        product_id: newReview.product_id ? Number(newReview.product_id) : null
+      });
       toast.success("Review created successfully");
       setShowAddModal(false);
       setNewReview({
         user_name: "",
+        product_id: "",
+        product_name: "",
         rating: 5,
         comment: "",
         review_image: null
@@ -154,7 +183,9 @@ const Reviews = () => {
   };
 
   const handleImageUpload = async (e) => {
-    const file = e.target.files[0];
+    const input = e.currentTarget;
+    const file = input.files?.[0];
+    input.value = "";
     if (!file) return;
     if (file.size > 5 * 1024 * 1024) {
       toast.error("Review image is too large. Maximum size is 5 MB.");
@@ -169,7 +200,7 @@ const Reviews = () => {
       toast.success("Review image uploaded!");
     } catch (error) {
       console.error("Review image upload failed:", error);
-      toast.error("Review image upload failed");
+      toast.error(error.response?.data?.message || "Review image upload failed");
     }
   };
 
@@ -490,17 +521,50 @@ const Reviews = () => {
             {/* Form */}
             <form onSubmit={handleSubmitNewReview} className="flex-1 overflow-y-auto p-8 space-y-6 custom-scrollbar">
 
-              <div className="grid grid-cols-1 gap-6">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div className="space-y-2">
                   <label className="text-[10px] font-black text-[var(--brand-muted)] uppercase tracking-[0.2em] ml-1">Customer Name *</label>
                   <input
                     required
                     type="text"
-                    placeholder="e.g. Rahul Sharma"
+                    placeholder="e.g. Priya Nair"
                     value={newReview.user_name}
                     onChange={(e) => setNewReview({ ...newReview, user_name: e.target.value })}
                     className="w-full p-4 rounded-2xl border border-[var(--brand-surface)] bg-[var(--brand-surface)] focus:outline-none focus:ring-4 focus:ring-[var(--brand-primary)]/10 focus:border-[var(--brand-primary)] text-sm font-semibold transition-all"
                   />
+                </div>
+
+                <div className="space-y-2">
+                  <label className="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] ml-1">Select Dress / Product</label>
+                  <div className="relative">
+                    <CustomSelect
+                      value={newReview.product_id}
+                      onChange={(e) => {
+                        const selectedId = e.target.value;
+                        const matched = products.find((p) => String(p.id) === String(selectedId));
+                        setNewReview({
+                          ...newReview,
+                          product_id: selectedId,
+                          product_name: matched?.name || ""
+                        });
+                      }}
+                      disabled={productsLoading}
+                      aria-label="Select dress product for review"
+                      className="appearance-none w-full p-4 pr-10 rounded-2xl border border-slate-100 bg-slate-50 focus:outline-none focus:ring-4 focus:ring-[#008577]/10 focus:border-[#008577] text-sm font-semibold text-slate-700 transition-all disabled:opacity-60"
+                    >
+                      <option value="">
+                        {productsLoading ? "Loading dresses..." : "General Store Review (No specific dress)"}
+                      </option>
+                      {products.map((item) => (
+                        <option key={item.id} value={item.id}>
+                          {item.productId ? `${item.productId} · ` : ""}
+                          {item.name}
+                          {item.category ? ` (${item.category})` : ""}
+                        </option>
+                      ))}
+                    </CustomSelect>
+                    <span className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-[10px] text-slate-400">▼</span>
+                  </div>
                 </div>
               </div>
 

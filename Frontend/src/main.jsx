@@ -20,7 +20,6 @@ const Register = React.lazy(() => import("./Components/Auth/Register.jsx"));
 const Storefront = React.lazy(() => import("./App.jsx"));
 const Home = React.lazy(() => import("./Components/Home/Home.jsx"));
 
-
 // Lazy Load Admin Components
 const AdminPanel = React.lazy(() => import("./Admin/AdminPanel.jsx"));
 const Dashboard = React.lazy(() => import("./Admin/Dashboard.jsx"));
@@ -30,7 +29,13 @@ const StockDetails = React.lazy(() => import("./Admin/Pages/StockDetails.jsx"));
 const AddStock = React.lazy(() => import("./Admin/Products/AddStock.jsx"));
 const Category = React.lazy(() => import("./Admin/Categery/Category.jsx"));
 const BannerManagement = React.lazy(() => import("./Admin/Marketing/BannerManagement.jsx"));
-
+const VideoManagement = React.lazy(() => import("./Admin/Marketing/VideoManagement.jsx"));
+const Reviews = React.lazy(() => import("./Admin/Pages/Reviews.jsx"));
+const Profile = React.lazy(() => import("./Admin/Pages/Profile.jsx"));
+const Settings = React.lazy(() => import("./Admin/Pages/Settings.jsx"));
+const ReceiptSettings = React.lazy(() => import("./Admin/Pages/ReceiptSettings.jsx"));
+const CodeSettings = React.lazy(() => import("./Admin/Pages/CodeSettings.jsx"));
+const Orders = React.lazy(() => import("./Admin/Pages/Orders.jsx"));
 
 const ErrorPage = React.lazy(() => import("./Admin/Pages/ErrorPage.jsx"));
 
@@ -71,6 +76,21 @@ const router = createHashRouter([
       { path: "products/stock/add", element: <AddStock /> },
       { path: "products/category", element: <Category /> },
       { path: "banners", element: <BannerManagement /> },
+      { path: "videos", element: <VideoManagement /> },
+      { path: "reviews", element: <Reviews /> },
+      { path: "orders/new", element: <Orders view="new" /> },
+      { path: "orders/all", element: <Orders view="all" /> },
+      { path: "orders/delivered", element: <Orders view="delivered" /> },
+      { path: "orders/cancelled", element: <Orders view="cancelled" /> },
+      { path: "tack-orders", element: <Orders view="new" /> },
+      { path: "tackAllOrders", element: <Orders view="all" /> },
+      { path: "tackAllOrders/:id", element: <Orders view="all" /> },
+      { path: "profile", element: <Profile /> },
+      { path: "settings", element: <Settings /> },
+      { path: "settings/profile", element: <Profile /> },
+      { path: "settings/receipt", element: <ReceiptSettings /> },
+      { path: "settings/codes", element: <CodeSettings /> },
+      { path: "catalog", element: <DressCatalog /> },
     ],
   },
 ]);

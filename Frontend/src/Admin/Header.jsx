@@ -62,8 +62,12 @@ const pageTitles = {
   "/admin/products/stock/add": "Add Dress Stock",
   "/admin/products": "Dress Inventory",
   "/admin/billings": "Billing",
-  "/admin/tack-orders": "Take Order",
+  "/admin/tack-orders": "New Orders",
   "/admin/tackAllOrders": "All Orders",
+  "/admin/orders/new": "New Orders",
+  "/admin/orders/all": "All Orders",
+  "/admin/orders/delivered": "Delivered Orders",
+  "/admin/orders/cancelled": "Cancelled Orders",
   "/admin/products/category": "Categories",
   "/admin/orders/billing": "Billing",
   "/admin/orders/shop-create": "Create Billing",
@@ -739,8 +743,8 @@ const Header = ({
                             {notifications.today.map((order) => (
                               <button
                                 key={order.id}
-                                onClick={() => { navigate("/admin/tackAllOrders"); setShowNotifications(false); }}
-                                className="w-full px-5 py-4 flex items-start gap-4 hover:bg-[var(--brand-primary)]/30 transition-all text-left group"
+                                onClick={() => { navigate("/admin/orders/all"); setShowNotifications(false); }}
+                                className="w-full px-5 py-4 flex items-start gap-4 hover:bg-emerald-50/30 transition-all text-left group"
                               >
                                 <div className="w-10 h-10 rounded-xl bg-[var(--brand-gold)]/60 flex items-center justify-center text-[var(--brand-gold)] shrink-0 group-hover:scale-110 transition-transform shadow-sm">
                                   <ShoppingBag className="w-5 h-5" />
@@ -773,7 +777,7 @@ const Header = ({
                             {notifications.earlier.map((order) => (
                               <button
                                 key={order.id}
-                                onClick={() => { navigate("/admin/tackAllOrders"); setShowNotifications(false); }}
+                                onClick={() => { navigate("/admin/orders/all"); setShowNotifications(false); }}
                                 className="w-full px-5 py-4 flex items-start gap-4 hover:bg-[var(--brand-surface)] transition-all text-left group opacity-80 hover:opacity-100"
                               >
                                 <div className="w-10 h-10 rounded-xl bg-[var(--brand-surface)] flex items-center justify-center text-[var(--brand-muted)] shrink-0 group-hover:scale-110 transition-transform">
@@ -809,7 +813,7 @@ const Header = ({
                   </div>
 
                   <Link
-                    to="/admin/tackAllOrders"
+                    to="/admin/orders/all"
                     onClick={() => setShowNotifications(false)}
                     className="block w-full py-3.5 text-center text-[10px] font-black text-[var(--brand-primary-dark)] uppercase tracking-[0.2em] bg-[var(--brand-primary)]/60 hover:bg-[var(--brand-primary)] transition-colors border-t border-[var(--brand-surface)]"
                   >

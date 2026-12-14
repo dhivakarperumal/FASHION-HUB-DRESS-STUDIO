@@ -1,6 +1,6 @@
 import { useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import {
-  Activity, Bell, Building2, CalendarDays, Camera, Check, ChevronRight, CreditCard, Eye, EyeOff, LogOut,
+  Activity, Bell, Building2, CalendarDays, Camera, Check, ChevronRight, Eye, EyeOff, LogOut,
   Info, LockKeyhole, Mail, MapPin, Phone, Save, ShieldCheck, Trash2, Upload, UserRound
 } from "lucide-react";
 import { toast } from "react-hot-toast";
@@ -8,23 +8,23 @@ import { AuthContext } from "../../PrivateRouter/AuthContext";
 import api from "../../api";
 import { Link, useNavigate } from "react-router-dom";
 import { getReceiptSettings } from "./receiptSettings";
-import { formatCurrency } from "../../utils/currency";
+import { resolveBackendImageUrl } from "../../Components/Home/productDisplay";
 
 const EMPTY_PROFILE = {
   user_id: "",
   username: "",
   name: "",
-  gold_shop_name: "",
+  shop_name: "Fashion Hub & Dress Studio",
   email: "",
   phone: "",
   address: "",
+  profile_image: "",
   role: "",
   status: "",
   created_at: "",
   updated_at: "",
   notification_preferences: { email: true, orders: true }
 };
-const backendUrl = (import.meta.env.VITE_BACKEND_URL || "http://localhost:5000").replace(/\/$/, "");
 
 const dateLabel = (value, options = { day: "2-digit", month: "short", year: "numeric" }) => {
   if (!value) return "Not recorded";
@@ -121,9 +121,6 @@ const Profile = () => {
   const [shopDetails, setShopDetails] = useState(null);
   const [shopDetailsLoading, setShopDetailsLoading] = useState(true);
   const [shopDetailsError, setShopDetailsError] = useState("");
-  const [subscriptionHistory, setSubscriptionHistory] = useState({ current: null, upcoming: [], previous: [] });
-  const [subscriptionHistoryLoading, setSubscriptionHistoryLoading] = useState(true);
-  const [subscriptionHistoryError, setSubscriptionHistoryError] = useState("");
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState("");
   const [saving, setSaving] = useState(false);
@@ -162,31 +159,6 @@ const Profile = () => {
   useEffect(() => {
     void loadProfile();
   }, [loadProfile]);
-
-  const loadSubscriptionHistory = useCallback(async () => {
-    try {
-      const { data } = await api.get("/subscriptions/history");
-      if (!data?.history || !Array.isArray(data.history.upcoming) || !Array.isArray(data.history.previous)) {
-        throw new TypeError("Subscription history response is invalid");
-      }
-      setSubscriptionHistory(data.history);
-    } catch (error) {
-      console.error("Failed to load subscription history:", error);
-      setSubscriptionHistoryError(error.response?.data?.message || "Unable to load subscription history.");
-    } finally {
-      setSubscriptionHistoryLoading(false);
-    }
-  }, []);
-
-  const retrySubscriptionHistory = () => {
-    setSubscriptionHistoryLoading(true);
-    setSubscriptionHistoryError("");
-    void loadSubscriptionHistory();
-  };
-
-  useEffect(() => {
-    void loadSubscriptionHistory();
-  }, [loadSubscriptionHistory]);
 
   const requestShopDetails = useCallback(() => getReceiptSettings(), []);
 
@@ -408,7 +380,7 @@ const Profile = () => {
       <div className="flex min-w-0 items-center gap-4">
         <div className="relative flex h-[82px] w-[82px] shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[var(--brand-primary-dark)] to-[var(--brand-primary)] text-3xl font-black text-[var(--brand-surface)] ring-4 ring-[var(--brand-primary)] shadow-md">
           {profile.profile_image
-            ? <img src={`${backendUrl}${profile.profile_image}`} alt="" className="h-full w-full rounded-full object-cover" />
+            ? <img src={resolveBackendImageUrl(profile.profile_image)} alt="" className="h-full w-full rounded-full object-cover" />
             : initials}
           <span className="absolute -bottom-1 -right-1 flex h-7 w-7 items-center justify-center rounded-full border-2 border-[var(--brand-surface)] bg-[var(--brand-surface)] text-[var(--brand-text)] shadow-sm"><Camera size={14} /></span>
         </div>
@@ -440,8 +412,7 @@ const Profile = () => {
     <nav role="tablist" aria-label="Profile sections" className="flex gap-1.5 overflow-x-auto rounded-2xl border border-[var(--brand-border)]/80 bg-[var(--brand-surface)] p-2 shadow-[0_5px_18px_rgba(var(--brand-text-rgb), 0.04)]">
       {[
         ["personal-information", UserRound, "Personal Information"],
-        ["shop-information", Building2, "Shop Information"],
-        ["subscriptions", CreditCard, "Subscriptions"],
+        ["shop-information", Building2, "Studio Information"],
         ["change-password", LockKeyhole, "Change Password"],
         ["notification-preferences", Bell, "Notifications"],
         ["activity-log", Activity, "Activity Log"],
@@ -466,9 +437,9 @@ const Profile = () => {
           <label className={labelClass}>Username<input className={`${inputClass} bg-[var(--brand-surface)] text-[var(--brand-muted)]`} value={profile.username} readOnly autoComplete="username" /></label>
           <div className="sm:col-span-2">
             <p className={labelClass}>Profile Image</p>
-            <div className="mt-1.5 flex min-h-[76px] flex-wrap items-center gap-3 rounded-xl border border-[var(--brand-border)] bg-[var(--brand-surface)]/70 px-3.5 py-3">
-              <span className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-full bg-gradient-to-br from-[var(--brand-primary-dark)] to-[var(--brand-primary)] text-lg font-black text-[var(--brand-surface)] ring-2 ring-[var(--brand-surface)] shadow-sm">
-                {profile.profile_image ? <img src={`${backendUrl}${profile.profile_image}`} alt="Profile" className="h-full w-full object-cover" /> : initials}
+            <div className="mt-1.5 flex min-h-[76px] flex-wrap items-center gap-3 rounded-xl border border-slate-200 bg-slate-50/70 px-3.5 py-3">
+              <span className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-full bg-gradient-to-br from-[#064e45] to-[#008577] text-lg font-black text-white ring-2 ring-white shadow-sm">
+                {profile.profile_image ? <img src={resolveBackendImageUrl(profile.profile_image)} alt="Profile" className="h-full w-full object-cover" /> : initials}
               </span>
               <input ref={imageInputRef} type="file" accept="image/png,image/jpeg,image/webp" className="sr-only" onChange={uploadProfileImage} />
               <button type="button" disabled={uploadingImage} onClick={() => imageInputRef.current?.click()} className="inline-flex min-h-9 items-center gap-1.5 rounded-lg bg-[var(--brand-primary-dark)] px-3.5 py-2 text-[11px] font-extrabold text-[var(--brand-surface)] shadow-sm transition hover:bg-[var(--brand-primary-dark)] disabled:opacity-60"><Upload size={14} />{uploadingImage ? "Uploading…" : "Change Image"}</button>
@@ -532,21 +503,21 @@ const Profile = () => {
       </div>
     </div>
 
-    {activeSection === "shop-information" && <section id="profile-panel-shop-information" role="tabpanel" aria-labelledby="profile-tab-shop-information" className="rounded-[22px] border border-[var(--brand-primary)] bg-[var(--brand-surface)] p-4 shadow-[0_8px_24px_rgba(var(--brand-text-rgb), 0.045)] sm:p-5">
-      <div className="mb-3.5 flex items-center gap-3 border-b border-[var(--brand-primary)] pb-3">
-        <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[var(--brand-primary)] text-[var(--brand-primary)]"><Building2 size={17} /></span>
-        <span><h2 className="text-sm font-black text-[var(--brand-text)]">Shop Information</h2><p className="mt-1 text-[11px] text-[var(--brand-muted)]">Business details used on receipts.</p></span>
+    {activeSection === "shop-information" && <section id="profile-panel-shop-information" role="tabpanel" aria-labelledby="profile-tab-shop-information" className="rounded-[22px] border border-emerald-100 bg-white p-4 shadow-[0_8px_24px_rgba(15,23,42,0.045)] sm:p-5">
+      <div className="mb-3.5 flex items-center gap-3 border-b border-emerald-50 pb-3">
+        <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-100 text-emerald-800"><Building2 size={17} /></span>
+        <span><h2 className="text-sm font-black text-slate-900">Dress Studio Information</h2><p className="mt-1 text-[11px] text-slate-500">Boutique details used on customer invoices and receipts.</p></span>
       </div>
       {shopDetailsLoading ? (
-        <p className="py-3 text-xs font-semibold text-[var(--brand-muted)]" role="status">Loading shop details…</p>
+        <p className="py-3 text-xs font-semibold text-slate-500" role="status">Loading studio details…</p>
       ) : shopDetailsError ? (
         <div className="py-2" role="alert">
           <p className="text-xs font-semibold text-[var(--brand-danger)]">{shopDetailsError}</p>
           <button type="button" onClick={retryShopDetails} className="mt-2 text-xs font-extrabold text-[var(--brand-primary)] hover:underline">Try again</button>
         </div>
       ) : (
-        <dl className="divide-y divide-[var(--brand-surface)] rounded-xl border border-[var(--brand-surface)] bg-[var(--brand-surface)]/80 px-4 text-xs sm:px-5">
-          <div className="grid grid-cols-[minmax(6.5rem,0.7fr)_minmax(0,1.3fr)] items-start gap-x-6 py-3.5 sm:gap-x-10"><dt className="font-semibold text-[var(--brand-muted)]">Shop name</dt><dd className="break-words font-bold text-[var(--brand-text)]">{profile.gold_shop_name || "No linked shop"}</dd></div>
+        <dl className="divide-y divide-slate-100 rounded-xl border border-slate-100 bg-slate-50/80 px-4 text-xs sm:px-5">
+          <div className="grid grid-cols-[minmax(6.5rem,0.7fr)_minmax(0,1.3fr)] items-start gap-x-6 py-3.5 sm:gap-x-10"><dt className="font-semibold text-slate-500">Studio name</dt><dd className="break-words font-bold text-slate-800">{shopDetails?.shopName || profile.shop_name || "Fashion Hub & Dress Studio"}</dd></div>
           <div className="grid grid-cols-[minmax(6.5rem,0.7fr)_minmax(0,1.3fr)] items-start gap-x-6 py-3.5 sm:gap-x-10">
             <dt className="font-semibold text-[var(--brand-muted)]">Receipt logo</dt>
             <dd>{shopDetails?.logoUrl ? <img src={shopDetails.logoUrl} alt={`${shopDetails.shopName || "Shop"} receipt logo`} className="h-16 max-w-36 rounded-lg border border-[var(--brand-border)] bg-[var(--brand-surface)] p-2 object-contain" /> : <span className="font-medium text-[var(--brand-text)]">Not set</span>}</dd>

@@ -9,7 +9,7 @@ import {
 } from "./receiptSettings";
 
 const fields = [
-  { key: "shopName", label: "Shop Name", placeholder: "Fashion Hub", required: true },
+  { key: "shopName", label: "Studio Name", placeholder: "Fashion Hub & Dress Studio", required: true },
   { key: "address", label: "Shop Address", placeholder: "Enter the address printed on receipts", multiline: true },
   { key: "gstNumber", label: "GST Number", placeholder: "Enter GSTIN" },
   { key: "phone", label: "Contact Phone", placeholder: "Enter shop phone number", type: "tel" },

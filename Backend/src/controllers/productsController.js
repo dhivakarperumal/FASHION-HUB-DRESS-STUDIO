@@ -292,8 +292,8 @@ export async function updateProductStock(request, response) {
   }
   for (const addition of variantAdditions) {
     if (
-      !Number.isSafeInteger(addition?.variantIndex)
-      || addition.variantIndex < 0
+      typeof addition?.color !== "string"
+      || !addition.color.trim()
       || typeof addition.size !== "string"
       || !addition.size
       || !Number.isSafeInteger(addition.quantity)
@@ -333,23 +333,54 @@ export async function updateProductStock(request, response) {
       await connection.rollback();
       return response.status(400).json({ message: "The resulting stock quantity is too large." });
     }
-    const variants = Array.isArray(productData.variants) ? productData.variants.map((variant) => ({
+    const rawQuantities = productData.quantities && typeof productData.quantities === "object" && !Array.isArray(productData.quantities)
+      ? productData.quantities
+      : {};
+    const quantities = {};
+    for (const [key, value] of Object.entries(rawQuantities)) {
+      if (value && typeof value === "object" && !Array.isArray(value)) {
+        for (const [size, quantity] of Object.entries(value)) {
+          quantities[`${size}-${key}`] = quantity;
+        }
+      } else {
+        quantities[key] = value;
+      }
+    }
+    const selectedColors = Array.isArray(productData.selectedColors) ? productData.selectedColors : [];
+    const selectedSizes = Array.isArray(productData.selectedSizes) ? productData.selectedSizes : [];
+    const storedVariants = Array.isArray(productData.variants) ? productData.variants : selectedColors.map((color) => ({
+      color,
+      colorName: color,
+      sizes: selectedSizes,
+      images: productData.colorImages?.[color] || [],
+    }));
+    const variants = storedVariants.map((variant) => ({
       ...variant,
       sizesStock: variant.sizesStock ? { ...variant.sizesStock } : variant.sizesStock,
-    })) : [];
+    }));
     for (const addition of variantAdditions) {
-      const variant = variants[addition.variantIndex];
-      if (!variant?.sizesStock || !Object.hasOwn(variant.sizesStock, addition.size)) {
+      const variant = variants.find((item) => String(item.color ?? item.colorName ?? "") === addition.color);
+      if (!variant) {
         await connection.rollback();
-        return response.status(400).json({ message: "The selected size is not available for this product." });
+        return response.status(400).json({ message: "The selected color is not available for this product." });
       }
-      const currentQuantity = Number(variant.sizesStock[addition.size]);
+      const sizesStock = variant.sizesStock || {};
+      const variantSizes = Array.isArray(variant.sizes) && variant.sizes.length ? variant.sizes : selectedSizes;
+      if (!variantSizes.includes(addition.size) && !Object.hasOwn(sizesStock, addition.size)) {
+        await connection.rollback();
+        return response.status(400).json({ message: "The selected size is not available for this color." });
+      }
+      const currentQuantity = Number(
+        sizesStock[addition.size] ?? quantities[`${addition.size}-${addition.color}`] ?? 0,
+      );
       const updatedQuantity = currentQuantity + addition.quantity;
       if (!Number.isSafeInteger(currentQuantity) || currentQuantity < 0 || !Number.isSafeInteger(updatedQuantity)) {
         await connection.rollback();
         return response.status(400).json({ message: "The resulting size stock quantity is invalid." });
       }
-      variant.sizesStock[addition.size] = updatedQuantity;
+      variant.sizes = variantSizes.length ? variantSizes : [...Object.keys(sizesStock), addition.size];
+      variant.sizesStock = { ...sizesStock, [addition.size]: updatedQuantity };
+      quantities[`${addition.size}-${addition.color}`] = updatedQuantity;
     }
     const stockStatus = stock <= 0 ? "Out of Stock" : stock < 10 ? "Low Stock" : "In Stock";
     const updatedProduct = {
@@ -358,7 +389,7 @@ export async function updateProductStock(request, response) {
       total_stock: String(stock),
       total_quantity: String(stock),
       stock_status: stockStatus,
-      ...(variantAdditions.length ? { variants } : {}),
+      ...(variantAdditions.length ? { variants, quantities } : {}),
     };
     await connection.execute(
       "UPDATE products SET stock = ?, product_data = ? WHERE id = ?",
@@ -371,6 +402,7 @@ export async function updateProductStock(request, response) {
       stock,
       stockStatus,
       variants: updatedProduct.variants || [],
+      quantities: updatedProduct.quantities || {},
     });
   } catch (error) {
     await connection.rollback();

@@ -4,6 +4,7 @@ import { FiArrowLeft, FiSearch, FiSave, FiLayers, FiBox, FiPlus, FiCheck, FiX } 
 import { useNavigate } from "react-router-dom";
 import api from "../../api";
 import { toast, Toaster } from "react-hot-toast";
+import { normalizeStockVariants } from "./stockVariants";
 
 const BACKEND_URL = import.meta.env.VITE_API_URL?.replace('/api', '') || 'http://localhost:5000';
 
@@ -55,11 +56,7 @@ const AddStock = ({ onClose }) => {
         try {
             const res = await api.get(`/products/${prod.id}`);
             const p = res.data;
-            let variants = [];
-            if (p.variants) {
-                variants = typeof p.variants === 'string' ? JSON.parse(p.variants) : p.variants;
-            }
-            setSelectedProduct({ ...p, variants: Array.isArray(variants) ? variants : [] });
+            setSelectedProduct({ ...p, variants: normalizeStockVariants(p) });
         } catch (error) {
             console.error("Failed to fetch product details:", error);
             toast.error(error.response?.data?.message || "Failed to fetch product details.");
@@ -73,9 +70,12 @@ const AddStock = ({ onClose }) => {
 
     const filteredProducts = products;
 
-    const handleAdditionChange = (key, value) => {
+    const handleAdditionChange = (color, size, value) => {
         const val = value.replace(/[^0-9]/g, '');
-        setStockAdditions(prev => ({ ...prev, [key]: val }));
+        setStockAdditions((prev) => ({
+            ...prev,
+            [color]: { ...prev[color], [size]: val },
+        }));
     };
 
     const handleSave = async () => {
@@ -91,15 +91,15 @@ const AddStock = ({ onClose }) => {
             const hasVariantsWithSizes = updatedVariants.some(v => v.sizesStock && Object.keys(v.sizesStock).length > 0);
 
             if (hasVariantsWithSizes) {
-                updatedVariants.forEach((v, vIndex) => {
+                updatedVariants.forEach((v) => {
                     if (v.sizesStock) {
+                        const color = String(v.color || v.colorName || "");
                         Object.keys(v.sizesStock).forEach(size => {
-                            const key = `${vIndex}-${size}`;
-                            const addition = parseInt(stockAdditions[key]) || 0;
+                            const addition = parseInt(stockAdditions[color]?.[size]) || 0;
                             v.sizesStock[size] = (parseInt(v.sizesStock[size]) || 0) + addition;
                             addedTotal += addition;
                             if (addition > 0) {
-                                variantAdditions.push({ variantIndex: vIndex, size, quantity: addition });
+                                variantAdditions.push({ color, size, quantity: addition });
                             }
                         });
                     }
@@ -265,8 +265,8 @@ const AddStock = ({ onClose }) => {
                                                         </div>
                                                         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                                                             {Object.entries(v.sizesStock).map(([size, currentStock]) => {
-                                                                const key = `${vIndex}-${size}`;
-                                                                const added = parseInt(stockAdditions[key]) || 0;
+                                                                const color = String(v.color || v.colorName || "");
+                                                                const added = parseInt(stockAdditions[color]?.[size]) || 0;
                                                                 const oldTotal = parseInt(currentStock) || 0;
                                                                 const newTotalMatch = oldTotal + added;
                                                                 return (
@@ -279,9 +279,9 @@ const AddStock = ({ onClose }) => {
                                                                             <div className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--brand-muted)] font-bold text-sm">+</div>
                                                                             <input
                                                                                 type="text"
-                                                                                value={stockAdditions[key] || ""}
-                                                                                onChange={(e) => handleAdditionChange(key, e.target.value)}
-                                                                                className="w-full pl-8 pr-3 py-2.5 bg-[var(--brand-surface)] border border-[var(--brand-info)] focus:border-[var(--brand-info)] outline-none rounded-lg text-lg font-black text-[var(--brand-info)] shadow-inner transition-all placeholder:text-[var(--brand-border)]"
+                                                                                value={stockAdditions[color]?.[size] || ""}
+                                                                                onChange={(e) => handleAdditionChange(color, size, e.target.value)}
+                                                                                className="w-full pl-8 pr-3 py-2.5 bg-white border border-blue-100 focus:border-blue-500 outline-none rounded-lg text-lg font-black text-blue-600 shadow-inner transition-all placeholder:text-gray-300"
                                                                                 placeholder="0"
                                                                             />
                                                                         </div>

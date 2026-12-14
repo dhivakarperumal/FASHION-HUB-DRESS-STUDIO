@@ -1,0 +1,166 @@
+import { db } from "../config/db.js";
+
+const DEFAULT_NOTIFICATION_PREFERENCES = { email: true, orders: true };
+
+const REQUIRED_USER_COLUMNS = [
+  ["name", "VARCHAR(150) NOT NULL DEFAULT ''"],
+  ["shop_name", "VARCHAR(150) NOT NULL DEFAULT 'Fashion Hub & Dress Studio'"],
+  ["address", "TEXT NULL"],
+  ["profile_image", "VARCHAR(500) NULL"],
+  ["notification_preferences", "TEXT NULL"],
+  ["updated_at", "TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP"],
+];
+
+function parseNotificationPreferences(raw) {
+  if (!raw) return { ...DEFAULT_NOTIFICATION_PREFERENCES };
+  if (typeof raw === "object") {
+    return {
+      email: raw.email !== false,
+      orders: raw.orders !== false,
+    };
+  }
+  try {
+    const parsed = JSON.parse(raw);
+    return {
+      email: parsed?.email !== false,
+      orders: parsed?.orders !== false,
+    };
+  } catch {
+    return { ...DEFAULT_NOTIFICATION_PREFERENCES };
+  }
+}
+
+export function formatSafeUser(row) {
+  if (!row) return null;
+  const { password_hash: _passwordHash, ...rest } = row;
+  return {
+    ...rest,
+    name: row.name || row.username || "",
+    shop_name: row.shop_name || "Fashion Hub & Dress Studio",
+    address: row.address || "",
+    profile_image: row.profile_image || "",
+    notification_preferences: parseNotificationPreferences(row.notification_preferences),
+  };
+}
+
+/**
+ * Initialize the users table and ensure profile columns exist on existing databases.
+ */
+export async function initializeAuthModule() {
+  await db.query(`
+    CREATE TABLE IF NOT EXISTS users (
+      id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+      user_id CHAR(36) NOT NULL UNIQUE,
+      username VARCHAR(100) NOT NULL,
+      name VARCHAR(150) NOT NULL DEFAULT '',
+      shop_name VARCHAR(150) NOT NULL DEFAULT 'Fashion Hub & Dress Studio',
+      email VARCHAR(254) NOT NULL UNIQUE,
+      phone VARCHAR(32) NOT NULL UNIQUE,
+      address TEXT NULL,
+      profile_image VARCHAR(500) NULL,
+      notification_preferences TEXT NULL,
+      password_hash VARCHAR(255) NOT NULL,
+      role VARCHAR(32) NOT NULL DEFAULT 'user',
+      status VARCHAR(32) NOT NULL DEFAULT 'Active',
+      created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+      updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
+  `);
+
+  const [existingColumns] = await db.execute(
+    `SELECT column_name
+     FROM information_schema.columns
+     WHERE table_schema = DATABASE() AND table_name = 'users'`,
+  );
+  const columnSet = new Set(existingColumns.map((col) => String(col.column_name).toLowerCase()));
+
+  for (const [columnName, definition] of REQUIRED_USER_COLUMNS) {
+    if (!columnSet.has(columnName)) {
+      await db.query(`ALTER TABLE users ADD COLUMN ${columnName} ${definition}`);
+    }
+  }
+}
+
+export async function createUser({ userId, username, email, phone, passwordHash }) {
+  const [result] = await db.execute(
+    `INSERT INTO users (user_id, username, name, email, phone, password_hash, notification_preferences)
+     VALUES (?, ?, ?, ?, ?, ?, ?)`,
+    [
+      userId,
+      username,
+      username,
+      email,
+      phone,
+      passwordHash,
+      JSON.stringify(DEFAULT_NOTIFICATION_PREFERENCES),
+    ],
+  );
+  return result.insertId;
+}
+
+export async function findUserByIdentifier(identifier) {
+  const [users] = await db.execute(
+    `SELECT id, user_id, username, name, shop_name, email, phone, address, profile_image,
+            notification_preferences, password_hash, role, status, created_at, updated_at
+     FROM users
+     WHERE email = ? OR phone = ?
+     LIMIT 1`,
+    [identifier.toLowerCase(), identifier],
+  );
+  return users[0] || null;
+}
+
+export async function findUserByUserId(userId, includePasswordHash = false) {
+  const [users] = await db.execute(
+    `SELECT id, user_id, username, name, shop_name, email, phone, address, profile_image,
+            notification_preferences, ${includePasswordHash ? "password_hash, " : ""}role, status,
+            created_at, updated_at
+     FROM users
+     WHERE user_id = ?
+     LIMIT 1`,
+    [userId],
+  );
+  const row = users[0] || null;
+  if (!row) return null;
+  return includePasswordHash ? row : formatSafeUser(row);
+}
+
+export async function updateUserProfile(userId, { name, email, phone, address }) {
+  await db.execute(
+    `UPDATE users
+     SET name = ?, email = ?, phone = ?, address = ?
+     WHERE user_id = ?`,
+    [name, email, phone, address, userId],
+  );
+  return findUserByUserId(userId);
+}
+
+export async function updateUserPasswordHash(userId, passwordHash) {
+  await db.execute(
+    "UPDATE users SET password_hash = ? WHERE user_id = ?",
+    [passwordHash, userId],
+  );
+}
+
+export async function updateUserProfileImage(userId, profileImage) {
+  await db.execute(
+    "UPDATE users SET profile_image = ? WHERE user_id = ?",
+    [profileImage, userId],
+  );
+  return findUserByUserId(userId);
+}
+
+export async function updateUserNotificationPreferences(userId, preferences) {
+  await db.execute(
+    "UPDATE users SET notification_preferences = ? WHERE user_id = ?",
+    [JSON.stringify(preferences), userId],
+  );
+  return findUserByUserId(userId);
+}
+
+export async function deactivateUserAccount(userId) {
+  await db.execute(
+    "UPDATE users SET status = 'Inactive' WHERE user_id = ?",
+    [userId],
+  );
+}

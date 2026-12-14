@@ -5,13 +5,12 @@ import { toast } from "react-hot-toast";
 import api from "../../api";
 
 const CODE_TYPES = [
-  { key: "product", label: "Product" },
+  { key: "product", label: "Dress / Product" },
   { key: "tackOrder", label: "Take Order" },
   { key: "billing", label: "Billing" },
-  { key: "loan", label: "Loan" },
   { key: "customer", label: "Customer" },
   { key: "category", label: "Category" },
-  { key: "metal", label: "Metal" }
+  { key: "fabric", label: "Fabric / Material" }
 ];
 
 function getSettingsPayload(settings) {
@@ -138,8 +137,8 @@ const CodeSettings = () => {
               {CODE_TYPES.map(({ key, label }) => {
                 const config = settings.codes[key];
                 const preview = [
-                  settings.shopPrefix || "SR",
-                  config.prefix || "PR",
+                  settings.shopPrefix || "FH",
+                  config.prefix || "DR",
                   "1".padStart(Number(config.digits) || 3, "0")
                 ].join(settings.separator);
                 return (
