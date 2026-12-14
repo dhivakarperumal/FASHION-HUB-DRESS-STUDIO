@@ -6,8 +6,9 @@ import ProductCards from "./ProductCards";
 const Home = () => (
   <main>
     <Hero />
-    <ProductCards />
+    
     <CategoryShowcase />
+    <ProductCards />
   </main>
 );
 

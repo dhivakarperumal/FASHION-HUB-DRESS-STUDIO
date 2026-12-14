@@ -55,19 +55,19 @@ const ProductCards = () => {
   };
 
   return (
-    <section className="bg-[var(--brand-background)] py-12 sm:py-16">
+    <section className="bg-[var(--brand-background)] py-7 sm:py-9">
       <PageContainer>
-        <div className="mb-8 text-center">
+        <div className="mb-5 text-center">
           <p className="text-xs font-bold uppercase tracking-[0.28em] text-[var(--brand-primary)]">
             Curated for you
           </p>
-          <h2 className="mt-2 font-serif text-3xl font-bold text-[var(--brand-primary-dark)] sm:text-4xl">
+          <h2 className="mt-1 font-serif text-2xl font-bold text-[var(--brand-primary-dark)] sm:text-3xl">
             Featured Styles
           </h2>
-          <div className="mx-auto mt-3 h-[2px] w-20 bg-[var(--brand-gold)]" />
+          <div className="mx-auto mt-2 h-[2px] w-16 bg-[var(--brand-gold)]" />
         </div>
 
-        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
           {mockProducts.map((product) => {
             const discount = Math.round(
               ((product.mrp - product.offerPrice) / product.mrp) * 100
@@ -77,48 +77,48 @@ const ProductCards = () => {
             return (
               <article
                 key={product.id}
-                className="group overflow-hidden rounded-[22px] border border-[var(--brand-border)] bg-[var(--brand-surface)] shadow-[0_10px_30px_rgba(74,15,53,0.08)] transition duration-300 hover:-translate-y-1.5 hover:border-[var(--brand-gold)] hover:shadow-[0_18px_40px_rgba(74,15,53,0.15)]"
+                className="group overflow-hidden rounded-[18px] border border-[var(--brand-border)] bg-[var(--brand-surface)] shadow-[0_8px_22px_rgba(74,15,53,0.07)] transition duration-300 hover:-translate-y-1 hover:border-[var(--brand-gold)] hover:shadow-[0_14px_30px_rgba(74,15,53,0.13)]"
               >
-                <div className="relative aspect-[4/5] overflow-hidden bg-[var(--brand-background)]">
+                <div className="relative aspect-[16/10] overflow-hidden bg-[var(--brand-background)]">
                   <img
                     src={product.image}
                     alt={product.name}
                     loading="lazy"
                     className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
                   />
-                  <span className="absolute left-3 top-3 rounded-full bg-[var(--brand-primary-dark)] px-3 py-1.5 text-[10px] font-bold uppercase tracking-wide text-white shadow-md">
+                  <span className="absolute left-2.5 top-2.5 rounded-full bg-[var(--brand-primary-dark)] px-2.5 py-1 text-[9px] font-bold uppercase tracking-wide text-white shadow-md">
                     {product.category}
                   </span>
-                  <span className="absolute right-3 top-3 rounded-full bg-[var(--brand-gold)] px-2.5 py-1.5 text-[10px] font-black text-[var(--brand-primary-dark)] shadow-md">
+                  <span className="absolute right-2.5 top-2.5 rounded-full bg-[var(--brand-gold)] px-2.5 py-1 text-[9px] font-black text-[var(--brand-primary-dark)] shadow-md">
                     {discount}% OFF
                   </span>
                   <button
                     type="button"
                     onClick={() => toggleWishlist(product)}
                     aria-label={isWishlisted ? `Remove ${product.name} from wishlist` : `Add ${product.name} to wishlist`}
-                    className={`absolute right-3 top-14 flex h-9 w-9 items-center justify-center rounded-full shadow-md backdrop-blur transition ${
+                    className={`absolute right-2.5 top-11 flex h-8 w-8 items-center justify-center rounded-full shadow-md backdrop-blur transition ${
                       isWishlisted
                         ? "bg-[var(--brand-primary)] text-white"
                         : "bg-white/90 text-[var(--brand-primary-dark)] hover:bg-white"
                     }`}
                   >
-                    <Heart size={16} fill={isWishlisted ? "currentColor" : "none"} />
+                    <Heart size={15} fill={isWishlisted ? "currentColor" : "none"} />
                   </button>
                 </div>
 
-                <div className="p-4">
-                  <h3 className="min-h-12 text-base font-bold leading-6 text-[var(--brand-text)]">
+                <div className="p-3">
+                  <h3 className="truncate text-sm font-bold leading-5 text-[var(--brand-text)]" title={product.name}>
                     {product.name}
                   </h3>
 
-                  <div className="mt-2 flex items-center gap-2">
+                  <div className="mt-1.5 flex items-center gap-1.5">
                     <div className="flex items-center">
                       {[1, 2, 3, 4, 5].map((star) => (
                         <svg
                           key={star}
                           viewBox="0 0 20 20"
                           aria-hidden="true"
-                          className={`h-4 w-4 ${
+                          className={`h-3.5 w-3.5 ${
                             star <= Math.round(product.rating)
                               ? "fill-[var(--brand-gold)] text-[var(--brand-gold)]"
                               : "fill-[var(--brand-border)] text-[var(--brand-border)]"
@@ -128,35 +128,35 @@ const ProductCards = () => {
                         </svg>
                       ))}
                     </div>
-                    <span className="text-xs font-bold text-[var(--brand-muted)]">
+                    <span className="text-[11px] font-bold text-[var(--brand-muted)]">
                       {product.rating}
                     </span>
                   </div>
 
-                  <div className="mt-4 flex items-end gap-2 border-t border-[var(--brand-border)] pt-3">
-                    <span className="text-xl font-black text-[var(--brand-primary-dark)]">
+                  <div className="mt-2.5 flex items-end gap-2 border-t border-[var(--brand-border)] pt-2">
+                    <span className="text-lg font-black text-[var(--brand-primary-dark)]">
                       {formatCurrency(product.offerPrice)}
                     </span>
-                    <span className="mb-0.5 text-sm text-[var(--brand-muted)] line-through">
+                    <span className="mb-0.5 text-xs text-[var(--brand-muted)] line-through">
                       {formatCurrency(product.mrp)}
                     </span>
                   </div>
 
-                  <div className="mt-4 grid grid-cols-2 gap-2">
+                  <div className="mt-2.5 grid grid-cols-2 gap-2">
                     <button
                       type="button"
                       onClick={() => toast.success(`${product.name} added to cart`)}
-                      className="flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-[var(--brand-primary)] bg-[var(--brand-surface)] px-2 text-xs font-bold text-[var(--brand-primary)] transition hover:bg-[var(--brand-primary)] hover:text-white"
+                      className="flex min-h-9 items-center justify-center gap-1 rounded-lg border border-[var(--brand-primary)] bg-[var(--brand-surface)] px-1.5 text-[11px] font-bold text-[var(--brand-primary)] transition hover:bg-[var(--brand-primary)] hover:text-white"
                     >
-                      <ShoppingCart size={16} />
+                      <ShoppingCart size={14} />
                       Add to Cart
                     </button>
                     <button
                       type="button"
                       onClick={() => toast(`${product.name} — Buy Now`, { icon: "🛍️" })}
-                      className="flex min-h-11 items-center justify-center gap-1.5 rounded-xl bg-[var(--brand-gold)] px-2 text-xs font-bold text-[var(--brand-primary-dark)] transition hover:bg-[var(--brand-gold-light)]"
+                      className="flex min-h-9 items-center justify-center gap-1 rounded-lg bg-[var(--brand-gold)] px-1.5 text-[11px] font-bold text-[var(--brand-primary-dark)] transition hover:bg-[var(--brand-gold-light)]"
                     >
-                      <Zap size={16} fill="currentColor" />
+                      <Zap size={14} fill="currentColor" />
                       Buy Now
                     </button>
                   </div>
