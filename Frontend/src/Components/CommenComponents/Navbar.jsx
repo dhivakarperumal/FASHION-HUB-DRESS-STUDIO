@@ -163,17 +163,17 @@ const Navbar = () => {
   const getDesktopNavItemClass = (isActive) =>
     `relative flex items-center justify-center gap-1.5 whitespace-nowrap rounded-full px-4 py-2 text-[14px] font-semibold tracking-[0.01em] transition-all duration-200 xl:px-5 ${
       isActive
-        ? "bg-[var(--brand-surface)] text-primary shadow-[0_2px_10px_rgba(var(--brand-gold-rgb), 0.14)] ring-1 ring-[var(--brand-gold)]/50"
-        : "text-primary/85 hover:bg-[var(--brand-surface)]/80 hover:text-[var(--brand-gold-dark)]"
+        ? "bg-gradient-to-r from-[#d29a2e] to-[#f5d17c] text-[#351027] shadow-[0_2px_10px_rgba(var(--brand-gold-rgb), 0.22)]"
+        : "text-[#fff7e8]/90 hover:bg-white/10 hover:text-[#f5c45e]"
     }`;
 
   const navLinkClass = ({ isActive }) => getDesktopNavItemClass(isActive);
 
   const iconCircleClass =
-    "flex h-10 w-10 items-center justify-center rounded-full border border-[var(--brand-gold-light)]/90 bg-[var(--brand-surface)]/75 text-primary shadow-[0_2px_10px_rgba(var(--brand-primary-rgb), 0.06)] backdrop-blur-md transition-all duration-200 group-hover:-translate-y-0.5 group-hover:border-[var(--brand-gold)] group-hover:bg-[var(--brand-surface)] group-hover:text-[var(--brand-gold-dark)]";
+    "flex h-10 w-10 items-center justify-center rounded-full border border-[var(--brand-gold-light)]/55 bg-white/5 text-[#fff7e8] shadow-[0_2px_10px_rgba(0,0,0,0.12)] backdrop-blur-md transition-all duration-200 group-hover:-translate-y-0.5 group-hover:border-[var(--brand-gold)] group-hover:bg-white/10 group-hover:text-[#f5c45e]";
 
   const iconButtonClass =
-    "relative flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[var(--brand-gold-light)]/90 bg-[var(--brand-surface)]/75 text-primary shadow-[0_2px_10px_rgba(var(--brand-primary-rgb), 0.06)] backdrop-blur-md transition-all duration-200 hover:-translate-y-0.5 hover:border-[var(--brand-gold)] hover:bg-[var(--brand-surface)] hover:text-[var(--brand-gold-dark)]";
+    "relative flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[var(--brand-gold-light)]/55 bg-white/5 text-[#fff7e8] shadow-[0_2px_10px_rgba(0,0,0,0.12)] backdrop-blur-md transition-all duration-200 hover:-translate-y-0.5 hover:border-[var(--brand-gold)] hover:bg-white/10 hover:text-[#f5c45e]";
 
   const glassDropdownClass =
     "border border-[var(--brand-gold-light)]/90 bg-[var(--brand-surface)]/95 backdrop-blur-xl shadow-[0_18px_42px_-12px_rgba(var(--brand-primary-rgb), 0.2)]";
@@ -309,10 +309,10 @@ const Navbar = () => {
 
       {/* Main navbar */}
       <nav
-        className={`relative border-b transition-all duration-300 ${
+        className={`relative border-b text-[#fff7e8] transition-all duration-300 ${
           isScrolled
-            ? "border-[var(--brand-gold)]/45 bg-[var(--brand-surface)]/90 shadow-[0_12px_32px_-12px_rgba(var(--brand-primary-rgb), 0.18)] backdrop-blur-xl"
-            : "border-[var(--brand-gold-light)]/70 bg-[var(--brand-surface)]/75 backdrop-blur-md"
+            ? "border-[var(--brand-gold)]/55 bg-[#2b0822]/95 shadow-[0_12px_32px_-12px_rgba(30,5,24,0.45)] backdrop-blur-xl"
+            : "border-[var(--brand-gold-light)]/45 bg-[#351027] shadow-[0_8px_24px_rgba(30,5,24,0.22)]"
         }`}
       >
         <PageContainer>
@@ -322,7 +322,7 @@ const Navbar = () => {
             <Link
               to="/"
               onClick={closeMenus}
-              className="flex shrink-0 items-center transition-transform duration-200 hover:scale-[1.02]"
+              className="flex shrink-0 items-center rounded-md bg-[#fffaf2] px-2 py-1 transition-transform duration-200 hover:scale-[1.02]"
               aria-label="Fashion Hub & Dress Studio home"
             >
               <img
@@ -334,7 +334,7 @@ const Navbar = () => {
 
             {/* Desktop navigation */}
             <div className="hidden min-w-0 flex-1 items-center justify-center lg:flex">
-              <div className="flex items-center gap-1 rounded-full border border-[var(--brand-gold-light)]/80 bg-[var(--brand-surface)]/55 p-1.5 shadow-[inset_0_1px_0_rgba(var(--brand-surface-rgb), 0.85)] backdrop-blur-sm">
+              <div className="flex items-center gap-1 rounded-full border border-[var(--brand-gold-light)]/35 bg-white/5 p-1.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]">
 
                 <NavLink to="/" end className={navLinkClass}>
                   Home
@@ -507,7 +507,7 @@ const Navbar = () => {
                   aria-label={searchOpen ? "Close search" : "Open search"}
                   aria-expanded={searchOpen}
                   className={`${iconButtonClass} ${
-                    searchOpen ? "border-[var(--brand-gold)] bg-[var(--brand-surface)] text-[var(--brand-gold-dark)]" : ""
+                      searchOpen ? "border-[var(--brand-gold)] bg-white/15 text-[#f5c45e]" : ""
                   }`}
                 >
                   {searchOpen ? <X size={19} /> : <Search size={19} />}
@@ -550,14 +550,14 @@ const Navbar = () => {
               <button
                 type="button"
                 onClick={() => setCartOpen(true)}
-                className="group relative flex min-w-[46px] flex-col items-center gap-0.5 text-primary transition hover:text-[var(--brand-gold-dark)]"
+                className="group relative flex min-w-[46px] flex-col items-center gap-0.5 text-[#fff7e8] transition hover:text-[#f5c45e]"
                 aria-label={`Shopping cart, ${cartCount} items`}
               >
                 <span className={iconCircleClass}>
                   <ShoppingBag size={19} />
                 </span>
                 {cartCount > 0 && (
-                  <span className="absolute -right-0.5 -top-0.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-[var(--brand-gold)] px-1 text-[10px] font-bold text-[var(--brand-surface)] ring-2 ring-[var(--brand-surface)]">
+                  <span className="absolute -right-0.5 -top-0.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-[var(--brand-gold)] px-1 text-[10px] font-bold text-[#351027] ring-2 ring-[#351027]">
                     {cartCount}
                   </span>
                 )}
@@ -568,14 +568,14 @@ const Navbar = () => {
               <button
                 type="button"
                 onClick={() => setWishlistOpen(true)}
-                className="group relative flex min-w-[46px] flex-col items-center gap-0.5 text-primary transition hover:text-[var(--brand-gold-dark)]"
+                className="group relative flex min-w-[46px] flex-col items-center gap-0.5 text-[#fff7e8] transition hover:text-[#f5c45e]"
                 aria-label={`Wishlist, ${wishlistCount} items`}
               >
                 <span className={iconCircleClass}>
                   <Heart size={19} />
                 </span>
                 {wishlistCount > 0 && (
-                  <span className="absolute -right-0.5 -top-0.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-[var(--brand-gold)] px-1 text-[10px] font-bold text-[var(--brand-surface)] ring-2 ring-[var(--brand-surface)]">
+                  <span className="absolute -right-0.5 -top-0.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-[var(--brand-gold)] px-1 text-[10px] font-bold text-[#351027] ring-2 ring-[#351027]">
                     {wishlistCount}
                   </span>
                 )}
@@ -588,7 +588,7 @@ const Navbar = () => {
                   type="button"
                   onClick={() => setAccountOpen(!accountOpen)}
                   aria-expanded={accountOpen}
-                  className="group flex min-w-[46px] flex-col items-center gap-0.5 text-primary transition hover:text-[var(--brand-gold-dark)]"
+                  className="group flex min-w-[46px] flex-col items-center gap-0.5 text-[#fff7e8] transition hover:text-[#f5c45e]"
                 >
                   <span className={iconCircleClass}>
                     {user ? (
@@ -682,7 +682,7 @@ const Navbar = () => {
                 aria-expanded={searchOpen}
                 data-navbar-search
                 className={`${iconButtonClass} ${
-                  searchOpen ? "border-[var(--brand-gold)] bg-[var(--brand-surface)] text-[var(--brand-gold-dark)]" : ""
+                  searchOpen ? "border-[var(--brand-gold)] bg-white/15 text-[#f5c45e]" : ""
                 }`}
               >
                 {searchOpen ? <X size={19} /> : <Search size={19} />}
@@ -699,7 +699,7 @@ const Navbar = () => {
               >
                 <ShoppingBag size={19} />
                 {cartCount > 0 && (
-                  <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-[var(--brand-gold)] px-1 text-[9px] font-bold text-[var(--brand-surface)] ring-2 ring-[var(--brand-surface)]">
+                  <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-[var(--brand-gold)] px-1 text-[9px] font-bold text-[#351027] ring-2 ring-[#351027]">
                     {cartCount}
                   </span>
                 )}
@@ -716,7 +716,7 @@ const Navbar = () => {
               >
                 <Heart size={19} />
                 {wishlistCount > 0 && (
-                  <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-[var(--brand-gold)] px-1 text-[9px] font-bold text-[var(--brand-surface)] ring-2 ring-[var(--brand-surface)]">
+                  <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-[var(--brand-gold)] px-1 text-[9px] font-bold text-[#351027] ring-2 ring-[#351027]">
                     {wishlistCount}
                   </span>
                 )}
