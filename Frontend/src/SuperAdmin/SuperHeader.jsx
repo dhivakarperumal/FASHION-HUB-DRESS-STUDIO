@@ -523,8 +523,8 @@ const SuperHeader = ({ onMenuClick }) => {
         <div className="flex items-center gap-4 min-w-0">
           <button
             onClick={onMenuClick}
-            className="lg:hidden p-2 rounded-xl 
-            bg-[var(--brand-surface)] hover:bg-[var(--brand-surface)] 
+            className="lg:hidden p-2 rounded-xl
+            bg-[var(--brand-surface)] hover:bg-[var(--brand-surface)]
             text-[var(--brand-text)] border border-[var(--brand-border)] shadow-sm transition-all active:scale-95"
           >
             <Menu className="w-6 h-6" />
@@ -730,8 +730,8 @@ const SuperHeader = ({ onMenuClick }) => {
             </button>
 
             {showNotifications && (
-              <div className="absolute right-0 mt-4 w-80 
-              bg-[var(--brand-surface)] 
+              <div className="absolute right-0 mt-4 w-80
+              bg-[var(--brand-surface)]
               border border-[var(--brand-surface)]
               rounded-2xl shadow-2xl z-50 overflow-hidden">
 
@@ -914,7 +914,7 @@ const SuperHeader = ({ onMenuClick }) => {
 
             {showDropdown && (
               <div className="absolute right-0 mt-4 w-52
-                  bg-[var(--brand-surface)] 
+                  bg-[var(--brand-surface)]
                   border border-[var(--brand-surface)]
                   rounded-2xl shadow-2xl z-50 p-2 overflow-hidden">
 
@@ -949,8 +949,8 @@ const SuperHeader = ({ onMenuClick }) => {
 
                   <button
                     onClick={handleLogout}
-                    className="flex items-center gap-3 px-3 py-2 
-                    rounded-xl hover:bg-[var(--brand-danger)]/20 
+                    className="flex items-center gap-3 px-3 py-2
+                    rounded-xl hover:bg-[var(--brand-danger)]/20
                     text-sm text-[var(--brand-danger)] w-full transition"
                   >
                     <LogOut className="w-4 h-4" /> Logout

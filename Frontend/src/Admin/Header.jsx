@@ -734,8 +734,8 @@ const Header = ({
             </button>
 
             {showNotifications && (
-              <div className="absolute right-0 mt-4 w-80 
-              bg-[var(--brand-surface)] 
+              <div className="absolute right-0 mt-4 w-80
+              bg-[var(--brand-surface)]
               border border-[var(--brand-surface)]
               rounded-2xl shadow-2xl z-50 overflow-hidden">
 
@@ -885,7 +885,7 @@ const Header = ({
 
             {showDropdown && (
               <div className="absolute right-0 mt-4 w-52
-                  bg-[var(--brand-surface)] 
+                  bg-[var(--brand-surface)]
                   border border-[var(--brand-surface)]
                   rounded-2xl shadow-2xl z-50 p-2 overflow-hidden">
 
@@ -919,8 +919,8 @@ const Header = ({
 
                   <button
                     onClick={handleLogout}
-                    className="flex items-center gap-3 px-3 py-2 
-                    rounded-xl hover:bg-[var(--brand-danger)]/20 
+                    className="flex items-center gap-3 px-3 py-2
+                    rounded-xl hover:bg-[var(--brand-danger)]/20
                     text-sm text-[var(--brand-danger)] w-full transition"
                   >
                     <LogOut className="w-4 h-4" /> Logout
