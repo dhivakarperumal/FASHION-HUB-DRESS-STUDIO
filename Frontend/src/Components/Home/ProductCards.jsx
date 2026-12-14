@@ -57,11 +57,16 @@ const ProductCards = () => {
   return (
     <section className="bg-[var(--brand-background)] py-7 sm:py-9">
       <PageContainer>
-        <div className="relative mb-5 flex justify-center">
-          <span className="absolute left-0 right-0 top-1/2 h-px bg-gradient-to-r from-transparent via-[var(--brand-gold)] to-transparent" />
-          <h2 className="relative rounded-full border-2 border-[var(--brand-gold)] bg-gradient-to-b from-[var(--brand-primary)] to-[var(--brand-primary-dark)] px-7 py-1.5 font-serif text-xl font-bold text-[var(--brand-surface)] shadow-[0_4px_12px_rgba(var(--brand-primary-rgb),0.2)] sm:px-9 sm:text-2xl">
-            Featured Styles
-          </h2>
+        <div className="mb-5 text-center">
+          <div className="relative flex justify-center">
+            <span className="absolute left-0 right-0 top-1/2 h-px bg-gradient-to-r from-transparent via-[var(--brand-gold)] to-transparent" />
+            <h2 className="relative rounded-full border-2 border-[var(--brand-gold)] bg-gradient-to-b from-[var(--brand-primary)] to-[var(--brand-primary-dark)] px-7 py-1.5 font-serif text-xl font-bold text-[var(--brand-surface)] shadow-[0_4px_12px_rgba(var(--brand-primary-rgb),0.2)] sm:px-9 sm:text-2xl">
+              Featured Styles
+            </h2>
+          </div>
+          <p className="mt-2 text-xs font-medium tracking-wide text-[var(--brand-text)] sm:text-sm">
+            Discover handpicked favorites at a price you’ll love.
+          </p>
         </div>
 
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
@@ -76,7 +81,7 @@ const ProductCards = () => {
                 key={product.id}
                 className="group overflow-hidden rounded-[18px] border border-[var(--brand-border)] bg-[var(--brand-surface)] shadow-[0_8px_22px_rgba(74,15,53,0.07)] transition duration-300 hover:-translate-y-1 hover:border-[var(--brand-gold)] hover:shadow-[0_14px_30px_rgba(74,15,53,0.13)]"
               >
-                <div className="relative aspect-[16/10] overflow-hidden bg-[var(--brand-background)]">
+                <div className="relative aspect-[4/3] overflow-hidden bg-[var(--brand-background)]">
                   <img
                     src={product.image}
                     alt={product.name}
@@ -85,9 +90,6 @@ const ProductCards = () => {
                   />
                   <span className="absolute left-2.5 top-2.5 rounded-full bg-[var(--brand-primary-dark)] px-2.5 py-1 text-[9px] font-bold uppercase tracking-wide text-white shadow-md">
                     {product.category}
-                  </span>
-                  <span className="absolute right-2.5 top-2.5 rounded-full bg-[var(--brand-gold)] px-2.5 py-1 text-[9px] font-black text-[var(--brand-primary-dark)] shadow-md">
-                    {discount}% OFF
                   </span>
                   <button
                     type="button"
@@ -107,6 +109,10 @@ const ProductCards = () => {
                   <h3 className="truncate text-sm font-bold leading-5 text-[var(--brand-text)]" title={product.name}>
                     {product.name}
                   </h3>
+
+                  <span className="mt-1 inline-flex rounded-full bg-[var(--brand-gold-light)]/35 px-2 py-0.5 text-[9px] font-black uppercase tracking-wide text-[var(--brand-primary-dark)]">
+                    {discount}% OFF
+                  </span>
 
                   <div className="mt-1.5 flex items-center gap-1.5">
                     <div className="flex items-center">
@@ -143,7 +149,7 @@ const ProductCards = () => {
                     <button
                       type="button"
                       onClick={() => toast.success(`${product.name} added to cart`)}
-                      className="flex min-h-9 items-center justify-center gap-1 rounded-lg border border-[var(--brand-primary)] bg-[var(--brand-surface)] px-1.5 text-[11px] font-bold text-[var(--brand-primary)] transition hover:bg-[var(--brand-primary)] hover:text-white"
+                      className="flex min-h-9 items-center justify-center gap-1 rounded-lg border border-[var(--brand-primary)] bg-[var(--brand-primary)] px-1.5 text-[11px] font-bold text-white transition hover:border-[var(--brand-primary-dark)] hover:bg-[var(--brand-primary-dark)]"
                     >
                       <ShoppingCart size={14} />
                       Add to Cart
