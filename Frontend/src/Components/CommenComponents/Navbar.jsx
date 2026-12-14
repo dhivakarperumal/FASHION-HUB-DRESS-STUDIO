@@ -208,7 +208,7 @@ const Navbar = () => {
 
             {/* Desktop navigation */}
             <div className="hidden min-w-0 items-center justify-center lg:col-start-2 lg:row-start-1 lg:flex">
-              <div className="flex items-center gap-0.5 rounded-full border border-[var(--brand-gold-light)]/35 bg-white/5 p-1.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]">
+              <div className="flex items-center gap-0.5">
 
                 <NavLink to="/" end className={navLinkClass}>
                   Home
