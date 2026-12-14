@@ -125,27 +125,6 @@ const Hero = () => {
           ) : (
             bannerContent
           )}
-
-          {banners.length > 1 && (
-            <>
-              <div className="absolute bottom-6 left-1/2 z-20 flex -translate-x-1/2 items-center gap-2">
-                {banners.map((item, index) => (
-                  <button
-                    key={item.id}
-                    type="button"
-                    aria-label={`Show banner ${index + 1}`}
-                    aria-current={index === activeIndex ? "true" : undefined}
-                    onClick={() => setActiveIndex(index)}
-                    className={`h-3 rounded-full border transition-all ${
-                      index === activeIndex
-                        ? "w-3 border-[#7a1f5c] bg-[#7a1f5c]"
-                        : "w-3 border-[#b77917] bg-white/80 hover:bg-white"
-                    }`}
-                  />
-                ))}
-              </div>
-            </>
-          )}
         </section>
       ) : (
         <section
