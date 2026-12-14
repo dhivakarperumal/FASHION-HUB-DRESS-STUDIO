@@ -16,9 +16,7 @@ import {
   Shirt,
   Scissors,
   Sparkles,
-  ShieldCheck,
   Truck,
-  Headset,
   ChevronRight,
 } from "lucide-react";
 import PageContainer from "./PageContainer";
@@ -102,56 +100,6 @@ const Footer = () => {
       </div>
 
       <PageContainer>
-
-        {/* Trust strip */}
-        <div className="grid grid-cols-1 border-b border-accent/50 sm:grid-cols-2 lg:grid-cols-4">
-
-          {[
-            {
-              icon: <Sparkles size={25} strokeWidth={1.5} />,
-              title: "TIMELESS STYLES",
-              subtitle: "Looks for every occasion",
-            },
-            {
-              icon: <ShieldCheck size={25} strokeWidth={1.5} />,
-              title: "QUALITY FABRICS",
-              subtitle: "Comfort you can trust",
-            },
-            {
-              icon: <Shirt size={25} strokeWidth={1.5} />,
-              title: "FRESH COLLECTIONS",
-              subtitle: "Everyday and occasion wear",
-            },
-            {
-              icon: <Headset size={25} strokeWidth={1.5} />,
-              title: "CUSTOMER SUPPORT",
-              subtitle: "Here whenever you need us",
-            },
-          ].map((item, index) => (
-            <div
-              key={item.title}
-              className={`flex items-center justify-center gap-4 px-3 py-6 ${
-                index !== 3
-                  ? "lg:border-r lg:border-accent/40"
-                  : ""
-              }`}
-            >
-              <span className="shrink-0 text-accent">
-                {item.icon}
-              </span>
-
-              <div>
-                <h3 className="text-[11px] font-bold tracking-[0.12em] text-accent sm:text-xs">
-                  {item.title}
-                </h3>
-                <p className="mt-1 text-xs text-white/65">
-                  {item.subtitle}
-                </p>
-              </div>
-            </div>
-          ))}
-
-        </div>
 
         {/* Main footer columns */}
         <div className="grid grid-cols-1 gap-x-9 gap-y-12 py-14 sm:grid-cols-2 lg:grid-cols-12 lg:gap-x-8 lg:py-16">

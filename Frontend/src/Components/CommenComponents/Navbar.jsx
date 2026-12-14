@@ -11,11 +11,6 @@ import {
   Menu,
   X,
   Shirt,
-  Truck,
-  ShieldCheck,
-  Headset,
-  Phone,
-  MapPin,
   LogOut,
 } from "lucide-react";
 import PageContainer from "./PageContainer";
@@ -50,17 +45,35 @@ const Navbar = () => {
   const [wishlistOpen, setWishlistOpen] = useState(false);
   const [categories, setCategories] = useState([]);
   const [selectedCategory, setSelectedCategory] = useState(null);
+  const [isScrolled, setIsScrolled] = useState(false);
 
   useEffect(() => {
-    if (!searchOpen) return undefined;
+    const handleScroll = () => {
+      setIsScrolled(window.scrollY > 12);
+    };
+
+    handleScroll();
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, []);
+
+  useEffect(() => {
+    if (!searchOpen && !accountOpen) return undefined;
 
     const handlePointerDown = (event) => {
-      if (!(event.target instanceof Element) || !event.target.closest("[data-navbar-search]")) {
+      if (!(event.target instanceof Element)) return;
+      if (searchOpen && !event.target.closest("[data-navbar-search]")) {
         setSearchOpen(false);
+      }
+      if (accountOpen && !event.target.closest("[data-navbar-account]")) {
+        setAccountOpen(false);
       }
     };
     const handleKeyDown = (event) => {
-      if (event.key === "Escape") setSearchOpen(false);
+      if (event.key === "Escape") {
+        setSearchOpen(false);
+        setAccountOpen(false);
+      }
     };
 
     document.addEventListener("pointerdown", handlePointerDown);
@@ -69,7 +82,7 @@ const Navbar = () => {
       document.removeEventListener("pointerdown", handlePointerDown);
       document.removeEventListener("keydown", handleKeyDown);
     };
-  }, [searchOpen]);
+  }, [searchOpen, accountOpen]);
 
   const wishlistCount = wishlist.length;
   const cartCount = cart.reduce((total, item) => total + Number(item.quantity || 0), 0);
@@ -147,17 +160,23 @@ const Navbar = () => {
     return () => controller.abort();
   }, []);
 
-  const navLinkClass = ({ isActive }) =>
-    `relative flex h-[76px] items-center justify-center whitespace-nowrap px-3 text-[15px] font-semibold transition-all duration-300 xl:px-4
-    after:absolute after:bottom-3 after:left-1/2 after:h-[2px] after:-translate-x-1/2 after:bg-accent after:transition-all after:duration-300
-    ${
+  const getDesktopNavItemClass = (isActive) =>
+    `relative flex items-center justify-center gap-1.5 whitespace-nowrap rounded-full px-4 py-2 text-[14px] font-semibold tracking-[0.01em] transition-all duration-200 xl:px-5 ${
       isActive
-        ? "text-accent after:w-8"
-        : "text-primary after:w-0 hover:text-accent hover:after:w-7"
+        ? "bg-[#fff3d6] text-primary shadow-[0_2px_10px_rgba(179,116,23,0.14)] ring-1 ring-[#d4aa59]/50"
+        : "text-primary/85 hover:bg-white/80 hover:text-[#9a6b16]"
     }`;
 
+  const navLinkClass = ({ isActive }) => getDesktopNavItemClass(isActive);
+
   const iconCircleClass =
-    "flex h-10 w-10 items-center justify-center rounded-full border border-[#e9dfc9] bg-white/80 shadow-sm transition duration-300 group-hover:border-[#d4aa59] group-hover:bg-[#fff7e6]";
+    "flex h-10 w-10 items-center justify-center rounded-full border border-[#e5d6b8]/90 bg-white/75 text-primary shadow-[0_2px_10px_rgba(4,57,49,0.06)] backdrop-blur-md transition-all duration-200 group-hover:-translate-y-0.5 group-hover:border-[#d4aa59] group-hover:bg-[#fff8e8] group-hover:text-[#9a6b16]";
+
+  const iconButtonClass =
+    "relative flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[#e5d6b8]/90 bg-white/75 text-primary shadow-[0_2px_10px_rgba(4,57,49,0.06)] backdrop-blur-md transition-all duration-200 hover:-translate-y-0.5 hover:border-[#d4aa59] hover:bg-[#fff8e8] hover:text-[#9a6b16]";
+
+  const glassDropdownClass =
+    "border border-[#e6d5b2]/90 bg-[#fffdf7]/95 backdrop-blur-xl shadow-[0_18px_42px_-12px_rgba(4,57,49,0.2)]";
 
   const handleSearch = (event) => {
     event.preventDefault();
@@ -194,7 +213,7 @@ const Navbar = () => {
     return (
       <div
         id={id}
-        className="absolute inset-x-0 top-full z-[70] mt-2 max-h-[min(60vh,420px)] overflow-y-auto rounded-xl border border-[#eadfce] bg-white p-2 text-left shadow-xl"
+        className={`absolute inset-x-0 top-full z-[70] mt-2 max-h-[min(60vh,420px)] overflow-y-auto rounded-2xl p-2 text-left ${glassDropdownClass}`}
         role="listbox"
         aria-label="Matching products"
       >
@@ -289,194 +308,194 @@ const Navbar = () => {
       
 
       {/* Main navbar */}
-      <nav className="relative bg-transparent">
+      <nav
+        className={`relative border-b transition-all duration-300 ${
+          isScrolled
+            ? "border-[#d4aa59]/45 bg-[#fcf7ec]/90 shadow-[0_12px_32px_-12px_rgba(4,57,49,0.18)] backdrop-blur-xl"
+            : "border-[#e8dcc2]/70 bg-[#fdf9f0]/75 backdrop-blur-md"
+        }`}
+      >
         <PageContainer>
-          <div className="relative flex min-h-[65px] items-center justify-between gap-3 py-1 lg:min-h-[74px] lg:gap-4">
+          <div className="relative flex min-h-[68px] items-center justify-between gap-3 py-1.5 lg:min-h-[76px] lg:gap-4">
 
             {/* Logo */}
             <Link
               to="/"
               onClick={closeMenus}
-              className="flex shrink-0 items-center"
+              className="flex shrink-0 items-center transition-transform duration-200 hover:scale-[1.02]"
               aria-label="Fashion Hub & Dress Studio home"
             >
               <img
                 src="/Images/logo.png"
                 alt="Fashion Hub & Dress Studio"
-                className="h-12 w-24 object-contain sm:h-14 sm:w-28 lg:h-[62px] lg:w-36"
+                className="h-12 w-24 object-contain sm:h-14 sm:w-28 lg:h-[60px] lg:w-36"
               />
             </Link>
 
             {/* Desktop navigation */}
             <div className="hidden min-w-0 flex-1 items-center justify-center lg:flex">
+              <div className="flex items-center gap-1 rounded-full border border-[#e6d8bd]/80 bg-white/55 p-1.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.85)] backdrop-blur-sm">
 
-              <NavLink to="/" end className={navLinkClass}>
-                Home
-              </NavLink>
+                <NavLink to="/" end className={navLinkClass}>
+                  Home
+                </NavLink>
 
-              <NavLink
-                to="/explore"
-                className={(navState) => navLinkClass({
-                  ...navState,
-                  isActive: navState.isActive && !hasCollectionFilter,
-                })}
-              >
-                Shop
-              </NavLink>
-
-              {/* Category dropdown */}
-              <div
-                className="relative"
-                onMouseEnter={() => setOpenDropdown("categories")}
-                onMouseLeave={() => setOpenDropdown(null)}
-              >
-                <button
-                  type="button"
-                  onClick={() => {
-                    const next = openDropdown === "categories" ? null : "categories";
-                    setOpenDropdown(next);
-                    if (next) setSelectedCategory(categories[0] || null);
-                  }}
-                  aria-expanded={openDropdown === "categories"}
-                  className={`relative flex h-[76px] items-center gap-2 px-3 text-[15px] font-semibold transition duration-300 after:absolute after:bottom-3 after:left-1/2 after:h-[2px] after:-translate-x-1/2 after:bg-accent after:transition-all xl:px-4 ${
-                    openDropdown === "categories" || hasCategoryFilter
-                      ? "text-accent after:w-8"
-                      : "text-primary after:w-0 hover:text-accent hover:after:w-7"
-                  }`}
+                <NavLink
+                  to="/explore"
+                  className={(navState) => navLinkClass({
+                    ...navState,
+                    isActive: navState.isActive && !hasCollectionFilter,
+                  })}
                 >
-                  Category
-                  <ChevronDown
-                    size={17}
-                    className={`transition-transform duration-300 ${
-                      openDropdown === "categories" ? "rotate-180" : ""
-                    }`}
-                  />
-                </button>
+                  Shop
+                </NavLink>
 
-                {openDropdown === "categories" && (
-                  <div className="absolute left-0 top-full z-50 flex min-w-[300px] rounded-xl border border-[#e6d5b2] bg-[#fffdf7] p-2 shadow-[0_12px_28px_rgba(30,50,35,0.16)]">
-                    <div className="max-h-[min(70vh,520px)] w-[275px] overflow-y-auto">
-                      {categories.map((category) => {
-                        const categoryId = category.id || category.catId;
-                        const selectedId = selectedCategory?.id || selectedCategory?.catId;
-                        const image = getCategoryImage(category);
+                {/* Category dropdown */}
+                <div
+                  className="relative"
+                  onMouseEnter={() => setOpenDropdown("categories")}
+                  onMouseLeave={() => setOpenDropdown(null)}
+                >
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const next = openDropdown === "categories" ? null : "categories";
+                      setOpenDropdown(next);
+                      if (next) setSelectedCategory(categories[0] || null);
+                    }}
+                    aria-expanded={openDropdown === "categories"}
+                    className={getDesktopNavItemClass(openDropdown === "categories" || hasCategoryFilter)}
+                  >
+                    Category
+                    <ChevronDown
+                      size={16}
+                      className={`transition-transform duration-300 ${
+                        openDropdown === "categories" ? "rotate-180" : ""
+                      }`}
+                    />
+                  </button>
 
-                        return (
-                          <div
-                            key={categoryId}
-                            onMouseEnter={() => setSelectedCategory(category)}
-                            onFocus={() => setSelectedCategory(category)}
-                            className={`flex items-center rounded-lg pr-2 transition ${
-                              selectedId === categoryId || isCategoryActive(category.name)
-                                ? "bg-[#fff0cf]"
-                                : "hover:bg-[#fffaf0]"
-                            }`}
-                          >
-                            <button
-                              type="button"
-                              onClick={() => handleCategoryClick(category)}
-                              aria-current={isCategoryActive(category.name) ? "page" : undefined}
-                              className={`flex min-w-0 flex-1 items-center gap-3 px-2 py-2.5 text-left text-sm font-medium ${
-                                isCategoryActive(category.name) ? "text-[#8c5e13]" : "text-[#30271b]"
+                  {openDropdown === "categories" && (
+                    <div className={`absolute left-0 top-full z-50 flex min-w-[300px] rounded-2xl p-2 pt-2.5 ${glassDropdownClass}`}>
+                      <div className="max-h-[min(70vh,520px)] w-[275px] overflow-y-auto">
+                        {categories.map((category) => {
+                          const categoryId = category.id || category.catId;
+                          const selectedId = selectedCategory?.id || selectedCategory?.catId;
+                          const image = getCategoryImage(category);
+
+                          return (
+                            <div
+                              key={categoryId}
+                              onMouseEnter={() => setSelectedCategory(category)}
+                              onFocus={() => setSelectedCategory(category)}
+                              className={`flex items-center rounded-xl pr-2 transition ${
+                                selectedId === categoryId || isCategoryActive(category.name)
+                                  ? "bg-[#fff0cf]"
+                                  : "hover:bg-[#fffaf0]"
                               }`}
                             >
-                              <span className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-md bg-[#fbf5e9]">
-                                {image ? (
-                                  <img src={image} alt="" className="h-8 w-8 object-contain" loading="lazy" />
-                                ) : (
-                                  <Shirt size={17} className="text-primary" aria-hidden="true" />
-                                )}
-                              </span>
-                              <span className="truncate">{category.name}</span>
-                            </button>
-                            <button
-                              type="button"
-                              aria-label={`Show ${category.name} subcategories`}
-                              onClick={() => setSelectedCategory(category)}
-                              className="rounded-md p-2 text-[#b47a25] transition hover:text-[#7c5318]"
-                            >
-                              <ChevronRight size={16} />
-                            </button>
-                          </div>
-                        );
-                      })}
-                    </div>
-
-                    {selectedCategory && (
-                      <div className="ml-2 w-[230px] border-l border-[#efe5d4] py-1 pl-2">
-                        <p className="px-3 py-2 text-xs font-bold uppercase tracking-wider text-[#9a7a42]">
-                          {selectedCategory.name}
-                        </p>
-                        {getCategorySubcategories(selectedCategory).length ? (
-                          getCategorySubcategories(selectedCategory).map((subcategory) => (
-                            <button
-                              key={subcategory}
-                              type="button"
-                              onClick={() => handleCategoryClick(selectedCategory, subcategory)}
-                              className="block w-full rounded-lg px-3 py-2.5 text-left text-sm text-[#514638] transition hover:bg-[#fff8e9] hover:text-[#8c5e13]"
-                            >
-                              {subcategory}
-                            </button>
-                          ))
-                        ) : (
-                          <p className="px-3 py-2 text-sm text-[#8a8174]">No subcategories</p>
-                        )}
+                              <button
+                                type="button"
+                                onClick={() => handleCategoryClick(category)}
+                                aria-current={isCategoryActive(category.name) ? "page" : undefined}
+                                className={`flex min-w-0 flex-1 items-center gap-3 px-2 py-2.5 text-left text-sm font-medium ${
+                                  isCategoryActive(category.name) ? "text-[#8c5e13]" : "text-[#30271b]"
+                                }`}
+                              >
+                                <span className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-[#fbf5e9]">
+                                  {image ? (
+                                    <img src={image} alt="" className="h-8 w-8 object-contain" loading="lazy" />
+                                  ) : (
+                                    <Shirt size={17} className="text-primary" aria-hidden="true" />
+                                  )}
+                                </span>
+                                <span className="truncate">{category.name}</span>
+                              </button>
+                              <button
+                                type="button"
+                                aria-label={`Show ${category.name} subcategories`}
+                                onClick={() => setSelectedCategory(category)}
+                                className="rounded-md p-2 text-[#b47a25] transition hover:text-[#7c5318]"
+                              >
+                                <ChevronRight size={16} />
+                              </button>
+                            </div>
+                          );
+                        })}
                       </div>
-                    )}
-                  </div>
-                )}
-              </div>
 
-              <div
-                className="relative"
-                onMouseEnter={() => setOpenDropdown("pages")}
-                onMouseLeave={() => setOpenDropdown(null)}
-              >
-                <button
-                  type="button"
-                  onClick={() => setOpenDropdown(openDropdown === "pages" ? null : "pages")}
-                  aria-expanded={openDropdown === "pages"}
-                  aria-haspopup="true"
-                  className={`relative flex h-[76px] items-center gap-2 px-3 text-[15px] font-semibold transition duration-300 after:absolute after:bottom-3 after:left-1/2 after:h-[2px] after:-translate-x-1/2 after:bg-accent after:transition-all xl:px-4 ${
-                    openDropdown === "pages" || isInfoPageActive
-                      ? "text-accent after:w-8"
-                      : "text-primary after:w-0 hover:text-accent hover:after:w-7"
-                  }`}
+                      {selectedCategory && (
+                        <div className="ml-2 w-[230px] border-l border-[#efe5d4] py-1 pl-2">
+                          <p className="px-3 py-2 text-xs font-bold uppercase tracking-wider text-[#9a7a42]">
+                            {selectedCategory.name}
+                          </p>
+                          {getCategorySubcategories(selectedCategory).length ? (
+                            getCategorySubcategories(selectedCategory).map((subcategory) => (
+                              <button
+                                key={subcategory}
+                                type="button"
+                                onClick={() => handleCategoryClick(selectedCategory, subcategory)}
+                                className="block w-full rounded-xl px-3 py-2.5 text-left text-sm text-[#514638] transition hover:bg-[#fff8e9] hover:text-[#8c5e13]"
+                              >
+                                {subcategory}
+                              </button>
+                            ))
+                          ) : (
+                            <p className="px-3 py-2 text-sm text-[#8a8174]">No subcategories</p>
+                          )}
+                        </div>
+                      )}
+                    </div>
+                  )}
+                </div>
+
+                <div
+                  className="relative"
+                  onMouseEnter={() => setOpenDropdown("pages")}
+                  onMouseLeave={() => setOpenDropdown(null)}
                 >
-                  Pages
-                  <ChevronDown
-                    size={17}
-                    className={`transition-transform duration-300 ${
-                      openDropdown === "pages" ? "rotate-180" : ""
-                    }`}
-                  />
-                </button>
-                {openDropdown === "pages" && (
-                  <div className="absolute left-0 top-full z-50 w-[210px] rounded-xl border border-[#e6d5b2] bg-[#fffdf7] p-2 shadow-[0_12px_28px_rgba(30,50,35,0.16)]">
-                    {INFO_PAGES.map((page) => (
-                      <NavLink
-                        key={page.to}
-                        to={page.to}
-                        onClick={closeMenus}
-                        className={({ isActive }) =>
-                          `block rounded-lg px-3 py-2.5 text-sm font-medium transition ${
-                            isActive
-                              ? "bg-[#fff0cf] text-[#8c5e13]"
-                              : "text-[#30271b] hover:bg-[#fff8e9] hover:text-[#8c5e13]"
-                          }`
-                        }
-                      >
-                        {page.label}
-                      </NavLink>
-                    ))}
-                  </div>
-                )}
-              </div>
+                  <button
+                    type="button"
+                    onClick={() => setOpenDropdown(openDropdown === "pages" ? null : "pages")}
+                    aria-expanded={openDropdown === "pages"}
+                    aria-haspopup="true"
+                    className={getDesktopNavItemClass(openDropdown === "pages" || isInfoPageActive)}
+                  >
+                    Pages
+                    <ChevronDown
+                      size={16}
+                      className={`transition-transform duration-300 ${
+                        openDropdown === "pages" ? "rotate-180" : ""
+                      }`}
+                    />
+                  </button>
+                  {openDropdown === "pages" && (
+                    <div className={`absolute left-0 top-full z-50 w-[210px] rounded-2xl p-2 ${glassDropdownClass}`}>
+                      {INFO_PAGES.map((page) => (
+                        <NavLink
+                          key={page.to}
+                          to={page.to}
+                          onClick={closeMenus}
+                          className={({ isActive }) =>
+                            `block rounded-xl px-3 py-2.5 text-sm font-medium transition ${
+                              isActive
+                                ? "bg-[#fff0cf] text-[#8c5e13]"
+                                : "text-[#30271b] hover:bg-[#fff8e9] hover:text-[#8c5e13]"
+                            }`
+                          }
+                        >
+                          {page.label}
+                        </NavLink>
+                      ))}
+                    </div>
+                  )}
+                </div>
 
+              </div>
             </div>
 
             {/* Desktop search and actions */}
-            <div className="hidden shrink-0 items-center gap-3 lg:flex xl:gap-5">
+            <div className="hidden shrink-0 items-center gap-3 lg:flex xl:gap-4">
 
               <div className="relative" data-navbar-search>
                 <button
@@ -487,17 +506,17 @@ const Navbar = () => {
                   }}
                   aria-label={searchOpen ? "Close search" : "Open search"}
                   aria-expanded={searchOpen}
-                  className={`flex h-10 w-10 items-center justify-center rounded-full border border-[#e9dfc9] bg-white/80 text-primary shadow-sm transition hover:border-[#d4aa59] hover:bg-[#fff7e6] hover:text-accent ${
-                    searchOpen ? "border-[#d4aa59] bg-[#fff7e6]" : ""
+                  className={`${iconButtonClass} ${
+                    searchOpen ? "border-[#d4aa59] bg-[#fff3d6] text-[#9a6b16]" : ""
                   }`}
                 >
-                  {searchOpen ? <X size={20} /> : <Search size={20} />}
+                  {searchOpen ? <X size={19} /> : <Search size={19} />}
                 </button>
                 {searchOpen && (
                   <div className="absolute right-0 top-full z-[70] mt-3 w-[min(90vw,340px)]">
                     <form
                       onSubmit={handleSearch}
-                      className="flex items-center overflow-hidden rounded-full border border-[#d4aa59] bg-white p-1 shadow-lg focus-within:ring-2 focus-within:ring-[#d4aa59]/20"
+                      className="flex items-center overflow-hidden rounded-full border border-[#d4aa59] bg-[#fffdf7]/95 p-1 shadow-[0_14px_34px_-10px_rgba(4,57,49,0.22)] backdrop-blur-xl focus-within:ring-2 focus-within:ring-[#d4aa59]/25"
                     >
                       <input
                         type="search"
@@ -512,14 +531,14 @@ const Navbar = () => {
                         aria-label="Search clothing"
                         aria-controls="desktop-product-search-results"
                         aria-autocomplete="list"
-                        className="min-w-0 flex-1 bg-transparent px-3 py-2.5 text-sm text-[#173f33] outline-none placeholder:text-[#8a8d81]"
+                        className="min-w-0 flex-1 bg-transparent px-3.5 py-2 text-sm text-[#173f33] outline-none placeholder:text-[#8a8d81]"
                       />
                       <button
                         type="submit"
                         aria-label="Submit search"
-                        className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-accent text-primary-dark transition hover:bg-secondary-light"
+                        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary text-[#f4d88f] transition hover:bg-secondary"
                       >
-                        <Search size={20} />
+                        <Search size={18} />
                       </button>
                     </form>
                     {renderSearchResults("desktop-product-search-results")}
@@ -531,64 +550,62 @@ const Navbar = () => {
               <button
                 type="button"
                 onClick={() => setCartOpen(true)}
-                className="group relative flex min-w-[48px] flex-col items-center gap-1 text-primary transition hover:text-accent"
+                className="group relative flex min-w-[46px] flex-col items-center gap-0.5 text-primary transition hover:text-[#9a6b16]"
                 aria-label={`Shopping cart, ${cartCount} items`}
               >
                 <span className={iconCircleClass}>
-                  <ShoppingBag size={21} />
+                  <ShoppingBag size={19} />
                 </span>
                 {cartCount > 0 && (
-                  <span className="absolute right-0 top-0 flex h-5 min-w-5 items-center justify-center rounded-full bg-[#c78b20] px-1 text-[10px] font-bold text-white">
+                  <span className="absolute -right-0.5 -top-0.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-[#c78b20] px-1 text-[10px] font-bold text-white ring-2 ring-[#fcf7ec]">
                     {cartCount}
                   </span>
                 )}
-                <span className="text-xs font-medium">Cart</span>
+                <span className="text-[11px] font-semibold tracking-wide">Cart</span>
               </button>
 
               {/* Wishlist */}
               <button
                 type="button"
                 onClick={() => setWishlistOpen(true)}
-                className="group relative flex min-w-[48px] flex-col items-center gap-1 text-primary transition hover:text-accent"
+                className="group relative flex min-w-[46px] flex-col items-center gap-0.5 text-primary transition hover:text-[#9a6b16]"
                 aria-label={`Wishlist, ${wishlistCount} items`}
               >
                 <span className={iconCircleClass}>
-                  <Heart size={21} />
+                  <Heart size={19} />
                 </span>
                 {wishlistCount > 0 && (
-                  <span className="absolute right-0 top-0 flex h-5 min-w-5 items-center justify-center rounded-full bg-[#c78b20] px-1 text-[10px] font-bold text-white">
+                  <span className="absolute -right-0.5 -top-0.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-[#c78b20] px-1 text-[10px] font-bold text-white ring-2 ring-[#fcf7ec]">
                     {wishlistCount}
                   </span>
                 )}
-                <span className="text-xs font-medium">Wishlist</span>
+                <span className="text-[11px] font-semibold tracking-wide">Wishlist</span>
               </button>
 
-             
-
               {/* Account */}
-              <div className="relative">
+              <div className="relative" data-navbar-account>
                 <button
                   type="button"
                   onClick={() => setAccountOpen(!accountOpen)}
                   aria-expanded={accountOpen}
-                  className="group flex min-w-[48px] flex-col items-center gap-1 text-primary transition hover:text-accent"
+                  className="group flex min-w-[46px] flex-col items-center gap-0.5 text-primary transition hover:text-[#9a6b16]"
                 >
                   <span className={iconCircleClass}>
                     {user ? (
-                      <span className="text-base font-semibold uppercase">
+                      <span className="text-sm font-bold uppercase">
                         {profileName.trim().charAt(0) || "U"}
                       </span>
                     ) : (
-                      <UserRound size={21} />
+                      <UserRound size={19} />
                     )}
                   </span>
-                  <span className="max-w-20 truncate text-xs font-medium">
+                  <span className="max-w-20 truncate text-[11px] font-semibold tracking-wide">
                     {user ? profileName : "Account"}
                   </span>
                 </button>
 
                 {accountOpen && (
-                  <div className="absolute right-0 top-full z-50 mt-3 w-52 rounded-xl border border-[#e6d5b2] bg-[#fffdf7] p-2 text-[#173f33] shadow-xl">
+                  <div className={`absolute right-0 top-full z-50 mt-3 w-52 rounded-2xl p-2 text-[#173f33] ${glassDropdownClass}`}>
                     {user ? (
                       <>
                         <button
@@ -597,7 +614,7 @@ const Navbar = () => {
                             setAccountOpen(false);
                             navigate("/profile");
                           }}
-                          className="w-full rounded-lg px-3 py-2.5 text-left text-sm hover:bg-[#f8f0df]"
+                          className="w-full rounded-xl px-3 py-2.5 text-left text-sm font-medium transition hover:bg-[#f8f0df]"
                         >
                           My Profile
                         </button>
@@ -609,7 +626,7 @@ const Navbar = () => {
                               setAccountOpen(false);
                               navigate("/superadmin");
                             }}
-                            className="w-full rounded-lg px-3 py-2.5 text-left text-sm font-semibold text-[#174a38] hover:bg-[#f8f0df]"
+                            className="w-full rounded-xl px-3 py-2.5 text-left text-sm font-semibold text-[#174a38] transition hover:bg-[#f8f0df]"
                           >
                             Super Admin Panel
                           </button>
@@ -621,7 +638,7 @@ const Navbar = () => {
                               setAccountOpen(false);
                               navigate("/admin");
                             }}
-                            className="w-full rounded-lg px-3 py-2.5 text-left text-sm font-semibold text-[#174a38] hover:bg-[#f8f0df]"
+                            className="w-full rounded-xl px-3 py-2.5 text-left text-sm font-semibold text-[#174a38] transition hover:bg-[#f8f0df]"
                           >
                             Admin Panel
                           </button>
@@ -629,7 +646,7 @@ const Navbar = () => {
                         <button
                           type="button"
                           onClick={handleLogout}
-                          className="flex w-full items-center gap-2 rounded-lg px-3 py-2.5 text-left text-sm text-red-600 hover:bg-red-50"
+                          className="flex w-full items-center gap-2 rounded-xl px-3 py-2.5 text-left text-sm text-red-600 transition hover:bg-red-50"
                         >
                           <LogOut size={16} />
                           Logout
@@ -642,7 +659,7 @@ const Navbar = () => {
                           setAccountOpen(false);
                           navigate("/login");
                         }}
-                        className="w-full rounded-lg bg-[#064638] px-3 py-2.5 text-sm font-semibold text-white transition hover:bg-[#0b5948]"
+                        className="w-full rounded-xl bg-primary px-3 py-2.5 text-sm font-semibold text-white transition hover:bg-secondary"
                       >
                         Login / Register
                       </button>
@@ -654,7 +671,7 @@ const Navbar = () => {
             </div>
 
             {/* Mobile actions */}
-            <div className="flex items-center gap-1 lg:hidden">
+            <div className="flex items-center gap-1.5 lg:hidden">
               <button
                 type="button"
                 onClick={() => {
@@ -664,9 +681,11 @@ const Navbar = () => {
                 aria-label={searchOpen ? "Close search" : "Open search"}
                 aria-expanded={searchOpen}
                 data-navbar-search
-                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[#e9dfc9] bg-white/80 text-primary shadow-sm transition hover:border-[#d4aa59] hover:bg-[#fff7e6] hover:text-accent"
+                className={`${iconButtonClass} ${
+                  searchOpen ? "border-[#d4aa59] bg-[#fff3d6] text-[#9a6b16]" : ""
+                }`}
               >
-                {searchOpen ? <X size={21} /> : <Search size={21} />}
+                {searchOpen ? <X size={19} /> : <Search size={19} />}
               </button>
 
               <button
@@ -676,11 +695,11 @@ const Navbar = () => {
                   setCartOpen(true);
                 }}
                 aria-label={`Shopping cart, ${cartCount} items`}
-                className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[#e9dfc9] bg-white/80 text-primary shadow-sm transition hover:border-[#d4aa59] hover:bg-[#fff7e6] hover:text-accent"
+                className={iconButtonClass}
               >
-                <ShoppingBag size={21} />
+                <ShoppingBag size={19} />
                 {cartCount > 0 && (
-                  <span className="absolute right-0 top-0 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#c78b20] px-1 text-[9px] text-white">
+                  <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#c78b20] px-1 text-[9px] font-bold text-white ring-2 ring-[#fcf7ec]">
                     {cartCount}
                   </span>
                 )}
@@ -693,11 +712,11 @@ const Navbar = () => {
                   setWishlistOpen(true);
                 }}
                 aria-label="Wishlist"
-                className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[#e9dfc9] bg-white/80 text-primary shadow-sm transition hover:border-[#d4aa59] hover:bg-[#fff7e6] hover:text-accent"
+                className={iconButtonClass}
               >
-                <Heart size={21} />
+                <Heart size={19} />
                 {wishlistCount > 0 && (
-                  <span className="absolute right-0 top-0 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#c78b20] px-1 text-[9px] text-white">
+                  <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#c78b20] px-1 text-[9px] font-bold text-white ring-2 ring-[#fcf7ec]">
                     {wishlistCount}
                   </span>
                 )}
@@ -708,9 +727,9 @@ const Navbar = () => {
                 onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
                 aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
                 aria-expanded={mobileMenuOpen}
-                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[#e9dfc9] bg-white/80 text-primary shadow-sm transition hover:border-[#d4aa59] hover:bg-[#fff7e6] hover:text-accent"
+                className={iconButtonClass}
               >
-                {mobileMenuOpen ? <X size={21} /> : <Menu size={21} />}
+                {mobileMenuOpen ? <X size={19} /> : <Menu size={19} />}
               </button>
             </div>
           </div>
@@ -720,7 +739,7 @@ const Navbar = () => {
             <div className="relative z-30 mb-3 lg:hidden" data-navbar-search>
               <form
                 onSubmit={handleSearch}
-                className="flex items-center overflow-hidden rounded-full border border-[#d4aa59] bg-white/90 p-1"
+                className="flex items-center overflow-hidden rounded-full border border-[#d4aa59] bg-[#fffdf7]/95 p-1 shadow-md backdrop-blur-lg"
               >
                 <input
                   type="search"
@@ -735,12 +754,12 @@ const Navbar = () => {
                   aria-label="Search clothing"
                   aria-controls="mobile-product-search-results"
                   aria-autocomplete="list"
-                  className="min-w-0 flex-1 bg-transparent px-3 py-2.5 text-sm text-[#173f33] outline-none placeholder:text-[#8a8d81]"
+                  className="min-w-0 flex-1 bg-transparent px-3.5 py-2 text-sm text-[#173f33] outline-none placeholder:text-[#8a8d81]"
                 />
                 <button
                   type="submit"
                   aria-label="Submit search"
-                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-accent text-primary-dark"
+                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary text-[#f4d88f]"
                 >
                   <Search size={18} />
                 </button>
@@ -751,17 +770,17 @@ const Navbar = () => {
 
           {/* Mobile menu */}
           {mobileMenuOpen && (
-            <div className="relative z-20 mt-2 rounded-xl border border-border bg-surface px-2 pb-5 pt-3 shadow-lg lg:hidden">
+            <div className={`relative z-20 mb-3 mt-1 rounded-2xl px-2.5 pb-4 pt-2.5 lg:hidden ${glassDropdownClass}`}>
 
               <NavLink
                 to="/"
                 end
                 onClick={closeMenus}
                 className={({ isActive }) =>
-                  `block rounded-lg px-4 py-3 text-sm font-semibold ${
+                  `block rounded-xl px-4 py-3 text-sm font-semibold transition ${
                     isActive
-                      ? "bg-primary text-white"
-                      : "text-primary hover:bg-background"
+                      ? "bg-[#fff3d6] text-primary ring-1 ring-[#d4aa59]/45"
+                      : "text-primary hover:bg-[#fff8e9]"
                   }`
                 }
               >
@@ -772,10 +791,10 @@ const Navbar = () => {
                 to="/explore"
                 onClick={closeMenus}
                 className={({ isActive }) =>
-                  `block rounded-lg px-4 py-3 text-sm font-semibold ${
+                  `block rounded-xl px-4 py-3 text-sm font-semibold transition ${
                     isActive && !hasCollectionFilter
-                      ? "bg-primary text-white"
-                      : "text-primary hover:bg-background"
+                      ? "bg-[#fff3d6] text-primary ring-1 ring-[#d4aa59]/45"
+                      : "text-primary hover:bg-[#fff8e9]"
                   }`
                 }
               >
@@ -789,8 +808,8 @@ const Navbar = () => {
                     openDropdown === "categories" ? null : "categories"
                   )
                 }
-                className={`flex w-full items-center justify-between rounded-lg px-4 py-3 text-sm font-semibold hover:bg-background ${
-                  hasCategoryFilter ? "bg-primary/5 text-primary" : "text-primary"
+                className={`flex w-full items-center justify-between rounded-xl px-4 py-3 text-sm font-semibold transition hover:bg-[#fff8e9] ${
+                  hasCategoryFilter ? "bg-[#fff3d6] text-primary ring-1 ring-[#d4aa59]/45" : "text-primary"
                 }`}
               >
                 Category
@@ -810,8 +829,8 @@ const Navbar = () => {
                       type="button"
                       onClick={() => handleCategoryClick(category)}
                       aria-current={isCategoryActive(category.name) ? "page" : undefined}
-                      className={`block w-full rounded-lg px-3 py-2.5 text-left text-sm hover:bg-background ${
-                        isCategoryActive(category.name) ? "bg-primary font-semibold text-white" : "text-primary"
+                      className={`block w-full rounded-xl px-3 py-2.5 text-left text-sm transition hover:bg-[#fff8e9] ${
+                        isCategoryActive(category.name) ? "bg-[#fff3d6] font-semibold text-primary" : "text-primary"
                       }`}
                     >
                       {category.name}
@@ -824,8 +843,8 @@ const Navbar = () => {
                 type="button"
                 onClick={() => setOpenDropdown(openDropdown === "pages" ? null : "pages")}
                 aria-expanded={openDropdown === "pages"}
-                className={`flex w-full items-center justify-between rounded-lg px-4 py-3 text-sm font-semibold hover:bg-background ${
-                  isInfoPageActive ? "bg-primary/5 text-primary" : "text-primary"
+                className={`flex w-full items-center justify-between rounded-xl px-4 py-3 text-sm font-semibold transition hover:bg-[#fff8e9] ${
+                  isInfoPageActive ? "bg-[#fff3d6] text-primary ring-1 ring-[#d4aa59]/45" : "text-primary"
                 }`}
               >
                 Pages
@@ -843,10 +862,10 @@ const Navbar = () => {
                       to={page.to}
                       onClick={closeMenus}
                       className={({ isActive }) =>
-                        `block rounded-lg px-3 py-2.5 text-sm transition ${
+                        `block rounded-xl px-3 py-2.5 text-sm transition ${
                           isActive
-                            ? "bg-primary font-semibold text-white"
-                            : "text-primary hover:bg-background"
+                            ? "bg-[#fff3d6] font-semibold text-primary"
+                            : "text-primary hover:bg-[#fff8e9]"
                         }`
                       }
                     >
@@ -862,7 +881,7 @@ const Navbar = () => {
                   closeMenus();
                   navigate(user ? (isSuperAdmin ? "/superadmin" : "/profile") : "/login");
                 }}
-                className="mt-3 flex w-full items-center justify-center gap-2 rounded-full bg-accent px-4 py-3 text-sm font-semibold text-primary-dark transition hover:bg-secondary-light"
+                className="mt-3 flex w-full items-center justify-center gap-2 rounded-full bg-primary px-4 py-3 text-sm font-semibold text-[#f4d88f] shadow-sm transition hover:bg-secondary"
               >
                 <UserRound size={17} />
                 {user ? (isSuperAdmin ? "Super Admin Panel" : "My Account") : "Login / Register"}
@@ -872,8 +891,8 @@ const Navbar = () => {
           )}
         </PageContainer>
 
-        {/* Accent bottom border */}
-        <div className="pointer-events-none absolute bottom-0 left-0 right-0 h-[3px] bg-gradient-to-r from-[#b8872e]/30 via-[#e8c574] to-[#b8872e]/30" />
+        {/* Accent bottom hairline */}
+        <div className="pointer-events-none absolute bottom-0 left-0 right-0 h-[1.5px] bg-gradient-to-r from-transparent via-[#d4aa59]/70 to-transparent" />
       </nav>
     </header>
     <CartDrawer isOpen={cartOpen} onClose={() => setCartOpen(false)} />

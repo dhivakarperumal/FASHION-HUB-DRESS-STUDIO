@@ -9,36 +9,83 @@
 
 
 
+@
+@import "tailwindcss";
+
 @theme {
-  /* Brand */
-  --color-primary: #043931;
-  --color-primary-light: #04796e;
-  --color-primary-dark: #002820;
+  /* Primary Brand Colors */
+  --color-primary: #000000;
+  --color-primary-light: #1A1A1A;
+  --color-primary-dark: #000000;
 
-  /* Secondary */
-  --color-secondary: #04574f;
-  --color-secondary-light: #09a494;
-  --color-secondary-dark: #03443d;
+  /* Luxury Gold */
+  --color-secondary: #EBC06F;
+  --color-secondary-light: #F9E097;
+  --color-secondary-dark: #D69B48;
 
-  /* Accent */
-  --color-accent: #dda747;
-  --color-accent-light: #f4d88f;
-  --color-accent-dark: #b37417;
+  /* Royal Pink */
+  --color-accent: #F05BBB;
+  --color-accent-light: #F78ACB;
+  --color-accent-dark: #CF2996;
 
-  /* Success */
+  /* Purple */
+  --color-purple: #600648;
+  --color-purple-light: #910E6B;
+
+  /* Background */
+  --color-background: #FFF9FC;
+  --color-surface: #FFFFFF;
+  --color-border: #F0DCE8;
+
+  /* Text */
+  --color-text: #171017;
+  --color-muted: #827580;
+
+  /* Status */
   --color-success: #16A34A;
+  --color-warning: #FACC15;
+  --color-danger: #DC2626;
+}
 
-  /* Warning */
-  --color-warning: #facc15;
+/* Global Styles */
+body {
+  background: #FFF9FC;
+  color: #171017;
+  font-family: Arial, sans-serif;
+}
 
-  /* Danger */
-  --color-danger: #dc2626;
+/* Luxury Gradient */
+.luxury-gradient {
+  background: linear-gradient(
+    135deg,
+    #000000,
+    #600648,
+    #CF2996
+  );
+}
 
-  /* Neutral */
-  --color-background: #f2f9f5;
-  --color-surface: #ffffff;
-  --color-border: #c4e5dc;
-  --color-muted: #6a8c7d;
+/* Gold Text */
+.gold-text {
+  background: linear-gradient(
+    90deg,
+    #D69B48,
+    #F9E097,
+    #EBC06F
+  );
+  -webkit-background-clip: text;
+  color: transparent;
+}
+
+/* Premium Button */
+.btn-primary {
+  background: linear-gradient(
+    135deg,
+    #D69B48,
+    #F9E097
+  );
+  color: #000000;
+  border-radius: 8px;
+  padding: 12px 24px;
 }
 
 
