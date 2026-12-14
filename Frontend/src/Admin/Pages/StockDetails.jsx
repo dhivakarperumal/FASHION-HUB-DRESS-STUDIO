@@ -304,30 +304,6 @@ const StockDetails = () => {
         <div className="space-y-5 pb-10">
             <Toaster position="top-right" />
 
-            <section className="relative isolate overflow-hidden rounded-[28px] bg-gradient-to-r from-[var(--brand-primary-dark)] via-[var(--brand-primary)] to-[var(--brand-primary)] px-6 py-7 text-[var(--brand-surface)] shadow-[0_20px_45px_rgba(var(--brand-primary-rgb), 0.18)] sm:px-9 sm:py-8">
-                <div aria-hidden="true" className="pointer-events-none absolute -right-8 -top-28 -z-10 h-80 w-80 rounded-full border border-[var(--brand-surface)]/10">
-                    <div className="absolute inset-8 rounded-full border border-[var(--brand-surface)]/10" />
-                </div>
-                <div className="relative flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
-                    <div className="max-w-3xl">
-                        <p className="mb-3 text-[11px] font-extrabold uppercase tracking-[0.2em] text-[var(--brand-primary)]">
-                            Inventory Management <span className="mx-1.5 text-[var(--brand-primary)]/70">·</span> Stock Overview
-                        </p>
-                        <h1 className="text-3xl font-black tracking-tight sm:text-4xl">Stock Details</h1>
-                        <p className="mt-2 max-w-2xl text-sm leading-6 text-[var(--brand-primary)] sm:text-base">
-                            Monitor product availability, identify low stock, and keep your inventory up to date.
-                        </p>
-                    </div>
-                    <button
-                        type="button"
-                        onClick={() => setIsAddStockOpen(true)}
-                        className="inline-flex min-h-14 shrink-0 items-center justify-center gap-2.5 self-start rounded-2xl bg-[var(--brand-surface)] px-6 py-3 text-sm font-extrabold text-[var(--brand-primary-dark)] shadow-lg shadow-black/10 transition hover:-translate-y-0.5 hover:bg-[var(--brand-primary)] focus:outline-none focus:ring-4 focus:ring-[var(--brand-surface)]/30 sm:self-center"
-                    >
-                        <FiPlus size={18} /> Add Stock
-                    </button>
-                </div>
-            </section>
-
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
                 {[
                     { label: "Total Products", value: visibleStats.total || 0, sub: "All inventory products", icon: <FiBox size={23} />, card: "border-t-[var(--brand-primary)] bg-gradient-to-br from-[var(--brand-surface)] to-[var(--brand-surface)]", iconBg: "bg-[var(--brand-primary)]", dot: "bg-[var(--brand-primary)]", text: "text-[var(--brand-primary)]" },
@@ -383,6 +359,13 @@ const StockDetails = () => {
                         <option>Low Stock</option>
                         <option>Out of Stock</option>
                     </select>
+                    <button
+                        type="button"
+                        onClick={() => setIsAddStockOpen(true)}
+                        className="inline-flex min-h-12 shrink-0 items-center justify-center gap-2 rounded-[14px] bg-[var(--brand-primary-dark)] px-5 text-sm font-extrabold text-[var(--brand-surface)] shadow-sm transition hover:bg-[var(--brand-primary)] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[var(--brand-primary)]/20"
+                    >
+                        <FiPlus size={17} /> Add Stock
+                    </button>
                 </div>
                 <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--brand-surface)] pt-4">
                     <p className="text-xs font-medium text-[var(--brand-muted)]">
@@ -414,15 +397,6 @@ const StockDetails = () => {
             </section>
 
             <section className="overflow-hidden rounded-2xl border border-[var(--brand-border)]/80 bg-[var(--brand-surface)] shadow-[0_8px_24px_rgba(var(--brand-text-rgb), 0.05)]">
-                <div className="flex flex-col gap-2 border-b border-[var(--brand-surface)] px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-5">
-                    <div>
-                        <h2 className="text-sm font-extrabold text-[var(--brand-text)]">Inventory List</h2>
-                        <p className="mt-0.5 text-xs text-[var(--brand-muted)]">Review stock levels and update quantities as needed.</p>
-                    </div>
-                    <span className="inline-flex w-fit items-center rounded-full bg-[var(--brand-primary)] px-3 py-1.5 text-[11px] font-bold text-[var(--brand-primary)]">
-                        {pagination.total || 0} products
-                    </span>
-                </div>
                 <div className="overflow-x-auto">
                     {isLoading ? (
                         <div className="flex flex-col items-center justify-center py-20">
