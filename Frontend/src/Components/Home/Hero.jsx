@@ -7,7 +7,10 @@ import { resolveBackendImageUrl } from "./productDisplay";
 
 const Hero = () => {
   const [banners, setBanners] = useState([]);
-  const [activeIndex, setActiveIndex] = useState(0);
+  const [{ activeIndex, previousIndex }, setSlideState] = useState({
+    activeIndex: 0,
+    previousIndex: null,
+  });
   const [bannerLoadError, setBannerLoadError] = useState(false);
 
   useEffect(() => {
@@ -35,97 +38,129 @@ const Hero = () => {
     if (banners.length < 2) return undefined;
 
     const timer = window.setInterval(() => {
-      setActiveIndex((index) => (index + 1) % banners.length);
+      setSlideState((prev) => ({
+        activeIndex: (prev.activeIndex + 1) % banners.length,
+        previousIndex: prev.activeIndex,
+      }));
     }, 8000);
 
     return () => window.clearInterval(timer);
   }, [banners.length]);
 
-  const banner = banners[activeIndex];
-  const bannerLink = banner?.link?.trim() || "/explore";
-  const bannerContent = banner && (
-    <div className="relative flex h-full items-center">
-      <picture className="absolute inset-0 z-0">
-        {banner.mobile_image && (
-          <source
-            media="(max-width: 767px)"
-            srcSet={resolveBackendImageUrl(banner.mobile_image)}
-          />
-        )}
-        <img
-          src={resolveBackendImageUrl(banner.image)}
-          alt={banner.title || "Fashion collection"}
-          className="h-full w-full object-cover"
-        />
-      </picture>
-      <div className="absolute inset-0 z-10 bg-gradient-to-r from-[#fffaf2]/35 via-[#fffaf2]/20 via-55% to-transparent" />
-
-      <PageContainer className="relative z-20 py-12">
-        <div className="max-w-[620px]">
-          <p className="mb-4 flex items-center gap-3 font-serif text-xl italic text-[#7a1f5c] sm:text-2xl">
-            <span className="h-px w-9 bg-[#d4a017]" />
-            {banner.subtitle || "Step Into Style"}
-            <span className="h-px w-9 bg-[#d4a017]" />
-          </p>
-          {banner.title && (
-            <h1 className="font-serif text-5xl font-bold leading-[0.98] tracking-[-0.04em] text-[#4a0f35] sm:text-6xl lg:text-7xl">
-              {banner.title}
-            </h1>
-          )}
-          {banner.description && (
-            <p className="mt-5 max-w-[470px] text-base leading-7 text-[#30271b] sm:text-lg">
-              {banner.description}
-            </p>
-          )}
-          <span className="mt-6 inline-flex items-center gap-3 rounded-full bg-gradient-to-r from-[#d29a2e] to-[#f5d17c] px-7 py-3 text-sm font-bold text-[#321a20] shadow-[0_8px_24px_rgba(171,112,26,0.28)] transition hover:-translate-y-0.5 hover:shadow-[0_12px_28px_rgba(171,112,26,0.34)]">
-            Shop Now
-            <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#4a0f35] text-white">
-              <ArrowUpRight size={15} aria-hidden="true" />
-            </span>
-          </span>
-
-          <div className="mt-9 hidden items-center gap-5 text-[#30271b] sm:flex">
-            <div className="flex items-center gap-2.5">
-              <Shirt className="text-[#b77917]" size={31} strokeWidth={1.6} aria-hidden="true" />
-              <span className="text-xs font-semibold leading-4">Curated<br />Collections</span>
-            </div>
-            <span className="h-10 w-px bg-[#d4a017]/70" />
-            <div className="flex items-center gap-2.5">
-              <Gem className="text-[#b77917]" size={31} strokeWidth={1.6} aria-hidden="true" />
-              <span className="text-xs font-semibold leading-4">Premium<br />Quality</span>
-            </div>
-            <span className="h-10 w-px bg-[#d4a017]/70" />
-            <div className="flex items-center gap-2.5">
-              <Truck className="text-[#b77917]" size={31} strokeWidth={1.6} aria-hidden="true" />
-              <span className="text-xs font-semibold leading-4">Fast<br />Delivery</span>
-            </div>
-          </div>
-        </div>
-      </PageContainer>
-    </div>
-  );
-
-  const isExternalLink = /^https?:\/\//i.test(bannerLink || "");
-  const isSafeInternalLink = bannerLink?.startsWith("/") || bannerLink?.startsWith("#");
-
   return (
     <div className="w-full">
-      {banner ? (
+      {banners.length > 0 ? (
         <section
           aria-label="Featured collections"
           className="relative h-[620px] overflow-hidden bg-[#fbf2e7] sm:h-[660px] lg:h-[min(80vh,700px)] lg:min-h-[560px]"
         >
-          {isExternalLink ? (
-            <a href={bannerLink} className="block h-full">
-              {bannerContent}
-            </a>
-          ) : isSafeInternalLink ? (
-            <Link to={bannerLink} className="block h-full">
-              {bannerContent}
-            </Link>
-          ) : (
-            bannerContent
-          )}
+          {banners.map((banner, index) => {
+            const isActive = index === activeIndex;
+            const isPrevious = index === previousIndex;
+            const slideClass = isActive
+              ? previousIndex === null
+                ? "hero-slide-initial"
+                : "hero-slide-enter"
+              : isPrevious
+                ? "hero-slide-exit"
+                : "hero-slide-idle";
+
+            const bannerLink = banner?.link?.trim() || "/explore";
+            const isExternalLink = /^https?:\/\//i.test(bannerLink || "");
+            const isSafeInternalLink = bannerLink?.startsWith("/") || bannerLink?.startsWith("#");
+
+            const slideInner = (
+              <div className="relative flex h-full items-center">
+                <picture className="absolute inset-0 z-0 overflow-hidden">
+                  {banner.mobile_image && (
+                    <source
+                      media="(max-width: 767px)"
+                      srcSet={resolveBackendImageUrl(banner.mobile_image)}
+                    />
+                  )}
+                  <img
+                    src={resolveBackendImageUrl(banner.image)}
+                    alt={banner.title || "Fashion collection"}
+                    className="hero-ken-burns h-full w-full object-cover"
+                  />
+                </picture>
+                <div className="absolute inset-0 z-10 bg-gradient-to-r from-[#fffaf2]/35 via-[#fffaf2]/20 via-55% to-transparent" />
+
+                <PageContainer className="relative z-20 py-12">
+                  <div className="max-w-[620px]">
+                    <p className="hero-stagger-1 mb-4 flex items-center gap-3 font-serif text-xl italic text-[#7a1f5c] sm:text-2xl">
+                      <span className="h-px w-9 bg-[#d4a017]" />
+                      {banner.subtitle || "Step Into Style"}
+                      <span className="h-px w-9 bg-[#d4a017]" />
+                    </p>
+                    {banner.title && (
+                      <h1 className="hero-stagger-2 font-serif text-5xl font-bold leading-[0.98] tracking-[-0.04em] text-[#4a0f35] sm:text-6xl lg:text-7xl">
+                        {banner.title}
+                      </h1>
+                    )}
+                    {banner.description && (
+                      <p className="hero-stagger-3 mt-5 max-w-[470px] text-base leading-7 text-[#30271b] sm:text-lg">
+                        {banner.description}
+                      </p>
+                    )}
+                    <span className="hero-stagger-4 mt-6 inline-flex items-center gap-3 rounded-full bg-gradient-to-r from-[#d29a2e] to-[#f5d17c] px-7 py-3 text-sm font-bold text-[#321a20] shadow-[0_8px_24px_rgba(171,112,26,0.28)] transition hover:-translate-y-0.5 hover:shadow-[0_12px_28px_rgba(171,112,26,0.34)]">
+                      Shop Now
+                      <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#4a0f35] text-white">
+                        <ArrowUpRight size={15} aria-hidden="true" />
+                      </span>
+                    </span>
+
+                    <div className="hero-stagger-5 mt-9 hidden items-center gap-5 text-[#30271b] sm:flex">
+                      <div className="flex items-center gap-2.5">
+                        <Shirt className="text-[#b77917]" size={31} strokeWidth={1.6} aria-hidden="true" />
+                        <span className="text-xs font-semibold leading-4">Curated<br />Collections</span>
+                      </div>
+                      <span className="h-10 w-px bg-[#d4a017]/70" />
+                      <div className="flex items-center gap-2.5">
+                        <Gem className="text-[#b77917]" size={31} strokeWidth={1.6} aria-hidden="true" />
+                        <span className="text-xs font-semibold leading-4">Premium<br />Quality</span>
+                      </div>
+                      <span className="h-10 w-px bg-[#d4a017]/70" />
+                      <div className="flex items-center gap-2.5">
+                        <Truck className="text-[#b77917]" size={31} strokeWidth={1.6} aria-hidden="true" />
+                        <span className="text-xs font-semibold leading-4">Fast<br />Delivery</span>
+                      </div>
+                    </div>
+                  </div>
+                </PageContainer>
+              </div>
+            );
+
+            return (
+              <div
+                key={banner.id ?? index}
+                aria-hidden={!isActive}
+                className={`absolute inset-0 bg-[#fbf2e7] ${slideClass} ${
+                  isActive ? "pointer-events-auto" : "pointer-events-none"
+                }`}
+              >
+                {isExternalLink ? (
+                  <a
+                    href={bannerLink}
+                    tabIndex={isActive ? undefined : -1}
+                    className="block h-full"
+                  >
+                    {slideInner}
+                  </a>
+                ) : isSafeInternalLink ? (
+                  <Link
+                    to={bannerLink}
+                    tabIndex={isActive ? undefined : -1}
+                    className="block h-full"
+                  >
+                    {slideInner}
+                  </Link>
+                ) : (
+                  slideInner
+                )}
+              </div>
+            );
+          })}
         </section>
       ) : (
         <section
