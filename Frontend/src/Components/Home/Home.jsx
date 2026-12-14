@@ -15,8 +15,8 @@ const Home = () => {
   };
 
   return (
-    <main>
-      <div className="border-b border-[var(--brand-gold)]/25 bg-[var(--brand-surface)] px-4 py-3 sm:py-4">
+    <main className="relative">
+      <div className="absolute inset-x-4 top-0 z-[60] -translate-y-1/2 sm:inset-x-6">
         <form
           onSubmit={handleSearch}
           role="search"
