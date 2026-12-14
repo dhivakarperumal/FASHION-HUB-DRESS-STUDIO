@@ -80,29 +80,27 @@ const Footer = () => {
   ];
 
   const columnHeading =
-    "font-serif text-xl font-semibold text-accent";
+    "font-serif text-lg font-semibold text-[var(--brand-gold-light)]";
 
   const accentDivider =
-    "relative mb-6 mt-4 h-px w-full bg-gradient-to-r from-accent/20 via-accent to-accent/20";
+    "relative mb-6 mt-4 h-px w-12 bg-[var(--brand-gold)]";
 
   const footerLink =
-    "group flex items-center gap-2.5 text-[14px] text-[var(--brand-surface)]/75 transition-all duration-300 hover:translate-x-1 hover:text-accent";
+    "group flex items-center gap-2.5 text-[14px] text-[var(--brand-surface)] transition-all duration-300 hover:translate-x-1 hover:text-[var(--brand-gold-light)]";
 
   return (
-    <footer className="relative overflow-hidden bg-primary-dark text-[var(--brand-surface)]">
+    <footer className="relative isolate overflow-hidden border-t border-[var(--brand-gold)]/40 bg-gradient-to-br from-[var(--brand-primary-dark)] via-[#3A0B2A] to-[#26101F] text-[var(--brand-surface)]">
+      <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-[var(--brand-gold-dark)] via-[var(--brand-gold-light)] to-[var(--brand-gold-dark)]" />
 
       {/* Subtle background decoration */}
-      <div className="pointer-events-none absolute -left-28 top-20 h-72 w-72 rounded-full border border-accent/10" />
-      <div className="pointer-events-none absolute -right-28 bottom-12 h-80 w-80 rounded-full border border-accent/10" />
-
-      <div className="pointer-events-none absolute left-0 top-0 h-full w-24 opacity-[0.08]">
-        <div className="h-full border-r border-accent" />
-      </div>
+      <div className="pointer-events-none absolute -left-24 top-10 h-72 w-72 rounded-full border border-[var(--brand-gold)]/10" />
+      <div className="pointer-events-none absolute -right-32 bottom-0 h-96 w-96 rounded-full border border-[var(--brand-gold)]/10" />
+      <div className="pointer-events-none absolute right-[18%] top-16 h-44 w-44 rounded-full bg-[var(--brand-accent)]/10 blur-3xl" />
 
       <PageContainer>
 
         {/* Main footer columns */}
-        <div className="grid grid-cols-1 gap-x-9 gap-y-12 py-14 sm:grid-cols-2 lg:grid-cols-12 lg:gap-x-8 lg:py-16">
+        <div className="grid grid-cols-1 gap-x-8 gap-y-10 py-12 sm:grid-cols-2 lg:grid-cols-12 lg:gap-x-7 lg:py-14">
 
           {/* Brand */}
           <div className="lg:col-span-3">
@@ -115,7 +113,7 @@ const Footer = () => {
               />
             </Link>
 
-            <p className="mt-5 max-w-sm text-sm leading-7 text-[var(--brand-surface)]/75">
+            <p className="mt-5 max-w-sm text-sm leading-7 text-[var(--brand-surface)]">
               Discover stylish clothing for everyday moments and special
               occasions, with fresh looks to make your wardrobe your own.
             </p>
@@ -129,7 +127,7 @@ const Footer = () => {
                   rel="noreferrer"
                   aria-label={social.label}
                   title={social.label}
-                  className="flex h-10 w-10 items-center justify-center rounded-full border border-accent/70 text-accent transition-all duration-300 hover:-translate-y-1 hover:bg-accent hover:text-primary-dark"
+                      className="flex h-10 w-10 items-center justify-center rounded-full border border-[var(--brand-gold)]/55 text-[var(--brand-gold-light)] transition-all duration-300 hover:-translate-y-1 hover:border-[var(--brand-gold-light)] hover:bg-[var(--brand-gold-light)] hover:text-[var(--brand-primary-dark)]"
                 >
                   {social.icon}
                 </a>
@@ -141,11 +139,7 @@ const Footer = () => {
           <div className="lg:col-span-2">
 
             <h3 className={columnHeading}>Quick Links</h3>
-            <div className={accentDivider}>
-              <span className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 bg-primary px-2 text-accent">
-                ❖
-              </span>
-            </div>
+            <div className={accentDivider} />
 
             <ul className="space-y-4">
               {links.map((link) => (
@@ -153,7 +147,7 @@ const Footer = () => {
                   <Link to={link.to} className={footerLink}>
                     <ChevronRight
                       size={15}
-                      className="shrink-0 text-accent"
+                      className="shrink-0 text-[var(--brand-gold)]"
                     />
                     {link.label}
                   </Link>
@@ -166,11 +160,7 @@ const Footer = () => {
           <div className="lg:col-span-2">
 
             <h3 className={columnHeading}>Our Collections</h3>
-            <div className={accentDivider}>
-              <span className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 bg-primary px-2 text-accent">
-                ❖
-              </span>
-            </div>
+            <div className={accentDivider} />
 
             <ul className="space-y-4">
               {collections.map((collection) => (
@@ -178,7 +168,7 @@ const Footer = () => {
                   <Link to={collection.to} className={footerLink}>
                     <ChevronRight
                       size={15}
-                      className="shrink-0 text-accent"
+                      className="shrink-0 text-[var(--brand-gold)]"
                     />
                     {collection.label}
                   </Link>
@@ -191,19 +181,15 @@ const Footer = () => {
           <div className="lg:col-span-2">
 
             <h3 className={columnHeading}>Contact Us</h3>
-            <div className={accentDivider}>
-              <span className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 bg-primary px-2 text-accent">
-                ❖
-              </span>
-            </div>
+            <div className={accentDivider} />
 
             <div className="space-y-5">
 
               <a
                 href="tel:+919876543210"
-                className="group flex items-start gap-3 text-sm leading-6 text-[var(--brand-surface)]/80 transition hover:text-accent"
+                className="group flex items-start gap-3 text-sm leading-6 text-[var(--brand-surface)] transition hover:text-[var(--brand-gold-light)]"
               >
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-accent/60 text-accent">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[var(--brand-gold)]/50 text-[var(--brand-gold-light)]">
                   <Phone size={16} />
                 </span>
                 <span className="break-words pt-1">
@@ -213,9 +199,9 @@ const Footer = () => {
 
               <a
                 href="mailto:support@mystore.com"
-                className="group flex items-start gap-3 text-sm leading-6 text-[var(--brand-surface)]/80 transition hover:text-accent"
+                className="group flex items-start gap-3 text-sm leading-6 text-[var(--brand-surface)] transition hover:text-[var(--brand-gold-light)]"
               >
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-accent/60 text-accent">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[var(--brand-gold)]/50 text-[var(--brand-gold-light)]">
                   <Mail size={16} />
                 </span>
                 <span className="break-all pt-1">
@@ -223,8 +209,8 @@ const Footer = () => {
                 </span>
               </a>
 
-              <div className="flex items-start gap-3 text-sm leading-6 text-[var(--brand-surface)]/80">
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-accent/60 text-accent">
+              <div className="flex items-start gap-3 text-sm leading-6 text-[var(--brand-surface)]">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[var(--brand-gold)]/50 text-[var(--brand-gold-light)]">
                   <MapPin size={16} />
                 </span>
                 <span className="pt-1">
@@ -238,26 +224,21 @@ const Footer = () => {
           </div>
 
           {/* Newsletter */}
-          <div className="lg:col-span-3">
+          <div className="rounded-[24px] border border-[var(--brand-gold)]/25 bg-[var(--brand-surface)]/[0.055] p-5 shadow-[0_16px_40px_rgba(38,16,31,0.25)] backdrop-blur-sm sm:col-span-2 lg:col-span-3 lg:p-6">
 
             <h3 className={columnHeading}>
-              Subscribe to Our Newsletter
+              Join Our Style Circle
             </h3>
+            <div className={accentDivider} />
 
-            <div className={accentDivider}>
-              <span className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 bg-primary px-2 text-accent">
-                ❖
-              </span>
-            </div>
-
-            <p className="text-sm leading-7 text-[var(--brand-surface)]/75">
+            <p className="text-sm leading-7 text-[var(--brand-surface)]">
               Get the latest styles, new arrivals, and outfit inspiration
               delivered to your inbox.
             </p>
 
             <form
               onSubmit={handleSubscribe}
-              className="mt-6 flex overflow-hidden rounded-full border border-accent bg-[var(--brand-surface)]/5 p-1"
+              className="mt-5 flex flex-col gap-2 rounded-2xl border border-[var(--brand-gold)]/35 bg-[#25101F]/70 p-2 sm:flex-row lg:flex-col xl:flex-row"
             >
               <label
                 htmlFor="footer-subscription-email"
@@ -266,7 +247,7 @@ const Footer = () => {
                 Email address
               </label>
 
-              <span className="flex shrink-0 items-center pl-3 text-accent">
+              <span className="flex shrink-0 items-center pl-3 text-[var(--brand-gold-light)]">
                 <Mail size={19} />
               </span>
 
@@ -280,13 +261,13 @@ const Footer = () => {
                 }}
                 placeholder="Your email address"
                 required
-                className="min-w-0 flex-1 bg-transparent px-3 py-3 text-xs text-[var(--brand-surface)] outline-none placeholder:text-[var(--brand-surface)]/55"
+                className="min-w-0 flex-1 bg-transparent px-3 py-3 text-xs text-[var(--brand-surface)] outline-none placeholder:text-[var(--brand-surface)]"
               />
 
               <button
                 type="submit"
                 aria-label="Subscribe to newsletter"
-                className="flex shrink-0 items-center justify-center gap-2 rounded-full bg-accent px-4 py-3 text-xs font-bold text-primary-dark transition hover:bg-secondary-light"
+                className="flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-xl bg-[var(--brand-gold)] px-4 py-3 text-xs font-bold text-[var(--brand-primary-dark)] shadow-[0_8px_20px_rgba(212,160,23,0.18)] transition hover:-translate-y-0.5 hover:bg-[var(--brand-gold-light)]"
               >
                 <span>Subscribe</span>
                 <ArrowRight size={15} />
@@ -294,7 +275,7 @@ const Footer = () => {
             </form>
 
             {subscribed && (
-              <p role="status" className="mt-3 text-xs text-accent">
+              <p role="status" className="mt-3 text-xs text-[var(--brand-surface)]">
                 Thank you for subscribing!
               </p>
             )}
@@ -302,23 +283,23 @@ const Footer = () => {
             {/* Newsletter benefits */}
             <div className="mt-7 grid grid-cols-2 gap-y-5">
 
-              <div className="flex items-center gap-2 text-xs text-[var(--brand-surface)]/80">
-                <Shirt size={18} className="text-accent" />
+              <div className="flex items-center gap-2 text-xs text-[var(--brand-surface)]">
+                <Shirt size={18} className="text-[var(--brand-gold-light)]" />
                 <span>Style Inspiration</span>
               </div>
 
-              <div className="flex items-center gap-2 text-xs text-[var(--brand-surface)]/80">
-                <Sparkles size={18} className="text-accent" />
+              <div className="flex items-center gap-2 text-xs text-[var(--brand-surface)]">
+                <Sparkles size={18} className="text-[var(--brand-gold-light)]" />
                 <span>New Arrivals</span>
               </div>
 
-              <div className="flex items-center gap-2 text-xs text-[var(--brand-surface)]/80">
-                <Truck size={18} className="text-accent" />
+              <div className="flex items-center gap-2 text-xs text-[var(--brand-surface)]">
+                <Truck size={18} className="text-[var(--brand-gold-light)]" />
                 <span>Delivery Updates</span>
               </div>
 
-              <div className="flex items-center gap-2 text-xs text-[var(--brand-surface)]/80">
-                <Scissors size={18} className="text-accent" />
+              <div className="flex items-center gap-2 text-xs text-[var(--brand-surface)]">
+                <Scissors size={18} className="text-[var(--brand-gold-light)]" />
                 <span>Made for Your Style</span>
               </div>
 
@@ -327,44 +308,38 @@ const Footer = () => {
 
         </div>
 
-        {/* Ornamental bottom divider */}
-        <div className="relative flex items-center">
-          <div className="h-px flex-1 bg-gradient-to-r from-transparent via-accent to-accent" />
-          <span className="px-4 font-serif text-2xl text-accent">
-            ❋
-          </span>
-          <div className="h-px flex-1 bg-gradient-to-l from-transparent via-accent to-accent" />
-        </div>
+        {/* Bottom divider */}
+        <div className="h-px bg-gradient-to-r from-transparent via-[var(--brand-gold)]/70 to-transparent" />
 
         {/* Bottom bar */}
-        <div className="flex flex-col items-center justify-between gap-5 py-6 text-center sm:flex-row sm:text-left">
+        <div className="flex flex-col items-center justify-between gap-4 py-6 text-center sm:flex-row sm:text-left">
 
-          <p className="text-xs text-[var(--brand-surface)]/65">
+          <p className="text-xs text-[var(--brand-surface)]">
             © {new Date().getFullYear()} Fashion Hub & Dress Studio. All Rights Reserved.
           </p>
 
-          <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs text-[var(--brand-surface)]/65">
+          <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs text-[var(--brand-surface)]">
             <Link
               to="/privacy-policy"
-              className="transition hover:text-accent"
+              className="transition hover:text-[var(--brand-gold-light)]"
             >
               Privacy Policy
             </Link>
 
-            <span className="hidden h-3 w-px bg-accent/60 sm:block" />
+            <span className="hidden h-3 w-px bg-[var(--brand-gold)]/50 sm:block" />
 
             <Link
               to="/terms"
-              className="transition hover:text-accent"
+              className="transition hover:text-[var(--brand-gold-light)]"
             >
               Terms & Conditions
             </Link>
 
-            <span className="hidden h-3 w-px bg-accent/60 sm:block" />
+            <span className="hidden h-3 w-px bg-[var(--brand-gold)]/50 sm:block" />
 
             <Link
               to="/return-policy"
-              className="transition hover:text-accent"
+              className="transition hover:text-[var(--brand-gold-light)]"
             >
               Return Policy
             </Link>
