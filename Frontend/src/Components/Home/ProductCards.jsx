@@ -57,14 +57,11 @@ const ProductCards = () => {
   return (
     <section className="bg-[var(--brand-background)] py-7 sm:py-9">
       <PageContainer>
-        <div className="mb-5 text-center">
-          <p className="text-xs font-bold uppercase tracking-[0.28em] text-[var(--brand-primary)]">
-            Curated for you
-          </p>
-          <h2 className="mt-1 font-serif text-2xl font-bold text-[var(--brand-primary-dark)] sm:text-3xl">
+        <div className="relative mb-5 flex justify-center">
+          <span className="absolute left-0 right-0 top-1/2 h-px bg-gradient-to-r from-transparent via-[var(--brand-gold)] to-transparent" />
+          <h2 className="relative rounded-full border-2 border-[var(--brand-gold)] bg-gradient-to-b from-[var(--brand-primary)] to-[var(--brand-primary-dark)] px-7 py-1.5 font-serif text-xl font-bold text-[var(--brand-surface)] shadow-[0_4px_12px_rgba(var(--brand-primary-rgb),0.2)] sm:px-9 sm:text-2xl">
             Featured Styles
           </h2>
-          <div className="mx-auto mt-2 h-[2px] w-16 bg-[var(--brand-gold)]" />
         </div>
 
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
