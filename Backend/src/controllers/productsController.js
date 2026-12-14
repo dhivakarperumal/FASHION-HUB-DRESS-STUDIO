@@ -69,7 +69,7 @@ export async function getProductOptions(_request, response) {
   try {
     const [categories] = await db.execute(
       `SELECT id, name, subcategories
-       FROM product_categories WHERE status = 'Active' ORDER BY name`,
+       FROM categories WHERE status = 'Active' ORDER BY name`,
     );
     return response.json({
       genders: GENDERS,
@@ -92,7 +92,7 @@ export async function getProductCategories(_request, response) {
   try {
     const [categories] = await db.execute(
       `SELECT id, name, subcategories
-       FROM product_categories WHERE status = 'Active' ORDER BY name`,
+       FROM categories WHERE status = 'Active' ORDER BY name`,
     );
     return response.json(categories.map((category) => ({
       id: category.id,
@@ -125,12 +125,35 @@ export async function getProducts(request, response) {
   const page = Math.max(1, Number.parseInt(request.query.page, 10) || 1);
   const limit = Math.min(100, Math.max(1, Number.parseInt(request.query.limit, 10) || 10));
   const offset = (page - 1) * limit;
+  const search = typeof request.query.search === "string" ? request.query.search.trim().slice(0, 100) : "";
+  const stockStatus = typeof request.query.status === "string" ? request.query.status : "";
+  const conditions = [];
+  const queryParams = [];
+  if (search) {
+    conditions.push("(name LIKE ? OR product_id LIKE ? OR category LIKE ?)");
+    const searchPattern = `%${search}%`;
+    queryParams.push(searchPattern, searchPattern, searchPattern);
+  }
+  if (stockStatus === "Out of Stock") conditions.push("stock <= 0");
+  if (stockStatus === "Low Stock") conditions.push("stock > 0 AND stock < 10");
+  if (stockStatus === "In Stock") conditions.push("stock >= 10");
+  const whereClause = conditions.length ? `WHERE ${conditions.join(" AND ")}` : "";
   try {
     const [rows] = await db.execute(
-      "SELECT * FROM products ORDER BY created_at DESC, id DESC LIMIT ? OFFSET ?",
-      [limit, offset],
+      `SELECT * FROM products ${whereClause} ORDER BY created_at DESC, id DESC LIMIT ? OFFSET ?`,
+      [...queryParams, limit, offset],
     );
-    const [[countRow]] = await db.execute("SELECT COUNT(*) AS total FROM products");
+    const [[countRow]] = await db.execute(
+      `SELECT COUNT(*) AS total FROM products ${whereClause}`,
+      queryParams,
+    );
+    const [[statsRow]] = await db.execute(
+      `SELECT COUNT(*) AS total,
+              COALESCE(SUM(status = 'Active'), 0) AS active,
+              COALESCE(SUM(stock > 0 AND stock < 10), 0) AS lowStock,
+              COALESCE(SUM(stock <= 0), 0) AS outOfStock
+       FROM products`,
+    );
     const products = rows.map(parseProduct);
     const total = Number(countRow.total);
     const [categoryRows] = await db.execute(
@@ -140,10 +163,10 @@ export async function getProducts(request, response) {
       products,
       pagination: { page, limit, total, totalPages: Math.max(1, Math.ceil(total / limit)) },
       stats: {
-        total,
-        active: products.filter((product) => product.status === "Active").length,
-        lowStock: products.filter((product) => product.stock > 0 && product.stock <= 5).length,
-        outOfStock: products.filter((product) => product.stock <= 0).length,
+        total: Number(statsRow.total),
+        active: Number(statsRow.active),
+        lowStock: Number(statsRow.lowStock),
+        outOfStock: Number(statsRow.outOfStock),
       },
       filters: { categories: categoryRows.map((row) => row.category), purities: [] },
     });
@@ -254,6 +277,63 @@ export async function updateProduct(request, response) {
   }
 }
 
+export async function updateProductStock(request, response) {
+  const id = Number(request.params.id);
+  if (!Number.isSafeInteger(id) || id < 1) {
+    return response.status(400).json({ message: "Product id is invalid." });
+  }
+  const stock = Number(request.body?.total_stock ?? request.body?.stock);
+  if (!Number.isSafeInteger(stock) || stock < 0) {
+    return response.status(400).json({ message: "Product stock must be a non-negative whole number." });
+  }
+  if (request.body?.variants !== undefined && !Array.isArray(request.body.variants)) {
+    return response.status(400).json({ message: "Product variants must be provided as an array." });
+  }
+
+  const connection = await db.getConnection();
+  try {
+    await connection.beginTransaction();
+    const [rows] = await connection.execute(
+      "SELECT * FROM products WHERE id = ? LIMIT 1 FOR UPDATE",
+      [id],
+    );
+    const row = rows[0];
+    if (!row) {
+      await connection.rollback();
+      return response.status(404).json({ message: "Product not found." });
+    }
+
+    let productData;
+    try {
+      productData = JSON.parse(row.product_data);
+    } catch (error) {
+      console.error(`Invalid product data stored for product ${id}:`, error);
+      throw new Error("Stored product data is invalid.");
+    }
+    const stockStatus = stock <= 0 ? "Out of Stock" : stock < 10 ? "Low Stock" : "In Stock";
+    const updatedProduct = {
+      ...productData,
+      stock: String(stock),
+      total_stock: String(stock),
+      total_quantity: String(stock),
+      stock_status: stockStatus,
+      ...(request.body.variants === undefined ? {} : { variants: request.body.variants }),
+    };
+    await connection.execute(
+      "UPDATE products SET stock = ?, product_data = ? WHERE id = ?",
+      [stock, JSON.stringify(updatedProduct), id],
+    );
+    await connection.commit();
+    return response.json({ message: "Product stock updated successfully.", stock, stockStatus });
+  } catch (error) {
+    await connection.rollback();
+    console.error("Could not update product stock:", error);
+    return response.status(500).json({ message: "Could not update product stock." });
+  } finally {
+    connection.release();
+  }
+}
+
 export async function uploadProductImages(request, response) {
   const files = request.files || [];
   if (files.length !== 5) {
@@ -310,7 +390,7 @@ export async function createCategory(request, response) {
   const id = randomUUID();
   try {
     await db.execute(
-      `INSERT INTO product_categories (id, name, description, subcategories, images)
+      `INSERT INTO categories (id, name, description, subcategories, images)
        VALUES (?, ?, ?, ?, ?)`,
       [id, name, request.body.description || "", JSON.stringify(subcategories), JSON.stringify(images)],
     );
@@ -337,7 +417,7 @@ export async function getCategories(_request, response) {
   try {
     const [rows] = await db.execute(
       `SELECT c.*, (SELECT COUNT(*) FROM products p WHERE p.category = c.name) AS total_products
-       FROM product_categories c ORDER BY c.created_at DESC`,
+       FROM categories c ORDER BY c.created_at DESC`,
     );
     return response.json(rows.map((row) => {
       const subcategories = parseJsonArray(row.subcategories);
@@ -375,12 +455,12 @@ export async function updateCategory(request, response) {
   ];
   try {
     const [result] = await db.execute(
-      `UPDATE product_categories SET name = ?, description = ?, subcategories = ?, images = ?
+      `UPDATE categories SET name = ?, description = ?, subcategories = ?, images = ?
        WHERE id = ?`,
       [name, request.body.description || "", JSON.stringify(subcategories), JSON.stringify(images), id],
     );
     if (!result.affectedRows) {
-      const [[existing]] = await db.execute("SELECT id FROM product_categories WHERE id = ? LIMIT 1", [id]);
+      const [[existing]] = await db.execute("SELECT id FROM categories WHERE id = ? LIMIT 1", [id]);
       if (!existing) return response.status(404).json({ message: "Category not found." });
     }
     const [[count]] = await db.execute("SELECT COUNT(*) AS total FROM products WHERE category = ?", [name]);
@@ -405,7 +485,7 @@ export async function updateCategory(request, response) {
 
 export async function deleteCategory(request, response) {
   try {
-    const [result] = await db.execute("DELETE FROM product_categories WHERE id = ?", [request.params.id]);
+    const [result] = await db.execute("DELETE FROM categories WHERE id = ?", [request.params.id]);
     if (!result.affectedRows) return response.status(404).json({ message: "Category not found." });
     return response.json({ message: "Category deleted successfully." });
   } catch (error) {

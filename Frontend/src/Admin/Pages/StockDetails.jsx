@@ -1,4 +1,3 @@
-import CustomSelect from "../../Components/CustomSelect.jsx";
 import React, { useState, useEffect, useCallback, useRef } from "react";
 import { createPortal } from "react-dom";
 import { useAdmin } from "../../PrivateRouter/AdminContext";
@@ -19,7 +18,6 @@ import {
     FiList,
 } from "react-icons/fi";
 import AddStock from "../Products/AddStock";
-import { getProductImageUrl } from "../../Components/Home/productDisplay";
 
 const StockDetails = () => {
     const { stockCache, setStockCached } = useAdmin();
@@ -43,6 +41,7 @@ const StockDetails = () => {
     const [products, setProducts] = useState(pageData?.products || []);
     const [loadedOwnerId, setLoadedOwnerId] = useState(ownerUserId);
     const [loading, setLoading] = useState(!pageData);
+    const [loadError, setLoadError] = useState("");
     const fetchRequestRef = useRef(0);
 
     // Modal state
@@ -56,6 +55,7 @@ const StockDetails = () => {
     const [manualTotalStock, setManualTotalStock] = useState("0");
     const [isUpdating, setIsUpdating] = useState(false);
     const [fetchingDetail, setFetchingDetail] = useState(false);
+    const [detailLoadError, setDetailLoadError] = useState("");
     const ownerIsCurrent = loadedOwnerId === ownerUserId;
     const visibleStats = ownerIsCurrent ? stats : { total: 0, active: 0, lowStock: 0, outOfStock: 0 };
 
@@ -72,6 +72,7 @@ const StockDetails = () => {
         try {
             const response = await api.get("/products/mine", { params });
             if (requestId !== fetchRequestRef.current) return;
+            setLoadError("");
             const data = response.data;
             let finalData = {};
  
@@ -92,6 +93,7 @@ const StockDetails = () => {
         } catch (error) {
             if (requestId !== fetchRequestRef.current) return;
             console.error("Error fetching products:", error);
+            setLoadError(error.response?.data?.message || "Could not load stock details.");
             setProducts([]);
             setLoadedOwnerId(ownerUserId);
             setPagination({ total: 0, totalPages: 1 });
@@ -107,8 +109,8 @@ const StockDetails = () => {
     }, [fetchProducts]);
 
     const getStockLevel = (product) => {
-        const stock = product.total_stock ?? product.stock ?? 0;
-        return stock;
+        const stock = Number(product.total_stock ?? product.stock ?? 0);
+        return Number.isFinite(stock) ? stock : 0;
     };
 
     const getStatusStyle = (status) => {
@@ -141,10 +143,11 @@ const StockDetails = () => {
         setUpdatedVariants(Array.isArray(product.variants) ? product.variants : []);
         setVariantAdditions({});
         setManualTotalStock("0");
+        setDetailLoadError("");
         setFetchingDetail(true);
 
         try {
-            const res = await api.get(`/products/mine/${product.id}`);
+            const res = await api.get(`/products/${product.id}`);
             const fullP = res.data;
             let vars = [];
             if (fullP.variants) {
@@ -156,7 +159,9 @@ const StockDetails = () => {
             setManualTotalStock("0");
         } catch (e) {
             console.error("Failed to fetch full product details", e);
-            toast.error("Failed to fetch detailed stock data");
+            const message = e.response?.data?.message || "Could not load this product's stock details.";
+            setDetailLoadError(message);
+            toast.error(message);
         } finally {
             setFetchingDetail(false);
         }
@@ -188,6 +193,7 @@ const StockDetails = () => {
         setIsUpdating(true);
         try {
             let newTotalStock = 0;
+            let addedStock = 0;
             const vars = Array.isArray(updatedVariants)
                 ? updatedVariants.map((variant) => ({
                     ...variant,
@@ -204,32 +210,46 @@ const StockDetails = () => {
                         const addedQty = parseInt(variantAdditions[key] || 0, 10) || 0;
                         const finalQty = currentQty + addedQty;
                         v.sizesStock[size] = finalQty;
+                        addedStock += addedQty;
                         newTotalStock += finalQty;
                     });
                 });
             } else {
                 const currentStock = getCurrentStockValue(selectedProduct);
-                const addedStock = parseInt(manualTotalStock) || 0;
+                addedStock = Number(manualTotalStock);
+                if (!Number.isSafeInteger(addedStock) || addedStock <= 0) {
+                    toast.error("Enter a whole-number quantity greater than zero.");
+                    return;
+                }
                 newTotalStock = currentStock + addedStock;
             }
 
+            if (addedStock <= 0) {
+                toast.error("Enter a quantity greater than zero for at least one size.");
+                return;
+            }
+
             const stockStatus = newTotalStock <= 0 ? "Out of Stock" : newTotalStock < 10 ? "Low Stock" : "In Stock";
-
-            const payload = {
-                ...selectedProduct,
-                total_stock: newTotalStock.toString(),
-                stock: newTotalStock.toString(),
-                stock_status: stockStatus,
-                variants: vars
-            };
-
-            await api.put(`/products/` + selectedProduct.id, payload);
+            const oldStock = getCurrentStockValue(selectedProduct);
+            await api.patch(`/products/${selectedProduct.id}/stock`, {
+                total_stock: newTotalStock,
+                variants: vars,
+            });
 
             setProducts((current) => current.map(p =>
                 p.id === selectedProduct.id
-                    ? { ...p, total_stock: newTotalStock, stock_status: stockStatus, variants: vars }
+                    ? { ...p, total_stock: newTotalStock, total_quantity: newTotalStock, stock: newTotalStock, stock_status: stockStatus, variants: vars }
                     : p
             ));
+            setStats((current) => ({
+                ...current,
+                lowStock: current.lowStock
+                    - (oldStock > 0 && oldStock < 10 ? 1 : 0)
+                    + (newTotalStock > 0 && newTotalStock < 10 ? 1 : 0),
+                outOfStock: current.outOfStock
+                    - (oldStock <= 0 ? 1 : 0)
+                    + (newTotalStock <= 0 ? 1 : 0),
+            }));
             setStockCached((current) => {
                 const cachedPage = current[currentCacheKey];
                 if (!cachedPage) return current;
@@ -238,7 +258,7 @@ const StockDetails = () => {
                     [currentCacheKey]: {
                         ...cachedPage,
                         products: cachedPage.products.map((product) => product.id === selectedProduct.id
-                            ? { ...product, total_stock: newTotalStock, stock_status: stockStatus, variants: vars }
+                            ? { ...product, total_stock: newTotalStock, total_quantity: newTotalStock, stock: newTotalStock, stock_status: stockStatus, variants: vars }
                             : product)
                     }
                 };
@@ -248,15 +268,16 @@ const StockDetails = () => {
             closeUpdateModal();
         } catch (error) {
             console.error("Failed to update stock:", error);
-            toast.error("Failed to update stock");
+            toast.error(error.response?.data?.message || "Failed to update stock.");
         } finally {
             setIsUpdating(false);
         }
     };
 
     const getProductImage = (product) => {
-        return getProductImageUrl(product)
-            || `https://ui-avatars.com/api/?name=${encodeURIComponent(product.name || 'P')}&background=random`;
+        return product.images?.[0]
+            || product.variants?.[0]?.images?.[0]
+            || `https://ui-avatars.com/api/?name=${encodeURIComponent(product.name || "Product")}&background=random`;
     };
 
     return (

@@ -2,8 +2,14 @@ import { db } from "../config/db.js";
 import { dressCategories } from "./dressCategories.js";
 
 export async function initializeProductsModule() {
+  const [legacyRows] = await db.query("SHOW TABLES LIKE 'product_categories'");
+  const [currentRows] = await db.query("SHOW TABLES LIKE 'categories'");
+  if (legacyRows.length > 0 && currentRows.length === 0) {
+    await db.query("RENAME TABLE product_categories TO categories");
+  }
+
   await db.query(`
-    CREATE TABLE IF NOT EXISTS product_categories (
+    CREATE TABLE IF NOT EXISTS categories (
       id CHAR(36) NOT NULL PRIMARY KEY,
       name VARCHAR(150) NOT NULL,
       description TEXT NULL,
@@ -12,8 +18,8 @@ export async function initializeProductsModule() {
       status VARCHAR(32) NOT NULL DEFAULT 'Active',
       created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
       updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-      INDEX product_category_name_idx (name),
-      INDEX product_category_status_idx (status)
+      INDEX categories_name_idx (name),
+      INDEX categories_status_idx (status)
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
   `);
   await db.query(`
@@ -39,13 +45,13 @@ export async function initializeProductsModule() {
 
   for (const category of dressCategories) {
     const [[existing]] = await db.execute(
-      "SELECT id FROM product_categories WHERE id = ? OR name = ? LIMIT 1",
+      "SELECT id FROM categories WHERE id = ? OR name = ? LIMIT 1",
       [category.categoryCode, category.name],
     );
     if (existing) continue;
 
     await db.execute(
-      `INSERT INTO product_categories (id, name, description, subcategories, images, status)
+      `INSERT INTO categories (id, name, description, subcategories, images, status)
        VALUES (?, ?, ?, ?, ?, ?)`,
       [
         category.categoryCode,

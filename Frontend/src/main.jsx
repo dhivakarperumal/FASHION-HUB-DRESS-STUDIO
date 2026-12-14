@@ -26,6 +26,8 @@ const AdminPanel = React.lazy(() => import("./Admin/AdminPanel.jsx"));
 const Dashboard = React.lazy(() => import("./Admin/Dashboard.jsx"));
 const AddProducts = React.lazy(() => import("./Admin/Products/AddProducts.jsx"));
 const DressCatalog = React.lazy(() => import("./Admin/Products/DressCatalog.jsx"));
+const StockDetails = React.lazy(() => import("./Admin/Pages/StockDetails.jsx"));
+const AddStock = React.lazy(() => import("./Admin/Products/AddStock.jsx"));
 const Category = React.lazy(() => import("./Admin/Categery/Category.jsx"));
 
 
@@ -64,6 +66,8 @@ const router = createHashRouter([
       { path: "products/all", element: <DressCatalog /> },
       { path: "products/add", element: <AddProducts /> },
       { path: "products/edit/:id", element: <AddProducts /> },
+      { path: "products/stock", element: <StockDetails /> },
+      { path: "products/stock/add", element: <AddStock /> },
       { path: "products/category", element: <Category /> },
     ],
   },

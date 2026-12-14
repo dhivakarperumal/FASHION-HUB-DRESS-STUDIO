@@ -14,9 +14,11 @@ const DressCatalog = () => {
     const [totalPages, setTotalPages] = useState(1);
     const [loading, setLoading] = useState(true);
     const [loadingMore, setLoadingMore] = useState(false);
+    const [loadError, setLoadError] = useState("");
 
     const loadProducts = useCallback(async (pageToLoad = 1) => {
         const isFirstPage = pageToLoad === 1;
+        setLoadError("");
         if (isFirstPage) setLoading(true);
         else setLoadingMore(true);
 
@@ -32,7 +34,9 @@ const DressCatalog = () => {
             setTotalPages(Number(data.pagination?.totalPages) || 1);
         } catch (error) {
             console.error("Could not load the dress catalog:", error);
-            toast.error(error.response?.data?.message || "Could not load dresses.");
+            const message = error.response?.data?.message || "Could not load dresses.";
+            setLoadError(message);
+            toast.error(message);
         } finally {
             setLoading(false);
             setLoadingMore(false);
@@ -102,8 +106,19 @@ const DressCatalog = () => {
                     </button>
                 </div>
 
+                {loadError && (
+                    <div role="alert" className="flex flex-col gap-3 border-b border-rose-100 bg-rose-50 p-4 text-sm text-rose-800 sm:flex-row sm:items-center sm:justify-between">
+                        <span>{loadError}</span>
+                        <button type="button" onClick={() => void loadProducts(1)} className="shrink-0 font-bold underline">
+                            Try again
+                        </button>
+                    </div>
+                )}
+
                 {loading ? (
                     <div className="p-12 text-center text-sm font-medium text-slate-500">Loading dresses…</div>
+                ) : loadError && products.length === 0 ? (
+                    <div className="p-12 text-center text-sm text-slate-500">Catalog data is unavailable until the request succeeds.</div>
                 ) : visibleProducts.length === 0 ? (
                     <div className="flex flex-col items-center p-12 text-center">
                         <FiBox className="text-3xl text-slate-300" />

@@ -18,6 +18,7 @@ import {
   getProducts,
   updateCategory,
   updateProduct,
+  updateProductStock,
   uploadProductImage,
   uploadProductImages,
   uploadVariantImages,
@@ -70,6 +71,7 @@ productsRouter.post("/images", upload.array("images", 5), handleUploadError, upl
 productsRouter.post("/variant-images", upload.array("images", 10), handleUploadError, uploadVariantImages);
 productsRouter.post("/image", upload.single("image"), handleUploadError, uploadProductImage);
 productsRouter.post("/", createProduct);
+productsRouter.patch("/:id/stock", updateProductStock);
 productsRouter.put("/:id", updateProduct);
 productsRouter.delete("/:id", deleteProduct);
 

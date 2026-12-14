@@ -220,7 +220,7 @@ export async function getDashboardSummary(request, response) {
     );
 
     const [[categoryRow]] = await db.execute(
-      `SELECT COUNT(*) AS total_categories FROM product_categories`,
+      `SELECT COUNT(*) AS total_categories FROM categories`,
     );
 
     const [latestDressRows] = await db.execute(
