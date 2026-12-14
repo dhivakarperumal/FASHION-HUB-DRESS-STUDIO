@@ -32,6 +32,9 @@ const BannerManagement = React.lazy(() => import("./Admin/Marketing/BannerManage
 const VideoManagement = React.lazy(() => import("./Admin/Marketing/VideoManagement.jsx"));
 const Reviews = React.lazy(() => import("./Admin/Pages/Reviews.jsx"));
 const Profile = React.lazy(() => import("./Admin/Pages/Profile.jsx"));
+const Settings = React.lazy(() => import("./Admin/Pages/Settings.jsx"));
+const ReceiptSettings = React.lazy(() => import("./Admin/Pages/ReceiptSettings.jsx"));
+const CodeSettings = React.lazy(() => import("./Admin/Pages/CodeSettings.jsx"));
 const Orders = React.lazy(() => import("./Admin/Pages/Orders.jsx"));
 
 const ErrorPage = React.lazy(() => import("./Admin/Pages/ErrorPage.jsx"));
@@ -83,7 +86,11 @@ const router = createHashRouter([
       { path: "tackAllOrders", element: <Orders view="all" /> },
       { path: "tackAllOrders/:id", element: <Orders view="all" /> },
       { path: "profile", element: <Profile /> },
+      { path: "settings", element: <Settings /> },
       { path: "settings/profile", element: <Profile /> },
+      { path: "settings/receipt", element: <ReceiptSettings /> },
+      { path: "settings/codes", element: <CodeSettings /> },
+      { path: "catalog", element: <DressCatalog /> },
     ],
   },
 ]);
