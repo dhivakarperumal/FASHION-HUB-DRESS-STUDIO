@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { ChevronLeft, ChevronRight, ArrowUpRight, Gem, Shirt, Truck } from "lucide-react";
+import { ArrowUpRight, Gem, Shirt, Truck } from "lucide-react";
 import api from "../../api";
 import { resolveBackendImageUrl } from "./productDisplay";
 
@@ -35,7 +35,7 @@ const Hero = () => {
 
     const timer = window.setInterval(() => {
       setActiveIndex((index) => (index + 1) % banners.length);
-    }, 6000);
+    }, 8000);
 
     return () => window.clearInterval(timer);
   }, [banners.length]);
@@ -112,7 +112,7 @@ const Hero = () => {
       {banner ? (
         <section
           aria-label="Featured collections"
-          className="relative h-[580px] overflow-hidden bg-[#fbf2e7] sm:h-[620px] lg:h-[min(76vh,660px)] lg:min-h-[520px]"
+          className="relative h-[620px] overflow-hidden bg-[#fbf2e7] sm:h-[660px] lg:h-[min(80vh,700px)] lg:min-h-[560px]"
         >
           {isExternalLink ? (
             <a href={bannerLink} className="block h-full">
@@ -128,22 +128,6 @@ const Hero = () => {
 
           {banners.length > 1 && (
             <>
-              <button
-                type="button"
-                aria-label="Previous banner"
-                onClick={() => setActiveIndex((index) => (index - 1 + banners.length) % banners.length)}
-                className="absolute left-4 top-1/2 z-20 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-[#d4a017]/50 bg-white/85 text-[#4a0f35] shadow transition hover:bg-white sm:left-6"
-              >
-                <ChevronLeft size={22} aria-hidden="true" />
-              </button>
-              <button
-                type="button"
-                aria-label="Next banner"
-                onClick={() => setActiveIndex((index) => (index + 1) % banners.length)}
-                className="absolute right-4 top-1/2 z-20 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-[#d4a017]/50 bg-white/85 text-[#4a0f35] shadow transition hover:bg-white sm:right-6"
-              >
-                <ChevronRight size={22} aria-hidden="true" />
-              </button>
               <div className="absolute bottom-6 left-1/2 z-20 flex -translate-x-1/2 items-center gap-2">
                 {banners.map((item, index) => (
                   <button
@@ -166,7 +150,7 @@ const Hero = () => {
       ) : (
         <section
           aria-label="Featured collection"
-          className="flex min-h-[580px] items-center bg-gradient-to-r from-[#fffaf2] via-[#f8ead5] to-[#ead4b5] px-8 py-16 text-[#4a0f35] sm:min-h-[620px] sm:px-14 lg:min-h-[520px]"
+          className="flex min-h-[620px] items-center bg-gradient-to-r from-[#fffaf2] via-[#f8ead5] to-[#ead4b5] px-8 py-16 text-[#4a0f35] sm:min-h-[660px] sm:px-14 lg:min-h-[560px]"
         >
           <div className="max-w-2xl">
             <p className="mb-4 font-serif text-2xl italic text-[#7a1f5c]">
