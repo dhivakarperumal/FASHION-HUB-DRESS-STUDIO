@@ -209,7 +209,7 @@ const Sidebar = ({ isOpen, onClose, collapsed, onToggleCollapse }) => {
         flex flex-col transition-all duration-300
         ${isOpen ? "translate-x-0" : "-translate-x-full"}
         lg:translate-x-0
-        ${collapsed ? "lg:w-20 w-full" : "w-full lg:w-72"}
+        ${collapsed ? "lg:w-20 w-full" : "w-full lg:w-[19rem]"}
       `}
       >
         <div aria-hidden="true" className="pointer-events-none absolute -right-24 top-24 h-72 w-72 rounded-full bg-[var(--brand-primary-light)]/15 blur-3xl" />
@@ -398,7 +398,7 @@ const Sidebar = ({ isOpen, onClose, collapsed, onToggleCollapse }) => {
                 <Shirt size={10} />
                 Storefront
               </span>
-              <span className="max-w-32 font-serif text-sm font-bold leading-snug text-[var(--brand-surface)]">Latest Dress Collection</span>
+              <span className="whitespace-nowrap font-serif text-sm font-bold leading-snug text-[var(--brand-surface)]">Latest Dress Collection</span>
               <span className="mt-2 inline-flex items-center gap-1 rounded-lg bg-[var(--brand-gold-light)] px-2.5 py-1.5 text-[10px] font-extrabold text-[var(--brand-primary-dark)] shadow-sm transition-all group-hover:gap-2 group-hover:bg-[var(--brand-surface)]">
                 Visit store <ArrowUpRight size={12} />
               </span>

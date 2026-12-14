@@ -235,50 +235,66 @@ const Dashboard = () => {
     {
       id: "total_customers",
       icon: <FiUsers />,
-      glowColor: "var(--brand-primary-light)",
-      gradient: "linear-gradient(135deg, var(--brand-primary) 0%, var(--brand-primary) 48%, var(--brand-primary-dark) 100%)"
+      gradient: "linear-gradient(135deg, #7A1F5C 0%, #52113C 55%, #340825 100%)",
+      glowColor: "#F472B6",
+      accentColor: "#F9A8D4",
+      borderColor: "rgba(249, 168, 212, 0.28)"
     },
     {
       id: "total_products",
       icon: <Shirt className="h-5 w-5" />,
-      glowColor: "var(--brand-primary-light)",
-      gradient: "linear-gradient(135deg, var(--brand-primary) 0%, var(--brand-info) 52%, var(--brand-info) 100%)"
+      gradient: "linear-gradient(135deg, #3730A3 0%, #262175 55%, #17134D 100%)",
+      glowColor: "#818CF8",
+      accentColor: "#A5B4FC",
+      borderColor: "rgba(165, 180, 252, 0.28)"
     },
     {
       id: "today_sales",
       icon: <FaRupeeSign />,
-      glowColor: "var(--brand-info)",
-      gradient: "linear-gradient(135deg, var(--brand-info) 0%, var(--brand-info) 52%, var(--brand-info) 100%)"
+      gradient: "linear-gradient(135deg, #047857 0%, #065F46 55%, #023B2B 100%)",
+      glowColor: "#34D399",
+      accentColor: "#6EE7B7",
+      borderColor: "rgba(110, 231, 183, 0.28)"
     },
     {
       id: "dress_stock_value",
       icon: <ShoppingBag className="h-5 w-5" />,
-      glowColor: "var(--brand-gold-light)",
-      gradient: "linear-gradient(135deg, var(--brand-muted) 0%, var(--brand-danger) 52%, var(--brand-danger) 100%)"
+      gradient: "linear-gradient(135deg, #B45309 0%, #854D0E 55%, #4A2804 100%)",
+      glowColor: "#FBBF24",
+      accentColor: "#FDE68A",
+      borderColor: "rgba(253, 230, 138, 0.30)"
     },
     {
       id: "active_orders",
       icon: <ClipboardList className="h-5 w-5" />,
-      glowColor: "var(--brand-gold-light)",
-      gradient: "linear-gradient(135deg, var(--brand-gold) 0%, var(--brand-gold-dark) 52%, var(--brand-gold-dark) 100%)"
+      gradient: "linear-gradient(135deg, #0F766E 0%, #115E59 55%, #083B38 100%)",
+      glowColor: "#2DD4BF",
+      accentColor: "#5EEAD4",
+      borderColor: "rgba(94, 234, 212, 0.28)"
     },
     {
       id: "total_categories",
       icon: <FiLayers />,
-      glowColor: "var(--brand-info)",
-      gradient: "linear-gradient(135deg, var(--brand-accent) 0%, var(--brand-accent) 52%, var(--brand-primary-dark) 100%)"
+      gradient: "linear-gradient(135deg, #7E22CE 0%, #581C87 55%, #350F54 100%)",
+      glowColor: "#C084FC",
+      accentColor: "#D8B4FE",
+      borderColor: "rgba(216, 180, 254, 0.28)"
     },
     {
       id: "completed_orders",
       icon: <CheckCircle2 className="h-5 w-5" />,
-      glowColor: "var(--brand-primary-light)",
-      gradient: "linear-gradient(135deg, var(--brand-primary) 0%, var(--brand-primary) 52%, var(--brand-primary-dark) 100%)"
+      gradient: "linear-gradient(135deg, #0369A1 0%, #075985 55%, #082F49 100%)",
+      glowColor: "#38BDF8",
+      accentColor: "#7DD3FC",
+      borderColor: "rgba(125, 211, 252, 0.28)"
     },
     {
       id: "low_stock_products",
       icon: <FiAlertTriangle />,
-      glowColor: "var(--brand-danger)",
-      gradient: "linear-gradient(135deg, var(--brand-danger) 0%, var(--brand-danger) 52%, var(--brand-danger) 100%)"
+      gradient: "linear-gradient(135deg, #BE123C 0%, #881337 55%, #4C0519 100%)",
+      glowColor: "#FB7185",
+      accentColor: "#FDA4AF",
+      borderColor: "rgba(253, 164, 175, 0.30)"
     }
   ].map((card) => {
     const defaultStat = DEFAULT_DASHBOARD_DATA.stats.find((stat) => stat.id === card.id);
@@ -503,11 +519,12 @@ const Dashboard = () => {
         </div>
       </section>
 
-      <section aria-label="Business overview" className="relative isolate space-y-4 overflow-hidden rounded-[28px] border border-[var(--brand-gold)]/60 bg-gradient-to-br from-[var(--brand-surface)] via-[var(--brand-surface)] to-[var(--brand-primary)]/60 p-4 shadow-[0_16px_40px_rgba(var(--brand-text-rgb), 0.06)] sm:p-6">
-        <div aria-hidden="true" className="pointer-events-none absolute -right-20 -top-24 -z-10 h-64 w-64 rounded-full bg-[var(--brand-gold)]/30 blur-3xl" />
+      <section aria-label="Business overview" className="relative isolate space-y-5 overflow-hidden rounded-[28px] border border-[var(--brand-gold)]/50 bg-gradient-to-br from-[var(--brand-surface)] via-[var(--brand-background)] to-[var(--brand-surface)] p-4 shadow-[0_16px_40px_rgba(var(--brand-text-rgb),0.06)] sm:p-6">
+        <div aria-hidden="true" className="pointer-events-none absolute -right-20 -top-24 -z-10 h-64 w-64 rounded-full bg-[var(--brand-gold)]/15 blur-3xl" />
+        <div aria-hidden="true" className="pointer-events-none absolute -bottom-24 -left-20 -z-10 h-64 w-64 rounded-full bg-[var(--brand-primary)]/10 blur-3xl" />
         <div className="flex flex-wrap items-center justify-between gap-3 px-1">
           <div className="flex min-w-0 items-center gap-3">
-            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-[var(--brand-primary)] bg-[var(--brand-surface)] text-[var(--brand-primary)] shadow-sm">
+            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-[var(--brand-primary-dark)] to-[var(--brand-primary)] text-[var(--brand-surface)] shadow-md">
               <FiActivity size={19} />
             </span>
             <div className="min-w-0">
@@ -515,61 +532,77 @@ const Dashboard = () => {
               <h2 className="mt-0.5 text-base font-extrabold text-[var(--brand-text)]">Dress studio at a glance</h2>
             </div>
           </div>
-          <span className="inline-flex items-center gap-2 rounded-2xl border border-[var(--brand-gold)]/70 bg-[var(--brand-surface)]/85 px-3 py-2 shadow-sm">
-            <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-gradient-to-br from-[var(--brand-gold)] to-[var(--brand-gold)] text-[11px] font-black text-[var(--brand-primary-dark)]">08</span>
+          <span className="inline-flex items-center gap-2 rounded-2xl border border-[var(--brand-gold)]/60 bg-[var(--brand-surface)]/90 px-3 py-2 shadow-sm">
+            <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-gradient-to-br from-[var(--brand-gold-light)] to-[var(--brand-gold)] text-[11px] font-black text-[var(--brand-primary-dark)]">08</span>
             <span className="text-[10px] font-bold text-[var(--brand-text)]">Key metrics</span>
           </span>
         </div>
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
           {summaryCards.map((card) => (
-            <article
+            <button
               key={card.id}
-              style={{ background: card.gradient, borderColor: "rgba(var(--brand-surface-rgb), 0.2)" }}
-              className="group relative flex min-h-[198px] min-w-0 flex-col overflow-hidden rounded-[24px] border p-4 text-[var(--brand-surface)] shadow-[0_12px_28px_rgba(var(--brand-text-rgb), 0.14)] transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_22px_42px_rgba(var(--brand-text-rgb), 0.22)] sm:p-5"
+              type="button"
+              onClick={() => navigate(CARD_ROUTES[card.id] || "/admin/products/all")}
+              style={{ background: card.gradient, borderColor: card.borderColor }}
+              className="group relative flex min-h-[188px] min-w-0 w-full flex-col justify-between overflow-hidden rounded-[22px] border p-4 text-left text-white shadow-[0_14px_30px_rgba(var(--brand-text-rgb),0.16)] transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_22px_42px_rgba(var(--brand-text-rgb),0.26)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-gold-light)] sm:p-5"
             >
-              <div aria-hidden="true" className="pointer-events-none absolute inset-x-5 top-0 h-px bg-gradient-to-r from-transparent via-[var(--brand-surface)]/70 to-transparent" />
+              <div aria-hidden="true" className="pointer-events-none absolute inset-x-6 top-0 h-px bg-gradient-to-r from-transparent via-white/55 to-transparent" />
               <div
                 aria-hidden="true"
-                style={{ background: `radial-gradient(circle, ${card.glowColor} 0%, transparent 72%)` }}
-                className="pointer-events-none absolute -right-8 -top-10 h-36 w-36 opacity-40 blur-xl transition-all duration-500 group-hover:scale-125 group-hover:opacity-60"
+                style={{ background: `radial-gradient(circle, ${card.glowColor} 0%, transparent 70%)` }}
+                className="pointer-events-none absolute -right-10 -top-10 h-36 w-36 opacity-35 blur-2xl transition-all duration-500 group-hover:scale-125 group-hover:opacity-55"
               />
-              <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-gradient-to-br from-[var(--brand-surface)]/[0.14] via-transparent to-[var(--brand-text)]/[0.18]" />
-              <div aria-hidden="true" className="pointer-events-none absolute -bottom-12 right-12 h-28 w-28 rounded-full border border-[var(--brand-surface)]/[0.08] transition-transform duration-500 group-hover:scale-110" />
-              <div className="relative z-10 flex min-w-0 items-center justify-between gap-3">
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute -bottom-3 -right-2 text-[74px] leading-none text-white/[0.08] transition-transform duration-500 group-hover:scale-110"
+              >
+                {card.icon}
+              </span>
+
+              <div className="relative z-10 flex min-w-0 w-full items-center justify-between gap-3">
                 <div className="flex min-w-0 items-center gap-3">
-                  <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-[var(--brand-surface)]/20 bg-[var(--brand-surface)]/[0.16] text-lg text-[var(--brand-surface)] shadow-inner shadow-white/10 backdrop-blur-sm transition-transform duration-300 group-hover:scale-105">
+                  <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-white/25 bg-white/[0.15] text-lg text-white shadow-inner shadow-white/15 backdrop-blur-md transition-transform duration-300 group-hover:scale-105">
                     {card.icon}
                   </span>
-                  <p className="truncate text-[10px] font-extrabold uppercase tracking-[0.12em] text-[var(--brand-surface)]/85">{card.label}</p>
+                  <p className="truncate text-[11px] font-extrabold uppercase tracking-[0.13em] text-white/90">
+                    {card.label}
+                  </p>
                 </div>
-                <button
-                  type="button"
-                  aria-label={`View ${card.label}`}
-                  onClick={() => navigate(CARD_ROUTES[card.id] || "/admin/products/all")}
-                  className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[var(--brand-surface)]/25 bg-[var(--brand-surface)]/[0.14] text-[var(--brand-surface)] shadow-sm backdrop-blur-sm transition hover:scale-105 hover:bg-[var(--brand-surface)]/25 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-surface)]"
+                <span
+                  aria-hidden="true"
+                  className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-white/20 bg-white/[0.12] text-white/90 backdrop-blur-sm transition-all duration-200 group-hover:translate-x-0.5 group-hover:bg-white/25"
                 >
                   <FiChevronRight />
-                </button>
+                </span>
               </div>
-              <div className="relative z-10 mt-4 min-w-0 rounded-2xl border border-[var(--brand-surface)]/[0.12] bg-[var(--brand-text)]/[0.11] px-4 py-3 shadow-inner shadow-white/[0.04] backdrop-blur-sm">
-                <p className="truncate text-[32px] font-black leading-none tracking-tight text-[var(--brand-surface)] tabular-nums drop-shadow-sm">{card.value}</p>
-                <div className="mt-3 inline-flex max-w-full items-center gap-1.5 rounded-full border border-[var(--brand-surface)]/15 bg-[var(--brand-surface)]/[0.13] px-2.5 py-1 text-[10px] font-bold text-[var(--brand-surface)] shadow-sm backdrop-blur-sm">
+
+              <div className="relative z-10 mt-5 min-w-0 w-full">
+                <p className="truncate text-[32px] font-black leading-none tracking-tight text-white tabular-nums drop-shadow-sm">
+                  {card.value}
+                </p>
+                <div className="mt-3 inline-flex max-w-full items-center gap-1.5 rounded-full border border-white/15 bg-black/25 px-2.5 py-1 text-[10px] font-bold text-white/95 backdrop-blur-sm">
                   <span
-                    style={{ backgroundColor: card.id === "today_sales" ? "var(--brand-gold-light)" : metricsError ? "var(--brand-danger)" : "var(--brand-primary-light)" }}
-                    className={`h-1.5 w-1.5 shrink-0 rounded-full ${!metricsError && card.id !== "today_sales" ? "animate-pulse" : ""}`}
+                    style={{ backgroundColor: metricsError ? "#FDA4AF" : card.accentColor }}
+                    className={`h-1.5 w-1.5 shrink-0 rounded-full ${!metricsError ? "animate-pulse" : ""}`}
                   />
                   <span className="truncate">{card.trend}</span>
                 </div>
               </div>
-              <p className="relative z-10 mt-auto flex items-center gap-1.5 pt-3 text-[10px] font-medium text-[var(--brand-surface)]/75">
-                <FiRefreshCw size={10} className={metricsLoading ? "animate-spin" : ""} />
-                {metricsError && dashboardData?.stats
-                  ? "Refresh failed · showing last data"
-                  : metricsLoading
-                    ? "Loading live API data…"
-                    : "Updates every 30 seconds"}
-              </p>
-            </article>
+
+              <div className="relative z-10 mt-4 flex w-full items-center justify-between border-t border-white/15 pt-2.5 text-[10px] font-medium text-white/75">
+                <span className="flex items-center gap-1.5">
+                  <FiRefreshCw size={10} className={metricsLoading ? "animate-spin" : ""} />
+                  {metricsError && dashboardData?.stats
+                    ? "Refresh failed · saved"
+                    : metricsLoading
+                      ? "Loading…"
+                      : "Updates every 30s"}
+                </span>
+                <span style={{ color: card.accentColor }} className="font-bold opacity-85 transition-opacity group-hover:opacity-100">
+                  View →
+                </span>
+              </div>
+            </button>
           ))}
         </div>
       </section>
