@@ -1,7 +1,7 @@
 import api from "../../api";
 
 export const DEFAULT_RECEIPT_SETTINGS = {
-  shopName: "Sri Golds",
+  shopName: "Fashion Hub",
   logoUrl: "/Images/logo.png",
   address: "Tirupattur – Singarapet Road, Tirupattur, Tirupathur, Tirupattur, Tamil Nadu, 635600, India",
   gstNumber: "",

@@ -72,11 +72,11 @@ function formatAmount(amount) {
 
 function getOrderStatusColor(status) {
   const s = (status || "").toLowerCase();
-  if (s === "delivered") return "#10b981";
-  if (s === "shipped" || s === "out for delivery") return "#3b82f6";
-  if (s === "processing" || s === "packing") return "#f59e0b";
-  if (s === "cancelled") return "#ef4444";
-  return "#6b7280";
+  if (s === "delivered") return "var(--brand-primary-light)";
+  if (s === "shipped" || s === "out for delivery") return "var(--brand-info)";
+  if (s === "processing" || s === "packing") return "var(--brand-gold)";
+  if (s === "cancelled") return "var(--brand-danger)";
+  return "var(--brand-muted)";
 }
 
 function getProductImage(product) {
@@ -108,87 +108,87 @@ function getProductImage(product) {
 const QUICK_ACTIONS = [
   {
     label: "Last Order", message: "Show my last order",
-    color: "#f43f5e", bg: "#fff1f2",
+    color: "var(--brand-danger)", bg: "var(--brand-surface)",
     icon: <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>,
   },
   // {
   //   label: "Recent Orders", message: "Show recent orders",
-  //   color: "#f59e0b", bg: "#fffbeb",
+  //   color: "var(--brand-gold)", bg: "var(--brand-surface)",
   //   icon: <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>,
   // },
   {
     label: "Where is my order?", message: "Where is my order?",
-    color: "#0ea5e9", bg: "#e0f2fe",
+    color: "var(--brand-info)", bg: "var(--brand-surface)",
     icon: <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>,
   },
   // {
   //   label: "Order Status", message: "Show last order status",
-  //   color: "#84cc16", bg: "#ecfccb",
+  //   color: "var(--brand-success)", bg: "var(--brand-surface)",
   //   icon: <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>,
   // },
   // {
   //   label: "Order Details", message: "Show order details",
-  //   color: "#d946ef", bg: "#fae8ff",
+  //   color: "var(--brand-accent)", bg: "var(--brand-surface)",
   //   icon: <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>,
   // },
   {
     label: "Today Orders", message: "Show today orders",
-    color: "#3b82f6", bg: "#eff6ff",
+    color: "var(--brand-info)", bg: "var(--brand-surface)",
     icon: <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/><path d="M8 14h.01"/><path d="M12 14h.01"/><path d="M16 14h.01"/><path d="M8 18h.01"/><path d="M12 18h.01"/><path d="M16 18h.01"/></svg>,
   },
   // {
   //   label: "Delivered Orders", message: "Show delivered orders",
-  //   color: "#10b981", bg: "#f0fdf4",
+  //   color: "var(--brand-primary-light)", bg: "var(--brand-surface)",
   //   icon: <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>,
   // },
   {
     label: "My Orders", message: "Show my orders",
-    color: "#8b5cf6", bg: "#f5f3ff",
+    color: "var(--brand-info)", bg: "var(--brand-surface)",
     icon: <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>,
   },
   {
     label: "Search Products", message: "Search products",
-    color: "#3b82f6", bg: "#eff6ff",
+    color: "var(--brand-info)", bg: "var(--brand-surface)",
     icon: <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>,
   },
   {
     label: "Offers", message: "Show offers and deals",
-    color: "#ef4444", bg: "#fef2f2",
+    color: "var(--brand-danger)", bg: "var(--brand-surface)",
     icon: <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>,
   },
   // {
   //   label: "Track Order", message: "Track my order",
-  //   color: "#eab308", bg: "#fefce8",
+  //   color: "var(--brand-gold)", bg: "var(--brand-surface)",
   //   icon: <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>,
   // },
   {
     label: "My Account", message: "Open my account",
-    color: "#6366f1", bg: "#eef2ff",
+    color: "var(--brand-info)", bg: "var(--brand-surface)",
     icon: <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>,
   },
   {
     label: "Delivery Address", message: "Manage delivery address",
-    color: "#14b8a6", bg: "#f0fdfa",
+    color: "var(--brand-primary-light)", bg: "var(--brand-surface)",
     icon: <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>,
   },
   // {
   //   label: "Cart", message: "View my cart",
-  //   color: "#10b981", bg: "#f0fdf4",
+  //   color: "var(--brand-primary-light)", bg: "var(--brand-surface)",
   //   icon: <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>,
   // },
   // {
   //   label: "Wishlist", message: "View my wishlist",
-  //   color: "#ec4899", bg: "#fdf2f8",
+  //   color: "var(--brand-muted)", bg: "var(--brand-surface)",
   //   icon: <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>,
   // },
   {
     label: "Categories", message: "Browse categories",
-    color: "#8b5cf6", bg: "#f5f3ff",
+    color: "var(--brand-info)", bg: "var(--brand-surface)",
     icon: <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>,
   },
   {
     label: "Contact Support", message: "Contact support",
-    color: "#06b6d4", bg: "#ecfeff",
+    color: "var(--brand-primary-light)", bg: "var(--brand-surface)",
     icon: <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12 19.79 19.79 0 0 1 1.61 3.4 2 2 0 0 1 3.6 1.22h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L7.91 8.78a16 16 0 0 0 6.29 6.29l1.64-1.64a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>,
   },
 ];
@@ -708,35 +708,35 @@ const MessageBubble = ({ msg, onProductClick, onOrderClick, onActionClick, onSen
             <div className="support-grid">
               {[
                 {
-                  label: "Live Chat", href: "/contactus", color: "#3b82f6", bg: "#eff6ff",
+                  label: "Live Chat", href: "/contactus", color: "var(--brand-info)", bg: "var(--brand-surface)",
                   icon: <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>,
                 },
                 {
-                  label: "WhatsApp", href: "https://wa.me/919876543210", color: "#25d366", bg: "#f0fdf4",
+                  label: "WhatsApp", href: "https://wa.me/919876543210", color: "var(--brand-primary-light)", bg: "var(--brand-surface)",
                   icon: <svg viewBox="0 0 32 32" width="22" height="22" fill="currentColor"><path d="M16 2C8.268 2 2 8.268 2 16c0 2.492.658 4.833 1.806 6.857L2 30l7.338-1.788A13.94 13.94 0 0 0 16 30c7.732 0 14-6.268 14-14S23.732 2 16 2zm6.29 19.89c-.345.172-2.04 1.006-2.356 1.12-.316.115-.546.172-.776-.172-.23-.345-.892-1.12-1.093-1.35-.2-.23-.4-.26-.746-.086-.345.172-1.457.537-2.775 1.713-1.025.916-1.717 2.047-1.918 2.392-.2.345-.022.531.15.703.155.155.345.402.518.603.172.2.23.345.345.575.115.23.057.431-.029.603-.086.172-.776 1.87-1.063 2.56-.28.673-.565.582-.776.593l-.66.012c-.23 0-.603-.086-.919-.431-.316-.345-1.207-1.18-1.207-2.876s1.236-3.337 1.408-3.567c.172-.23 2.432-3.712 5.892-5.207.823-.355 1.466-.567 1.967-.726.827-.263 1.58-.226 2.174-.137.663.099 2.04.834 2.328 1.638.287.804.287 1.492.2 1.638z"/></svg>,
                 },
                 {
-                  label: "Call Us", href: "tel:+919876543210", color: "#8b5cf6", bg: "#f5f3ff",
+                  label: "Call Us", href: "tel:+919876543210", color: "var(--brand-info)", bg: "var(--brand-surface)",
                   icon: <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12 19.79 19.79 0 0 1 1.61 3.4 2 2 0 0 1 3.6 1.22h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L7.91 8.78a16 16 0 0 0 6.29 6.29l1.64-1.64a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>,
                 },
                 {
-                  label: "Email", href: "mailto:support@store.com", color: "#f59e0b", bg: "#fffbeb",
+                  label: "Email", href: "mailto:support@store.com", color: "var(--brand-gold)", bg: "var(--brand-surface)",
                   icon: <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>,
                 },
                 {
-                  label: "FAQs", href: "/contactus", color: "#06b6d4", bg: "#ecfeff",
+                  label: "FAQs", href: "/contactus", color: "var(--brand-primary-light)", bg: "var(--brand-surface)",
                   icon: <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>,
                 },
                 {
-                  label: "Return Request", href: "/ordersmain", color: "#10b981", bg: "#f0fdf4",
+                  label: "Return Request", href: "/ordersmain", color: "var(--brand-primary-light)", bg: "var(--brand-surface)",
                   icon: <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 .49-4"/></svg>,
                 },
                 {
-                  label: "Refund Help", href: "/ordersmain", color: "#240046", bg: "#f3e8ff",
+                  label: "Refund Help", href: "/ordersmain", color: "var(--brand-primary-dark)", bg: "var(--brand-surface)",
                   icon: <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>,
                 },
                 {
-                  label: "Report Issue", href: "/contactus", color: "#ef4444", bg: "#fef2f2",
+                  label: "Report Issue", href: "/contactus", color: "var(--brand-danger)", bg: "var(--brand-surface)",
                   icon: <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>,
                 },
               ].map((opt) => (

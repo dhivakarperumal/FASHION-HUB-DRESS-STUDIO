@@ -63,30 +63,30 @@ const PRODUCT_DETAIL_LABELS = {
 };
 
 const inputClass =
-  "mt-1.5 w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm font-medium text-slate-800 shadow-[0_1px_2px_rgba(15,23,42,0.05)] outline-none transition placeholder:font-normal placeholder:text-slate-400 hover:border-slate-300 focus:border-[#008577] focus:ring-4 focus:ring-[#008577]/10";
+  "mt-1.5 w-full rounded-xl border border-[var(--brand-border)] bg-[var(--brand-surface)] px-3.5 py-2.5 text-sm font-medium text-[var(--brand-text)] shadow-[0_1px_2px_rgba(var(--brand-text-rgb), 0.05)] outline-none transition placeholder:font-normal placeholder:text-[var(--brand-muted)] hover:border-[var(--brand-border)] focus:border-[var(--brand-primary)] focus:ring-4 focus:ring-[var(--brand-primary)]/10";
 const labelClass =
-  "block text-[11px] font-extrabold uppercase tracking-[0.12em] text-slate-500";
+  "block text-[11px] font-extrabold uppercase tracking-[0.12em] text-[var(--brand-muted)]";
 
 const Section = ({ number, title, subtitle, icon: Icon, children }) => (
-  <section className="rounded-[22px] border border-slate-200/80 bg-white shadow-[0_8px_24px_rgba(15,23,42,0.045)] transition-shadow hover:shadow-md">
-    <div className="flex items-center justify-between gap-3 rounded-t-[21px] border-b border-slate-100 bg-gradient-to-r from-emerald-50/90 via-white to-amber-50/40 px-5 py-4 sm:px-6">
+  <section className="rounded-[22px] border border-[var(--brand-border)]/80 bg-[var(--brand-surface)] shadow-[0_8px_24px_rgba(var(--brand-text-rgb), 0.045)] transition-shadow hover:shadow-md">
+    <div className="flex items-center justify-between gap-3 rounded-t-[21px] border-b border-[var(--brand-surface)] bg-gradient-to-r from-[var(--brand-primary)]/90 via-[var(--brand-surface)] to-[var(--brand-gold)]/40 px-5 py-4 sm:px-6">
       <div className="flex min-w-0 items-center gap-3">
-        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#064E3B] to-[#0D9488] text-sm font-black text-white shadow-md shadow-emerald-900/15 ring-1 ring-white/80">
+        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[var(--brand-primary-dark)] to-[var(--brand-primary)] text-sm font-black text-[var(--brand-surface)] shadow-md shadow-emerald-900/15 ring-1 ring-[var(--brand-surface)]/80">
           {number || (Icon ? <Icon size={17} /> : <FiBox aria-hidden="true" />)}
         </span>
         <div className="min-w-0">
-          <h2 className="truncate text-sm font-extrabold tracking-tight text-slate-900 sm:text-base">
+          <h2 className="truncate text-sm font-extrabold tracking-tight text-[var(--brand-text)] sm:text-base">
             {title}
           </h2>
           {subtitle && (
-            <p className="truncate text-[11px] font-medium text-slate-500">
+            <p className="truncate text-[11px] font-medium text-[var(--brand-muted)]">
               {subtitle}
             </p>
           )}
         </div>
       </div>
       {number && (
-        <span className="hidden shrink-0 text-[10px] font-extrabold uppercase tracking-[0.16em] text-slate-400 sm:inline">
+        <span className="hidden shrink-0 text-[10px] font-extrabold uppercase tracking-[0.16em] text-[var(--brand-muted)] sm:inline">
           Section {number}
         </span>
       )}
@@ -121,7 +121,7 @@ const AddProducts = () => {
   const [subcategories, setSubcategories] = useState([]);
   const [selectedSubcategory, setSelectedSubcategory] = useState("");
 
-  const [selectedColor, setSelectedColor] = useState("#194494");
+  const [selectedColor, setSelectedColor] = useState("var(--brand-info)");
   const [inputValue, setInputValue] = useState("");
 
   const [mrp, setMrp] = useState("");
@@ -633,7 +633,7 @@ const AddProducts = () => {
 
   if (fetching) {
     return (
-      <div className="py-20 text-center text-sm font-semibold text-slate-500">
+      <div className="py-20 text-center text-sm font-semibold text-[var(--brand-muted)]">
         Loading dress details…
       </div>
     );
@@ -649,14 +649,14 @@ const AddProducts = () => {
       <Toaster position="top-right" />
 
       {/* Header Banner */}
-      <header className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-[#063f36] via-[#075348] to-[#0b6b5b] px-5 py-5 text-white shadow-[0_16px_36px_rgba(6,63,54,0.2)] sm:px-7 sm:py-6">
+      <header className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-[var(--brand-primary-dark)] via-[var(--brand-primary-dark)] to-[var(--brand-primary)] px-5 py-5 text-[var(--brand-surface)] shadow-[0_16px_36px_rgba(var(--brand-primary-rgb), 0.2)] sm:px-7 sm:py-6">
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -right-10 -top-20 h-56 w-56 rounded-full border-[28px] border-white/5"
+          className="pointer-events-none absolute -right-10 -top-20 h-56 w-56 rounded-full border-[28px] border-[var(--brand-surface)]/5"
         />
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -bottom-28 right-36 h-48 w-48 rounded-full bg-amber-300/10 blur-2xl"
+          className="pointer-events-none absolute -bottom-28 right-36 h-48 w-48 rounded-full bg-[var(--brand-gold)]/10 blur-2xl"
         />
         <div className="relative flex flex-wrap items-center justify-between gap-5">
           <div className="flex min-w-0 items-center gap-4">
@@ -664,29 +664,29 @@ const AddProducts = () => {
               type="button"
               onClick={() => navigate(-1)}
               aria-label="Go back"
-              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-white/20 bg-white/10 text-white transition hover:bg-white/20"
+              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-[var(--brand-surface)]/20 bg-[var(--brand-surface)]/10 text-[var(--brand-surface)] transition hover:bg-[var(--brand-surface)]/20"
             >
               <FiArrowLeft size={19} />
             </button>
             <div className="min-w-0">
-              <p className="text-[10px] font-extrabold uppercase tracking-[0.2em] text-emerald-200">
+              <p className="text-[10px] font-extrabold uppercase tracking-[0.2em] text-[var(--brand-primary)]">
                 Dress studio catalog
               </p>
               <h1 className="mt-1 text-xl font-black tracking-tight sm:text-2xl">
                 {isEditMode ? "Edit Dress" : "Add New Dress"}
               </h1>
-              <p className="mt-1 max-w-2xl text-xs leading-relaxed text-white/75 sm:text-sm">
+              <p className="mt-1 max-w-2xl text-xs leading-relaxed text-[var(--brand-surface)]/75 sm:text-sm">
                 Configure dress details, size &amp; color stock matrix, fabric specifications, and care guidelines.
               </p>
             </div>
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            <span className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-2 text-xs font-bold text-white">
+            <span className="inline-flex items-center gap-2 rounded-full border border-[var(--brand-surface)]/20 bg-[var(--brand-surface)]/10 px-3 py-2 text-xs font-bold text-[var(--brand-surface)]">
               <Shirt size={14} aria-hidden="true" />
               {isEditMode ? "Dress editor" : "New dress listing"}
             </span>
-            <span className="rounded-full bg-amber-300/15 px-3 py-2 text-xs font-bold text-amber-100">
+            <span className="rounded-full bg-[var(--brand-gold)]/15 px-3 py-2 text-xs font-bold text-[var(--brand-gold)]">
               6 sections · 2-column view
             </span>
           </div>
@@ -707,7 +707,7 @@ const AddProducts = () => {
               <div className="space-y-4">
                 <div>
                   <label className={labelClass}>
-                    Dress Name <span className="text-red-500">*</span>
+                    Dress Name <span className="text-[var(--brand-danger)]">*</span>
                   </label>
                   <input
                     type="text"
@@ -721,7 +721,7 @@ const AddProducts = () => {
 
                 <div>
                   <label className={labelClass}>
-                    Description <span className="text-red-500">*</span>
+                    Description <span className="text-[var(--brand-danger)]">*</span>
                   </label>
                   <textarea
                     required
@@ -744,7 +744,7 @@ const AddProducts = () => {
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
                   <div>
                     <label className={labelClass}>
-                      Gender <span className="text-red-500">*</span>
+                      Gender <span className="text-[var(--brand-danger)]">*</span>
                     </label>
                     <select
                       value={gender}
@@ -763,7 +763,7 @@ const AddProducts = () => {
 
                   <div>
                     <label className={labelClass}>
-                      Category <span className="text-red-500">*</span>
+                      Category <span className="text-[var(--brand-danger)]">*</span>
                     </label>
                     <select
                       value={effectiveCategoryId}
@@ -777,7 +777,7 @@ const AddProducts = () => {
                       }}
                       disabled={!gender}
                       required
-                      className={`${inputClass} disabled:cursor-not-allowed disabled:bg-slate-50`}
+                      className={`${inputClass} disabled:cursor-not-allowed disabled:bg-[var(--brand-surface)]`}
                     >
                       <option value="">Select category</option>
                       {categories.map((cat) => (
@@ -790,14 +790,14 @@ const AddProducts = () => {
 
                   <div>
                     <label className={labelClass}>
-                      Subcategory {resolvedSubcategories.length > 0 && <span className="text-red-500">*</span>}
+                      Subcategory {resolvedSubcategories.length > 0 && <span className="text-[var(--brand-danger)]">*</span>}
                     </label>
                     <select
                       value={selectedSubcategory}
                       onChange={(e) => setSelectedSubcategory(e.target.value)}
                       disabled={!effectiveCategoryId}
                       required={resolvedSubcategories.length > 0}
-                      className={`${inputClass} disabled:cursor-not-allowed disabled:bg-slate-50`}
+                      className={`${inputClass} disabled:cursor-not-allowed disabled:bg-[var(--brand-surface)]`}
                     >
                       <option value="">Select subcategory</option>
                       {resolvedSubcategories.map((subcat, idx) => (
@@ -821,7 +821,7 @@ const AddProducts = () => {
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                   <div>
                     <label className={labelClass}>
-                      MRP (₹) <span className="text-red-500">*</span>
+                      MRP (₹) <span className="text-[var(--brand-danger)]">*</span>
                     </label>
                     <input
                       type="number"
@@ -850,12 +850,12 @@ const AddProducts = () => {
                 </div>
 
                 {sellingNum > 0 && (
-                  <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-emerald-100 bg-emerald-50/70 px-4 py-2.5 text-xs font-semibold text-emerald-900">
+                  <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[var(--brand-primary)] bg-[var(--brand-primary)]/70 px-4 py-2.5 text-xs font-semibold text-[var(--brand-primary)]">
                     <span>
                       Storefront Price: <strong>{formatCurrency(sellingNum)}</strong>
                     </span>
                     {savingsAmount > 0 && (
-                      <span className="rounded-full bg-white px-2.5 py-0.5 text-[11px] font-bold text-emerald-700 shadow-xs">
+                      <span className="rounded-full bg-[var(--brand-surface)] px-2.5 py-0.5 text-[11px] font-bold text-[var(--brand-primary)] shadow-xs">
                         Save {formatCurrency(savingsAmount)} ({savingsPercent}% off)
                       </span>
                     )}
@@ -865,7 +865,7 @@ const AddProducts = () => {
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
                   <div>
                     <label className={labelClass}>
-                      Total Stock <span className="text-red-500">*</span>
+                      Total Stock <span className="text-[var(--brand-danger)]">*</span>
                     </label>
                     <input
                       type="number"
@@ -933,8 +933,8 @@ const AddProducts = () => {
                   ))}
                 </div>
 
-                <div className="border-t border-slate-100 pt-4">
-                  <p className="mb-3 text-xs font-extrabold uppercase tracking-[0.14em] text-[#08796B]">
+                <div className="border-t border-[var(--brand-surface)] pt-4">
+                  <p className="mb-3 text-xs font-extrabold uppercase tracking-[0.14em] text-[var(--brand-primary)]">
                     Size &amp; Model Fit
                   </p>
                   <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -997,14 +997,14 @@ const AddProducts = () => {
                   <label className={`${labelClass} mb-2`}>
                     General Dress Gallery (5 Photos)
                   </label>
-                  <label className="group flex min-h-24 cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-slate-300 bg-gradient-to-br from-slate-50 to-white p-4 text-center transition hover:border-[#008577] hover:from-emerald-50/70 hover:to-white">
-                    <span className="mb-2 flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-100 text-emerald-700 transition group-hover:bg-[#008577] group-hover:text-white">
+                  <label className="group flex min-h-24 cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-[var(--brand-border)] bg-gradient-to-br from-[var(--brand-surface)] to-[var(--brand-surface)] p-4 text-center transition hover:border-[var(--brand-primary)] hover:from-[var(--brand-primary)]/70 hover:to-[var(--brand-surface)]">
+                    <span className="mb-2 flex h-10 w-10 items-center justify-center rounded-xl bg-[var(--brand-primary)] text-[var(--brand-primary)] transition group-hover:bg-[var(--brand-primary)] group-hover:text-[var(--brand-surface)]">
                       <FiUploadCloud size={19} />
                     </span>
-                    <span className="text-sm font-bold text-slate-700">
+                    <span className="text-sm font-bold text-[var(--brand-text)]">
                       {uploadingImages ? "Compressing & uploading…" : "Select 5 dress photos"}
                     </span>
-                    <span className="mt-1 text-xs text-slate-500">
+                    <span className="mt-1 text-xs text-[var(--brand-muted)]">
                       JPG, PNG or WebP · or upload color-based photos below
                     </span>
                     <input
@@ -1022,7 +1022,7 @@ const AddProducts = () => {
                       <img
                         src={previewImg[0]}
                         alt="Main dress preview"
-                        className="h-52 w-full rounded-2xl border border-slate-200 bg-slate-50 object-cover"
+                        className="h-52 w-full rounded-2xl border border-[var(--brand-border)] bg-[var(--brand-surface)] object-cover"
                       />
                       <div className="grid grid-cols-4 gap-2">
                         {previewImg.slice(1).map((img, idx) => (
@@ -1030,7 +1030,7 @@ const AddProducts = () => {
                             key={idx}
                             src={img}
                             alt={`Dress preview ${idx + 2}`}
-                            className="h-20 w-full rounded-xl border border-slate-200 object-cover"
+                            className="h-20 w-full rounded-xl border border-[var(--brand-border)] object-cover"
                           />
                         ))}
                       </div>
@@ -1039,15 +1039,15 @@ const AddProducts = () => {
                 </div>
 
                 {/* Color-Based Image Upload */}
-                <div className="border-t border-slate-100 pt-4">
+                <div className="border-t border-[var(--brand-surface)] pt-4">
                   <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
                     <div>
                       <label className={labelClass}>Color-Based Dress Images</label>
-                      <p className="mt-0.5 text-[11px] text-slate-500">
+                      <p className="mt-0.5 text-[11px] text-[var(--brand-muted)]">
                         Add colors and upload specific photos for each color variant
                       </p>
                     </div>
-                    <span className="rounded-full bg-emerald-50 px-2.5 py-1 text-[10px] font-bold text-[#064E3B]">
+                    <span className="rounded-full bg-[var(--brand-primary)] px-2.5 py-1 text-[10px] font-bold text-[var(--brand-primary-dark)]">
                       {product.selectedColors.length} color{product.selectedColors.length === 1 ? "" : "s"}
                     </span>
                   </div>
@@ -1062,26 +1062,26 @@ const AddProducts = () => {
                         setInputValue(e.target.value);
                       }}
                       aria-label="Pick color for images"
-                      className="h-10 w-11 shrink-0 cursor-pointer rounded-xl border border-slate-200 bg-white p-1"
+                      className="h-10 w-11 shrink-0 cursor-pointer rounded-xl border border-[var(--brand-border)] bg-[var(--brand-surface)] p-1"
                     />
                     <input
                       type="text"
                       value={inputValue}
                       onChange={(e) => setInputValue(e.target.value)}
-                      placeholder="Add color (#194494 or Maroon)"
-                      className="min-w-0 flex-1 rounded-xl border border-slate-200 px-3 py-2 text-sm text-slate-800 outline-none focus:border-[#008577]"
+                      placeholder="Add color (var(--brand-info) or Maroon)"
+                      className="min-w-0 flex-1 rounded-xl border border-[var(--brand-border)] px-3 py-2 text-sm text-[var(--brand-text)] outline-none focus:border-[var(--brand-primary)]"
                     />
                     <button
                       type="button"
                       onClick={() => addColor(inputValue)}
-                      className="inline-flex shrink-0 items-center gap-1 rounded-xl bg-[#064E3B] px-3.5 py-2.5 text-xs font-bold text-white transition hover:bg-[#008577]"
+                      className="inline-flex shrink-0 items-center gap-1 rounded-xl bg-[var(--brand-primary-dark)] px-3.5 py-2.5 text-xs font-bold text-[var(--brand-surface)] transition hover:bg-[var(--brand-primary)]"
                     >
                       <FiPlus size={14} /> Add Color
                     </button>
                   </div>
 
                   {product.selectedColors.length === 0 ? (
-                    <div className="rounded-2xl border border-dashed border-slate-200 bg-slate-50/70 px-4 py-5 text-center text-xs text-slate-500">
+                    <div className="rounded-2xl border border-dashed border-[var(--brand-border)] bg-[var(--brand-surface)]/70 px-4 py-5 text-center text-xs text-[var(--brand-muted)]">
                       Add a color above (or in Section 4) to upload color-specific dress images.
                     </div>
                   ) : (
@@ -1092,24 +1092,24 @@ const AddProducts = () => {
                         return (
                           <div
                             key={color}
-                            className="rounded-2xl border border-slate-200 bg-slate-50/50 p-3.5"
+                            className="rounded-2xl border border-[var(--brand-border)] bg-[var(--brand-surface)]/50 p-3.5"
                           >
                             <div className="flex flex-wrap items-center justify-between gap-2">
                               <div className="flex items-center gap-2.5">
                                 <span
-                                  className="h-5 w-5 shrink-0 rounded-full border border-slate-300 shadow-xs"
+                                  className="h-5 w-5 shrink-0 rounded-full border border-[var(--brand-border)] shadow-xs"
                                   style={{ backgroundColor: color }}
                                 />
-                                <span className="text-xs font-extrabold text-slate-800">
+                                <span className="text-xs font-extrabold text-[var(--brand-text)]">
                                   {getColorName(color)}
                                 </span>
-                                <span className="rounded-full bg-white px-2 py-0.5 text-[10px] font-bold text-slate-500 ring-1 ring-slate-200">
+                                <span className="rounded-full bg-[var(--brand-surface)] px-2 py-0.5 text-[10px] font-bold text-[var(--brand-muted)] ring-1 ring-[var(--brand-border)]">
                                   {imgs.length} / 10 photos
                                 </span>
                               </div>
 
                               <div className="flex items-center gap-2">
-                                <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-emerald-200 bg-white px-3 py-1.5 text-xs font-bold text-[#064E3B] shadow-xs transition hover:border-[#008577] hover:bg-emerald-50">
+                                <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-[var(--brand-primary)] bg-[var(--brand-surface)] px-3 py-1.5 text-xs font-bold text-[var(--brand-primary-dark)] shadow-xs transition hover:border-[var(--brand-primary)] hover:bg-[var(--brand-primary)]">
                                   <FiUploadCloud size={14} />
                                   {isUploadingThisColor ? "Uploading…" : "Upload Photos"}
                                   <input
@@ -1125,7 +1125,7 @@ const AddProducts = () => {
                                   type="button"
                                   onClick={() => removeColor(color)}
                                   aria-label={`Remove ${getColorName(color)}`}
-                                  className="flex h-7 w-7 items-center justify-center rounded-lg border border-rose-200 bg-rose-50 text-rose-600 transition hover:bg-rose-100"
+                                  className="flex h-7 w-7 items-center justify-center rounded-lg border border-[var(--brand-danger)] bg-[var(--brand-danger)] text-[var(--brand-danger)] transition hover:bg-[var(--brand-danger)]"
                                 >
                                   <FiX size={13} />
                                 </button>
@@ -1135,7 +1135,7 @@ const AddProducts = () => {
                             {imgs.length > 0 && (
                               <div className="mt-3 grid grid-cols-4 gap-2 sm:grid-cols-5">
                                 {imgs.map((imgUrl, idx) => (
-                                  <div key={idx} className="group relative overflow-hidden rounded-xl border border-slate-200 bg-white">
+                                  <div key={idx} className="group relative overflow-hidden rounded-xl border border-[var(--brand-border)] bg-[var(--brand-surface)]">
                                     <img
                                       src={imgUrl}
                                       alt={`${getColorName(color)} dress ${idx + 1}`}
@@ -1145,7 +1145,7 @@ const AddProducts = () => {
                                       type="button"
                                       onClick={() => removeColorImage(color, idx)}
                                       aria-label={`Remove ${getColorName(color)} image ${idx + 1}`}
-                                      className="absolute right-1 top-1 flex h-5 w-5 items-center justify-center rounded-full bg-black/65 text-white opacity-90 transition hover:bg-rose-600"
+                                      className="absolute right-1 top-1 flex h-5 w-5 items-center justify-center rounded-full bg-[var(--brand-text)]/65 text-[var(--brand-surface)] opacity-90 transition hover:bg-[var(--brand-danger)]"
                                     >
                                       <FiX size={11} />
                                     </button>
@@ -1160,14 +1160,14 @@ const AddProducts = () => {
                   )}
                 </div>
 
-                <div className="border-t border-slate-100 pt-4">
+                <div className="border-t border-[var(--brand-surface)] pt-4">
                   <label className={`${labelClass} mb-2`}>Size Guide Chart</label>
                   <div className="flex flex-wrap items-center gap-3">
                     <button
                       type="button"
                       disabled={uploadingSizeChart}
                       onClick={() => fileInputRef.current?.click()}
-                      className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-xs font-bold text-slate-700 transition hover:border-[#008577] hover:bg-emerald-50 hover:text-[#008577] disabled:opacity-60"
+                      className="inline-flex items-center gap-2 rounded-xl border border-[var(--brand-border)] bg-[var(--brand-surface)] px-4 py-2.5 text-xs font-bold text-[var(--brand-text)] transition hover:border-[var(--brand-primary)] hover:bg-[var(--brand-primary)] hover:text-[var(--brand-primary)] disabled:opacity-60"
                     >
                       <FiUploadCloud size={15} />
                       {uploadingSizeChart ? "Uploading…" : imageUrl ? "Replace Size Chart" : "Upload Size Chart"}
@@ -1176,7 +1176,7 @@ const AddProducts = () => {
                       <button
                         type="button"
                         onClick={() => setImageUrl("")}
-                        className="inline-flex items-center gap-1 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-bold text-rose-700 hover:bg-rose-100"
+                        className="inline-flex items-center gap-1 rounded-xl border border-[var(--brand-danger)] bg-[var(--brand-danger)] px-3 py-2 text-xs font-bold text-[var(--brand-danger)] hover:bg-[var(--brand-danger)]"
                       >
                         <FiX size={14} /> Remove
                       </button>
@@ -1193,7 +1193,7 @@ const AddProducts = () => {
                     <img
                       src={imageUrl}
                       alt="Size guide preview"
-                      className="mt-3 h-28 w-28 rounded-xl border border-slate-200 bg-white object-cover shadow-xs"
+                      className="mt-3 h-28 w-28 rounded-xl border border-[var(--brand-border)] bg-[var(--brand-surface)] object-cover shadow-xs"
                     />
                   )}
                 </div>
@@ -1220,8 +1220,8 @@ const AddProducts = () => {
                             onClick={() => toggleSize(size)}
                             className={`rounded-xl border px-3.5 py-2 text-xs font-extrabold transition ${
                               active
-                                ? "border-[#064E3B] bg-[#064E3B] text-white shadow-sm"
-                                : "border-slate-200 bg-white text-slate-700 hover:border-emerald-300 hover:bg-emerald-50"
+                                ? "border-[var(--brand-primary-dark)] bg-[var(--brand-primary-dark)] text-[var(--brand-surface)] shadow-sm"
+                                : "border-[var(--brand-border)] bg-[var(--brand-surface)] text-[var(--brand-text)] hover:border-[var(--brand-primary)] hover:bg-[var(--brand-primary)]"
                             }`}
                           >
                             {size}
@@ -1242,19 +1242,19 @@ const AddProducts = () => {
                           setInputValue(e.target.value);
                         }}
                         aria-label="Pick dress color"
-                        className="h-10 w-11 shrink-0 cursor-pointer rounded-xl border border-slate-200 bg-white p-1"
+                        className="h-10 w-11 shrink-0 cursor-pointer rounded-xl border border-[var(--brand-border)] bg-[var(--brand-surface)] p-1"
                       />
                       <input
                         type="text"
                         value={inputValue}
                         onChange={(e) => setInputValue(e.target.value)}
-                        placeholder="#194494 or Maroon"
-                        className="min-w-0 flex-1 rounded-xl border border-slate-200 px-3 py-2 text-sm text-slate-800 outline-none focus:border-[#008577]"
+                        placeholder="var(--brand-info) or Maroon"
+                        className="min-w-0 flex-1 rounded-xl border border-[var(--brand-border)] px-3 py-2 text-sm text-[var(--brand-text)] outline-none focus:border-[var(--brand-primary)]"
                       />
                       <button
                         type="button"
                         onClick={() => addColor(inputValue)}
-                        className="inline-flex shrink-0 items-center gap-1 rounded-xl bg-[#064E3B] px-3.5 py-2.5 text-xs font-bold text-white transition hover:bg-[#008577]"
+                        className="inline-flex shrink-0 items-center gap-1 rounded-xl bg-[var(--brand-primary-dark)] px-3.5 py-2.5 text-xs font-bold text-[var(--brand-surface)] transition hover:bg-[var(--brand-primary)]"
                       >
                         <FiPlus size={14} /> Add
                       </button>
@@ -1267,15 +1267,15 @@ const AddProducts = () => {
                           return (
                             <span
                               key={idx}
-                              className="inline-flex items-center gap-2 rounded-full border border-slate-200 px-3 py-1 text-xs font-bold shadow-xs"
+                              className="inline-flex items-center gap-2 rounded-full border border-[var(--brand-border)] px-3 py-1 text-xs font-bold shadow-xs"
                               style={{
                                 backgroundColor: color,
-                                color: color.toLowerCase() === "white" ? "#000" : "#fff"
+                                color: color.toLowerCase() === "white" ? "var(--brand-text)" : "var(--brand-surface)"
                               }}
                             >
                               {getColorName(color)}
                               {photoCount > 0 && (
-                                <span className="rounded-full bg-black/20 px-1.5 py-0.5 text-[10px]">
+                                <span className="rounded-full bg-[var(--brand-text)]/20 px-1.5 py-0.5 text-[10px]">
                                   {photoCount}
                                 </span>
                               )}
@@ -1283,7 +1283,7 @@ const AddProducts = () => {
                                 type="button"
                                 onClick={() => removeColor(color)}
                                 aria-label={`Remove ${color}`}
-                                className="rounded-full bg-black/20 px-1.5 text-[11px] font-bold hover:bg-black/40"
+                                className="rounded-full bg-[var(--brand-text)]/20 px-1.5 text-[11px] font-bold hover:bg-[var(--brand-text)]/40"
                               >
                                 ×
                               </button>
@@ -1296,9 +1296,9 @@ const AddProducts = () => {
                 </div>
 
                 {product.selectedSizes.length > 0 && product.selectedColors.length > 0 && (
-                  <div className="overflow-x-auto rounded-xl border border-slate-200">
+                  <div className="overflow-x-auto rounded-xl border border-[var(--brand-border)]">
                     <table className="w-full min-w-[420px] text-xs">
-                      <thead className="bg-emerald-50 text-[#064E3B]">
+                      <thead className="bg-[var(--brand-primary)] text-[var(--brand-primary-dark)]">
                         <tr>
                           <th className="px-3.5 py-2.5 text-left font-extrabold uppercase tracking-wider">
                             Size
@@ -1313,10 +1313,10 @@ const AddProducts = () => {
                           ))}
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-slate-100 bg-white">
+                      <tbody className="divide-y divide-[var(--brand-surface)] bg-[var(--brand-surface)]">
                         {product.selectedSizes.map((size) => (
                           <tr key={size}>
-                            <td className="px-3.5 py-2.5 font-extrabold text-slate-800">{size}</td>
+                            <td className="px-3.5 py-2.5 font-extrabold text-[var(--brand-text)]">{size}</td>
                             {product.selectedColors.map((color) => {
                               const key = `${size}-${color}`;
                               return (
@@ -1325,7 +1325,7 @@ const AddProducts = () => {
                                     type="number"
                                     min="0"
                                     placeholder="Qty"
-                                    className="w-20 rounded-lg border border-slate-300 px-2.5 py-1.5 text-center text-xs font-semibold text-slate-800 outline-none focus:border-[#008577]"
+                                    className="w-20 rounded-lg border border-[var(--brand-border)] px-2.5 py-1.5 text-center text-xs font-semibold text-[var(--brand-text)] outline-none focus:border-[var(--brand-primary)]"
                                     value={
                                       product.quantities?.[key] !== undefined &&
                                       product.quantities?.[key] !== ""
@@ -1396,7 +1396,7 @@ const AddProducts = () => {
                     <button
                       type="button"
                       onClick={() => setWashInstructions((prev) => [...prev, ""])}
-                      className="inline-flex items-center gap-1 text-xs font-bold text-[#08796B] hover:underline"
+                      className="inline-flex items-center gap-1 text-xs font-bold text-[var(--brand-primary)] hover:underline"
                     >
                       <FiPlus size={13} /> Add Instruction
                     </button>
@@ -1415,7 +1415,7 @@ const AddProducts = () => {
                               return next;
                             });
                           }}
-                          className="w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm text-slate-800 outline-none focus:border-[#008577]"
+                          className="w-full rounded-xl border border-[var(--brand-border)] px-3.5 py-2 text-sm text-[var(--brand-text)] outline-none focus:border-[var(--brand-primary)]"
                           placeholder={`Instruction ${idx + 1}`}
                         />
                         <button
@@ -1424,7 +1424,7 @@ const AddProducts = () => {
                             setWashInstructions((prev) => prev.filter((_, i) => i !== idx))
                           }
                           aria-label="Remove instruction"
-                          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-rose-200 bg-rose-50 text-rose-600 transition hover:bg-rose-100"
+                          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[var(--brand-danger)] bg-[var(--brand-danger)] text-[var(--brand-danger)] transition hover:bg-[var(--brand-danger)]"
                         >
                           <FiX size={15} />
                         </button>
@@ -1433,8 +1433,8 @@ const AddProducts = () => {
                   </div>
                 </div>
 
-                <div className="border-t border-slate-100 pt-4">
-                  <p className="mb-3 text-xs font-extrabold uppercase tracking-[0.14em] text-[#08796B]">
+                <div className="border-t border-[var(--brand-surface)] pt-4">
+                  <p className="mb-3 text-xs font-extrabold uppercase tracking-[0.14em] text-[var(--brand-primary)]">
                     Customer Support Details
                   </p>
                   <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -1486,22 +1486,22 @@ const AddProducts = () => {
         </div>
 
         {/* Sticky/Bottom Action Bar */}
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200/80 bg-white px-5 py-4 shadow-sm">
-          <p className="text-xs font-medium text-slate-500">
-            Fields marked with <span className="font-bold text-red-500">*</span> are required to publish this dress.
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[var(--brand-border)]/80 bg-[var(--brand-surface)] px-5 py-4 shadow-sm">
+          <p className="text-xs font-medium text-[var(--brand-muted)]">
+            Fields marked with <span className="font-bold text-[var(--brand-danger)]">*</span> are required to publish this dress.
           </p>
           <div className="flex items-center gap-3">
             <button
               type="button"
               onClick={() => navigate("/admin/products/all")}
-              className="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-bold text-slate-700 transition hover:bg-slate-50"
+              className="rounded-xl border border-[var(--brand-border)] bg-[var(--brand-surface)] px-4 py-2.5 text-sm font-bold text-[var(--brand-text)] transition hover:bg-[var(--brand-surface)]"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={loading || uploadingImages || Boolean(uploadingColor) || uploadingSizeChart}
-              className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#064E3B] to-[#0D9488] px-6 py-2.5 text-sm font-extrabold text-white shadow-md shadow-emerald-900/15 transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-60"
+              className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[var(--brand-primary-dark)] to-[var(--brand-primary)] px-6 py-2.5 text-sm font-extrabold text-[var(--brand-surface)] shadow-md shadow-emerald-900/15 transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-60"
             >
               <FiSave size={16} />
               {loading ? "Saving…" : isEditMode ? "Update Dress" : "Save Dress"}

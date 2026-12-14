@@ -25,7 +25,7 @@ const AdminLayout = () => {
     }, []);
 
     return (
-        <div className="admin-root flex min-h-screen bg-[#F4F7F6] text-slate-900">
+        <div className="admin-root flex min-h-screen bg-[var(--brand-surface)] text-[var(--brand-text)]">
 
             {/* Sidebar */}
             <Sidebar
@@ -59,7 +59,7 @@ const AdminLayout = () => {
 
                 {/* Footer */}
                 {!isTackOrdersPage && (
-                    <footer className="glass-footer mt-10 border-t border-slate-200 bg-white/80 px-4 py-4 text-center text-xs font-medium text-slate-500">
+                    <footer className="glass-footer mt-10 border-t border-[var(--brand-border)] bg-[var(--brand-surface)]/80 px-4 py-4 text-center text-xs font-medium text-[var(--brand-muted)]">
                         © {new Date().getFullYear()} Q-Techx Solutions. All rights reserved.
                     </footer>
                 )}

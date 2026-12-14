@@ -135,29 +135,29 @@ const AddInvoice = () => {
             <div className="flex items-center gap-4 pb-2">
                 <button
                     onClick={() => navigate(-1)}
-                    className="p-3 bg-white border border-gray-200 rounded-xl text-gray-400 hover:text-primary hover:border-primary/30 transition-all shadow-sm active:scale-95"
+                    className="p-3 bg-[var(--brand-surface)] border border-[var(--brand-border)] rounded-xl text-[var(--brand-muted)] hover:text-primary hover:border-primary/30 transition-all shadow-sm active:scale-95"
                 >
                     <FiArrowLeft size={20} />
                 </button>
                 <div>
                     <p className="text-[10px] font-black uppercase tracking-[0.2em] text-primary-light mb-1">Dealer Management</p>
-                    <h1 className="text-2xl sm:text-3xl font-black text-slate-800 tracking-tight">Create Invoice</h1>
-                    <p className="text-sm font-bold text-gray-400 mt-1">Prepare a new dealer invoice and update your stock records.</p>
+                    <h1 className="text-2xl sm:text-3xl font-black text-[var(--brand-text)] tracking-tight">Create Invoice</h1>
+                    <p className="text-sm font-bold text-[var(--brand-muted)] mt-1">Prepare a new dealer invoice and update your stock records.</p>
                 </div>
             </div>
 
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
                 {/* Main Form */}
                 <div className="lg:col-span-2 space-y-8">
-                    <div className="bg-white p-6 sm:p-8 rounded-2xl border border-gray-200 border-t-4 border-t-primary-light shadow-sm space-y-8">
+                    <div className="bg-[var(--brand-surface)] p-6 sm:p-8 rounded-2xl border border-[var(--brand-border)] border-t-4 border-t-primary-light shadow-sm space-y-8">
                         {/* Dealer Selection */}
                         <div className="space-y-4">
-                            <label className="flex items-center gap-3 text-xs font-black text-slate-700 uppercase tracking-widest">
-                                <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-primary text-white text-[11px]">1</span>
+                            <label className="flex items-center gap-3 text-xs font-black text-[var(--brand-text)] uppercase tracking-widest">
+                                <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-primary text-[var(--brand-surface)] text-[11px]">1</span>
                                 Select Dealer <span className="text-primary-light">*</span>
                             </label>
                             <div className="relative">
-                                <FiSearch className="absolute left-5 top-1/2 -translate-y-1/2 text-gray-400" />
+                                <FiSearch className="absolute left-5 top-1/2 -translate-y-1/2 text-[var(--brand-muted)]" />
                                 <input
                                     type="text"
                                     placeholder="Search and select dealer..."
@@ -166,10 +166,10 @@ const AddInvoice = () => {
                                         setSearchTerm(e.target.value);
                                         if (formData.dealer_id) setFormData(prev => ({ ...prev, dealer_id: "" }));
                                     }}
-                                    className="w-full pl-12 pr-6 py-4 bg-gray-50 border-2 border-transparent rounded-2xl outline-none focus:bg-white focus:border-primary/20 transition-all font-bold text-slate-800"
+                                    className="w-full pl-12 pr-6 py-4 bg-[var(--brand-surface)] border-2 border-transparent rounded-2xl outline-none focus:bg-[var(--brand-surface)] focus:border-primary/20 transition-all font-bold text-[var(--brand-text)]"
                                 />
                                 {searchTerm && filteredDealers.length > 0 && !formData.dealer_id && (
-                                    <div className="absolute z-10 w-full mt-2 bg-white border border-gray-100 rounded-2xl shadow-2xl max-h-60 overflow-y-auto overflow-x-hidden">
+                                    <div className="absolute z-10 w-full mt-2 bg-[var(--brand-surface)] border border-[var(--brand-surface)] rounded-2xl shadow-2xl max-h-60 overflow-y-auto overflow-x-hidden">
                                         {filteredDealers.map(dealer => (
                                             <button
                                                 key={dealer.id}
@@ -178,27 +178,27 @@ const AddInvoice = () => {
                                                     setFormData(prev => ({ ...prev, dealer_id: dealer.id }));
                                                     setSearchTerm(dealer.name);
                                                 }}
-                                                className="w-full px-6 py-4 text-left hover:bg-primary/5 transition-colors flex items-center justify-between group border-b border-gray-50 last:border-0"
+                                                className="w-full px-6 py-4 text-left hover:bg-primary/5 transition-colors flex items-center justify-between group border-b border-[var(--brand-surface)] last:border-0"
                                             >
                                                 <div>
-                                                    <p className="font-bold text-slate-800">{dealer.name}</p>
-                                                    <p className="text-[10px] text-gray-400 uppercase font-black">{dealer.contact} • {dealer.location}</p>
+                                                    <p className="font-bold text-[var(--brand-text)]">{dealer.name}</p>
+                                                    <p className="text-[10px] text-[var(--brand-muted)] uppercase font-black">{dealer.contact} • {dealer.location}</p>
                                                 </div>
-                                                <FiPlus className="text-gray-300 group-hover:text-primary transition-colors" />
+                                                <FiPlus className="text-[var(--brand-border)] group-hover:text-primary transition-colors" />
                                             </button>
                                         ))}
                                     </div>
                                 )}
                             </div>
                             {formData.dealer_id && (
-                                <div className="mt-2 p-4 bg-emerald-50 border border-emerald-100 rounded-2xl flex items-center justify-between animate-in zoom-in-95 duration-300">
+                                <div className="mt-2 p-4 bg-[var(--brand-primary)] border border-[var(--brand-primary)] rounded-2xl flex items-center justify-between animate-in zoom-in-95 duration-300">
                                     <div className="flex items-center gap-3">
-                                        <div className="w-10 h-10 bg-emerald-500 rounded-xl flex items-center justify-center text-white">
+                                        <div className="w-10 h-10 bg-[var(--brand-primary)] rounded-xl flex items-center justify-center text-[var(--brand-surface)]">
                                             <FiUser size={18} />
                                         </div>
                                         <div>
-                                            <p className="text-sm font-black text-emerald-900">{dealers.find(d => d.id.toString() === formData.dealer_id.toString())?.name}</p>
-                                            <p className="text-[10px] text-emerald-600 font-bold uppercase tracking-widest">Selected Dealer</p>
+                                            <p className="text-sm font-black text-[var(--brand-primary)]">{dealers.find(d => d.id.toString() === formData.dealer_id.toString())?.name}</p>
+                                            <p className="text-[10px] text-[var(--brand-primary)] font-bold uppercase tracking-widest">Selected Dealer</p>
                                         </div>
                                     </div>
                                     <button
@@ -207,7 +207,7 @@ const AddInvoice = () => {
                                             setFormData(prev => ({ ...prev, dealer_id: "" }));
                                             setSearchTerm("");
                                         }}
-                                        className="text-emerald-400 hover:text-emerald-600 p-2"
+                                        className="text-[var(--brand-primary)] hover:text-[var(--brand-primary)] p-2"
                                     >
                                         <FiTrash2 />
                                     </button>
@@ -217,30 +217,30 @@ const AddInvoice = () => {
 
                         {/* Product Selection */}
                         <div className="space-y-4">
-                            <label className="flex items-center gap-3 text-xs font-black text-slate-700 uppercase tracking-widest">
-                                <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-primary text-white text-[11px]">2</span>
+                            <label className="flex items-center gap-3 text-xs font-black text-[var(--brand-text)] uppercase tracking-widest">
+                                <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-primary text-[var(--brand-surface)] text-[11px]">2</span>
                                 Add Products <span className="text-primary-light">*</span>
                             </label>
                             <div className="relative">
-                                <FiSearch className="absolute left-5 top-1/2 -translate-y-1/2 text-gray-400" />
+                                <FiSearch className="absolute left-5 top-1/2 -translate-y-1/2 text-[var(--brand-muted)]" />
                                 <input
                                     type="text"
                                     placeholder="Search products by name or code..."
                                     value={productSearchTerm}
                                     onChange={(e) => setProductSearchTerm(e.target.value)}
-                                    className="w-full pl-12 pr-6 py-4 bg-gray-50 border-2 border-transparent rounded-2xl outline-none focus:bg-white focus:border-primary/20 transition-all font-bold text-slate-800"
+                                    className="w-full pl-12 pr-6 py-4 bg-[var(--brand-surface)] border-2 border-transparent rounded-2xl outline-none focus:bg-[var(--brand-surface)] focus:border-primary/20 transition-all font-bold text-[var(--brand-text)]"
                                 />
                                 {productSearchTerm && filteredProducts.length > 0 && (
-                                    <div className="absolute z-10 w-full mt-2 bg-white border border-gray-100 rounded-2xl shadow-2xl max-h-60 overflow-y-auto">
+                                    <div className="absolute z-10 w-full mt-2 bg-[var(--brand-surface)] border border-[var(--brand-surface)] rounded-2xl shadow-2xl max-h-60 overflow-y-auto">
                                         {filteredProducts.map(product => (
                                             <button
                                                 key={product.id}
                                                 type="button"
                                                 onClick={() => handleAddItem(product)}
-                                                className="w-full px-6 py-4 text-left hover:bg-primary/5 transition-colors flex items-center justify-between group border-b border-gray-50 last:border-0"
+                                                className="w-full px-6 py-4 text-left hover:bg-primary/5 transition-colors flex items-center justify-between group border-b border-[var(--brand-surface)] last:border-0"
                                             >
                                                 <div className="flex items-center gap-4">
-                                                    <div className="w-10 h-10 rounded-lg bg-gray-100 overflow-hidden">
+                                                    <div className="w-10 h-10 rounded-lg bg-[var(--brand-surface)] overflow-hidden">
                                                         <img
                                                             src={product.variants?.[0]?.images?.[0] || (product.images && product.images[0]) || `https://ui-avatars.com/api/?name=${encodeURIComponent(product.name)}`}
                                                             alt=""
@@ -248,13 +248,13 @@ const AddInvoice = () => {
                                                         />
                                                     </div>
                                                     <div>
-                                                        <p className="font-bold text-slate-800">{product.name}</p>
-                                                        <p className="text-[10px] text-gray-400 uppercase font-black tracking-tight italic">
+                                                        <p className="font-bold text-[var(--brand-text)]">{product.name}</p>
+                                                        <p className="text-[10px] text-[var(--brand-muted)] uppercase font-black tracking-tight italic">
                                                             {formatCurrency(product.offer_price || product.price || 0)} • {product.product_code || "N/A"}
                                                         </p>
                                                     </div>
                                                 </div>
-                                                <FiPlus className="text-gray-300 group-hover:text-primary transition-colors" />
+                                                <FiPlus className="text-[var(--brand-border)] group-hover:text-primary transition-colors" />
                                             </button>
                                         ))}
                                     </div>
@@ -264,32 +264,32 @@ const AddInvoice = () => {
                             {/* Items List */}
                             <div className="space-y-3 pt-4">
                                 {formData.items.length === 0 ? (
-                                    <div className="p-10 border-2 border-dashed border-gray-100 rounded-[2rem] text-center">
-                                        <div className="w-16 h-16 bg-gray-50 rounded-2xl flex items-center justify-center mx-auto mb-4 text-gray-300">
+                                    <div className="p-10 border-2 border-dashed border-[var(--brand-surface)] rounded-[2rem] text-center">
+                                        <div className="w-16 h-16 bg-[var(--brand-surface)] rounded-2xl flex items-center justify-center mx-auto mb-4 text-[var(--brand-border)]">
                                             <FiPackage size={32} />
                                         </div>
-                                        <p className="text-gray-400 font-bold">No products added yet.</p>
+                                        <p className="text-[var(--brand-muted)] font-bold">No products added yet.</p>
                                     </div>
                                 ) : (
-                                    <div className="overflow-hidden border border-gray-100 rounded-2xl">
+                                    <div className="overflow-hidden border border-[var(--brand-surface)] rounded-2xl">
                                         <table className="w-full text-left">
-                                            <thead className="bg-gray-50">
+                                            <thead className="bg-[var(--brand-surface)]">
                                                 <tr>
-                                                    <th className="px-6 py-4 text-[10px] font-black uppercase text-gray-400 tracking-widest">Product</th>
-                                                    <th className="px-6 py-4 text-[10px] font-black uppercase text-gray-400 tracking-widest">Price</th>
-                                                    <th className="px-6 py-4 text-[10px] font-black uppercase text-gray-400 tracking-widest w-24">Qty</th>
-                                                    <th className="px-6 py-4 text-[10px] font-black uppercase text-gray-400 tracking-widest text-right">Total</th>
-                                                    <th className="px-6 py-4 text-[10px] font-black uppercase text-gray-400 tracking-widest text-center"></th>
+                                                    <th className="px-6 py-4 text-[10px] font-black uppercase text-[var(--brand-muted)] tracking-widest">Product</th>
+                                                    <th className="px-6 py-4 text-[10px] font-black uppercase text-[var(--brand-muted)] tracking-widest">Price</th>
+                                                    <th className="px-6 py-4 text-[10px] font-black uppercase text-[var(--brand-muted)] tracking-widest w-24">Qty</th>
+                                                    <th className="px-6 py-4 text-[10px] font-black uppercase text-[var(--brand-muted)] tracking-widest text-right">Total</th>
+                                                    <th className="px-6 py-4 text-[10px] font-black uppercase text-[var(--brand-muted)] tracking-widest text-center"></th>
                                                 </tr>
                                             </thead>
-                                            <tbody className="divide-y divide-gray-50">
+                                            <tbody className="divide-y divide-[var(--brand-surface)]">
                                                 {formData.items.map((item, index) => (
-                                                    <tr key={index} className="hover:bg-gray-50/50 transition-colors group">
+                                                    <tr key={index} className="hover:bg-[var(--brand-surface)]/50 transition-colors group">
                                                         <td className="px-6 py-4">
-                                                            <p className="text-sm font-bold text-slate-800">{item.name}</p>
+                                                            <p className="text-sm font-bold text-[var(--brand-text)]">{item.name}</p>
                                                         </td>
                                                         <td className="px-6 py-4">
-                                                            <p className="text-xs font-bold text-gray-400">{formatCurrency(item.price)}</p>
+                                                            <p className="text-xs font-bold text-[var(--brand-muted)]">{formatCurrency(item.price)}</p>
                                                         </td>
                                                         <td className="px-6 py-4">
                                                             <input
@@ -297,13 +297,13 @@ const AddInvoice = () => {
                                                                 min="1"
                                                                 value={item.quantity}
                                                                 onChange={(e) => handleQuantityChange(index, e.target.value)}
-                                                                className="w-16 px-3 py-1 bg-gray-100 rounded-lg outline-none focus:bg-white focus:ring-2 focus:ring-primary/10 font-bold text-sm"
+                                                                className="w-16 px-3 py-1 bg-[var(--brand-surface)] rounded-lg outline-none focus:bg-[var(--brand-surface)] focus:ring-2 focus:ring-primary/10 font-bold text-sm"
                                                             />
                                                         </td>
                                                         <td className="px-6 py-4 text-right">
-                                                            <p className="text-sm font-black text-slate-800">{formatCurrency(item.total)}</p>
+                                                            <p className="text-sm font-black text-[var(--brand-text)]">{formatCurrency(item.total)}</p>
                                                         </td>
-                                                        <td className="px-6 py-4 text-center text-red-300 hover:text-red-500 transition-colors cursor-pointer" onClick={() => handleRemoveItem(index)}>
+                                                        <td className="px-6 py-4 text-center text-[var(--brand-danger)] hover:text-[var(--brand-danger)] transition-colors cursor-pointer" onClick={() => handleRemoveItem(index)}>
                                                             <FiTrash2 size={16} />
                                                         </td>
                                                     </tr>
@@ -317,12 +317,12 @@ const AddInvoice = () => {
 
                         {/* Document Upload */}
                         <div className="space-y-4">
-                            <label className="flex items-center gap-3 text-xs font-black text-slate-700 uppercase tracking-widest">
-                                <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-primary text-white text-[11px]">3</span>
-                                Attach Invoice / PO <span className="text-gray-400 normal-case tracking-normal">(PDF/Image)</span>
+                            <label className="flex items-center gap-3 text-xs font-black text-[var(--brand-text)] uppercase tracking-widest">
+                                <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-primary text-[var(--brand-surface)] text-[11px]">3</span>
+                                Attach Invoice / PO <span className="text-[var(--brand-muted)] normal-case tracking-normal">(PDF/Image)</span>
                             </label>
                             <div
-                                className={`relative border-2 border-dashed rounded-[2rem] p-8 text-center transition-all ${formData.document ? 'border-emerald-200 bg-emerald-50' : 'border-gray-100 bg-gray-50 hover:border-primary-light'}`}
+                                className={`relative border-2 border-dashed rounded-[2rem] p-8 text-center transition-all ${formData.document ? 'border-[var(--brand-primary)] bg-[var(--brand-primary)]' : 'border-[var(--brand-surface)] bg-[var(--brand-surface)] hover:border-primary-light'}`}
                             >
                                 <input
                                     type="file"
@@ -331,18 +331,18 @@ const AddInvoice = () => {
                                     className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
                                 />
                                 <div className="space-y-2">
-                                    <div className={`w-12 h-12 rounded-2xl flex items-center justify-center mx-auto ${formData.document ? 'bg-emerald-500 text-white' : 'bg-white text-gray-400'}`}>
+                                    <div className={`w-12 h-12 rounded-2xl flex items-center justify-center mx-auto ${formData.document ? 'bg-[var(--brand-primary)] text-[var(--brand-surface)]' : 'bg-[var(--brand-surface)] text-[var(--brand-muted)]'}`}>
                                         <FiUploadCloud size={24} />
                                     </div>
                                     {formData.document ? (
                                         <div>
-                                            <p className="font-bold text-emerald-900">{formData.document.name}</p>
-                                            <p className="text-[10px] text-emerald-600 font-black uppercase">Ready to upload</p>
+                                            <p className="font-bold text-[var(--brand-primary)]">{formData.document.name}</p>
+                                            <p className="text-[10px] text-[var(--brand-primary)] font-black uppercase">Ready to upload</p>
                                         </div>
                                     ) : (
                                         <div>
-                                            <p className="font-bold text-slate-800">Drop PDF or Image here</p>
-                                            <p className="text-[10px] text-gray-400 font-black uppercase">Max size: 10MB</p>
+                                            <p className="font-bold text-[var(--brand-text)]">Drop PDF or Image here</p>
+                                            <p className="text-[10px] text-[var(--brand-muted)] font-black uppercase">Max size: 10MB</p>
                                         </div>
                                     )}
                                 </div>
@@ -353,18 +353,18 @@ const AddInvoice = () => {
 
                 {/* Sidebar Summary */}
                 <div className="space-y-6">
-                    <div className="bg-gradient-to-br from-primary-dark via-primary to-primary-light p-6 sm:p-8 rounded-2xl text-white shadow-xl shadow-primary/20">
+                    <div className="bg-gradient-to-br from-primary-dark via-primary to-primary-light p-6 sm:p-8 rounded-2xl text-[var(--brand-surface)] shadow-xl shadow-primary/20">
                         <div className="flex items-start justify-between mb-8">
                             <div>
-                                <p className="text-[10px] font-black uppercase tracking-[0.2em] text-white/60 mb-2">Review & Submit</p>
+                                <p className="text-[10px] font-black uppercase tracking-[0.2em] text-[var(--brand-surface)]/60 mb-2">Review & Submit</p>
                                 <h3 className="text-xl font-bold">Invoice Summary</h3>
                             </div>
-                            <div className="w-10 h-10 rounded-xl bg-white/10 flex items-center justify-center">
+                            <div className="w-10 h-10 rounded-xl bg-[var(--brand-surface)]/10 flex items-center justify-center">
                                 <FiSave size={18} />
                             </div>
                         </div>
 
-                        <div className="space-y-4 border-b border-white/10 pb-6 mb-6">
+                        <div className="space-y-4 border-b border-[var(--brand-surface)]/10 pb-6 mb-6">
                             <div className="flex justify-between text-sm opacity-60 font-bold">
                                 <span>Subtotal</span>
                                 <span>{formatCurrency(formData.total_amount)}</span>
@@ -381,7 +381,7 @@ const AddInvoice = () => {
                         </div>
 
                         <div className="space-y-4">
-                            <div className="bg-white/5 p-4 rounded-2xl">
+                            <div className="bg-[var(--brand-surface)]/5 p-4 rounded-2xl">
                                 <label className="text-[10px] font-black uppercase tracking-widest opacity-40 block mb-2">Invoice Date</label>
                                 <input
                                     type="date"
@@ -394,10 +394,10 @@ const AddInvoice = () => {
                             <button
                                 onClick={handleSubmit}
                                 disabled={loading}
-                                className="w-full flex items-center justify-center gap-3 bg-primary hover:bg-primary-light disabled:bg-slate-700 text-white py-4 rounded-2xl text-lg font-black transition-all active:scale-95 shadow-xl shadow-primary/20 mt-4 group"
+                                className="w-full flex items-center justify-center gap-3 bg-primary hover:bg-primary-light disabled:bg-[var(--brand-text)] text-[var(--brand-surface)] py-4 rounded-2xl text-lg font-black transition-all active:scale-95 shadow-xl shadow-primary/20 mt-4 group"
                             >
                                 {loading ? (
-                                    <div className="w-6 h-6 border-2 border-white/20 border-t-white rounded-full animate-spin"></div>
+                                    <div className="w-6 h-6 border-2 border-[var(--brand-surface)]/20 border-t-white rounded-full animate-spin"></div>
                                 ) : (
                                     <>
                                         <FiSave className="group-hover:translate-y-[-2px] transition-transform" />
@@ -408,11 +408,11 @@ const AddInvoice = () => {
                         </div>
                     </div>
 
-                    <div className="bg-amber-50 p-6 rounded-2xl border border-amber-100 shadow-sm">
-                        <p className="text-[10px] font-black text-amber-600 uppercase tracking-widest mb-3 italic flex items-center gap-2">
+                    <div className="bg-[var(--brand-gold)] p-6 rounded-2xl border border-[var(--brand-gold)] shadow-sm">
+                        <p className="text-[10px] font-black text-[var(--brand-gold)] uppercase tracking-widest mb-3 italic flex items-center gap-2">
                             Pro-Tip
                         </p>
-                        <p className="text-sm font-bold text-amber-900/70 leading-relaxed">
+                        <p className="text-sm font-bold text-[var(--brand-gold)]/70 leading-relaxed">
                             Generating an invoice will automatically update the "Total Orders" count for the selected dealer once it's marked as paid.
                         </p>
                     </div>

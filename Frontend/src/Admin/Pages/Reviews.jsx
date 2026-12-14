@@ -175,10 +175,10 @@ const Reviews = () => {
 
   const getStatusColor = (status) => {
     switch (status) {
-      case "Published": return "text-emerald-500 bg-emerald-500/10 border-emerald-500/20";
-      case "Pending": return "text-amber-500 bg-amber-500/10 border-amber-500/20";
-      case "Flagged": return "text-red-500 bg-red-500/10 border-red-500/20";
-      default: return "text-slate-400 bg-slate-400/10 border-slate-400/20";
+      case "Published": return "text-[var(--brand-primary)] bg-[var(--brand-primary)]/10 border-[var(--brand-primary)]/20";
+      case "Pending": return "text-[var(--brand-gold)] bg-[var(--brand-gold)]/10 border-[var(--brand-gold)]/20";
+      case "Flagged": return "text-[var(--brand-danger)] bg-[var(--brand-danger)]/10 border-[var(--brand-danger)]/20";
+      default: return "text-[var(--brand-muted)] bg-[var(--brand-muted)]/10 border-[var(--brand-muted)]/20";
     }
   };
 
@@ -189,36 +189,36 @@ const Reviews = () => {
       <div className="flex flex-col gap-4">
         <div className="w-full">
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 w-full">
-            <div className="bg-white p-5 min-h-[116px] rounded-2xl border border-slate-100 shadow-sm flex items-center gap-4 transition-all hover:-translate-y-0.5 hover:shadow-md">
-              <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-[#003B3B] to-[#008577] flex items-center justify-center text-white shadow-lg shrink-0">
+            <div className="bg-[var(--brand-surface)] p-5 min-h-[116px] rounded-2xl border border-[var(--brand-surface)] shadow-sm flex items-center gap-4 transition-all hover:-translate-y-0.5 hover:shadow-md">
+              <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-[var(--brand-primary-dark)] to-[var(--brand-primary)] flex items-center justify-center text-[var(--brand-surface)] shadow-lg shrink-0">
                 <MessageSquare className="w-5 h-5" />
               </div>
               <div>
-                <p className="text-xs text-slate-400 font-medium">Total</p>
-                <p className="text-3xl font-black text-slate-800 leading-none my-0.5">{stats?.total_reviews || 0}</p>
-                <p className="text-[10px] text-slate-400">All customer reviews</p>
+                <p className="text-xs text-[var(--brand-muted)] font-medium">Total</p>
+                <p className="text-3xl font-black text-[var(--brand-text)] leading-none my-0.5">{stats?.total_reviews || 0}</p>
+                <p className="text-[10px] text-[var(--brand-muted)]">All customer reviews</p>
               </div>
             </div>
 
-            <div className="bg-white p-5 min-h-[116px] rounded-2xl border border-slate-100 shadow-sm flex items-center gap-4 transition-all hover:-translate-y-0.5 hover:shadow-md">
-              <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-orange-400 to-amber-500 flex items-center justify-center text-white shadow-lg shrink-0">
-                <Star className="w-5 h-5 fill-white" />
+            <div className="bg-[var(--brand-surface)] p-5 min-h-[116px] rounded-2xl border border-[var(--brand-surface)] shadow-sm flex items-center gap-4 transition-all hover:-translate-y-0.5 hover:shadow-md">
+              <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-[var(--brand-gold)] to-[var(--brand-gold)] flex items-center justify-center text-[var(--brand-surface)] shadow-lg shrink-0">
+                <Star className="w-5 h-5 fill-[var(--brand-surface)]" />
               </div>
               <div>
-                <p className="text-xs text-slate-400 font-medium">Avg Rating</p>
-                <p className="text-3xl font-black text-slate-800 leading-none my-0.5">{stats?.average_rating || 0}</p>
-                <p className="text-[10px] text-slate-400">Based on all reviews</p>
+                <p className="text-xs text-[var(--brand-muted)] font-medium">Avg Rating</p>
+                <p className="text-3xl font-black text-[var(--brand-text)] leading-none my-0.5">{stats?.average_rating || 0}</p>
+                <p className="text-[10px] text-[var(--brand-muted)]">Based on all reviews</p>
               </div>
             </div>
 
-            <div className="bg-white p-5 min-h-[116px] rounded-2xl border border-slate-100 shadow-sm flex items-center gap-4 transition-all hover:-translate-y-0.5 hover:shadow-md">
-              <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-rose-400 to-pink-500 flex items-center justify-center text-white shadow-lg shrink-0">
+            <div className="bg-[var(--brand-surface)] p-5 min-h-[116px] rounded-2xl border border-[var(--brand-surface)] shadow-sm flex items-center gap-4 transition-all hover:-translate-y-0.5 hover:shadow-md">
+              <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-[var(--brand-danger)] to-[var(--brand-accent)] flex items-center justify-center text-[var(--brand-surface)] shadow-lg shrink-0">
                 <ShieldAlert className="w-5 h-5" />
               </div>
               <div>
-                <p className="text-xs text-slate-400 font-medium">Pending</p>
-                <p className="text-3xl font-black text-slate-800 leading-none my-0.5">{stats?.pending_count || 0}</p>
-                <p className="text-[10px] text-slate-400">Awaiting moderation</p>
+                <p className="text-xs text-[var(--brand-muted)] font-medium">Pending</p>
+                <p className="text-3xl font-black text-[var(--brand-text)] leading-none my-0.5">{stats?.pending_count || 0}</p>
+                <p className="text-[10px] text-[var(--brand-muted)]">Awaiting moderation</p>
               </div>
             </div>
           </div>
@@ -228,10 +228,10 @@ const Reviews = () => {
       </div>
 
       {/* FILTERS AND SEARCH BAR */}
-      <div className="bg-white p-3 rounded-2xl border border-slate-100 shadow-sm flex flex-col xl:flex-row xl:items-center justify-between gap-3">
+      <div className="bg-[var(--brand-surface)] p-3 rounded-2xl border border-[var(--brand-surface)] shadow-sm flex flex-col xl:flex-row xl:items-center justify-between gap-3">
         <div className="relative w-full xl:max-w-md group">
-          <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 group-focus-within:text-[#008577]" />
-          <input type="text" placeholder="Search reviews, products or users..." value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} className="w-full min-h-[48px] bg-slate-50 border border-slate-100 rounded-xl pl-11 pr-4 text-sm font-semibold focus:outline-none focus:border-[#008577]" />
+          <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-[var(--brand-muted)] group-focus-within:text-[var(--brand-primary)]" />
+          <input type="text" placeholder="Search reviews, products or users..." value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} className="w-full min-h-[48px] bg-[var(--brand-surface)] border border-[var(--brand-surface)] rounded-xl pl-11 pr-4 text-sm font-semibold focus:outline-none focus:border-[var(--brand-primary)]" />
         </div>
         <div className="flex flex-wrap items-center justify-end gap-2">
           <div className="relative">
@@ -239,21 +239,21 @@ const Reviews = () => {
               value={filter}
               onChange={(e) => setFilter(e.target.value)}
               aria-label="Filter reviews by status"
-              className="appearance-none min-w-40 bg-slate-50 border border-slate-100 rounded-xl px-4 py-3 pr-9 text-xs font-black uppercase tracking-widest text-[#003B3B] outline-none focus:border-[#008577]"
+              className="appearance-none min-w-40 bg-[var(--brand-surface)] border border-[var(--brand-surface)] rounded-xl px-4 py-3 pr-9 text-xs font-black uppercase tracking-widest text-[var(--brand-primary-dark)] outline-none focus:border-[var(--brand-primary)]"
             >
               <option value="All">All</option>
               <option value="Pending">Pending</option>
               <option value="Published">Published</option>
               <option value="Flagged">Flagged</option>
             </CustomSelect>
-            <span className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 text-[10px] pointer-events-none">▼</span>
+            <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[var(--brand-muted)] text-[10px] pointer-events-none">▼</span>
           </div>
           <div className="relative">
             <CustomSelect
               value={selectedRating || ""}
               onChange={(e) => setSelectedRating(e.target.value ? Number(e.target.value) : null)}
               aria-label="Filter reviews by rating"
-              className="appearance-none min-w-36 bg-slate-50 border border-slate-100 rounded-xl px-4 py-3 pr-9 text-xs font-black uppercase tracking-widest text-[#003B3B] outline-none focus:border-[#008577]"
+              className="appearance-none min-w-36 bg-[var(--brand-surface)] border border-[var(--brand-surface)] rounded-xl px-4 py-3 pr-9 text-xs font-black uppercase tracking-widest text-[var(--brand-primary-dark)] outline-none focus:border-[var(--brand-primary)]"
             >
               <option value="">All Ratings</option>
               <option value="5">5 Stars</option>
@@ -262,16 +262,16 @@ const Reviews = () => {
               <option value="2">2 Stars</option>
               <option value="1">1 Star</option>
             </CustomSelect>
-            <span className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 text-[10px] pointer-events-none">▼</span>
+            <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[var(--brand-muted)] text-[10px] pointer-events-none">▼</span>
           </div>
-          <div className="flex items-center gap-1 rounded-xl border border-slate-100 bg-slate-50 p-1">
-            <button type="button" onClick={() => setViewMode("card")} className={`p-2 rounded-lg ${viewMode === "card" ? "bg-white text-[#003B3B] shadow-sm" : "text-slate-400"}`} aria-label="Card mode" title="Card mode"><LayoutGrid className="w-4 h-4" /></button>
-            <button type="button" onClick={() => setViewMode("table")} className={`p-2 rounded-lg ${viewMode === "table" ? "bg-white text-[#003B3B] shadow-sm" : "text-slate-400"}`} aria-label="Table mode" title="Table mode"><List className="w-4 h-4" /></button>
+          <div className="flex items-center gap-1 rounded-xl border border-[var(--brand-surface)] bg-[var(--brand-surface)] p-1">
+            <button type="button" onClick={() => setViewMode("card")} className={`p-2 rounded-lg ${viewMode === "card" ? "bg-[var(--brand-surface)] text-[var(--brand-primary-dark)] shadow-sm" : "text-[var(--brand-muted)]"}`} aria-label="Card mode" title="Card mode"><LayoutGrid className="w-4 h-4" /></button>
+            <button type="button" onClick={() => setViewMode("table")} className={`p-2 rounded-lg ${viewMode === "table" ? "bg-[var(--brand-surface)] text-[var(--brand-primary-dark)] shadow-sm" : "text-[var(--brand-muted)]"}`} aria-label="Table mode" title="Table mode"><List className="w-4 h-4" /></button>
           </div>
            <div className="flex items-center justify-end gap-4">
           <button
             onClick={() => setShowAddModal(true)}
-            className="flex items-center gap-2 px-6 py-2 bg-[#003B3B] text-white rounded-md text-xs font-black uppercase tracking-widest hover:bg-[#008577] shadow-xl shadow-emerald-900/10 transition-all active:scale-95"
+            className="flex items-center gap-2 px-6 py-2 bg-[var(--brand-primary-dark)] text-[var(--brand-surface)] rounded-md text-xs font-black uppercase tracking-widest hover:bg-[var(--brand-primary)] shadow-xl shadow-emerald-900/10 transition-all active:scale-95"
           >
             <Plus className="w-4 h-6" /> Add Review
           </button>
@@ -284,32 +284,32 @@ const Reviews = () => {
 
       {/* REVIEWS GRID */}
       {loading ? (
-        <div className="min-h-[400px] flex flex-col items-center justify-center gap-4 bg-white/50 rounded-[2.5rem] border border-dashed border-slate-200">
+        <div className="min-h-[400px] flex flex-col items-center justify-center gap-4 bg-[var(--brand-surface)]/50 rounded-[2.5rem] border border-dashed border-[var(--brand-border)]">
           <div className="relative">
-            <div className="w-12 h-12 rounded-full border-4 border-slate-100 border-t-[#008577] animate-spin"></div>
+            <div className="w-12 h-12 rounded-full border-4 border-[var(--brand-surface)] border-t-[var(--brand-primary)] animate-spin"></div>
           </div>
-          <p className="text-slate-400 font-black text-xs uppercase tracking-widest animate-pulse">Synchronizing Feedback...</p>
+          <p className="text-[var(--brand-muted)] font-black text-xs uppercase tracking-widest animate-pulse">Synchronizing Feedback...</p>
         </div>
       ) : reviews.length === 0 ? (
-        <div className="min-h-[400px] flex flex-col items-center justify-center gap-4 bg-white rounded-[2.5rem] border border-slate-100 border-dashed">
-          <div className="w-20 h-20 rounded-3xl bg-slate-50 flex items-center justify-center text-slate-200 mb-2">
+        <div className="min-h-[400px] flex flex-col items-center justify-center gap-4 bg-[var(--brand-surface)] rounded-[2.5rem] border border-[var(--brand-surface)] border-dashed">
+          <div className="w-20 h-20 rounded-3xl bg-[var(--brand-surface)] flex items-center justify-center text-[var(--brand-border)] mb-2">
             <MessageSquare className="w-10 h-10" />
           </div>
-          <p className="text-slate-900 font-black text-lg">No reviews found</p>
-          <p className="text-slate-400 text-sm font-medium">Try adjusting your filters or search query</p>
+          <p className="text-[var(--brand-text)] font-black text-lg">No reviews found</p>
+          <p className="text-[var(--brand-muted)] text-sm font-medium">Try adjusting your filters or search query</p>
           <button
             onClick={() => { setFilter("All"); setSelectedRating(null); setSearchQuery(""); }}
-            className="mt-4 px-6 py-3 bg-[#003B3B] text-white rounded-xl text-xs font-black uppercase tracking-widest hover:bg-[#008577] transition-colors"
+            className="mt-4 px-6 py-3 bg-[var(--brand-primary-dark)] text-[var(--brand-surface)] rounded-xl text-xs font-black uppercase tracking-widest hover:bg-[var(--brand-primary)] transition-colors"
           >
             Clear All Filters
           </button>
         </div>
       ) : (
         viewMode === "table" ? (
-          <div className="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-x-auto">
+          <div className="bg-[var(--brand-surface)] rounded-2xl border border-[var(--brand-surface)] shadow-sm overflow-x-auto">
             <table className="w-full text-left border-collapse whitespace-nowrap">
-              <thead><tr className="bg-gradient-to-r from-[#003B3B] to-[#008577] text-white text-[11px] font-black uppercase tracking-wider"><th className="px-4 py-4 text-center">S No</th><th className="px-6 py-4">Reviewer</th><th className="px-6 py-4">Product</th><th className="px-6 py-4">Rating</th><th className="px-6 py-4">Status</th><th className="px-6 py-4 text-right">Actions</th></tr></thead>
-              <tbody>{reviews.map((item, index) => <tr key={item.id} className="border-b border-slate-50 hover:bg-emerald-50/40"><td className="px-4 py-4 text-center text-sm font-bold text-slate-400">{index + 1}</td><td className="px-6 py-4"><p className="font-bold text-slate-800">{item.user_name}</p><p className="text-xs text-slate-400">{new Date(item.created_at).toLocaleDateString()}</p></td><td className="px-6 py-4 text-sm font-semibold text-slate-600">{item.product_name || "Product Deleted"}</td><td className="px-6 py-4"><span className="inline-flex items-center gap-1 font-bold text-amber-500">{item.rating}<Star className="w-3.5 h-3.5 fill-current" /></span></td><td className="px-6 py-4"><span className={`px-2.5 py-1 rounded-lg border text-[10px] font-black uppercase ${getStatusColor(item.status)}`}>{item.status}</span></td><td className="px-6 py-4"><div className="flex justify-end gap-2"><button disabled={refreshing} onClick={() => handleStatusUpdate(item.id, "Published")} className="px-3 py-2 rounded-lg bg-[#003B3B] text-white text-xs font-bold hover:bg-[#008577] disabled:opacity-50">Approve</button><button disabled={refreshing} onClick={() => setActiveReplyId(item.id)} className="px-3 py-2 rounded-lg bg-[#003B3B] text-white text-xs font-bold hover:bg-[#008577] disabled:opacity-50">Reply</button><button disabled={refreshing} onClick={() => handleDelete(item.id)} className="p-2 rounded-lg bg-[#003B3B] text-white hover:bg-[#008577] disabled:opacity-50" aria-label="Delete review"><Trash2 className="w-4 h-4" /></button></div></td></tr>)}</tbody>
+              <thead><tr className="bg-gradient-to-r from-[var(--brand-primary-dark)] to-[var(--brand-primary)] text-[var(--brand-surface)] text-[11px] font-black uppercase tracking-wider"><th className="px-4 py-4 text-center">S No</th><th className="px-6 py-4">Reviewer</th><th className="px-6 py-4">Product</th><th className="px-6 py-4">Rating</th><th className="px-6 py-4">Status</th><th className="px-6 py-4 text-right">Actions</th></tr></thead>
+              <tbody>{reviews.map((item, index) => <tr key={item.id} className="border-b border-[var(--brand-surface)] hover:bg-[var(--brand-primary)]/40"><td className="px-4 py-4 text-center text-sm font-bold text-[var(--brand-muted)]">{index + 1}</td><td className="px-6 py-4"><p className="font-bold text-[var(--brand-text)]">{item.user_name}</p><p className="text-xs text-[var(--brand-muted)]">{new Date(item.created_at).toLocaleDateString()}</p></td><td className="px-6 py-4 text-sm font-semibold text-[var(--brand-text)]">{item.product_name || "Product Deleted"}</td><td className="px-6 py-4"><span className="inline-flex items-center gap-1 font-bold text-[var(--brand-gold)]">{item.rating}<Star className="w-3.5 h-3.5 fill-current" /></span></td><td className="px-6 py-4"><span className={`px-2.5 py-1 rounded-lg border text-[10px] font-black uppercase ${getStatusColor(item.status)}`}>{item.status}</span></td><td className="px-6 py-4"><div className="flex justify-end gap-2"><button disabled={refreshing} onClick={() => handleStatusUpdate(item.id, "Published")} className="px-3 py-2 rounded-lg bg-[var(--brand-primary-dark)] text-[var(--brand-surface)] text-xs font-bold hover:bg-[var(--brand-primary)] disabled:opacity-50">Approve</button><button disabled={refreshing} onClick={() => setActiveReplyId(item.id)} className="px-3 py-2 rounded-lg bg-[var(--brand-primary-dark)] text-[var(--brand-surface)] text-xs font-bold hover:bg-[var(--brand-primary)] disabled:opacity-50">Reply</button><button disabled={refreshing} onClick={() => handleDelete(item.id)} className="p-2 rounded-lg bg-[var(--brand-primary-dark)] text-[var(--brand-surface)] hover:bg-[var(--brand-primary)] disabled:opacity-50" aria-label="Delete review"><Trash2 className="w-4 h-4" /></button></div></td></tr>)}</tbody>
             </table>
           </div>
         ) : (
@@ -317,20 +317,20 @@ const Reviews = () => {
           {reviews.map((item, index) => (
             <div
               key={item.id}
-              className={`group relative bg-white rounded-xl border border-slate-100 border-t-4 border-t-[#008577] flex flex-col overflow-hidden hover:shadow-xl hover:shadow-emerald-900/10 transition-all duration-300 hover:-translate-y-1 min-w-0
-                ${item.status === 'Pending' ? 'ring-2 ring-amber-500/20 shadow-lg shadow-amber-500/5' : ''}`}
+              className={`group relative bg-[var(--brand-surface)] rounded-xl border border-[var(--brand-surface)] border-t-4 border-t-[var(--brand-primary)] flex flex-col overflow-hidden hover:shadow-xl hover:shadow-emerald-900/10 transition-all duration-300 hover:-translate-y-1 min-w-0
+                ${item.status === 'Pending' ? 'ring-2 ring-[var(--brand-gold)]/20 shadow-lg shadow-amber-500/5' : ''}`}
             >
-              <span className="absolute top-3 left-5 z-10 px-2 py-1 rounded-md bg-[#003B3B] text-white text-[9px] font-black uppercase tracking-widest">S No. {index + 1}</span>
+              <span className="absolute top-3 left-5 z-10 px-2 py-1 rounded-md bg-[var(--brand-primary-dark)] text-[var(--brand-surface)] text-[9px] font-black uppercase tracking-widest">S No. {index + 1}</span>
               {/* Header: User & Rating */}
               <div className="p-5 pt-12 pb-4 space-y-4">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-3">
-                    <div className="w-11 h-11 rounded-xl bg-[#003B3B] flex items-center justify-center text-white text-sm font-black shadow-lg shadow-emerald-900/20">
+                    <div className="w-11 h-11 rounded-xl bg-[var(--brand-primary-dark)] flex items-center justify-center text-[var(--brand-surface)] text-sm font-black shadow-lg shadow-emerald-900/20">
                       {item.user_name?.charAt(0).toUpperCase()}
                     </div>
                     <div>
-                      <h4 className="font-black text-slate-800 text-sm truncate w-24">{item.user_name}</h4>
-                      <p className="text-[9px] text-slate-400 font-bold uppercase tracking-wider">
+                      <h4 className="font-black text-[var(--brand-text)] text-sm truncate w-24">{item.user_name}</h4>
+                      <p className="text-[9px] text-[var(--brand-muted)] font-bold uppercase tracking-wider">
                         {new Date(item.created_at).toLocaleDateString()}
                       </p>
                     </div>
@@ -344,7 +344,7 @@ const Reviews = () => {
                   {[...Array(5)].map((_, i) => (
                     <Star
                       key={i}
-                      className={`w-3.5 h-3.5 ${i < item.rating ? "fill-amber-400 text-amber-400" : "text-slate-100"}`}
+                      className={`w-3.5 h-3.5 ${i < item.rating ? "fill-[var(--brand-gold)] text-[var(--brand-gold)]" : "text-[var(--brand-surface)]"}`}
                     />
                   ))}
                 </div>
@@ -353,21 +353,21 @@ const Reviews = () => {
               {/* Body: Comment & Product */}
               <div className="flex-1 px-5 space-y-4">
                 <div className="relative">
-                  <p className="text-sm font-semibold text-slate-600 italic leading-relaxed line-clamp-4 min-h-[5rem] pl-3 border-l-2 border-[#008577]/30">
+                  <p className="text-sm font-semibold text-[var(--brand-text)] italic leading-relaxed line-clamp-4 min-h-[5rem] pl-3 border-l-2 border-[var(--brand-primary)]/30">
                     "{item.comment}"
                   </p>
                 </div>
 
-                <div className="p-3 rounded-xl bg-emerald-50/50 border border-emerald-100">
+                <div className="p-3 rounded-xl bg-[var(--brand-primary)]/50 border border-[var(--brand-primary)]">
                   <div className="flex items-center justify-between gap-2 overflow-hidden">
                     <div className="flex items-center gap-2 min-w-0">
-                      <Package className="w-3.5 h-3.5 text-[#008577]" />
-                      <p className="text-[10px] font-black text-slate-700 truncate">
+                      <Package className="w-3.5 h-3.5 text-[var(--brand-primary)]" />
+                      <p className="text-[10px] font-black text-[var(--brand-text)] truncate">
                         {item.product_name || "Product Deleted"}
                       </p>
                     </div>
                     {item.product_id && (
-                      <span className="text-[8px] font-black bg-slate-200 text-slate-500 px-1.5 py-0.5 rounded shrink-0">
+                      <span className="text-[8px] font-black bg-[var(--brand-border)] text-[var(--brand-muted)] px-1.5 py-0.5 rounded shrink-0">
                         ID: {item.product_id}
                       </span>
                     )}
@@ -375,22 +375,22 @@ const Reviews = () => {
                 </div>
 
                 {item.review_image && (
-                  <div className="relative h-32 rounded-2xl overflow-hidden border border-slate-100 group/img">
+                  <div className="relative h-32 rounded-2xl overflow-hidden border border-[var(--brand-surface)] group/img">
                     <img
                       src={resolveReviewImage(item.review_image)}
                       alt="Review"
                       className="w-full h-full object-cover group-hover/img:scale-110 transition-transform duration-700"
                     />
-                    <div className="absolute inset-0 bg-slate-900/40 opacity-0 group-hover/img:opacity-100 transition-opacity flex items-center justify-center pointer-events-none">
-                      <ArrowUpRight className="text-white w-6 h-6" />
+                    <div className="absolute inset-0 bg-[var(--brand-text)]/40 opacity-0 group-hover/img:opacity-100 transition-opacity flex items-center justify-center pointer-events-none">
+                      <ArrowUpRight className="text-[var(--brand-surface)] w-6 h-6" />
                     </div>
                   </div>
                 )}
 
                 {item.admin_reply && (
-                  <div className="p-4 rounded-xl bg-emerald-50/50 border border-emerald-100 relative">
-                    <p className="text-[9px] font-black text-[#008577] uppercase tracking-widest mb-1">Official Reply</p>
-                    <p className="text-[11px] font-medium text-slate-500 italic leading-snug line-clamp-2">
+                  <div className="p-4 rounded-xl bg-[var(--brand-primary)]/50 border border-[var(--brand-primary)] relative">
+                    <p className="text-[9px] font-black text-[var(--brand-primary)] uppercase tracking-widest mb-1">Official Reply</p>
+                    <p className="text-[11px] font-medium text-[var(--brand-muted)] italic leading-snug line-clamp-2">
                       {item.admin_reply}
                     </p>
                   </div>
@@ -398,13 +398,13 @@ const Reviews = () => {
               </div>
 
               {/* Footer: Actions */}
-              <div className="p-4 mt-5 bg-slate-50/70 border-t border-slate-100 flex items-center justify-between">
+              <div className="p-4 mt-5 bg-[var(--brand-surface)]/70 border-t border-[var(--brand-surface)] flex items-center justify-between">
                 <div className="flex items-center gap-1">
                   {item.status !== "Published" && (
                     <button
                       onClick={() => handleStatusUpdate(item.id, "Published")}
                       title="Approve"
-                      className="p-2.5 bg-[#003B3B] text-white border border-[#003B3B] rounded-xl hover:bg-[#008577] hover:border-[#008577] transition-all shadow-sm"
+                      className="p-2.5 bg-[var(--brand-primary-dark)] text-[var(--brand-surface)] border border-[var(--brand-primary-dark)] rounded-xl hover:bg-[var(--brand-primary)] hover:border-[var(--brand-primary)] transition-all shadow-sm"
                     >
                       <CheckCircle className="w-4 h-4" />
                     </button>
@@ -413,7 +413,7 @@ const Reviews = () => {
                     <button
                       onClick={() => handleStatusUpdate(item.id, "Flagged")}
                       title="Flag"
-                      className="p-2.5 bg-[#003B3B] text-white border border-[#003B3B] rounded-xl hover:bg-[#008577] hover:border-[#008577] transition-all shadow-sm"
+                      className="p-2.5 bg-[var(--brand-primary-dark)] text-[var(--brand-surface)] border border-[var(--brand-primary-dark)] rounded-xl hover:bg-[var(--brand-primary)] hover:border-[var(--brand-primary)] transition-all shadow-sm"
                     >
                       <AlertCircle className="w-4 h-4" />
                     </button>
@@ -423,8 +423,8 @@ const Reviews = () => {
                     title="Reply"
                     className={`p-2.5 rounded-xl border transition-all shadow-sm
                       ${activeReplyId === item.id
-                        ? "bg-slate-900 text-white border-slate-900"
-                        : "bg-[#003B3B] text-white border-[#003B3B] hover:bg-[#008577]"}`}
+                        ? "bg-[var(--brand-text)] text-[var(--brand-surface)] border-[var(--brand-text)]"
+                        : "bg-[var(--brand-primary-dark)] text-[var(--brand-surface)] border-[var(--brand-primary-dark)] hover:bg-[var(--brand-primary)]"}`}
                   >
                     <Reply className="w-4 h-4" />
                   </button>
@@ -433,7 +433,7 @@ const Reviews = () => {
                 <button
                   onClick={() => handleDelete(item.id)}
                   title="Delete"
-                  className="p-2.5 bg-[#003B3B] text-white hover:bg-[#008577] rounded-xl transition-all"
+                  className="p-2.5 bg-[var(--brand-primary-dark)] text-[var(--brand-surface)] hover:bg-[var(--brand-primary)] rounded-xl transition-all"
                 >
                   <Trash2 className="w-4 h-4" />
                 </button>
@@ -441,10 +441,10 @@ const Reviews = () => {
 
               {/* REPLY OVERLAY */}
               {activeReplyId === item.id && (
-                <div className="absolute inset-0 z-20 bg-white p-6 flex flex-col animate-in slide-in-from-bottom-full duration-300">
+                <div className="absolute inset-0 z-20 bg-[var(--brand-surface)] p-6 flex flex-col animate-in slide-in-from-bottom-full duration-300">
                   <div className="flex items-center justify-between mb-4">
-                    <span className="text-[10px] font-black text-slate-800 uppercase tracking-widest">Official Reply</span>
-                    <button onClick={() => setActiveReplyId(null)} className="text-slate-400 hover:text-slate-600">
+                    <span className="text-[10px] font-black text-[var(--brand-text)] uppercase tracking-widest">Official Reply</span>
+                    <button onClick={() => setActiveReplyId(null)} className="text-[var(--brand-muted)] hover:text-[var(--brand-text)]">
                       <X className="w-4 h-4" />
                     </button>
                   </div>
@@ -452,12 +452,12 @@ const Reviews = () => {
                     placeholder="Type response..."
                     value={replyText}
                     onChange={(e) => setReplyText(e.target.value)}
-                    className="flex-1 w-full p-4 rounded-2xl border border-slate-100 bg-slate-50 focus:outline-none focus:border-[#008577] text-xs font-semibold text-slate-700 resize-none mb-4"
+                    className="flex-1 w-full p-4 rounded-2xl border border-[var(--brand-surface)] bg-[var(--brand-surface)] focus:outline-none focus:border-[var(--brand-primary)] text-xs font-semibold text-[var(--brand-text)] resize-none mb-4"
                   />
                   <button
                     onClick={() => handleReply(item.id)}
                     disabled={!replyText.trim()}
-                    className="w-full py-3 bg-[#003B3B] text-white rounded-xl text-[10px] font-black uppercase tracking-widest hover:bg-[#008577] disabled:opacity-50 flex items-center justify-center gap-2"
+                    className="w-full py-3 bg-[var(--brand-primary-dark)] text-[var(--brand-surface)] rounded-xl text-[10px] font-black uppercase tracking-widest hover:bg-[var(--brand-primary)] disabled:opacity-50 flex items-center justify-center gap-2"
                   >
                     <Send className="w-3 h-3" /> Send Reply
                   </button>
@@ -473,17 +473,17 @@ const Reviews = () => {
       {showAddModal && (
         createPortal(
         <div className="fixed inset-0 z-[100] flex h-screen w-screen items-center justify-center p-4 sm:p-6 italic">
-          <div className="absolute inset-0 bg-slate-900/60 backdrop-blur-[3px] animate-in fade-in duration-300" onClick={() => setShowAddModal(false)}></div>
+          <div className="absolute inset-0 bg-[var(--brand-text)]/60 backdrop-blur-[3px] animate-in fade-in duration-300" onClick={() => setShowAddModal(false)}></div>
 
-          <div className="relative w-full max-w-2xl bg-white rounded-[2.5rem] shadow-2xl overflow-hidden animate-in zoom-in-95 duration-300 flex flex-col max-h-[90vh]">
+          <div className="relative w-full max-w-2xl bg-[var(--brand-surface)] rounded-[2.5rem] shadow-2xl overflow-hidden animate-in zoom-in-95 duration-300 flex flex-col max-h-[90vh]">
             {/* Header */}
-            <div className="px-8 py-6 border-b border-slate-50 flex items-center justify-between bg-white sticky top-0 z-10">
+            <div className="px-8 py-6 border-b border-[var(--brand-surface)] flex items-center justify-between bg-[var(--brand-surface)] sticky top-0 z-10">
               <div>
-                <h2 className="text-xl font-black text-slate-800 uppercase tracking-tight">Create Manual Review</h2>
-                <p className="text-xs text-slate-400 font-bold mt-1 uppercase tracking-widest">Admin Control Panel</p>
+                <h2 className="text-xl font-black text-[var(--brand-text)] uppercase tracking-tight">Create Manual Review</h2>
+                <p className="text-xs text-[var(--brand-muted)] font-bold mt-1 uppercase tracking-widest">Admin Control Panel</p>
               </div>
-              <button onClick={() => setShowAddModal(false)} className="p-2 hover:bg-slate-100 rounded-xl transition-all">
-                <X className="w-6 h-6 text-slate-400" />
+              <button onClick={() => setShowAddModal(false)} className="p-2 hover:bg-[var(--brand-surface)] rounded-xl transition-all">
+                <X className="w-6 h-6 text-[var(--brand-muted)]" />
               </button>
             </div>
 
@@ -492,22 +492,22 @@ const Reviews = () => {
 
               <div className="grid grid-cols-1 gap-6">
                 <div className="space-y-2">
-                  <label className="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] ml-1">Customer Name *</label>
+                  <label className="text-[10px] font-black text-[var(--brand-muted)] uppercase tracking-[0.2em] ml-1">Customer Name *</label>
                   <input
                     required
                     type="text"
                     placeholder="e.g. Rahul Sharma"
                     value={newReview.user_name}
                     onChange={(e) => setNewReview({ ...newReview, user_name: e.target.value })}
-                    className="w-full p-4 rounded-2xl border border-slate-100 bg-slate-50 focus:outline-none focus:ring-4 focus:ring-[#008577]/10 focus:border-[#008577] text-sm font-semibold transition-all"
+                    className="w-full p-4 rounded-2xl border border-[var(--brand-surface)] bg-[var(--brand-surface)] focus:outline-none focus:ring-4 focus:ring-[var(--brand-primary)]/10 focus:border-[var(--brand-primary)] text-sm font-semibold transition-all"
                   />
                 </div>
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div className="space-y-2">
-                  <label className="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] ml-1">Customer Rating</label>
-                  <div className="flex items-center gap-2 p-4 bg-slate-50 rounded-2xl border border-slate-100">
+                  <label className="text-[10px] font-black text-[var(--brand-muted)] uppercase tracking-[0.2em] ml-1">Customer Rating</label>
+                  <div className="flex items-center gap-2 p-4 bg-[var(--brand-surface)] rounded-2xl border border-[var(--brand-surface)]">
                     {[1, 2, 3, 4, 5].map((star) => (
                       <button
                         key={star}
@@ -516,29 +516,29 @@ const Reviews = () => {
                         className="hover:scale-125 transition-transform"
                       >
                         <Star
-                          className={`w-6 h-6 ${star <= newReview.rating ? "fill-amber-400 text-amber-400" : "text-slate-200"}`}
+                          className={`w-6 h-6 ${star <= newReview.rating ? "fill-[var(--brand-gold)] text-[var(--brand-gold)]" : "text-[var(--brand-border)]"}`}
                         />
                       </button>
                     ))}
-                    <span className="ml-2 text-xs font-black text-slate-400 uppercase">{newReview.rating} Stars</span>
+                    <span className="ml-2 text-xs font-black text-[var(--brand-muted)] uppercase">{newReview.rating} Stars</span>
                   </div>
                 </div>
               </div>
 
               <div className="space-y-2">
-                <label className="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] ml-1">Review Comment *</label>
+                <label className="text-[10px] font-black text-[var(--brand-muted)] uppercase tracking-[0.2em] ml-1">Review Comment *</label>
                 <textarea
                   required
                   rows="4"
                   placeholder="Write the customer's feedback here..."
                   value={newReview.comment}
                   onChange={(e) => setNewReview({ ...newReview, comment: e.target.value })}
-                  className="w-full p-5 rounded-2xl border border-slate-100 bg-slate-50 focus:outline-none focus:ring-4 focus:ring-[#008577]/10 focus:border-[#008577] text-sm font-semibold transition-all resize-none"
+                  className="w-full p-5 rounded-2xl border border-[var(--brand-surface)] bg-[var(--brand-surface)] focus:outline-none focus:ring-4 focus:ring-[var(--brand-primary)]/10 focus:border-[var(--brand-primary)] text-sm font-semibold transition-all resize-none"
                 ></textarea>
               </div>
 
               <div className="space-y-2">
-                <label className="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] ml-1">Review Image (Optional)</label>
+                <label className="text-[10px] font-black text-[var(--brand-muted)] uppercase tracking-[0.2em] ml-1">Review Image (Optional)</label>
                 <div className="relative group overflow-hidden">
                   <input
                     type="file"
@@ -546,26 +546,26 @@ const Reviews = () => {
                     onChange={handleImageUpload}
                     className="absolute inset-0 opacity-0 cursor-pointer z-10"
                   />
-                  <div className="w-full p-8 border-2 border-dashed border-slate-200 rounded-[2rem] flex flex-col items-center justify-center gap-3 bg-slate-50 group-hover:bg-emerald-50/40 group-hover:border-[#008577]/40 transition-all">
+                  <div className="w-full p-8 border-2 border-dashed border-[var(--brand-border)] rounded-[2rem] flex flex-col items-center justify-center gap-3 bg-[var(--brand-surface)] group-hover:bg-[var(--brand-primary)]/40 group-hover:border-[var(--brand-primary)]/40 transition-all">
                     {newReview.review_image ? (
                       <div className="relative">
                         <img src={resolveReviewImage(newReview.review_image)} className="w-32 h-32 rounded-2xl object-cover shadow-xl" />
                         <button
                           type="button"
                           onClick={(e) => { e.stopPropagation(); setNewReview({ ...newReview, review_image: null }); }}
-                          className="absolute -top-2 -right-2 w-6 h-6 bg-red-500 text-white rounded-full flex items-center justify-center shadow-lg"
+                          className="absolute -top-2 -right-2 w-6 h-6 bg-[var(--brand-danger)] text-[var(--brand-surface)] rounded-full flex items-center justify-center shadow-lg"
                         >
                           <X className="w-4 h-4" />
                         </button>
                       </div>
                     ) : (
                       <>
-                        <div className="w-12 h-12 rounded-2xl bg-white flex items-center justify-center text-slate-300 shadow-sm">
+                        <div className="w-12 h-12 rounded-2xl bg-[var(--brand-surface)] flex items-center justify-center text-[var(--brand-border)] shadow-sm">
                           <Camera className="w-6 h-6" />
                         </div>
                         <div className="text-center">
-                          <p className="text-xs font-black text-slate-500 uppercase tracking-widest">Click to upload photo</p>
-                          <p className="text-[10px] text-slate-400 font-bold mt-1">PNG, JPG or WEBP max 5MB</p>
+                          <p className="text-xs font-black text-[var(--brand-muted)] uppercase tracking-widest">Click to upload photo</p>
+                          <p className="text-[10px] text-[var(--brand-muted)] font-bold mt-1">PNG, JPG or WEBP max 5MB</p>
                         </div>
                       </>
                     )}
@@ -575,18 +575,18 @@ const Reviews = () => {
             </form>
 
             {/* Footer */}
-            <div className="p-8 border-t border-slate-50 bg-slate-50/30 flex items-center justify-end gap-3 sticky bottom-0">
+            <div className="p-8 border-t border-[var(--brand-surface)] bg-[var(--brand-surface)]/30 flex items-center justify-end gap-3 sticky bottom-0">
               <button
                 type="button"
                 onClick={() => setShowAddModal(false)}
-                className="px-6 py-3 text-slate-400 text-xs font-black uppercase tracking-widest hover:text-slate-600 transition-colors"
+                className="px-6 py-3 text-[var(--brand-muted)] text-xs font-black uppercase tracking-widest hover:text-[var(--brand-text)] transition-colors"
               >
                 Cancel
               </button>
               <button
                 onClick={handleSubmitNewReview}
                 disabled={submitting}
-                className="flex items-center gap-2 px-8 py-3 bg-[#003B3B] text-white rounded-xl text-xs font-black uppercase tracking-widest hover:bg-[#008577] shadow-xl shadow-emerald-900/20 transition-all active:scale-95 disabled:opacity-50"
+                className="flex items-center gap-2 px-8 py-3 bg-[var(--brand-primary-dark)] text-[var(--brand-surface)] rounded-xl text-xs font-black uppercase tracking-widest hover:bg-[var(--brand-primary)] shadow-xl shadow-emerald-900/20 transition-all active:scale-95 disabled:opacity-50"
               >
                 {submitting ? <Loader2 className="w-4 h-4 animate-spin" /> : <Upload className="w-4 h-4" />}
                 {submitting ? "Creating..." : "Create Review"}
