@@ -2,7 +2,6 @@
 import { useContext, useEffect, useState } from "react";
 import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
 import {
-  Search,
   Heart,
   ShoppingBag,
   UserRound,
@@ -19,7 +18,6 @@ import WishlistDrawer from "./WishlistDrawer";
 import { useAuth } from "../../PrivateRouter/AuthContext";
 import { StoreContext } from "../../PrivateRouter/StoreContext";
 import api from "../../api";
-import { formatCurrency } from "../../utils/currency";
 
 const INFO_PAGES = [
   { label: "About Us", to: "/about" },
@@ -33,11 +31,6 @@ const Navbar = () => {
   const { user, logout, profileName } = useAuth();
   const { cart, wishlist } = useContext(StoreContext);
 
-  const [search, setSearch] = useState("");
-  const [searchOpen, setSearchOpen] = useState(false);
-  const [searchResults, setSearchResults] = useState([]);
-  const [searching, setSearching] = useState(false);
-  const [searchError, setSearchError] = useState(false);
   const [openDropdown, setOpenDropdown] = useState(null);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [accountOpen, setAccountOpen] = useState(false);
@@ -58,20 +51,16 @@ const Navbar = () => {
   }, []);
 
   useEffect(() => {
-    if (!searchOpen && !accountOpen) return undefined;
+    if (!accountOpen) return undefined;
 
     const handlePointerDown = (event) => {
       if (!(event.target instanceof Element)) return;
-      if (searchOpen && !event.target.closest("[data-navbar-search]")) {
-        setSearchOpen(false);
-      }
       if (accountOpen && !event.target.closest("[data-navbar-account]")) {
         setAccountOpen(false);
       }
     };
     const handleKeyDown = (event) => {
       if (event.key === "Escape") {
-        setSearchOpen(false);
         setAccountOpen(false);
       }
     };
@@ -82,7 +71,7 @@ const Navbar = () => {
       document.removeEventListener("pointerdown", handlePointerDown);
       document.removeEventListener("keydown", handleKeyDown);
     };
-  }, [searchOpen, accountOpen]);
+  }, [accountOpen]);
 
   const wishlistCount = wishlist.length;
   const cartCount = cart.reduce((total, item) => total + Number(item.quantity || 0), 0);
@@ -96,41 +85,6 @@ const Navbar = () => {
   const hasCategoryFilter = selectedCategories.length > 0;
   const hasCollectionFilter = hasCategoryFilter;
   const isInfoPageActive = INFO_PAGES.some((page) => page.to === location.pathname);
-
-  useEffect(() => {
-    const query = search.trim();
-    if (query.length < 2) return undefined;
-
-    const controller = new AbortController();
-    const timer = window.setTimeout(async () => {
-      setSearching(true);
-      setSearchError(false);
-
-      try {
-        const response = await api.get("/products", {
-          params: { page: 1, limit: 8, search: query, status: "Active" },
-          signal: controller.signal,
-        });
-        if (!Array.isArray(response.data?.products)) {
-          throw new TypeError("The product search response must contain a products array");
-        }
-        setSearchResults(response.data.products);
-      } catch (error) {
-        if (!controller.signal.aborted) {
-          console.error("Failed to search products:", error);
-          setSearchResults([]);
-          setSearchError(true);
-        }
-      } finally {
-        if (!controller.signal.aborted) setSearching(false);
-      }
-    }, 250);
-
-    return () => {
-      window.clearTimeout(timer);
-      controller.abort();
-    };
-  }, [search]);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -177,88 +131,6 @@ const Navbar = () => {
 
   const glassDropdownClass =
     "border border-[var(--brand-gold-light)]/90 bg-[var(--brand-surface)]/95 backdrop-blur-xl shadow-[0_18px_42px_-12px_rgba(var(--brand-primary-rgb), 0.2)]";
-
-  const handleSearch = (event) => {
-    event.preventDefault();
-
-    const query = search.trim();
-    if (!query) return;
-
-    // Keep this route aligned with your existing shop search implementation.
-    setSearchOpen(false);
-    navigate(`/explore?search=${encodeURIComponent(query)}`);
-  };
-
-  const getSearchProductImage = (product) => {
-    const variantImage = product.variants?.find(
-      (variant) => Array.isArray(variant.images) && variant.images.length > 0
-    )?.images?.[0];
-    const productImage = Array.isArray(product.images) ? product.images[0] : null;
-    return getImageUrl(variantImage || productImage);
-  };
-
-  const openProductDetails = (product) => {
-    const productId = product.id ?? product.product_id ?? product.productId;
-    if (!productId) {
-      console.error("Cannot open a search result without a product ID:", product);
-      return;
-    }
-    setSearchOpen(false);
-    navigate(`/product/${productId}`);
-  };
-
-  const renderSearchResults = (id) => {
-    if (search.trim().length < 2) return null;
-
-    return (
-      <div
-        id={id}
-        className={`absolute inset-x-0 top-full z-[70] mt-2 max-h-[min(60vh,420px)] overflow-y-auto rounded-2xl p-2 text-left ${glassDropdownClass}`}
-        role="listbox"
-        aria-label="Matching products"
-      >
-        {searching ? (
-          <p className="px-3 py-4 text-sm text-[var(--brand-gold)]" role="status">Searching products...</p>
-        ) : searchError ? (
-          <p className="px-3 py-4 text-sm text-[var(--brand-danger)]" role="alert">Could not load product matches. Try again.</p>
-        ) : searchResults.length ? (
-          searchResults.map((product) => {
-            const productId = product.id ?? product.product_id ?? product.productId;
-            const image = getSearchProductImage(product);
-            return (
-              <button
-                key={productId || product.product_code || product.name}
-                type="button"
-                role="option"
-                aria-selected="false"
-                onClick={() => openProductDetails(product)}
-                className="flex w-full items-center gap-3 rounded-lg px-2 py-2 text-left transition hover:bg-[var(--brand-surface)] focus:bg-[var(--brand-surface)] focus:outline-none"
-              >
-                <span className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-[var(--brand-surface)]">
-                  {image ? (
-                    <img src={image} alt="" className="h-full w-full object-cover" loading="lazy" />
-                  ) : (
-                    <Shirt size={18} className="text-[var(--brand-primary-dark)]" aria-hidden="true" />
-                  )}
-                </span>
-                <span className="min-w-0 flex-1">
-                  <span className="block truncate text-sm font-semibold text-[var(--brand-gold-dark)]">{product.name}</span>
-                  <span className="mt-0.5 block truncate text-xs text-[var(--brand-gold)]">
-                    {[product.category, product.colorName || product.color, product.size, product.product_code].filter(Boolean).join(" · ")}
-                  </span>
-                </span>
-                <span className="shrink-0 text-sm font-bold text-[var(--brand-primary-dark)]">
-                  {formatCurrency(product.offer_price ?? product.final_selling_price ?? product.mrp ?? 0)}
-                </span>
-              </button>
-            );
-          })
-        ) : (
-          <p className="px-3 py-4 text-sm text-[var(--brand-gold)]">No matching active products found.</p>
-        )}
-      </div>
-    );
-  };
 
   const closeMenus = () => {
     setOpenDropdown(null);
@@ -316,13 +188,13 @@ const Navbar = () => {
         }`}
       >
         <PageContainer>
-          <div className="relative flex min-h-[68px] flex-wrap items-center justify-between gap-3 py-1.5 lg:grid lg:min-h-[112px] lg:grid-cols-[minmax(220px,1fr)_minmax(280px,1.3fr)_auto] lg:grid-rows-[58px_44px] lg:gap-x-4 lg:gap-y-0 lg:py-1">
+          <div className="relative flex min-h-[68px] flex-wrap items-center justify-between gap-3 py-1.5 lg:grid lg:min-h-[78px] lg:grid-cols-[minmax(220px,1fr)_minmax(520px,1.4fr)_minmax(220px,1fr)] lg:grid-rows-[78px] lg:gap-x-4 lg:py-0">
 
             {/* Logo */}
             <Link
               to="/"
               onClick={closeMenus}
-              className="flex shrink-0 items-center rounded-md bg-[#fffaf2] px-2 py-1 transition-transform duration-200 hover:scale-[1.02] lg:col-start-1 lg:row-span-2 lg:row-start-1 lg:justify-self-start"
+              className="flex shrink-0 items-center rounded-md bg-[#fffaf2] px-2 py-1 transition-transform duration-200 hover:scale-[1.02] lg:col-start-1 lg:row-start-1 lg:justify-self-start"
               aria-label="Fashion Hub & Dress Studio home"
             >
               <img
@@ -333,7 +205,7 @@ const Navbar = () => {
             </Link>
 
             {/* Desktop navigation */}
-            <div className="hidden min-w-0 items-center justify-center lg:col-span-2 lg:col-start-2 lg:row-start-2 lg:flex">
+            <div className="hidden min-w-0 items-center justify-center lg:col-start-2 lg:row-start-1 lg:flex">
               <div className="flex items-center gap-1 rounded-full border border-[var(--brand-gold-light)]/35 bg-white/5 p-1.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]">
 
                 <NavLink to="/" end className={navLinkClass}>
@@ -494,41 +366,8 @@ const Navbar = () => {
               </div>
             </div>
 
-            {/* Desktop search and actions */}
-            <div className="hidden items-center gap-3 lg:col-span-2 lg:col-start-2 lg:row-start-1 lg:flex xl:gap-4">
-
-              <div className="relative min-w-0 flex-1" data-navbar-search>
-                <form
-                  onSubmit={handleSearch}
-                  className="flex items-center overflow-hidden rounded-full border border-[var(--brand-gold-light)]/70 bg-[#fffaf2] p-1 shadow-[0_4px_16px_rgba(0,0,0,0.12)] focus-within:border-[var(--brand-gold)] focus-within:ring-2 focus-within:ring-[var(--brand-gold)]/25"
-                >
-                  <input
-                    type="search"
-                    value={search}
-                    onFocus={() => setSearchOpen(true)}
-                    onChange={(event) => {
-                      setSearch(event.target.value);
-                      setSearchResults([]);
-                      setSearchError(false);
-                      setSearching(event.target.value.trim().length >= 2);
-                      setSearchOpen(true);
-                    }}
-                    placeholder="Search for dresses..."
-                    aria-label="Search clothing"
-                    aria-controls="desktop-product-search-results"
-                    aria-autocomplete="list"
-                    className="min-w-0 flex-1 bg-transparent px-4 py-2 text-sm text-[var(--brand-primary-dark)] outline-none placeholder:text-[var(--brand-muted)]"
-                  />
-                  <button
-                    type="submit"
-                    aria-label="Submit search"
-                    className="flex h-9 w-12 shrink-0 items-center justify-center rounded-full bg-gradient-to-r from-[#d29a2e] to-[#f5c45e] text-[#351027] transition hover:brightness-105"
-                  >
-                    <Search size={19} />
-                  </button>
-                </form>
-                {searchOpen && renderSearchResults("desktop-product-search-results")}
-              </div>
+            {/* Desktop actions */}
+            <div className="hidden items-center justify-end gap-3 lg:col-start-3 lg:row-start-1 lg:flex xl:gap-4">
 
               {/* Cart */}
               <button
@@ -660,22 +499,6 @@ const Navbar = () => {
                 type="button"
                 onClick={() => {
                   closeMenus();
-                  setSearchOpen((open) => !open);
-                }}
-                aria-label={searchOpen ? "Close search" : "Open search"}
-                aria-expanded={searchOpen}
-                data-navbar-search
-                className={`${iconButtonClass} ${
-                  searchOpen ? "border-[var(--brand-gold)] bg-white/15 text-[#f5c45e]" : ""
-                }`}
-              >
-                {searchOpen ? <X size={19} /> : <Search size={19} />}
-              </button>
-
-              <button
-                type="button"
-                onClick={() => {
-                  closeMenus();
                   setCartOpen(true);
                 }}
                 aria-label={`Shopping cart, ${cartCount} items`}
@@ -717,40 +540,6 @@ const Navbar = () => {
               </button>
             </div>
           </div>
-
-          {/* Mobile search */}
-          {searchOpen && (
-            <div className="relative z-30 mb-3 lg:hidden" data-navbar-search>
-              <form
-                onSubmit={handleSearch}
-                className="flex items-center overflow-hidden rounded-full border border-[var(--brand-gold)] bg-[var(--brand-surface)]/95 p-1 shadow-md backdrop-blur-lg"
-              >
-                <input
-                  type="search"
-                  value={search}
-                  onChange={(event) => {
-                    setSearch(event.target.value);
-                    setSearchResults([]);
-                    setSearchError(false);
-                    setSearching(event.target.value.trim().length >= 2);
-                  }}
-                  placeholder="Search dresses and styles..."
-                  aria-label="Search clothing"
-                  aria-controls="mobile-product-search-results"
-                  aria-autocomplete="list"
-                  className="min-w-0 flex-1 bg-transparent px-3.5 py-2 text-sm text-[var(--brand-primary-dark)] outline-none placeholder:text-[var(--brand-muted)]"
-                />
-                <button
-                  type="submit"
-                  aria-label="Submit search"
-                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary text-[var(--brand-gold-light)]"
-                >
-                  <Search size={18} />
-                </button>
-              </form>
-              {renderSearchResults("mobile-product-search-results")}
-            </div>
-          )}
 
           {/* Mobile menu */}
           {mobileMenuOpen && (
