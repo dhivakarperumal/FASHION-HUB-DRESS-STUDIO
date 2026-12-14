@@ -1,4 +1,3 @@
-import CustomSelect from "../../Components/CustomSelect.jsx";
 import React, { useState, useMemo } from "react";
 import { createPortal } from "react-dom";
 import api from "../../api";
@@ -22,7 +21,12 @@ import imageCompression from "browser-image-compression";
 import { toast, Toaster } from "react-hot-toast";
 import { useAuth } from "../../PrivateRouter/AuthContext";
 import useAdminCachedList from "../useAdminCachedList";
-import { resolveBackendImageUrl } from "../../Components/Home/productDisplay";
+
+const resolveBackendImageUrl = (image) => {
+    if (/^(https?:)?\/\//i.test(image) || image.startsWith("data:")) return image;
+    const backendUrl = import.meta.env.VITE_API_URL?.replace(/\/api\/?$/, "") || "http://localhost:5000";
+    return `${backendUrl}${image.startsWith("/") ? image : `/${image}`}`;
+};
 
 const getCategoryImageUrl = (images) => {
     let image = images;
@@ -38,11 +42,15 @@ const getCategoryImageUrl = (images) => {
     return typeof image === "string" ? resolveBackendImageUrl(image) : "";
 };
 
-const formatAuditDateTime = (dateString) => (
-    dateString
-        ? new Date(dateString).toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" })
-        : "—"
-);
+const getSubcategoryNames = (category) => {
+    const subcategories = Array.isArray(category.subcategory)
+        ? category.subcategory
+        : category.subcategories;
+    if (!Array.isArray(subcategories)) return [];
+    return subcategories
+        .map((subcategory) => typeof subcategory === "string" ? subcategory : subcategory?.name)
+        .filter((subcategory) => typeof subcategory === "string" && subcategory.trim());
+};
 
 const Category = () => {
     const { user } = useAuth();
@@ -55,32 +63,6 @@ const Category = () => {
     } = useAdminCachedList(`admin:categories:${user?.user_id || "current"}`, async () => {
         const response = await api.get("/categories/manage");
         return response.data;
-    }, []);
-
-    const {
-        data: products,
-        loading: productsLoading,
-        error: productsError
-    } = useAdminCachedList(`admin:category-product-counts:${user?.user_id || "current"}`, async () => {
-        const allProducts = [];
-        let page = 1;
-        let totalPages = 1;
-
-        do {
-            const response = await api.get("/products/mine", { params: { page, limit: 100 } });
-            const pageProducts = response.data?.products;
-            if (!Array.isArray(pageProducts)) {
-                throw new TypeError("Product list response did not contain a products array");
-            }
-            allProducts.push(...pageProducts);
-            const reportedTotalPages = Number(response.data?.pagination?.totalPages);
-            totalPages = Number.isSafeInteger(reportedTotalPages) && reportedTotalPages > 0
-                ? reportedTotalPages
-                : 1;
-            page += 1;
-        } while (page <= totalPages);
-
-        return allProducts;
     }, []);
 
     // ---- View & Pagination State ----
@@ -114,21 +96,6 @@ const Category = () => {
             return matchesSearch && matchesStatus;
         });
     }, [categories, searchQuery, statusFilter]);
-
-    const productCountsByCategory = useMemo(() => products.reduce((counts, product) => {
-        const categoryName = String(product.category || "").trim().toLocaleLowerCase();
-        if (categoryName) counts[categoryName] = (counts[categoryName] || 0) + 1;
-        return counts;
-    }, {}), [products]);
-
-    const getCategoryProductCount = (category) => {
-        const savedCount = Number(category.totalProducts);
-        const hasSavedCount = Number.isSafeInteger(savedCount) && savedCount >= 0;
-        if (productsError) return hasSavedCount ? savedCount : "—";
-        if (productsLoading) return savedCount > 0 ? savedCount : "…";
-        const key = String(category.name || "").trim().toLocaleLowerCase();
-        return productCountsByCategory[key] || 0;
-    };
 
     const totalPages = Math.ceil(filteredCategories.length / itemsPerPage) || 1;
     const currentCategories = filteredCategories.slice(
@@ -307,11 +274,11 @@ const Category = () => {
                 <div className="relative flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
                     <div className="max-w-3xl">
                         <p className="mb-3 text-[11px] font-extrabold uppercase tracking-[0.2em] text-emerald-100">
-                            Product Management <span className="mx-1.5 text-emerald-200/70">·</span> Category Directory
+                            Dress Studio <span className="mx-1.5 text-emerald-200/70">·</span> Categories
                         </p>
                         <h1 className="text-3xl font-black tracking-tight sm:text-4xl">Categories</h1>
                         <p className="mt-2 max-w-2xl text-sm leading-6 text-emerald-50 sm:text-base">
-                            Organize your jewellery collections and keep category details up to date.
+                            Organize dress collections by style, occasion, and customer.
                         </p>
                     </div>
                     <button
@@ -359,7 +326,7 @@ const Category = () => {
                             className="min-h-12 w-full rounded-[14px] border border-slate-200 bg-slate-50/60 py-2.5 pl-11 pr-4 text-sm font-medium text-slate-700 shadow-sm outline-none transition placeholder:font-normal placeholder:text-slate-400 hover:border-slate-300 hover:bg-white focus:border-[#008577] focus:bg-white focus:ring-4 focus:ring-emerald-700/10"
                         />
                     </label>
-                    <CustomSelect
+                    <select
                         aria-label="Filter categories by status"
                         value={statusFilter}
                         onChange={(event) => { setStatusFilter(event.target.value); setCurrentPage(1); }}
@@ -368,7 +335,7 @@ const Category = () => {
                         <option value="All">All statuses</option>
                         <option value="Active">Active</option>
                         <option value="Inactive">Inactive</option>
-                    </CustomSelect>
+                    </select>
                 </div>
                 <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-4">
                     <p className="text-xs font-medium text-slate-500">
@@ -400,18 +367,6 @@ const Category = () => {
             </section>
 
             <section className="overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-[0_8px_24px_rgba(15,23,42,0.05)]">
-                <div className="flex flex-col gap-2 border-b border-slate-100 px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-5">
-                    <div>
-                        <h2 className="text-sm font-extrabold text-slate-900">Category Directory</h2>
-                        <p className="mt-0.5 text-xs text-slate-500">Manage collections, product counts, and category status.</p>
-                        {productsError && (
-                            <p role="alert" className="mt-1 text-[11px] font-medium text-amber-700">Product counts could not be refreshed; showing saved counts where available.</p>
-                        )}
-                    </div>
-                    <span className="inline-flex w-fit items-center rounded-full bg-emerald-50 px-3 py-1.5 text-[11px] font-bold text-emerald-800">
-                        {filteredCategories.length} categories
-                    </span>
-                </div>
                 {loading ? (
                     <div className="flex flex-col items-center justify-center py-20">
                         <div className="mb-4 h-8 w-8 animate-spin rounded-full border-4 border-emerald-500/20 border-t-[#008577]" />
@@ -425,19 +380,17 @@ const Category = () => {
                     </div>
                 ) : viewMode === "table" ? (
                     <div className="overflow-x-auto">
-                        <table className="w-full min-w-[1100px] border-separate border-spacing-0 text-left">
+                        <table className="w-full min-w-[980px] border-separate border-spacing-0 text-left">
                             <colgroup>
                                 <col className="w-[6%]" />
-                                <col className="w-[24%]" />
-                                <col className="w-[16%]" />
-                                <col className="w-[9%]" />
-                                <col className="w-[10%]" />
-                                <col className="w-[25%]" />
-                                <col className="w-[10%]" />
+                                <col className="w-[26%]" />
+                                <col className="w-[42%]" />
+                                <col className="w-[12%]" />
+                                <col className="w-[14%]" />
                             </colgroup>
                             <thead>
                                 <tr className="bg-gradient-to-r from-[#064e45] via-[#087968] to-[#008577]">
-                                    {["S.No.", "Category", "Description", "Products", "Status", "Created / Updated", "Actions"].map((heading) => (
+                                    {["S.No.", "Category", "Subcategories", "Status", "Actions"].map((heading) => (
                                         <th key={heading} scope="col" className="whitespace-nowrap border-b border-white/15 px-5 py-4 text-[11px] font-extrabold uppercase tracking-[0.14em] text-white">{heading}</th>
                                     ))}
                                 </tr>
@@ -446,7 +399,7 @@ const Category = () => {
                                 {currentCategories.map((cat, index) => {
                                     const serialNumber = (currentPage - 1) * itemsPerPage + index + 1;
                                     const status = cat.status || "Active";
-                                    const totalProducts = getCategoryProductCount(cat);
+                                    const subcategoryNames = getSubcategoryNames(cat);
                                     const imageUrl = getCategoryImageUrl(cat.images);
 
                                     return (
@@ -467,20 +420,21 @@ const Category = () => {
                                                     </div>
                                                 </div>
                                             </td>
-                                            <td className="max-w-[220px] border-b border-slate-100 px-5 py-4 text-sm font-medium text-slate-500">
-                                                <p className="line-clamp-2 whitespace-normal">{cat.description || "No description"}</p>
-                                            </td>
-                                            <td className="border-b border-slate-100 px-5 py-4 text-center">
-                                                <span className="inline-flex min-w-9 justify-center rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-sm font-extrabold tabular-nums text-slate-700">{totalProducts}</span>
+                                            <td className="border-b border-slate-100 px-5 py-3">
+                                                <div className="flex max-h-14 flex-wrap gap-1 overflow-hidden" title={subcategoryNames.join(", ")}>
+                                                    {subcategoryNames.slice(0, 4).map((subcategory) => (
+                                                        <span key={subcategory} className="rounded-md bg-emerald-50 px-2 py-1 text-[10px] font-semibold text-emerald-800">{subcategory}</span>
+                                                    ))}
+                                                    {subcategoryNames.length > 4 && (
+                                                        <span className="rounded-md bg-slate-100 px-2 py-1 text-[10px] font-semibold text-slate-600">+{subcategoryNames.length - 4}</span>
+                                                    )}
+                                                    {subcategoryNames.length === 0 && <span className="text-xs text-slate-400">No subcategories</span>}
+                                                </div>
                                             </td>
                                             <td className="border-b border-slate-100 px-5 py-4">
                                                 <span className={`inline-flex rounded-full border px-3 py-1 text-[11px] font-bold ${status === "Active" ? "border-emerald-100 bg-emerald-50 text-emerald-800" : "border-slate-200 bg-slate-100 text-slate-600"}`}>
                                                     {status}
                                                 </span>
-                                            </td>
-                                            <td className="border-b border-slate-100 px-5 py-4 text-xs text-slate-500">
-                                                <p className="whitespace-nowrap"><span className="font-bold text-slate-700">Created:</span> {cat.created_by_name || cat.created_by || "—"} · {formatAuditDateTime(cat.created_at)}</p>
-                                                <p className="mt-1 whitespace-nowrap"><span className="font-bold text-slate-700">Updated:</span> {cat.updated_by_name || cat.updated_by || "—"} · {formatAuditDateTime(cat.updated_at)}</p>
                                             </td>
                                             <td className="border-b border-slate-100 px-5 py-4">
                                                 <div className="flex items-center justify-center gap-2">
@@ -502,7 +456,7 @@ const Category = () => {
                     <div className="grid grid-cols-1 gap-5 p-5 sm:grid-cols-2 xl:grid-cols-3">
                         {currentCategories.map((cat) => {
                             const status = cat.status || "Active";
-                            const totalProducts = getCategoryProductCount(cat);
+                            const subcategoryNames = getSubcategoryNames(cat);
                             const imageUrl = getCategoryImageUrl(cat.images);
 
                             return (
@@ -517,26 +471,25 @@ const Category = () => {
                                         <span className={`absolute right-3 top-3 inline-flex rounded-full border px-3 py-1.5 text-[11px] font-extrabold shadow-sm ${status === "Active" ? "border-emerald-100 bg-emerald-50/95 text-emerald-800" : "border-slate-200 bg-white/95 text-slate-600"}`}>{status}</span>
                                     </div>
                                     <div className="p-4 sm:p-[18px]">
-                                        <div className="min-h-[104px]">
-                                            <div className="flex items-start justify-between gap-2">
-                                                <h3 className="truncate text-base font-extrabold text-slate-900">{cat.name}</h3>
-                                                <span className="shrink-0 rounded-lg bg-slate-100 px-2 py-1 text-[10px] font-bold uppercase tracking-wide text-slate-500">{cat.catId || "N/A"}</span>
-                                            </div>
-                                            <p className="mt-2 line-clamp-2 min-h-9 text-xs leading-5 text-slate-500">{cat.description || "No description provided."}</p>
+                                        <div className="flex items-start justify-between gap-2">
+                                            <h3 className="truncate text-base font-extrabold text-slate-900">{cat.name}</h3>
+                                            <span className="shrink-0 rounded-lg bg-slate-100 px-2 py-1 text-[10px] font-bold uppercase tracking-wide text-slate-500">{cat.catId || "N/A"}</span>
                                         </div>
-                                        <div className="mt-3 grid grid-cols-2 gap-3 border-t border-slate-100 pt-3.5">
-                                            <div>
-                                                <p className="text-[11px] font-medium text-slate-400">Products</p>
-                                                <p className="mt-1 text-lg font-black tabular-nums text-slate-900">{totalProducts}</p>
-                                            </div>
-                                            <div className="text-right">
-                                                <p className="text-[11px] font-medium text-slate-400">Status</p>
-                                                <p className={`mt-1 text-sm font-extrabold ${status === "Active" ? "text-emerald-700" : "text-slate-500"}`}>{status}</p>
+                                        <div className="mt-3">
+                                            <p className="mb-2 text-[11px] font-medium text-slate-400">Subcategories</p>
+                                            <div className="flex max-h-20 flex-wrap gap-1.5 overflow-hidden" title={subcategoryNames.join(", ")}>
+                                                {subcategoryNames.slice(0, 8).map((subcategory) => (
+                                                    <span key={subcategory} className="rounded-md bg-emerald-50 px-2 py-1 text-[10px] font-semibold text-emerald-800">{subcategory}</span>
+                                                ))}
+                                                {subcategoryNames.length > 8 && (
+                                                    <span className="rounded-md bg-slate-100 px-2 py-1 text-[10px] font-semibold text-slate-600">+{subcategoryNames.length - 8} more</span>
+                                                )}
+                                                {subcategoryNames.length === 0 && <span className="text-xs text-slate-400">No subcategories</span>}
                                             </div>
                                         </div>
-                                        <div className="mt-3 space-y-1 border-t border-slate-100 pt-3 text-[10px] leading-4 text-slate-500">
-                                            <p className="truncate"><span className="font-bold text-slate-700">Created:</span> {cat.created_by_name || cat.created_by || "—"} · {formatAuditDateTime(cat.created_at)}</p>
-                                            <p className="truncate"><span className="font-bold text-slate-700">Updated:</span> {cat.updated_by_name || cat.updated_by || "—"} · {formatAuditDateTime(cat.updated_at)}</p>
+                                        <div className="mt-3 border-t border-slate-100 pt-3.5 text-right">
+                                            <p className="text-[11px] font-medium text-slate-400">Status</p>
+                                            <p className={`mt-1 text-sm font-extrabold ${status === "Active" ? "text-emerald-700" : "text-slate-500"}`}>{status}</p>
                                         </div>
                                         <div className="mt-4 flex gap-2">
                                             <button type="button" disabled={refreshing} onClick={() => openEditModal(cat)} className="flex min-h-10 flex-1 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#07564B] to-[#008577] px-3 py-2 text-xs font-extrabold text-white shadow-[0_4px_10px_rgba(0,107,98,0.18)] transition-all hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50">
@@ -604,7 +557,7 @@ const Category = () => {
                                         {isEditing ? "Edit Category" : "Add New Category"}
                                     </h2>
                                     <p className="mt-1 text-xs text-emerald-50 sm:text-sm">
-                                        {isEditing ? "Update collection details and images." : "Create a collection and organize its products."}
+                                        {isEditing ? "Update this clothing collection and its images." : "Create a dress collection and organize its styles."}
                                     </p>
                                 </div>
                                 <div className="flex shrink-0 items-center gap-3">
@@ -630,7 +583,7 @@ const Category = () => {
                                 <section className="space-y-5" aria-label="Category details">
                                     <div>
                                         <h3 className="text-sm font-extrabold text-slate-800">Basic details</h3>
-                                        <p className="mt-1 text-xs text-slate-500">Set the category name and a short description.</p>
+                                        <p className="mt-1 text-xs text-slate-500">Name the clothing category and describe what belongs in it.</p>
                                     </div>
                                     <div>
                                         <label htmlFor="category-id" className="mb-1.5 block text-xs font-bold text-slate-700">Category ID</label>
@@ -645,7 +598,7 @@ const Category = () => {
                                     </div>
                                     <div>
                                         <label htmlFor="category-name" className="mb-1.5 block text-xs font-bold text-slate-700">
-                                            Category Name <span className="text-rose-500" aria-hidden="true">*</span>
+                                            Dress Category Name <span className="text-rose-500" aria-hidden="true">*</span>
                                         </label>
                                         <input
                                             id="category-name"
@@ -653,7 +606,7 @@ const Category = () => {
                                             name="name"
                                             value={formData.name}
                                             onChange={handleInputChange}
-                                            placeholder="e.g. Gold Necklace"
+                                            placeholder="e.g. Women's Dresses"
                                             required
                                             autoFocus
                                             className="min-h-11 w-full rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-medium text-slate-800 outline-none transition placeholder:text-slate-400 hover:border-slate-300 focus:border-[#008577] focus:ring-4 focus:ring-emerald-700/10"
@@ -666,7 +619,7 @@ const Category = () => {
                                             name="description"
                                             value={formData.description}
                                             onChange={handleInputChange}
-                                            placeholder="Add a short description for this category..."
+                                            placeholder="Describe the styles, fabrics, or occasions in this collection..."
                                             rows="5"
                                             className="w-full resize-none rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-medium text-slate-800 outline-none transition placeholder:text-slate-400 hover:border-slate-300 focus:border-[#008577] focus:ring-4 focus:ring-emerald-700/10"
                                         />
@@ -675,8 +628,8 @@ const Category = () => {
 
                                 <section className="space-y-5" aria-label="Subcategories and images">
                                     <div>
-                                        <h3 className="text-sm font-extrabold text-slate-800">Organization & media</h3>
-                                        <p className="mt-1 text-xs text-slate-500">Add optional subcategories and collection images.</p>
+                                        <h3 className="text-sm font-extrabold text-slate-800">Dress styles & images</h3>
+                                        <p className="mt-1 text-xs text-slate-500">Add optional styles and photos for this collection.</p>
                                     </div>
                                     <div>
                                         <div className="mb-1.5 flex items-center justify-between gap-3">
@@ -707,7 +660,7 @@ const Category = () => {
                                                 value={subInput}
                                                 onChange={(event) => setSubInput(event.target.value)}
                                                 onKeyDown={handleAddSubcategory}
-                                                placeholder="Type a subcategory and press Enter..."
+                                                placeholder="e.g. Casual, Party Wear, Office Wear..."
                                                 className="min-h-8 w-full bg-transparent px-1 py-1 text-sm font-medium text-slate-800 outline-none placeholder:text-slate-400"
                                             />
                                         </div>

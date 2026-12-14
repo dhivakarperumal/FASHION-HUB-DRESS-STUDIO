@@ -1,818 +1,1513 @@
-import CustomSelect from "../../Components/CustomSelect.jsx";
-import { useEffect, useMemo, useRef, useState } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import imageCompression from "browser-image-compression";
+import namer from "color-namer";
 import { useNavigate, useParams } from "react-router-dom";
-import { toast, Toaster } from "react-hot-toast";
+import toast, { Toaster } from "react-hot-toast";
 import {
   FiArrowLeft,
   FiBox,
-  FiCheck,
   FiImage,
+  FiLayers,
+  FiPlus,
   FiSave,
-  FiTrash2,
+  FiTag,
+  FiTruck,
   FiUploadCloud,
   FiX
 } from "react-icons/fi";
+import { Shirt } from "lucide-react";
 import api from "../../api";
-import { resolveBackendImageUrl } from "../../Components/Home/productDisplay";
-import { formatRateDate, getRateForPurity } from "../../PrivateRouter/goldRateUtils";
-import useGoldRates from "../../PrivateRouter/useGoldRates";
+import { useAuth } from "../../PrivateRouter/AuthContext";
 import { formatCurrency } from "../../utils/currency";
 
-const GOLD_SHOP = "Sri Gold";
+const SIZES = ["XS", "S", "M", "L", "XL", "XXL"];
 
-function getPurityOptions(metalType, rateSet) {
-  const type = String(metalType || "").toLowerCase();
-  const activeRates = rateSet?.rates?.filter(
-    (rate) => String(rate.metal_type || "").toLowerCase() === type
-  ) || [];
-  const formattedPurities = activeRates
-    .map((rate) => String(rate.purity || "").trim())
-    .filter(Boolean);
-  return [...new Set(formattedPurities)];
-}
-
-const EMPTY_PRODUCT = {
+const DEFAULT_PRODUCT = {
   name: "",
-  product_code: "",
-  brand: GOLD_SHOP,
+  gender: "",
+  stock: "",
+  discountType: "",
   category: "",
-  metal_type: "",
-  product_type: "Traditional",
-  purity: "",
-  gross_weight: "",
-  net_gold_weight: "",
-  gold_rate_per_gram: "",
-  making_charge_type: "Percentage",
-  making_charge: "",
-  wastage_type: "Percentage",
-  wastage: "",
-  stone_weight: "0",
-  stone_charges: "0",
-  other_charges: "0",
-  stone_type: "None",
-  huid: "",
-  available_sizes: [],
-  product_size: "",
-  length: "",
-  width: "",
-  height: "",
-  ring_size: "",
-  bangle_size: "",
-  chain_length: "",
-  size_guide_chart: "",
-  mrp: "",
-  offer: "0",
-  offer_type: "Percentage",
-  offer_price: "",
-  fixed_discount_amount: "0",
-  discount: "0",
-  final_selling_price: "",
-  description: "",
-  full_description: "",
-  highlights: [],
-  specifications: "",
-  care_instructions: "",
-  warranty: "",
+  subcategory: "",
   images: [],
-  video: "",
-  certificate: "",
-  rating: "0",
-  total_reviews: "0",
-  total_stock: "0",
-  stock_status: "Out of Stock",
-  sku_barcode: "",
-  warehouse: "Main Shop",
-  status: "Active",
-  featured: false,
-  new_arrival: false,
-  best_seller: false
+  rating: 0,
+  description: {
+    about: "",
+    product_details: {
+      Fabric: "Cotton",
+      Color: "Black",
+      Neckline: "Round Neck",
+      BottomType: "Regular",
+      material: "100% Cotton"
+    },
+    size_fit: {
+      FitType: "Regular Fit",
+      ModelHeight: "5'7\"",
+      ModelWears: "Size M",
+      SizeOnModel: "M"
+    }
+  },
+  selectedSizes: [],
+  selectedColors: [],
+  quantities: {},
+  colorImages: {},
+  variants: []
 };
 
-const inputClass = "mt-1.5 w-full rounded-xl border border-slate-200 bg-white px-3.5 py-3 text-sm font-medium text-slate-800 shadow-[0_1px_2px_rgba(15,23,42,0.06)] outline-none transition placeholder:font-normal placeholder:text-slate-400 hover:border-slate-300 focus:border-emerald-600 focus:ring-4 focus:ring-emerald-600/10";
-const labelClass = "block text-[11px] font-extrabold uppercase tracking-[0.12em] text-slate-500";
+const PRODUCT_DETAIL_LABELS = {
+  Fabric: "Fabric",
+  Color: "Primary Color",
+  Neckline: "Neckline",
+  BottomType: "Bottom / Cut Type",
+  material: "Material Composition"
+};
 
-const Section = ({ title, children }) => {
-  const sectionNumber = title.match(/^\d+/)?.[0];
-  const sectionTitle = title.replace(/^\d+\.\s*/, "");
+const inputClass =
+  "mt-1.5 w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm font-medium text-slate-800 shadow-[0_1px_2px_rgba(15,23,42,0.05)] outline-none transition placeholder:font-normal placeholder:text-slate-400 hover:border-slate-300 focus:border-[#008577] focus:ring-4 focus:ring-[#008577]/10";
+const labelClass =
+  "block text-[11px] font-extrabold uppercase tracking-[0.12em] text-slate-500";
 
-  return (
-    <section className="mb-5 inline-block w-full break-inside-avoid rounded-[22px] border border-slate-200/80 bg-white shadow-[0_8px_24px_rgba(15,23,42,0.045)] transition-shadow hover:shadow-md">
-      <div className="flex items-center justify-between gap-3 rounded-t-[21px] border-b border-slate-100 bg-gradient-to-r from-emerald-50/90 via-white to-amber-50/40 px-5 py-4 sm:px-6">
-        <div className="flex min-w-0 items-center gap-3">
-          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-700 to-teal-600 text-sm font-black text-white shadow-md shadow-emerald-900/15 ring-1 ring-white/80">
-            {sectionNumber || <FiBox aria-hidden="true" />}
-          </span>
-          <h2 className="truncate text-sm font-extrabold tracking-tight text-slate-900 sm:text-base">{sectionTitle}</h2>
+const Section = ({ number, title, subtitle, icon: Icon, children }) => (
+  <section className="rounded-[22px] border border-slate-200/80 bg-white shadow-[0_8px_24px_rgba(15,23,42,0.045)] transition-shadow hover:shadow-md">
+    <div className="flex items-center justify-between gap-3 rounded-t-[21px] border-b border-slate-100 bg-gradient-to-r from-emerald-50/90 via-white to-amber-50/40 px-5 py-4 sm:px-6">
+      <div className="flex min-w-0 items-center gap-3">
+        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#064E3B] to-[#0D9488] text-sm font-black text-white shadow-md shadow-emerald-900/15 ring-1 ring-white/80">
+          {number || (Icon ? <Icon size={17} /> : <FiBox aria-hidden="true" />)}
+        </span>
+        <div className="min-w-0">
+          <h2 className="truncate text-sm font-extrabold tracking-tight text-slate-900 sm:text-base">
+            {title}
+          </h2>
+          {subtitle && (
+            <p className="truncate text-[11px] font-medium text-slate-500">
+              {subtitle}
+            </p>
+          )}
         </div>
-        {sectionNumber && <span className="hidden shrink-0 text-[10px] font-extrabold uppercase tracking-[0.16em] text-slate-400 sm:inline">Section {sectionNumber}</span>}
       </div>
-      <div className="p-5 sm:p-6">{children}</div>
-    </section>
-  );
-};
-
-const Field = ({ label, name, value, onChange, type = "text", placeholder = "", required = false, min, step, readOnly = false }) => (
-  <label className={labelClass}>
-    {label}{required && <span className="ml-1 text-red-500">*</span>}
-    <input
-      className={`${inputClass} ${readOnly ? "cursor-not-allowed bg-slate-50 text-slate-600" : ""}`}
-      type={type}
-      name={name}
-      value={value ?? ""}
-      onChange={onChange}
-      placeholder={placeholder}
-      required={required}
-      min={min}
-      step={step}
-      readOnly={readOnly}
-    />
-  </label>
-);
-
-const SelectField = ({ label, name, value, onChange, options, required = false }) => (
-  <label className={labelClass}>
-    {label}{required && <span className="ml-1 text-red-500">*</span>}
-    <CustomSelect className={inputClass} name={name} value={value ?? ""} onChange={onChange} required={required}>
-      {options.map((option) => {
-        const item = typeof option === "string" ? { value: option, label: option } : option;
-        return <option key={item.value} value={item.value}>{item.label}</option>;
-      })}
-    </CustomSelect>
-  </label>
+      {number && (
+        <span className="hidden shrink-0 text-[10px] font-extrabold uppercase tracking-[0.16em] text-slate-400 sm:inline">
+          Section {number}
+        </span>
+      )}
+    </div>
+    <div className="p-5 sm:p-6">{children}</div>
+  </section>
 );
 
 const AddProducts = () => {
   const { id } = useParams();
-  const isEdit = Boolean(id);
   const navigate = useNavigate();
-  const [categories, setCategories] = useState([]);
-  const [metals, setMetals] = useState([]);
-  const [formData, setFormData] = useState(EMPTY_PRODUCT);
-  const [hallmarkStatus, setHallmarkStatus] = useState("No");
-  const [originalPurity, setOriginalPurity] = useState(null);
-  const [originalMetalType, setOriginalMetalType] = useState(null);
+  const { user } = useAuth();
+  const isEditMode = Boolean(id);
+
   const [loading, setLoading] = useState(false);
-  const [fetching, setFetching] = useState(isEdit);
-  const [uploading, setUploading] = useState(false);
-  const { current: activeRateSet, loading: ratesLoading, error: ratesError } = useGoldRates();
-  const didInitializePurity = useRef(false);
+  const [fetching, setFetching] = useState(isEditMode);
+  const [uploadingImages, setUploadingImages] = useState(false);
+  const [uploadingColor, setUploadingColor] = useState(null);
+  const [uploadingSizeChart, setUploadingSizeChart] = useState(false);
+
+  const [product, setProduct] = useState(DEFAULT_PRODUCT);
+  const [previewImg, setPreviewImg] = useState([]);
+  const [colorImages, setColorImages] = useState({});
+  const [imageUrl, setImageUrl] = useState("");
+  const fileInputRef = useRef(null);
+
+  const [genders, setGenders] = useState([]);
+  const [discountTypes, setDiscountTypes] = useState([]);
+  const [gender, setGender] = useState("");
+  const [categories, setCategories] = useState([]);
+  const [selectedCategoryId, setSelectedCategoryId] = useState("");
+  const [subcategories, setSubcategories] = useState([]);
+  const [selectedSubcategory, setSelectedSubcategory] = useState("");
+
+  const [selectedColor, setSelectedColor] = useState("#194494");
+  const [inputValue, setInputValue] = useState("");
+
+  const [mrp, setMrp] = useState("");
+  const [sellingPrice, setSellingPrice] = useState("");
+  const [platformFee, setPlatformFee] = useState("0.00");
+
+  const [dispatchTime, setDispatchTime] = useState("Within 1–3 days");
+  const [deliveryTime, setDeliveryTime] = useState("1–5 business days");
+  const [exchangePolicy, setExchangePolicy] = useState(
+    "If you are not completely satisfied with your purchase, you can get an exchange for the dress by contacting customer care."
+  );
+  const [washInstructions, setWashInstructions] = useState([
+    "Hand wash only",
+    "Wash inside out",
+    "Dry in shade",
+    "Low heat iron"
+  ]);
+  const [supportInfo, setSupportInfo] = useState({
+    company: "Fashion Hub & Dress Studio",
+    address: "145, Park Road, Erode - 638003, TN",
+    phone: "+91-9944842672",
+    email: "care@fashionhubstudio.in"
+  });
+
+  const total = (() => {
+    const sellingNum = parseFloat(sellingPrice) || 0;
+    const feePercent = parseFloat(platformFee) || 0;
+    return (sellingNum + (sellingNum * feePercent) / 100).toFixed(2);
+  })();
 
   useEffect(() => {
-    let active = true;
-    const load = async () => {
+    const fetchProductOptions = async () => {
       try {
-        const categoryRequest = api.get("/categories/manage");
-        const metalRequest = api.get("/metals/manage");
-        const productRequest = isEdit
-          ? api.get(`/products/${id}`)
-          : api.get("/products/latest-code");
-        const [categoryResponse, metalResponse, productResponse] = await Promise.all([
-          categoryRequest,
-          metalRequest,
-          productRequest
-        ]);
-        if (!active) return;
-        const categoryList = Array.isArray(categoryResponse.data) ? categoryResponse.data : [];
-        const metalList = Array.isArray(metalResponse.data) ? metalResponse.data : [];
-        setCategories(categoryList);
-        setMetals(metalList.filter((metal) => metal.status === "Active"));
-        if (isEdit) {
-          const product = productResponse.data;
-          setOriginalPurity(product.purity || "");
-          setOriginalMetalType(product.metal_type || "");
-          setHallmarkStatus(String(product.huid || "").trim() ? "Yes" : "No");
-          setFormData({
-            ...EMPTY_PRODUCT,
-            ...product,
-            product_code: product.product_code || "",
-            available_sizes: Array.isArray(product.available_sizes) ? product.available_sizes : [],
-            highlights: Array.isArray(product.highlights) ? product.highlights : [],
-            images: Array.isArray(product.images) ? product.images : [],
-            offer: String(product.offer ?? "0"),
-            offer_type: product.offer_type || (Number(product.offer) > 0 ? "Percentage" : "None"),
-            fixed_discount_amount: String(product.fixed_discount_amount ?? "0"),
-            offer_price: String(product.offer_price ?? ""),
-            mrp: String(product.mrp ?? ""),
-            total_stock: String(product.total_stock ?? "0"),
-          });
-        } else {
-          const category = categoryList.find((item) => item.name === "Gold Jewellery") || categoryList[0];
-          setFormData((current) => ({
-            ...current,
-            category: category?.name || "",
-            subcategory: Array.isArray(category?.subcategory) ? category.subcategory[0] || "" : "",
-            metal_type: metalList.find((metal) => metal.status === "Active" && metal.name.toLowerCase() === "gold")?.name
-              || metalList.find((metal) => metal.status === "Active")?.name || "",
-            product_code: productResponse.data.latestCode || ""
-          }));
+        const { data } = await api.get("/products/options");
+        setGenders(Array.isArray(data.genders) ? data.genders : []);
+        setDiscountTypes(Array.isArray(data.discountTypes) ? data.discountTypes : []);
+        setPlatformFee(String(data.platformFee ?? "0.00"));
+      } catch (error) {
+        console.error("Failed to load product options:", error);
+        toast.error(error.response?.data?.message || "Could not load dress options.");
+      }
+    };
+
+    fetchProductOptions();
+  }, []);
+
+  useEffect(() => {
+    const fetchCategoriesByGender = async () => {
+      if (!gender) {
+        setCategories([]);
+        if (!isEditMode) {
+          setSelectedCategoryId("");
+          setSubcategories([]);
+          setSelectedSubcategory("");
+        }
+        return;
+      }
+
+      try {
+        const { data } = await api.get("/products/categories", { params: { gender } });
+        const cats = Array.isArray(data) ? data : [];
+        setCategories(cats);
+
+        if (!isEditMode) {
+          const shirtsCat = cats.find((cat) => cat.cname === "Shirts");
+          if (shirtsCat) {
+            setSelectedCategoryId(shirtsCat.id);
+            const subs = shirtsCat.subcategories || [];
+            setSubcategories(subs);
+            const casualSub = subs.find((sub) =>
+              typeof sub === "string" ? sub === "Casual" : sub.name === "Casual"
+            );
+            setSelectedSubcategory(
+              casualSub ? (typeof casualSub === "string" ? casualSub : casualSub.id) : ""
+            );
+          } else {
+            setSelectedCategoryId("");
+            setSubcategories([]);
+            setSelectedSubcategory("");
+          }
         }
       } catch (error) {
-        console.error("Failed to load product form data:", error);
-        toast.error(error.response?.data?.message || "Could not load product form data.");
-      } finally {
-        if (active) setFetching(false);
+        console.error("Error fetching categories by gender:", error);
+        toast.error(error.response?.data?.message || "Could not load categories.");
       }
     };
-    load();
-    return () => { active = false; };
-  }, [id, isEdit]);
+
+    fetchCategoriesByGender();
+  }, [gender, isEditMode]);
+
+  const effectiveCategoryId =
+    selectedCategoryId ||
+    categories.find((cat) => cat.cname === product.category)?.id ||
+    "";
+  const activeCategory = categories.find((cat) => cat.id === effectiveCategoryId);
+  const resolvedSubcategories = activeCategory?.subcategories || subcategories;
 
   useEffect(() => {
-    if (
-      isEdit
-      || !formData.metal_type
-      || ratesLoading
-      || ratesError
-      || didInitializePurity.current
-    ) return;
+    if (!isEditMode) return;
 
-    const configuredPurities = getPurityOptions(formData.metal_type, activeRateSet);
-    didInitializePurity.current = true;
-    setFormData((current) => ({
-      ...current,
-      purity: configuredPurities.includes(current.purity)
-        ? current.purity
-        : configuredPurities[0] || ""
-    }));
-  }, [activeRateSet, formData.metal_type, isEdit, ratesError, ratesLoading]);
+    const fetchProduct = async () => {
+      setFetching(true);
+      try {
+        const { data: responseData } = await api.get(`/products/${id}`);
+        const data = responseData || {};
 
-  const configuredPurities = getPurityOptions(formData.metal_type, activeRateSet);
-  const purityOptions = isEdit && formData.purity && !configuredPurities.includes(formData.purity)
-    ? [formData.purity, ...configuredPurities]
-    : configuredPurities;
-  const puritySelectOptions = purityOptions.length
-    ? [{ value: "", label: "Select purity" }, ...purityOptions]
-    : [{ value: "", label: ratesLoading ? "Loading purity rates..." : "No active rate for this metal" }];
-  const isDiamond = formData.metal_type.toLowerCase() === "diamond";
-  const grossWeight = Number(formData.gross_weight) || 0;
-  const stoneWeight = Number(formData.stone_weight) || 0;
-  const effectiveNetMetalWeight = isDiamond
-    ? Number(formData.net_gold_weight) || 0
-    : Math.max(0, grossWeight - stoneWeight);
-  const activePurityRate = getRateForPurity(activeRateSet, formData.purity, formData.metal_type || "Gold");
-  const rateUnit = activePurityRate?.rate_unit === "carat" || isDiamond ? "Carat" : "Gram";
-  const purityChanged = isEdit && originalPurity !== null
-    && (formData.purity !== originalPurity || formData.metal_type !== originalMetalType);
-  const effectiveGoldRate = (!isEdit || purityChanged) && activePurityRate
-    ? Number(activePurityRate.rate_per_gram)
-    : Number(formData.gold_rate_per_gram) || 0;
-  const effectiveMakingChargeType = !isEdit && !formData.making_charge && activeRateSet
-    ? activeRateSet.making_charge_type
-    : formData.making_charge_type;
-  const effectiveMakingCharge = !isEdit && !formData.making_charge && activeRateSet
-    ? String(activeRateSet.making_charge_value)
-    : formData.making_charge;
-  const effectiveWastage = !isEdit && !formData.wastage && activeRateSet
-    ? String(activeRateSet.wastage_percentage)
-    : formData.wastage;
-  const effectiveWastageType = !isEdit && !formData.wastage && activeRateSet
-    ? "Percentage"
-    : formData.wastage_type;
+        let newQuantities = {};
+        if (data.quantities) {
+          const firstVal = Object.values(data.quantities)[0];
+          const isNested = firstVal && typeof firstVal === "object" && !Array.isArray(firstVal);
+          if (isNested) {
+            Object.entries(data.quantities).forEach(([color, sizeObj]) => {
+              Object.entries(sizeObj).forEach(([size, qty]) => {
+                newQuantities[`${size}-${color}`] = qty;
+              });
+            });
+          } else {
+            newQuantities = data.quantities;
+          }
+        }
 
-  const selectedCategory = categories.find((category) => category.name === formData.category);
-  const subcategories = Array.isArray(selectedCategory?.subcategory) ? selectedCategory.subcategory : [];
+        const normalized = {
+          ...DEFAULT_PRODUCT,
+          ...data,
+          selectedSizes: data.selectedSizes || [],
+          selectedColors: data.selectedColors || [],
+          quantities: newQuantities,
+          description: {
+            about: data?.description?.about || DEFAULT_PRODUCT.description.about,
+            product_details: {
+              ...DEFAULT_PRODUCT.description.product_details,
+              ...(data?.description?.product_details || {})
+            },
+            size_fit: {
+              ...DEFAULT_PRODUCT.description.size_fit,
+              ...(data?.description?.size_fit || {})
+            }
+          }
+        };
 
-  const goldValue = useMemo(
-    () => effectiveNetMetalWeight * effectiveGoldRate,
-    [effectiveNetMetalWeight, effectiveGoldRate]
-  );
-
-  const estimatedPrice = useMemo(() => {
-    const metalValue = goldValue;
-    const makingCharge = effectiveMakingChargeType === "Percentage"
-      ? metalValue * (Number(effectiveMakingCharge) || 0) / 100
-      : Number(effectiveMakingCharge) || 0;
-    const wastageWeight = effectiveWastageType === "Percentage"
-      ? effectiveNetMetalWeight * (Number(effectiveWastage) || 0) / 100
-      : Number(effectiveWastage) || 0;
-    const wastageCharge = wastageWeight * effectiveGoldRate;
-    const subtotal = metalValue + makingCharge + wastageCharge + (Number(formData.stone_charges) || 0) + (Number(formData.other_charges) || 0);
-    return {
-      metalValue, makingCharge, wastageCharge,
-      stoneCharges: Number(formData.stone_charges) || 0,
-      tax: 0, total: subtotal
+        setProduct(normalized);
+        setDeliveryTime(data.deliveryTime || "1–5 business days");
+        setDispatchTime(data.dispatchTime || "Within 1–3 days");
+        setExchangePolicy(
+          data.exchangePolicy ||
+            "If you are not completely satisfied with your purchase, you can get an exchange for the dress by contacting customer care."
+        );
+        setPreviewImg(Array.isArray(normalized.images) ? normalized.images : []);
+        const hydratedColorImages = {};
+        if (data.colorImages && typeof data.colorImages === "object" && !Array.isArray(data.colorImages)) {
+          Object.entries(data.colorImages).forEach(([colorKey, imgs]) => {
+            if (Array.isArray(imgs)) hydratedColorImages[colorKey] = imgs;
+          });
+        } else if (Array.isArray(data.variants)) {
+          data.variants.forEach((variant) => {
+            const key = variant?.color || variant?.colorName;
+            if (key && Array.isArray(variant.images)) {
+              hydratedColorImages[key] = variant.images;
+            }
+          });
+        }
+        setColorImages(hydratedColorImages);
+        setWashInstructions(Array.isArray(data.washInstructions) ? data.washInstructions : []);
+        setSupportInfo((prev) => ({ ...prev, ...(data.supportInfo || {}) }));
+        setGender(data.gender || "");
+        setSelectedCategoryId(data.categoryId || "");
+        setSelectedSubcategory(data.subcategory || "");
+        setImageUrl(data.sizeImg || "");
+        setMrp(String(data.mrp || ""));
+        setSellingPrice(String(data.sellingPrice || data.finalPrice || ""));
+        setPlatformFee(String(data.platformFee ?? "0.00"));
+      } catch (err) {
+        console.error("Fetch product error:", err);
+        toast.error(err.response?.data?.message || "Failed to load dress for editing");
+      } finally {
+        setFetching(false);
+      }
     };
-  }, [effectiveGoldRate, effectiveMakingCharge, effectiveMakingChargeType, effectiveNetMetalWeight, effectiveWastage, effectiveWastageType, formData, goldValue]);
 
-  const pricing = useMemo(() => {
-    const preDiscountPrice = estimatedPrice.total;
-    const offerType = formData.offer_type || "None";
-    const requestedDiscount = offerType === "Percentage"
-      ? preDiscountPrice * (Number(formData.offer) || 0) / 100
-      : offerType === "Fixed Amount" ? Number(formData.fixed_discount_amount) || 0 : 0;
-    const discount = Math.min(preDiscountPrice, requestedDiscount);
-    const offerPrice = Math.max(0, preDiscountPrice - discount);
-    return { preDiscountPrice, offerPrice, discount, finalPrice: offerPrice };
-  }, [estimatedPrice.total, formData.offer_type, formData.offer, formData.fixed_discount_amount]);
-  const effectiveMrp = formData.mrp === "" ? estimatedPrice.total : Number(formData.mrp) || 0;
+    fetchProduct();
+  }, [id, isEditMode]);
 
-  const handleChange = (event) => {
-    const { name, value, type, checked } = event.target;
-    const nextValue = type === "checkbox" ? checked : value;
-    if (name === "hallmark_status") {
-      setHallmarkStatus(value);
-      if (value === "No") {
-        setFormData((current) => ({ ...current, huid: "" }));
+  const getColorName = (color) => {
+    try {
+      if (color.startsWith("#")) {
+        const names = namer(color);
+        const name = names.html[0].name;
+        return name.charAt(0).toUpperCase() + name.slice(1);
       }
-      return;
+      return color.charAt(0).toUpperCase() + color.slice(1);
+    } catch {
+      return color.charAt(0).toUpperCase() + color.slice(1);
     }
-    setFormData((current) => {
-      if (name === "category") {
-        const category = categories.find((item) => item.name === value);
-        const categorySubcategories = Array.isArray(category?.subcategory) ? category.subcategory : [];
-        return {
-          ...current,
-          category: value,
-          subcategory: categorySubcategories.includes(current.subcategory) ? current.subcategory : categorySubcategories[0] || ""
-        };
+  };
+
+  const hexToName = (hex) => {
+    try {
+      const names = namer(hex).basic;
+      return names && names[0] ? names[0].name : hex;
+    } catch {
+      return hex;
+    }
+  };
+
+  const toggleSize = (size) => {
+    setProduct((prev) => {
+      const updated = prev.selectedSizes.includes(size)
+        ? prev.selectedSizes.filter((s) => s !== size)
+        : [...prev.selectedSizes, size];
+
+      const newQuantities = { ...prev.quantities };
+      if (!updated.includes(size)) {
+        Object.keys(newQuantities).forEach((k) => {
+          if (k.startsWith(`${size}-`)) delete newQuantities[k];
+        });
       }
-      if (name === "metal_type") {
-        const nextPurities = getPurityOptions(value, activeRateSet);
-        return {
-          ...current,
-          metal_type: value,
-          purity: nextPurities.includes(current.purity) ? current.purity : nextPurities[0] || ""
-        };
-      }
-      return { ...current, [name]: nextValue };
+      return { ...prev, selectedSizes: updated, quantities: newQuantities };
     });
   };
 
-  const updateFormField = (name, value) => {
-    setFormData((current) => ({ ...current, [name]: value }));
+  const addColor = (hexOrName) => {
+    const trimmed = String(hexOrName || "").trim();
+    if (!trimmed) return;
+    const colorName = trimmed.startsWith("#") ? hexToName(trimmed) : trimmed;
+
+    setProduct((prev) => {
+      if (prev.selectedColors.includes(colorName)) return prev;
+      return {
+        ...prev,
+        selectedColors: [...prev.selectedColors, colorName]
+      };
+    });
+    setInputValue("");
   };
 
-  const handleUpload = async (event, field) => {
+  const removeColor = (colorName) => {
+    setProduct((prev) => {
+      const updated = prev.selectedColors.filter((c) => c !== colorName);
+      const newQuantities = { ...prev.quantities };
+      Object.keys(newQuantities).forEach((k) => {
+        if (k.endsWith(`-${colorName}`)) delete newQuantities[k];
+      });
+      return { ...prev, selectedColors: updated, quantities: newQuantities };
+    });
+    setColorImages((prev) => {
+      if (!prev[colorName]) return prev;
+      const next = { ...prev };
+      delete next[colorName];
+      return next;
+    });
+  };
+
+  const handleQuantityChange = (color, size, qty) => {
+    const key = `${size}-${color}`;
+    const value = qty === "" || Number.isNaN(Number(qty)) ? "" : Math.max(0, Number(qty));
+
+    setProduct((prev) => {
+      const updatedQuantities = { ...prev.quantities, [key]: value };
+      const totalQuantity = Object.values(updatedQuantities).reduce(
+        (sum, val) => sum + (Number(val) || 0),
+        0
+      );
+
+      return {
+        ...prev,
+        quantities: updatedQuantities,
+        total_quantity: totalQuantity,
+        stock: totalQuantity
+      };
+    });
+  };
+
+  const handleImageUpload = async (e) => {
+    const input = e.currentTarget;
+    const files = Array.from(input.files || []);
+    input.value = "";
+    if (files.length !== 5) {
+      toast.error("Please select exactly 5 dress images.");
+      return;
+    }
+
+    setUploadingImages(true);
+    try {
+      const formData = new FormData();
+      for (const file of files) {
+        const compressedFile = await imageCompression(file, {
+          maxSizeMB: 0.1,
+          maxWidthOrHeight: 800,
+          useWebWorker: true
+        });
+        formData.append("images", compressedFile, file.name);
+      }
+
+      const { data } = await api.post("/products/images", formData);
+      if (!Array.isArray(data.urls) || data.urls.length !== 5) {
+        throw new Error("The server returned an invalid image upload response.");
+      }
+      setProduct((prev) => ({ ...prev, images: data.urls }));
+      setPreviewImg(data.urls);
+      toast.success("5 dress images uploaded!");
+    } catch (error) {
+      console.error("Product image upload failed:", error);
+      toast.error(error.response?.data?.message || "Image upload failed");
+    } finally {
+      setUploadingImages(false);
+    }
+  };
+
+  const handleColorImageUpload = async (color, event) => {
     const input = event.currentTarget;
     const files = Array.from(input.files || []);
     input.value = "";
-    if (files.length === 0) return;
-    const isImage = field === "images";
-    const isVideo = field === "video";
-    const acceptedTypes = isImage || field === "size_guide_chart" || field === "certificate"
-      ? ["image/png", "image/jpeg", ...(isVideo ? ["video/mp4"] : []), ...(field !== "images" ? ["application/pdf"] : [])]
-      : ["video/mp4"];
-    const invalidType = files.find((file) => !acceptedTypes.includes(file.type));
-    if (invalidType) {
-      toast.error(isVideo ? "Choose an MP4 video." : "Choose PNG/JPG images or a PDF document.");
-      return;
-    }
-    const maxBytes = isVideo ? 25 * 1024 * 1024 : 5 * 1024 * 1024;
-    if (files.some((file) => file.size > maxBytes)) {
-      toast.error(isVideo ? "Video must be 25 MB or smaller." : "Each upload must be 5 MB or smaller.");
-      return;
-    }
-    if (isImage && formData.images.length + files.length > 10) {
-      toast.error("Upload up to 10 product images.");
+    if (!files.length) return;
+
+    const existing = colorImages[color] || [];
+    if (existing.length + files.length > 10) {
+      toast.error(`You can upload up to 10 images for ${getColorName(color)}.`);
       return;
     }
 
+    setUploadingColor(color);
     try {
-      setUploading(true);
-      const uploadFiles = isImage
-        ? await Promise.all(files.map((file) => imageCompression(file, {
-            maxSizeMB: 0.5,
-            maxWidthOrHeight: 1400,
-            useWebWorker: true,
-            fileType: "image/webp",
-            initialQuality: 0.82
-          })))
-        : files;
-      const payload = new FormData();
-      uploadFiles.forEach((file) => payload.append(field, file));
-      const response = await api.post("/products/upload-media", payload);
-      if (isImage) {
-        updateFormField("images", [...formData.images, ...(response.data.images || [])]);
-      } else {
-        updateFormField(field, response.data[field]);
+      const formData = new FormData();
+      for (const file of files) {
+        const compressedFile = await imageCompression(file, {
+          maxSizeMB: 0.15,
+          maxWidthOrHeight: 900,
+          useWebWorker: true
+        });
+        formData.append("images", compressedFile, file.name);
       }
-      toast.success("Upload complete.");
+
+      const { data } = await api.post("/products/variant-images", formData);
+      if (!Array.isArray(data.urls) || !data.urls.length) {
+        throw new Error("The server returned an invalid image upload response.");
+      }
+
+      setColorImages((prev) => ({
+        ...prev,
+        [color]: [...(prev[color] || []), ...data.urls]
+      }));
+      toast.success(`Uploaded ${data.urls.length} image${data.urls.length > 1 ? "s" : ""} for ${getColorName(color)}`);
     } catch (error) {
-      console.error("Product media upload failed:", error);
-      toast.error(error.response?.data?.message || "Upload failed.");
+      console.error("Color image upload failed:", error);
+      toast.error(error.response?.data?.message || "Color image upload failed");
     } finally {
-      setUploading(false);
+      setUploadingColor(null);
     }
   };
 
-  const removeImage = (index) => {
-    updateFormField("images", formData.images.filter((_, imageIndex) => imageIndex !== index));
+  const removeColorImage = (color, imgIndex) => {
+    setColorImages((prev) => ({
+      ...prev,
+      [color]: (prev[color] || []).filter((_, idx) => idx !== imgIndex)
+    }));
   };
 
-  const handleSubmit = async (event) => {
-    event.preventDefault();
-    if (!formData.name.trim() || !formData.product_code.trim() || !formData.category) {
-      toast.error("Product name, SKU, and category are required.");
-      return;
-    }
-    if (!isDiamond && stoneWeight > grossWeight) {
-      toast.error("Stone weight cannot exceed gross weight.");
-      return;
-    }
-    const stock = Math.max(0, Math.floor(Number(formData.total_stock) || 0));
-    const offerPrice = pricing.offerPrice;
-    const gst = 0;
-    const finalPrice = pricing.finalPrice;
-    const product = {
-      ...formData,
-      name: formData.name.trim(),
-      product_code: formData.product_code.trim(),
-      brand: formData.brand.trim() || GOLD_SHOP,
-      total_stock: stock,
-      stock_status: stock <= 0 ? "Out of Stock" : stock < 10 ? "Low Stock" : "In Stock",
-      mrp: Number(effectiveMrp.toFixed(2)),
-      offer: Number(formData.offer) || 0,
-      offer_type: formData.offer_type || "None",
-      fixed_discount_amount: Number(formData.fixed_discount_amount) || 0,
-      offer_price: offerPrice,
-      discount: pricing.discount,
-      gst_rate: gst,
-      final_selling_price: Number(finalPrice.toFixed(2)),
-      gross_weight: Number(formData.gross_weight) || 0,
-      net_gold_weight: effectiveNetMetalWeight,
-      gold_rate_per_gram: effectiveGoldRate,
-      making_charge_type: effectiveMakingChargeType,
-      making_charge: Number(effectiveMakingCharge) || 0,
-      wastage_type: effectiveWastageType,
-      wastage: Number(effectiveWastage) || 0,
-      stone_weight: Number(formData.stone_weight) || 0,
-      stone_charges: Number(formData.stone_charges) || 0,
-      other_charges: Number(formData.other_charges) || 0,
-      rating: Number(formData.rating) || 0,
-      total_reviews: Number(formData.total_reviews) || 0,
-      price_includes_gst: false,
-      images: formData.images,
-      variants: [{ images: formData.images }]
-    };
+  const handleSizeChartChange = async (event) => {
+    const input = event.currentTarget;
+    const file = input.files?.[0];
+    input.value = "";
+    if (!file) return;
+
+    setUploadingSizeChart(true);
     try {
-      setLoading(true);
-      if (isEdit) {
-        await api.put(`/products/${id}`, product);
-        toast.success("Product updated.");
-      } else {
-        await api.post("/products", product);
-        toast.success("Product added.");
+      const compressedFile = await imageCompression(file, {
+        maxSizeMB: 0.2,
+        maxWidthOrHeight: 1920,
+        useWebWorker: true
+      });
+      const formData = new FormData();
+      formData.append("image", compressedFile, file.name);
+      const { data } = await api.post("/products/image", formData);
+      if (typeof data.url !== "string" || !data.url) {
+        throw new Error("The server returned an invalid image upload response.");
       }
-      navigate("/admin/products/all");
+      setImageUrl(data.url);
+      toast.success("Size chart uploaded!");
     } catch (error) {
-      console.error("Product save failed:", error);
-      toast.error(error.response?.data?.message || "Could not save the product.");
+      console.error("Image compression/upload error:", error);
+      toast.error(error.response?.data?.message || "Failed to upload size chart");
+    } finally {
+      setUploadingSizeChart(false);
+    }
+  };
+
+  const updateProductDetailsField = (key, value) => {
+    setProduct((prev) => ({
+      ...prev,
+      description: {
+        ...prev.description,
+        product_details: {
+          ...prev.description.product_details,
+          [key]: value
+        }
+      }
+    }));
+  };
+
+  const updateSizeFitField = (key, value) => {
+    setProduct((prev) => ({
+      ...prev,
+      description: {
+        ...prev.description,
+        size_fit: {
+          ...prev.description.size_fit,
+          [key]: value
+        }
+      }
+    }));
+  };
+
+  const handleSupportChange = (field, value) => {
+    setSupportInfo((prev) => ({ ...prev, [field]: value }));
+  };
+
+  const handleChange = (field, value) => {
+    setProduct((prev) => ({
+      ...prev,
+      [field]: value
+    }));
+  };
+
+  const handleSaveProduct = async (e) => {
+    e.preventDefault();
+    if (!product?.name || product.name.trim() === "") {
+      toast.error("Dress name is required");
+      return;
+    }
+    if (!gender) {
+      toast.error("Please select a gender");
+      return;
+    }
+    if (!effectiveCategoryId) {
+      toast.error("Please select a category");
+      return;
+    }
+    if (resolvedSubcategories.length > 0 && !selectedSubcategory) {
+      toast.error("Please select a subcategory");
+      return;
+    }
+    if (!mrp || Number(mrp) <= 0) {
+      toast.error("Retailer MRP must be greater than 0");
+      return;
+    }
+    const allColorImageUrls = product.selectedColors.flatMap((color) => colorImages[color] || []);
+    if (!previewImg.length && !allColorImageUrls.length && !isEditMode) {
+      toast.error("Please upload general dress images or color-based dress images");
+      return;
+    }
+
+    setLoading(true);
+    try {
+      const selectedCategory = Array.isArray(categories)
+        ? categories.find((cat) => cat.id === effectiveCategoryId)
+        : null;
+      const cname = selectedCategory?.cname || product.category || "";
+
+      const variants = product.selectedColors.map((color) => ({
+        color,
+        colorName: getColorName(color),
+        images: colorImages[color] || [],
+        sizes: product.selectedSizes
+      }));
+
+      const resolvedImages = previewImg.length > 0 ? previewImg : allColorImageUrls.slice(0, 5);
+
+      const finalProduct = {
+        ...DEFAULT_PRODUCT,
+        ...product,
+        washInstructions: Array.isArray(washInstructions)
+          ? washInstructions.map((item) => item.trim()).filter(Boolean)
+          : [],
+        supportInfo: supportInfo || {},
+        dispatchTime: dispatchTime || "",
+        deliveryTime: deliveryTime || "",
+        exchangePolicy: exchangePolicy || "",
+        gender,
+        categoryId: effectiveCategoryId,
+        category: cname,
+        subcategory: selectedSubcategory,
+        productadminId: user?.user_id || null,
+        mrp: Number(mrp) || 0,
+        sellingPrice: Number(sellingPrice) || 0,
+        total: Number(total) || 0,
+        images: resolvedImages,
+        colorImages,
+        variants,
+        sizeImg: imageUrl,
+        isVisiable: false
+      };
+
+      if (isEditMode && id) {
+        await api.put(`/products/${id}`, finalProduct);
+        toast.success("Dress updated successfully");
+      } else {
+        await api.post("/products", finalProduct);
+        toast.success("Dress added successfully");
+      }
+
+      navigate("/admin/products/all");
+    } catch (err) {
+      console.error("Save product error:", err);
+      toast.error(err.response?.data?.message || "Failed to save dress");
+    } finally {
       setLoading(false);
     }
   };
 
   if (fetching) {
-    return <div className="py-20 text-center text-sm font-semibold text-gray-500">Loading product details...</div>;
+    return (
+      <div className="py-20 text-center text-sm font-semibold text-slate-500">
+        Loading dress details…
+      </div>
+    );
   }
 
-  const uploadButton = (field, label, accept, multiple = false, compact = false) => (
-    <label className={`group flex cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-slate-300 bg-gradient-to-br from-slate-50 to-white text-center transition hover:border-emerald-500 hover:from-emerald-50/70 hover:to-white ${compact ? "min-h-20 gap-1 px-4 py-3" : "min-h-36 p-5"}`}>
-      <span className={`flex items-center justify-center rounded-xl bg-emerald-100 text-emerald-700 transition group-hover:bg-emerald-700 group-hover:text-white ${compact ? "h-8 w-8" : "mb-2 h-11 w-11"}`}><FiUploadCloud className={compact ? "text-base" : "text-xl"} /></span>
-      <span className="text-sm font-bold text-slate-700">{uploading ? "Uploading..." : label}</span>
-      <span className={`text-xs text-slate-500 ${compact ? "" : "mt-1"}`}>{accept}</span>
-      <input type="file" accept={field === "video" ? "video/mp4" : "image/png,image/jpeg,application/pdf"} multiple={multiple} disabled={uploading} onChange={(event) => handleUpload(event, field)} className="sr-only" />
-    </label>
-  );
+  const mrpNum = Number(mrp) || 0;
+  const sellingNum = Number(sellingPrice) || 0;
+  const savingsAmount = mrpNum > sellingNum && sellingNum > 0 ? mrpNum - sellingNum : 0;
+  const savingsPercent = mrpNum > 0 && savingsAmount > 0 ? Math.round((savingsAmount / mrpNum) * 100) : 0;
 
   return (
     <div className="space-y-5 pb-12">
       <Toaster position="top-right" />
+
+      {/* Header Banner */}
       <header className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-[#063f36] via-[#075348] to-[#0b6b5b] px-5 py-5 text-white shadow-[0_16px_36px_rgba(6,63,54,0.2)] sm:px-7 sm:py-6">
-        <div aria-hidden="true" className="pointer-events-none absolute -right-10 -top-20 h-56 w-56 rounded-full border-[28px] border-white/5" />
-        <div aria-hidden="true" className="pointer-events-none absolute -bottom-28 right-36 h-48 w-48 rounded-full bg-amber-300/10 blur-2xl" />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -right-10 -top-20 h-56 w-56 rounded-full border-[28px] border-white/5"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -bottom-28 right-36 h-48 w-48 rounded-full bg-amber-300/10 blur-2xl"
+        />
         <div className="relative flex flex-wrap items-center justify-between gap-5">
           <div className="flex min-w-0 items-center gap-4">
-            <button type="button" onClick={() => navigate(-1)} aria-label="Go back" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-white/20 bg-white/10 text-white transition hover:bg-white/20">
+            <button
+              type="button"
+              onClick={() => navigate(-1)}
+              aria-label="Go back"
+              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-white/20 bg-white/10 text-white transition hover:bg-white/20"
+            >
               <FiArrowLeft size={19} />
             </button>
             <div className="min-w-0">
-              <p className="text-[10px] font-extrabold uppercase tracking-[0.2em] text-emerald-200">Catalog management</p>
-              <h1 className="mt-1 text-xl font-black tracking-tight sm:text-2xl">{isEdit ? "Edit Product" : "Add Product"}</h1>
-              <p className="mt-1 max-w-2xl text-xs leading-relaxed text-white/75 sm:text-sm">Build a complete catalog listing with verified pricing, product media, and inventory details.</p>
+              <p className="text-[10px] font-extrabold uppercase tracking-[0.2em] text-emerald-200">
+                Dress studio catalog
+              </p>
+              <h1 className="mt-1 text-xl font-black tracking-tight sm:text-2xl">
+                {isEditMode ? "Edit Dress" : "Add New Dress"}
+              </h1>
+              <p className="mt-1 max-w-2xl text-xs leading-relaxed text-white/75 sm:text-sm">
+                Configure dress details, size &amp; color stock matrix, fabric specifications, and care guidelines.
+              </p>
             </div>
           </div>
+
           <div className="flex flex-wrap items-center gap-2">
             <span className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-2 text-xs font-bold text-white">
-              <FiBox aria-hidden="true" />
-              {isEdit ? "Product editor" : "New catalog item"}
+              <Shirt size={14} aria-hidden="true" />
+              {isEditMode ? "Dress editor" : "New dress listing"}
             </span>
-            <span className="rounded-full bg-amber-300/15 px-3 py-2 text-xs font-bold text-amber-100">SKU auto-generated</span>
+            <span className="rounded-full bg-amber-300/15 px-3 py-2 text-xs font-bold text-amber-100">
+              6 sections · 2-column view
+            </span>
           </div>
         </div>
       </header>
 
-      <form onSubmit={handleSubmit} className="space-y-5">
-        <div className="columns-1 gap-5 lg:columns-2">
-          <Section title="1. Basic Information">
-            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-              <Field label="Product Name" name="name" value={formData.name} onChange={handleChange} placeholder="e.g. Classic Gold Chain" required />
-              <Field label="SKU / Product Code (Auto-generated)" name="product_code" value={formData.product_code} onChange={handleChange} placeholder="Generating..." required readOnly />
-              <SelectField label="Category" name="category" value={formData.category} onChange={handleChange} required options={[
-                { value: "", label: "Select category" },
-                ...categories.map((category) => ({ value: category.name, label: category.name }))
-              ]} />
-              <SelectField label="Subcategory" name="subcategory" value={formData.subcategory} onChange={handleChange} options={[
-                { value: "", label: "Select subcategory" },
-                ...subcategories.map((subcategory) => ({ value: subcategory, label: subcategory }))
-              ]} />
-              <SelectField label="Metal Type" name="metal_type" value={formData.metal_type} onChange={handleChange} options={[
-                { value: "", label: "Select metal type" },
-                ...metals.map((metal) => ({ value: metal.name, label: metal.name }))
-              ]} />
-              <SelectField label="Product Type" name="product_type" value={formData.product_type} onChange={handleChange} options={["Traditional", "Daily Wear", "Bridal", "Designer"]} />
-            </div>
-          </Section>
-
-          <Section title={`2. ${isDiamond ? "Diamond" : "Metal"} Details`}>
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-              <SelectField label={isDiamond ? "Diamond Grade" : "Purity"} name="purity" value={formData.purity} onChange={handleChange} options={puritySelectOptions} />
-              <Field label="Gross Weight (g)" name="gross_weight" type="number" min="0" step="0.001" value={formData.gross_weight} onChange={handleChange} placeholder="10" />
-              <Field
-                label={isDiamond ? "Net Diamond Weight (ct)" : "Net Metal Weight (g)"}
-                name="net_gold_weight"
-                type="number"
-                min="0"
-                step="0.001"
-                value={isDiamond
-                  ? formData.net_gold_weight
-                  : formData.gross_weight
-                    ? effectiveNetMetalWeight.toFixed(3)
-                    : ""}
-                onChange={handleChange}
-                placeholder={isDiamond ? "e.g. 0.50" : "Auto-calculated"}
-                readOnly={!isDiamond}
-              />
-              <Field label={`Rate / ${rateUnit} (₹)`} name="gold_rate_per_gram" type="number" min="0" step="0.01" value={effectiveGoldRate || ""} onChange={handleChange} placeholder={ratesLoading ? "Loading current rate..." : "No active rate"} readOnly />
-              <SelectField label="Making Charge Type" name="making_charge_type" value={effectiveMakingChargeType} onChange={handleChange} options={["Percentage", "Fixed Amount"]} />
-              <Field label={effectiveMakingChargeType === "Percentage" ? "Making Charge (%)" : "Making Charge (₹)"} name="making_charge" type="number" min="0" step="0.01" value={effectiveMakingCharge} onChange={handleChange} placeholder={effectiveMakingChargeType === "Percentage" ? "10" : "500"} />
-              <SelectField label="Wastage Type" name="wastage_type" value={effectiveWastageType} onChange={handleChange} options={["Percentage", "Grams"]} />
-              <Field label={effectiveWastageType === "Percentage" ? "Wastage (%)" : "Wastage (g)"} name="wastage" type="number" min="0" step="0.001" value={effectiveWastage} onChange={handleChange} placeholder={effectiveWastageType === "Percentage" ? "e.g. 5" : "e.g. 0.5"} />
-              <Field label="Stone Weight (g)" name="stone_weight" type="number" min="0" step="0.001" value={formData.stone_weight} onChange={handleChange} placeholder="0" />
-              <Field label="Stone Charges (₹)" name="stone_charges" type="number" min="0" step="0.01" value={formData.stone_charges} onChange={handleChange} placeholder="0" />
-              <SelectField label="Stone Type" name="stone_type" value={formData.stone_type} onChange={handleChange} options={["None", "Diamond", "Ruby", "Other"]} />
-              <SelectField label="Hallmark / HUID" name="hallmark_status" value={hallmarkStatus} onChange={handleChange} options={["No", "Yes"]} />
-              {hallmarkStatus === "Yes" && (
-                <Field label="HUID Number" name="huid" value={formData.huid} onChange={handleChange} placeholder="Enter verified HUID" required />
-              )}
-            </div>
-            {activeRateSet && (
-              <p className="mt-4 rounded-xl bg-emerald-50 px-4 py-3 text-xs font-semibold text-emerald-900">
-                Active precious metal rates · effective {formatRateDate(activeRateSet.rate_date)}. Existing product rate snapshots remain unchanged.
-              </p>
-            )}
-            {ratesError && <p role="alert" className="mt-3 rounded-lg bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-700">Could not refresh rates: {ratesError}</p>}
-            {!ratesLoading && !ratesError && !activePurityRate && formData.net_gold_weight && (
-              <p role="alert" className="mt-3 rounded-lg bg-amber-50 px-3 py-2 text-xs font-semibold text-amber-800">No active rate matches this {formData.metal_type || "metal"} purity. Configure and activate it under Settings → Daily Precious Rates.</p>
-            )}
-            {goldValue > 0 && (
-              <div className="mt-4 rounded-xl bg-amber-50 px-4 py-3 text-sm text-amber-950">
-                <p className="mt-1 text-xs">Metal {formatCurrency(estimatedPrice.metalValue)} + making {formatCurrency(estimatedPrice.makingCharge)} + wastage {formatCurrency(estimatedPrice.wastageCharge)} + stones {formatCurrency(estimatedPrice.stoneCharges)}.</p>
-                <p className="mt-1 text-xs">
-                  {formData.mrp === ""
-                    ? "MRP is estimated automatically. Enter a value in the MRP field to override it."
-                    : "MRP uses your entered value; daily rate changes will not overwrite it."}
-                </p>
-              </div>
-            )}
-          </Section>
-
-          <Section title="3. Size & Dimensions">
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-              <Field label="Available Sizes" name="available_sizes_text" value={formData.available_sizes.join(", ")} onChange={(event) => updateFormField("available_sizes", event.target.value.split(",").map((size) => size.trim()).filter(Boolean))} placeholder="12, 14, 16, 18 inches" />
-              <SelectField label="Product Size" name="product_size" value={formData.product_size} onChange={handleChange} options={[
-                { value: "", label: "Select size" }, "Small", "Medium", "Large", "Free Size"
-              ]} />
-              <Field label="Length" name="length" value={formData.length} onChange={handleChange} placeholder="18 inches" />
-              <Field label="Width" name="width" value={formData.width} onChange={handleChange} placeholder="5 mm" />
-              <Field label="Height / Thickness" name="height" value={formData.height} onChange={handleChange} placeholder="2 mm" />
-              <Field label="Ring Size" name="ring_size" value={formData.ring_size} onChange={handleChange} placeholder="As applicable" />
-              <Field label="Bangle Size" name="bangle_size" value={formData.bangle_size} onChange={handleChange} placeholder="As applicable" />
-              <Field label="Chain Length" name="chain_length" value={formData.chain_length} onChange={handleChange} placeholder="18 inches" />
-            </div>
-            <div className="mt-4">
-              <p className={`${labelClass} mb-2`}>Size Guide Chart</p>
-              {formData.size_guide_chart ? (
-                <div className="relative overflow-hidden rounded-xl border border-gray-200 bg-gray-50">
-                  {/\.pdf(?:$|[?#])/i.test(formData.size_guide_chart) ? (
-                    <iframe
-                      className="h-32 w-full sm:h-40"
-                      src={resolveBackendImageUrl(formData.size_guide_chart)}
-                      title="Size guide chart preview"
-                    />
-                  ) : (
-                    <img
-                      className="h-32 w-full bg-white object-contain sm:h-40"
-                      src={resolveBackendImageUrl(formData.size_guide_chart)}
-                      alt="Size guide chart preview"
-                    />
-                  )}
-                  <div className="flex items-center justify-between gap-3 border-t border-gray-200 bg-white px-3 py-2">
-                    <a className="text-sm font-semibold text-[#003B3B] underline" href={resolveBackendImageUrl(formData.size_guide_chart)} target="_blank" rel="noreferrer">Open size guide</a>
-                    <button type="button" onClick={() => updateFormField("size_guide_chart", "")} aria-label="Remove size guide" className="text-red-500"><FiX /></button>
-                  </div>
-                </div>
-              ) : uploadButton("size_guide_chart", "Upload size chart image or PDF", "PNG, JPG, PDF up to 5 MB", false, true)}
-            </div>
-          </Section>
-
-          <Section title="4. Pricing & Offers">
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-              <div>
-                <span className={labelClass}>MRP (₹)<span className="ml-1 text-red-500">*</span></span>
-                <div className="relative">
-                  <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-sm font-semibold text-gray-500">₹</span>
+      <form onSubmit={handleSaveProduct} className="space-y-6">
+        {/* Two-Column Section Layout */}
+        <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-2">
+          {/* Left Column: Sections 1, 3, 5 */}
+          <div className="space-y-5">
+            <Section
+              number="1"
+              title="Basic Dress Information"
+              subtitle="Name, description, gender & category"
+              icon={Shirt}
+            >
+              <div className="space-y-4">
+                <div>
+                  <label className={labelClass}>
+                    Dress Name <span className="text-red-500">*</span>
+                  </label>
                   <input
-                    className={`${inputClass} pl-8`}
-                    type="number"
-                    inputMode="decimal"
-                    name="mrp"
-                    min="0"
-                    step="0.01"
-                    value={formData.mrp || (estimatedPrice.total > 0 ? estimatedPrice.total.toFixed(2) : "")}
-                    onChange={handleChange}
-                    placeholder="Enter MRP"
+                    type="text"
                     required
+                    placeholder="e.g. Floral Anarkali Kurti"
+                    value={product.name}
+                    onChange={(e) => handleChange("name", e.target.value)}
+                    className={inputClass}
                   />
                 </div>
-                <p className="mt-1 text-[11px] font-medium text-gray-500">
-                  Estimated jewellery price: {formatCurrency(estimatedPrice.total)}. Edit the value above to set a different MRP.
-                </p>
+
+                <div>
+                  <label className={labelClass}>
+                    Description <span className="text-red-500">*</span>
+                  </label>
+                  <textarea
+                    required
+                    rows={3}
+                    placeholder="Describe fabric feel, silhouette, occasion, and styling notes..."
+                    value={product.description?.about || ""}
+                    onChange={(e) =>
+                      setProduct((prev) => ({
+                        ...prev,
+                        description: {
+                          ...prev.description,
+                          about: e.target.value
+                        }
+                      }))
+                    }
+                    className={inputClass}
+                  />
+                </div>
+
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+                  <div>
+                    <label className={labelClass}>
+                      Gender <span className="text-red-500">*</span>
+                    </label>
+                    <select
+                      value={gender}
+                      onChange={(e) => setGender(e.target.value)}
+                      required
+                      className={inputClass}
+                    >
+                      <option value="">Select gender</option>
+                      {genders.map((g) => (
+                        <option key={g} value={g}>
+                          {g}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  <div>
+                    <label className={labelClass}>
+                      Category <span className="text-red-500">*</span>
+                    </label>
+                    <select
+                      value={effectiveCategoryId}
+                      onChange={(e) => {
+                        const nextId = e.target.value;
+                        setSelectedCategoryId(nextId);
+                        const chosen = categories.find((cat) => cat.id === nextId);
+                        const subs = chosen?.subcategories || [];
+                        setSubcategories(subs);
+                        setSelectedSubcategory("");
+                      }}
+                      disabled={!gender}
+                      required
+                      className={`${inputClass} disabled:cursor-not-allowed disabled:bg-slate-50`}
+                    >
+                      <option value="">Select category</option>
+                      {categories.map((cat) => (
+                        <option key={cat.id} value={cat.id}>
+                          {cat.cname}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  <div>
+                    <label className={labelClass}>
+                      Subcategory {resolvedSubcategories.length > 0 && <span className="text-red-500">*</span>}
+                    </label>
+                    <select
+                      value={selectedSubcategory}
+                      onChange={(e) => setSelectedSubcategory(e.target.value)}
+                      disabled={!effectiveCategoryId}
+                      required={resolvedSubcategories.length > 0}
+                      className={`${inputClass} disabled:cursor-not-allowed disabled:bg-slate-50`}
+                    >
+                      <option value="">Select subcategory</option>
+                      {resolvedSubcategories.map((subcat, idx) => (
+                        <option key={idx} value={subcat.id || subcat}>
+                          {subcat.name || subcat}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
               </div>
-              <label className={labelClass}>Offer Type
-                <CustomSelect className={inputClass} name="offer_type" value={formData.offer_type} onChange={handleChange}>
-                  <option value="None">No offer</option>
-                  <option value="Percentage">Percentage discount</option>
-                  <option value="Fixed Amount">Fixed amount discount</option>
-                </CustomSelect>
-              </label>
-              {formData.offer_type === "Percentage" && <Field label="Discount (%)" name="offer" type="number" min="0" max="100" step="0.01" value={formData.offer} onChange={handleChange} placeholder="5" />}
-              {formData.offer_type === "Fixed Amount" && <Field label="Fixed Discount (₹)" name="fixed_discount_amount" type="number" min="0" step="0.01" value={formData.fixed_discount_amount} onChange={handleChange} placeholder="500" />}
-              <Field label="Offer Price (₹)" name="offer_price" type="number" value={pricing.offerPrice.toFixed(2)} onChange={() => {}} readOnly />
-              <Field label="Other Charges (₹)" name="other_charges" type="number" min="0" step="0.01" value={formData.other_charges} onChange={handleChange} />
-            </div>
-          </Section>
+            </Section>
 
-          <Section title="5. Product Content">
-            <div className="space-y-4">
-              <label className={labelClass}>Full Description
-                <textarea className={inputClass} rows="4" name="full_description" value={formData.full_description} onChange={handleChange} placeholder="Detailed product description..." />
-              </label>
-              <label className={labelClass}>Care Instructions
-                <textarea className={inputClass} rows="2" name="care_instructions" value={formData.care_instructions} onChange={handleChange} placeholder="Store safely and clean appropriately..." />
-              </label>
-            </div>
-          </Section>
+            <Section
+              number="3"
+              title="Pricing, Stock & Rating"
+              subtitle="Retail MRP, selling price, discount & inventory count"
+              icon={FiTag}
+            >
+              <div className="space-y-4">
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                  <div>
+                    <label className={labelClass}>
+                      MRP (₹) <span className="text-red-500">*</span>
+                    </label>
+                    <input
+                      type="number"
+                      min="1"
+                      step="0.01"
+                      required
+                      value={mrp}
+                      onChange={(e) => setMrp(e.target.value)}
+                      className={inputClass}
+                      placeholder="e.g. 2499"
+                    />
+                  </div>
 
-          <Section title="6. Media & Uploads">
-            <div>
-              <p className={`${labelClass} mb-2`}>Main Product Images</p>
-              {formData.images.length > 0 && (
-                <div className="mb-3 grid grid-cols-2 gap-3 sm:grid-cols-3">
-                  {formData.images.map((image, index) => (
-                    <div key={`${image}-${index}`} className="group relative aspect-square overflow-hidden rounded-xl border border-gray-200">
-                      <img src={resolveBackendImageUrl(image)} alt={`Product ${index + 1}`} className="h-full w-full object-cover" />
-                      <button type="button" onClick={() => removeImage(index)} aria-label="Remove product image" className="absolute right-2 top-2 rounded-full bg-white p-1.5 text-red-500 opacity-0 shadow transition group-hover:opacity-100"><FiTrash2 /></button>
+                  <div>
+                    <label className={labelClass}>Selling Price (₹)</label>
+                    <input
+                      type="number"
+                      min="0"
+                      step="0.01"
+                      value={sellingPrice}
+                      onChange={(e) => setSellingPrice(e.target.value)}
+                      className={inputClass}
+                      placeholder="e.g. 1899"
+                    />
+                  </div>
+                </div>
+
+                {sellingNum > 0 && (
+                  <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-emerald-100 bg-emerald-50/70 px-4 py-2.5 text-xs font-semibold text-emerald-900">
+                    <span>
+                      Storefront Price: <strong>{formatCurrency(sellingNum)}</strong>
+                    </span>
+                    {savingsAmount > 0 && (
+                      <span className="rounded-full bg-white px-2.5 py-0.5 text-[11px] font-bold text-emerald-700 shadow-xs">
+                        Save {formatCurrency(savingsAmount)} ({savingsPercent}% off)
+                      </span>
+                    )}
+                  </div>
+                )}
+
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+                  <div>
+                    <label className={labelClass}>
+                      Total Stock <span className="text-red-500">*</span>
+                    </label>
+                    <input
+                      type="number"
+                      value={product.stock}
+                      required
+                      min="0"
+                      placeholder="0"
+                      onChange={(e) => handleChange("stock", e.target.value)}
+                      className={inputClass}
+                    />
+                  </div>
+
+                  <div>
+                    <label className={labelClass}>Discount Type</label>
+                    <select
+                      value={product.discountType}
+                      onChange={(e) => handleChange("discountType", e.target.value)}
+                      className={inputClass}
+                    >
+                      <option value="">Select discount type</option>
+                      {discountTypes.map((dt, idx) => (
+                        <option key={idx} value={dt}>
+                          {dt}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  <div>
+                    <label className={labelClass}>Initial Rating (0–5)</label>
+                    <input
+                      type="number"
+                      min="0"
+                      max="5"
+                      step="0.1"
+                      value={product.rating}
+                      onChange={(e) => handleChange("rating", e.target.value)}
+                      className={inputClass}
+                    />
+                  </div>
+                </div>
+              </div>
+            </Section>
+
+            <Section
+              number="5"
+              title="Fabric Details & Size Fit"
+              subtitle="Material specifications and model fit reference"
+              icon={FiLayers}
+            >
+              <div className="space-y-5">
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                  {Object.entries(product.description.product_details).map(([key, val]) => (
+                    <div key={key} className={key === "material" ? "sm:col-span-2" : ""}>
+                      <label className={labelClass}>
+                        {PRODUCT_DETAIL_LABELS[key] || key}
+                      </label>
+                      <input
+                        type="text"
+                        value={val}
+                        onChange={(e) => updateProductDetailsField(key, e.target.value)}
+                        className={inputClass}
+                      />
                     </div>
                   ))}
                 </div>
-              )}
-              {formData.images.length < 10 && uploadButton("images", "Upload product images", "JPG / PNG up to 5 MB each", true)}
-            </div>
-            <div className="mt-5 grid grid-cols-1 gap-4 md:grid-cols-2">
-              <div>
-                <p className={`${labelClass} mb-2`}>Product Video</p>
-                {formData.video ? (
-                  <div className="overflow-hidden rounded-xl border border-gray-200 bg-gray-50">
-                    <video className="h-32 w-full bg-black object-contain sm:h-40" src={resolveBackendImageUrl(formData.video)} controls preload="metadata">
-                      Your browser does not support video playback.
-                    </video>
-                    <div className="flex justify-end border-t border-gray-200 bg-white px-3 py-2">
-                      <button type="button" onClick={() => updateFormField("video", "")} aria-label="Remove video" className="text-red-500"><FiX /></button>
+
+                <div className="border-t border-slate-100 pt-4">
+                  <p className="mb-3 text-xs font-extrabold uppercase tracking-[0.14em] text-[#08796B]">
+                    Size &amp; Model Fit
+                  </p>
+                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                    <div>
+                      <label className={labelClass}>Fit Type</label>
+                      <input
+                        type="text"
+                        placeholder="e.g. Regular Fit"
+                        value={product.description?.size_fit?.FitType || ""}
+                        onChange={(e) => updateSizeFitField("FitType", e.target.value)}
+                        className={inputClass}
+                      />
+                    </div>
+                    <div>
+                      <label className={labelClass}>Model Height</label>
+                      <input
+                        type="text"
+                        placeholder={`e.g. 5'7"`}
+                        value={product.description?.size_fit?.ModelHeight || ""}
+                        onChange={(e) => updateSizeFitField("ModelHeight", e.target.value)}
+                        className={inputClass}
+                      />
+                    </div>
+                    <div>
+                      <label className={labelClass}>Model Wears</label>
+                      <input
+                        type="text"
+                        placeholder="e.g. Size M"
+                        value={product.description?.size_fit?.ModelWears || ""}
+                        onChange={(e) => updateSizeFitField("ModelWears", e.target.value)}
+                        className={inputClass}
+                      />
+                    </div>
+                    <div>
+                      <label className={labelClass}>Size on Model</label>
+                      <input
+                        type="text"
+                        placeholder="e.g. M"
+                        value={product.description?.size_fit?.SizeOnModel || ""}
+                        onChange={(e) => updateSizeFitField("SizeOnModel", e.target.value)}
+                        className={inputClass}
+                      />
                     </div>
                   </div>
-                ) : uploadButton("video", "Upload optional MP4 video", "MP4 up to 25 MB")}
-              </div>
-              <div>
-                <p className={`${labelClass} mb-2`}>Certificate Upload</p>
-                {formData.certificate ? (
-                  <div className="overflow-hidden rounded-xl border border-gray-200 bg-gray-50">
-                    {/\.pdf(?:$|[?#])/i.test(formData.certificate) ? (
-                      <iframe
-                        className="h-32 w-full sm:h-40"
-                        src={resolveBackendImageUrl(formData.certificate)}
-                        title="Certificate preview"
-                      />
-                    ) : (
-                      <img
-                        className="h-32 w-full bg-white object-contain sm:h-40"
-                        src={resolveBackendImageUrl(formData.certificate)}
-                        alt="Certificate preview"
-                      />
-                    )}
-                    <div className="flex items-center justify-between gap-3 border-t border-gray-200 bg-white px-3 py-2">
-                      <a className="text-sm font-semibold text-[#003B3B] underline" href={resolveBackendImageUrl(formData.certificate)} target="_blank" rel="noreferrer">Open certificate</a>
-                      <button type="button" onClick={() => updateFormField("certificate", "")} aria-label="Remove certificate" className="text-red-500"><FiX /></button>
-                    </div>
-                  </div>
-                ) : uploadButton("certificate", "Upload certificate", "PNG, JPG, PDF up to 5 MB")}
-              </div>
-            </div>
-          </Section>
-
-          <Section title="7. Ratings & Reviews">
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-              <Field label="Average Rating (1–5)" name="rating" type="number" min="0" step="0.1" value={formData.rating} onChange={handleChange} placeholder="0" />
-            </div>
-          </Section>
-
-          <Section title="8. Inventory & Publishing">
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-              <Field label="Stock Quantity" name="total_stock" type="number" min="0" step="1" value={formData.total_stock} onChange={handleChange} placeholder="5" />
-              <SelectField label="Stock Status" name="stock_status" value={formData.stock_status} onChange={handleChange} options={["In Stock", "Out of Stock", "Low Stock"]} />
-              <Field label="Warehouse / Location" name="warehouse" value={formData.warehouse} onChange={handleChange} placeholder="Main Shop" />
-              <SelectField label="Product Status" name="status" value={formData.status} onChange={handleChange} options={["Active", "Draft", "Inactive"]} />
-            </div>
-            <div className="mt-5 flex flex-wrap gap-x-6 gap-y-3">
-              {[
-                ["featured", "Featured Product"],
-                ["new_arrival", "New Arrival"],
-                ["best_seller", "Best Seller"]
-              ].map(([name, label]) => (
-                <label key={name} className="inline-flex items-center gap-2 text-sm font-semibold text-slate-700">
-                  <input type="checkbox" name={name} checked={Boolean(formData[name])} onChange={handleChange} className="h-4 w-4 accent-[#003B3B]" />
-                  {label}
-                </label>
-              ))}
-            </div>
-          </Section>
-        </div>
-
-          <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-2">
-          <section className="overflow-hidden rounded-[22px] border border-slate-200/80 bg-white shadow-[0_12px_30px_rgba(15,23,42,0.08)]">
-            <header className="flex items-center justify-between gap-3 bg-gradient-to-r from-[#063f36] to-[#0b6b5b] px-5 py-4 text-white">
-              <div className="flex items-center gap-2.5">
-                <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-white/10"><FiImage size={18} aria-hidden="true" /></span>
-                <div>
-                  <p className="text-[10px] font-extrabold uppercase tracking-[0.15em] text-emerald-200">Live preview</p>
-                  <h2 className="text-sm font-extrabold">Product snapshot</h2>
                 </div>
               </div>
-              <span className="rounded-full border border-white/20 bg-white/10 px-2.5 py-1 text-[10px] font-bold text-white">{isEdit ? "Editing" : "New"}</span>
-            </header>
-            <div className="space-y-3 p-4">
-              <div className="relative h-40 overflow-hidden rounded-xl border border-slate-200 bg-gradient-to-br from-slate-100 via-emerald-50 to-teal-100 sm:h-48">
-                {formData.images[0] ? (
-                  <img src={resolveBackendImageUrl(formData.images[0])} alt={formData.name || "Product preview"} className="h-full w-full object-contain p-2" />
-                ) : (
-                  <div className="flex h-full flex-col items-center justify-center text-slate-400">
-                    <span className="flex h-11 w-11 items-center justify-center rounded-xl border border-white/80 bg-white/80 text-slate-400 shadow-sm"><FiImage size={22} /></span>
-                    <span className="mt-2 text-xs font-bold text-slate-600">Your product image appears here</span>
-                    <span className="mt-1 text-[11px] text-slate-500">Upload photos in Media & Uploads</span>
+            </Section>
+          </div>
+
+          {/* Right Column: Sections 2, 4, 6 */}
+          <div className="space-y-5">
+            <Section
+              number="2"
+              title="Dress Photos & Size Chart"
+              subtitle="Upload general photos, color-based photos & size chart"
+              icon={FiImage}
+            >
+              <div className="space-y-5">
+                <div>
+                  <label className={`${labelClass} mb-2`}>
+                    General Dress Gallery (5 Photos)
+                  </label>
+                  <label className="group flex min-h-24 cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-slate-300 bg-gradient-to-br from-slate-50 to-white p-4 text-center transition hover:border-[#008577] hover:from-emerald-50/70 hover:to-white">
+                    <span className="mb-2 flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-100 text-emerald-700 transition group-hover:bg-[#008577] group-hover:text-white">
+                      <FiUploadCloud size={19} />
+                    </span>
+                    <span className="text-sm font-bold text-slate-700">
+                      {uploadingImages ? "Compressing & uploading…" : "Select 5 dress photos"}
+                    </span>
+                    <span className="mt-1 text-xs text-slate-500">
+                      JPG, PNG or WebP · or upload color-based photos below
+                    </span>
+                    <input
+                      type="file"
+                      accept="image/*"
+                      multiple
+                      disabled={uploadingImages}
+                      onChange={handleImageUpload}
+                      className="sr-only"
+                    />
+                  </label>
+
+                  {previewImg.length > 0 && (
+                    <div className="mt-4 space-y-3">
+                      <img
+                        src={previewImg[0]}
+                        alt="Main dress preview"
+                        className="h-52 w-full rounded-2xl border border-slate-200 bg-slate-50 object-cover"
+                      />
+                      <div className="grid grid-cols-4 gap-2">
+                        {previewImg.slice(1).map((img, idx) => (
+                          <img
+                            key={idx}
+                            src={img}
+                            alt={`Dress preview ${idx + 2}`}
+                            className="h-20 w-full rounded-xl border border-slate-200 object-cover"
+                          />
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                </div>
+
+                {/* Color-Based Image Upload */}
+                <div className="border-t border-slate-100 pt-4">
+                  <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                      <label className={labelClass}>Color-Based Dress Images</label>
+                      <p className="mt-0.5 text-[11px] text-slate-500">
+                        Add colors and upload specific photos for each color variant
+                      </p>
+                    </div>
+                    <span className="rounded-full bg-emerald-50 px-2.5 py-1 text-[10px] font-bold text-[#064E3B]">
+                      {product.selectedColors.length} color{product.selectedColors.length === 1 ? "" : "s"}
+                    </span>
+                  </div>
+
+                  {/* Quick-add color bar */}
+                  <div className="mb-3 flex items-center gap-2">
+                    <input
+                      type="color"
+                      value={selectedColor}
+                      onChange={(e) => {
+                        setSelectedColor(e.target.value);
+                        setInputValue(e.target.value);
+                      }}
+                      aria-label="Pick color for images"
+                      className="h-10 w-11 shrink-0 cursor-pointer rounded-xl border border-slate-200 bg-white p-1"
+                    />
+                    <input
+                      type="text"
+                      value={inputValue}
+                      onChange={(e) => setInputValue(e.target.value)}
+                      placeholder="Add color (#194494 or Maroon)"
+                      className="min-w-0 flex-1 rounded-xl border border-slate-200 px-3 py-2 text-sm text-slate-800 outline-none focus:border-[#008577]"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => addColor(inputValue)}
+                      className="inline-flex shrink-0 items-center gap-1 rounded-xl bg-[#064E3B] px-3.5 py-2.5 text-xs font-bold text-white transition hover:bg-[#008577]"
+                    >
+                      <FiPlus size={14} /> Add Color
+                    </button>
+                  </div>
+
+                  {product.selectedColors.length === 0 ? (
+                    <div className="rounded-2xl border border-dashed border-slate-200 bg-slate-50/70 px-4 py-5 text-center text-xs text-slate-500">
+                      Add a color above (or in Section 4) to upload color-specific dress images.
+                    </div>
+                  ) : (
+                    <div className="space-y-3">
+                      {product.selectedColors.map((color) => {
+                        const imgs = colorImages[color] || [];
+                        const isUploadingThisColor = uploadingColor === color;
+                        return (
+                          <div
+                            key={color}
+                            className="rounded-2xl border border-slate-200 bg-slate-50/50 p-3.5"
+                          >
+                            <div className="flex flex-wrap items-center justify-between gap-2">
+                              <div className="flex items-center gap-2.5">
+                                <span
+                                  className="h-5 w-5 shrink-0 rounded-full border border-slate-300 shadow-xs"
+                                  style={{ backgroundColor: color }}
+                                />
+                                <span className="text-xs font-extrabold text-slate-800">
+                                  {getColorName(color)}
+                                </span>
+                                <span className="rounded-full bg-white px-2 py-0.5 text-[10px] font-bold text-slate-500 ring-1 ring-slate-200">
+                                  {imgs.length} / 10 photos
+                                </span>
+                              </div>
+
+                              <div className="flex items-center gap-2">
+                                <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-emerald-200 bg-white px-3 py-1.5 text-xs font-bold text-[#064E3B] shadow-xs transition hover:border-[#008577] hover:bg-emerald-50">
+                                  <FiUploadCloud size={14} />
+                                  {isUploadingThisColor ? "Uploading…" : "Upload Photos"}
+                                  <input
+                                    type="file"
+                                    accept="image/*"
+                                    multiple
+                                    disabled={isUploadingThisColor}
+                                    onChange={(e) => handleColorImageUpload(color, e)}
+                                    className="sr-only"
+                                  />
+                                </label>
+                                <button
+                                  type="button"
+                                  onClick={() => removeColor(color)}
+                                  aria-label={`Remove ${getColorName(color)}`}
+                                  className="flex h-7 w-7 items-center justify-center rounded-lg border border-rose-200 bg-rose-50 text-rose-600 transition hover:bg-rose-100"
+                                >
+                                  <FiX size={13} />
+                                </button>
+                              </div>
+                            </div>
+
+                            {imgs.length > 0 && (
+                              <div className="mt-3 grid grid-cols-4 gap-2 sm:grid-cols-5">
+                                {imgs.map((imgUrl, idx) => (
+                                  <div key={idx} className="group relative overflow-hidden rounded-xl border border-slate-200 bg-white">
+                                    <img
+                                      src={imgUrl}
+                                      alt={`${getColorName(color)} dress ${idx + 1}`}
+                                      className="h-16 w-full object-cover"
+                                    />
+                                    <button
+                                      type="button"
+                                      onClick={() => removeColorImage(color, idx)}
+                                      aria-label={`Remove ${getColorName(color)} image ${idx + 1}`}
+                                      className="absolute right-1 top-1 flex h-5 w-5 items-center justify-center rounded-full bg-black/65 text-white opacity-90 transition hover:bg-rose-600"
+                                    >
+                                      <FiX size={11} />
+                                    </button>
+                                  </div>
+                                ))}
+                              </div>
+                            )}
+                          </div>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
+
+                <div className="border-t border-slate-100 pt-4">
+                  <label className={`${labelClass} mb-2`}>Size Guide Chart</label>
+                  <div className="flex flex-wrap items-center gap-3">
+                    <button
+                      type="button"
+                      disabled={uploadingSizeChart}
+                      onClick={() => fileInputRef.current?.click()}
+                      className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-xs font-bold text-slate-700 transition hover:border-[#008577] hover:bg-emerald-50 hover:text-[#008577] disabled:opacity-60"
+                    >
+                      <FiUploadCloud size={15} />
+                      {uploadingSizeChart ? "Uploading…" : imageUrl ? "Replace Size Chart" : "Upload Size Chart"}
+                    </button>
+                    {imageUrl && (
+                      <button
+                        type="button"
+                        onClick={() => setImageUrl("")}
+                        className="inline-flex items-center gap-1 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-bold text-rose-700 hover:bg-rose-100"
+                      >
+                        <FiX size={14} /> Remove
+                      </button>
+                    )}
+                  </div>
+                  <input
+                    type="file"
+                    accept="image/*"
+                    ref={fileInputRef}
+                    onChange={handleSizeChartChange}
+                    className="hidden"
+                  />
+                  {imageUrl && (
+                    <img
+                      src={imageUrl}
+                      alt="Size guide preview"
+                      className="mt-3 h-28 w-28 rounded-xl border border-slate-200 bg-white object-cover shadow-xs"
+                    />
+                  )}
+                </div>
+              </div>
+            </Section>
+
+            <Section
+              number="4"
+              title="Sizes, Colors & Stock Matrix"
+              subtitle="Choose available dress sizes, colors & per-variant stock"
+              icon={FiBox}
+            >
+              <div className="space-y-5">
+                <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+                  <div>
+                    <label className={`${labelClass} mb-2`}>Select Sizes</label>
+                    <div className="flex flex-wrap gap-2">
+                      {SIZES.map((size) => {
+                        const active = product.selectedSizes.includes(size);
+                        return (
+                          <button
+                            key={size}
+                            type="button"
+                            onClick={() => toggleSize(size)}
+                            className={`rounded-xl border px-3.5 py-2 text-xs font-extrabold transition ${
+                              active
+                                ? "border-[#064E3B] bg-[#064E3B] text-white shadow-sm"
+                                : "border-slate-200 bg-white text-slate-700 hover:border-emerald-300 hover:bg-emerald-50"
+                            }`}
+                          >
+                            {size}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className={`${labelClass} mb-2`}>Select Colors</label>
+                    <div className="flex items-center gap-2">
+                      <input
+                        type="color"
+                        value={selectedColor}
+                        onChange={(e) => {
+                          setSelectedColor(e.target.value);
+                          setInputValue(e.target.value);
+                        }}
+                        aria-label="Pick dress color"
+                        className="h-10 w-11 shrink-0 cursor-pointer rounded-xl border border-slate-200 bg-white p-1"
+                      />
+                      <input
+                        type="text"
+                        value={inputValue}
+                        onChange={(e) => setInputValue(e.target.value)}
+                        placeholder="#194494 or Maroon"
+                        className="min-w-0 flex-1 rounded-xl border border-slate-200 px-3 py-2 text-sm text-slate-800 outline-none focus:border-[#008577]"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => addColor(inputValue)}
+                        className="inline-flex shrink-0 items-center gap-1 rounded-xl bg-[#064E3B] px-3.5 py-2.5 text-xs font-bold text-white transition hover:bg-[#008577]"
+                      >
+                        <FiPlus size={14} /> Add
+                      </button>
+                    </div>
+
+                    {product.selectedColors.length > 0 && (
+                      <div className="mt-3 flex flex-wrap gap-2">
+                        {product.selectedColors.map((color, idx) => {
+                          const photoCount = (colorImages[color] || []).length;
+                          return (
+                            <span
+                              key={idx}
+                              className="inline-flex items-center gap-2 rounded-full border border-slate-200 px-3 py-1 text-xs font-bold shadow-xs"
+                              style={{
+                                backgroundColor: color,
+                                color: color.toLowerCase() === "white" ? "#000" : "#fff"
+                              }}
+                            >
+                              {getColorName(color)}
+                              {photoCount > 0 && (
+                                <span className="rounded-full bg-black/20 px-1.5 py-0.5 text-[10px]">
+                                  {photoCount}
+                                </span>
+                              )}
+                              <button
+                                type="button"
+                                onClick={() => removeColor(color)}
+                                aria-label={`Remove ${color}`}
+                                className="rounded-full bg-black/20 px-1.5 text-[11px] font-bold hover:bg-black/40"
+                              >
+                                ×
+                              </button>
+                            </span>
+                          );
+                        })}
+                      </div>
+                    )}
+                  </div>
+                </div>
+
+                {product.selectedSizes.length > 0 && product.selectedColors.length > 0 && (
+                  <div className="overflow-x-auto rounded-xl border border-slate-200">
+                    <table className="w-full min-w-[420px] text-xs">
+                      <thead className="bg-emerald-50 text-[#064E3B]">
+                        <tr>
+                          <th className="px-3.5 py-2.5 text-left font-extrabold uppercase tracking-wider">
+                            Size
+                          </th>
+                          {product.selectedColors.map((color) => (
+                            <th
+                              key={color}
+                              className="px-3.5 py-2.5 text-center font-extrabold uppercase tracking-wider"
+                            >
+                              {getColorName(color)}
+                            </th>
+                          ))}
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-slate-100 bg-white">
+                        {product.selectedSizes.map((size) => (
+                          <tr key={size}>
+                            <td className="px-3.5 py-2.5 font-extrabold text-slate-800">{size}</td>
+                            {product.selectedColors.map((color) => {
+                              const key = `${size}-${color}`;
+                              return (
+                                <td key={key} className="px-3.5 py-2 text-center">
+                                  <input
+                                    type="number"
+                                    min="0"
+                                    placeholder="Qty"
+                                    className="w-20 rounded-lg border border-slate-300 px-2.5 py-1.5 text-center text-xs font-semibold text-slate-800 outline-none focus:border-[#008577]"
+                                    value={
+                                      product.quantities?.[key] !== undefined &&
+                                      product.quantities?.[key] !== ""
+                                        ? product.quantities[key]
+                                        : ""
+                                    }
+                                    onChange={(e) =>
+                                      handleQuantityChange(
+                                        color,
+                                        size,
+                                        e.target.value === "" ? "" : parseInt(e.target.value, 10)
+                                      )
+                                    }
+                                  />
+                                </td>
+                              );
+                            })}
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
                   </div>
                 )}
-                <span className="absolute left-3 top-3 rounded-full border border-white/80 bg-white/90 px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-wide text-slate-600 shadow-sm">Catalog preview</span>
               </div>
+            </Section>
 
-              <div className="min-w-0">
-                <p className="truncate text-base font-extrabold text-slate-900">{formData.name || "Product name"}</p>
-                <p className="mt-1 truncate text-xs font-medium text-slate-500">{formData.product_code || "SKU will appear here"}</p>
-                <div className="mt-2 flex flex-wrap gap-2">
-                  {formData.category && <span className="rounded-full bg-emerald-50 px-2.5 py-1 text-[10px] font-bold text-emerald-800">{formData.category}</span>}
-                  {formData.metal_type && <span className="rounded-full bg-amber-50 px-2.5 py-1 text-[10px] font-bold text-amber-800">{formData.metal_type}</span>}
-                  {formData.purity && <span className="rounded-full bg-slate-100 px-2.5 py-1 text-[10px] font-bold text-slate-600">{formData.purity}</span>}
+            <Section
+              number="6"
+              title="Wash Care, Shipping & Support"
+              subtitle="Delivery timeline, garment care & boutique support info"
+              icon={FiTruck}
+            >
+              <div className="space-y-5">
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                  <div>
+                    <label className={labelClass}>Dispatch Time</label>
+                    <input
+                      type="text"
+                      value={dispatchTime}
+                      onChange={(e) => setDispatchTime(e.target.value)}
+                      className={inputClass}
+                    />
+                  </div>
+                  <div>
+                    <label className={labelClass}>Delivery (India)</label>
+                    <input
+                      type="text"
+                      value={deliveryTime}
+                      onChange={(e) => setDeliveryTime(e.target.value)}
+                      className={inputClass}
+                    />
+                  </div>
                 </div>
-              </div>
 
-              <div className="rounded-xl border border-emerald-100 bg-gradient-to-r from-emerald-50 to-teal-50 p-3">
-                <p className="text-[10px] font-extrabold uppercase tracking-[0.14em] text-emerald-800">Final selling price</p>
-                <p className="mt-1 text-2xl font-black tracking-tight text-emerald-950">{formatCurrency(pricing.finalPrice)}</p>
-                <p className="mt-1 text-[11px] text-emerald-800/80">Based on metal rate, charges, and selected offer.</p>
-              </div>
-
-              <div className="flex items-center justify-between gap-3 border-t border-slate-100 pt-2">
                 <div>
-                  <p className="text-[10px] font-extrabold uppercase tracking-wide text-slate-400">Inventory</p>
-                  <p className="mt-1 text-sm font-bold text-slate-800">{formData.total_stock || 0} units</p>
+                  <label className={labelClass}>Exchange Policy</label>
+                  <textarea
+                    value={exchangePolicy}
+                    onChange={(e) => setExchangePolicy(e.target.value)}
+                    rows={2}
+                    className={inputClass}
+                  />
                 </div>
-                <span className={`rounded-full px-3 py-1.5 text-[10px] font-extrabold ${formData.stock_status === "In Stock" ? "bg-emerald-100 text-emerald-800" : formData.stock_status === "Low Stock" ? "bg-amber-100 text-amber-800" : "bg-slate-100 text-slate-600"}`}>
-                  {formData.stock_status || "Out of Stock"}
-                </span>
+
+                <div>
+                  <div className="mb-2 flex items-center justify-between gap-2">
+                    <label className={labelClass}>Wash &amp; Care Instructions</label>
+                    <button
+                      type="button"
+                      onClick={() => setWashInstructions((prev) => [...prev, ""])}
+                      className="inline-flex items-center gap-1 text-xs font-bold text-[#08796B] hover:underline"
+                    >
+                      <FiPlus size={13} /> Add Instruction
+                    </button>
+                  </div>
+                  <div className="space-y-2">
+                    {washInstructions.map((instruction, idx) => (
+                      <div key={idx} className="flex items-center gap-2">
+                        <input
+                          type="text"
+                          value={instruction}
+                          onChange={(e) => {
+                            const val = e.target.value;
+                            setWashInstructions((prev) => {
+                              const next = [...prev];
+                              next[idx] = val;
+                              return next;
+                            });
+                          }}
+                          className="w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm text-slate-800 outline-none focus:border-[#008577]"
+                          placeholder={`Instruction ${idx + 1}`}
+                        />
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setWashInstructions((prev) => prev.filter((_, i) => i !== idx))
+                          }
+                          aria-label="Remove instruction"
+                          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-rose-200 bg-rose-50 text-rose-600 transition hover:bg-rose-100"
+                        >
+                          <FiX size={15} />
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="border-t border-slate-100 pt-4">
+                  <p className="mb-3 text-xs font-extrabold uppercase tracking-[0.14em] text-[#08796B]">
+                    Customer Support Details
+                  </p>
+                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                    <div>
+                      <label className={labelClass}>Studio / Company</label>
+                      <input
+                        type="text"
+                        value={supportInfo.company || ""}
+                        onChange={(e) => handleSupportChange("company", e.target.value)}
+                        className={inputClass}
+                        placeholder="Company name"
+                      />
+                    </div>
+                    <div>
+                      <label className={labelClass}>Support Phone</label>
+                      <input
+                        type="tel"
+                        value={supportInfo.phone || ""}
+                        onChange={(e) => handleSupportChange("phone", e.target.value)}
+                        className={inputClass}
+                        placeholder="Phone number"
+                      />
+                    </div>
+                    <div>
+                      <label className={labelClass}>Support Email</label>
+                      <input
+                        type="email"
+                        value={supportInfo.email || ""}
+                        onChange={(e) => handleSupportChange("email", e.target.value)}
+                        className={inputClass}
+                        placeholder="Email address"
+                      />
+                    </div>
+                    <div>
+                      <label className={labelClass}>Studio Address</label>
+                      <input
+                        type="text"
+                        value={supportInfo.address || ""}
+                        onChange={(e) => handleSupportChange("address", e.target.value)}
+                        className={inputClass}
+                        placeholder="Address"
+                      />
+                    </div>
+                  </div>
+                </div>
               </div>
-            </div>
-          </section>
-          <section className="rounded-[22px] border border-slate-200/80 bg-white p-5 shadow-[0_8px_24px_rgba(15,23,42,0.045)]">
-            <p className="text-sm font-extrabold text-slate-900">Ready to save?</p>
-            <p className="mt-1 text-xs leading-relaxed text-slate-500">Review the product details and save to update your catalog.</p>
-            <div className="mt-4 grid grid-cols-2 gap-3">
-              <button type="button" onClick={() => navigate(-1)} className="rounded-xl border border-slate-200 px-3 py-3 text-sm font-bold text-slate-600 transition hover:border-slate-300 hover:bg-slate-50">Cancel</button>
-              <button type="submit" disabled={loading || uploading} className="inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#00695C] to-[#008577] px-3 py-3 text-sm font-extrabold text-white shadow-sm transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50">
-                {loading ? <FiCheck /> : <FiSave />}
-                {loading ? "Saving..." : isEdit ? "Update" : "Save Product"}
-              </button>
-            </div>
-          </section>
+            </Section>
           </div>
+        </div>
+
+        {/* Sticky/Bottom Action Bar */}
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200/80 bg-white px-5 py-4 shadow-sm">
+          <p className="text-xs font-medium text-slate-500">
+            Fields marked with <span className="font-bold text-red-500">*</span> are required to publish this dress.
+          </p>
+          <div className="flex items-center gap-3">
+            <button
+              type="button"
+              onClick={() => navigate("/admin/products/all")}
+              className="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-bold text-slate-700 transition hover:bg-slate-50"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              disabled={loading || uploadingImages || Boolean(uploadingColor) || uploadingSizeChart}
+              className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#064E3B] to-[#0D9488] px-6 py-2.5 text-sm font-extrabold text-white shadow-md shadow-emerald-900/15 transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-60"
+            >
+              <FiSave size={16} />
+              {loading ? "Saving…" : isEditMode ? "Update Dress" : "Save Dress"}
+            </button>
+          </div>
+        </div>
       </form>
     </div>
   );

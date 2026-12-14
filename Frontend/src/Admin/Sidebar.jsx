@@ -30,105 +30,68 @@ import {
   MessageCircle,
   ClipboardList,
   Printer,
-  UsersRound
+  UsersRound,
+  Shirt,
+  Scissors
 } from "lucide-react";
 
 /* ================= NAV ITEMS ================= */
 const navItems = [
   { path: "/admin", label: "Dashboard", icon: LayoutDashboard, exact: true },
-  { path: "/admin/settings/daily-gold-rate", label: "Daily Gold Rate", icon: Coins },
-
-  {
-    label: "Loan Management",
-    icon: HandCoins,
-    children: [
-      {
-        path: "/admin/loans/customermanagement",
-        activePaths: ["/admin/loans/customers/:id"],
-        label: "Customer Management",
-        icon: FilePlus
-      },
-      {
-        path: "/admin/loans/allloans",
-        activePaths: [
-          "/admin/loans/createloan",
-          "/admin/loans/edit/:id",
-          "/admin/loans/details/:id",
-          "/admin/loans/interestmanagement"
-        ],
-        label: "All Loans",
-        icon: Files
-      },
-      { path: "/admin/loans/stickerprint", label: "Sticker Print", icon: Printer },
-      { path: "/admin/loans/overdueloans", label: "Overdue Loans", icon: Clock3 },
-      
-      { path: "/admin/loans/loanreniwel", label: "Loan Renewal", icon: RefreshCw },
-      { path: "/admin/loans/goldrelease", label: "Gold Release", icon: Gem },
-      { path: "/admin/loans/completeloan", label: "Complete Loan", icon: CheckCircle2 },
-      
-      
-    ],
-  },
-  
-  { path: "/admin/customer-view-products", label: "Customer View Product", icon: Eye },
-
- 
-  
- 
-
-  {
-    label: "Take Order",
-    icon: ClipboardList,
-    children: [
-     { path: "/admin/tack-orders", label: "Take Order", icon: ClipboardList },
-     { path: "/admin/tackAllOrders", label: "All Take Orders", icon: ClipboardList },
-    ],
-  },
-  
-  { path: "/admin/billings", label: "Billing", icon: Files },
- 
-  
 
 
   {
-    label: "Products",
-    icon: Package,
+    label: "Dresses",
+    icon: Shirt,
     children: [
       {
         path: "/admin/products/all",
         activePaths: ["/admin/products/:id"],
-        label: "All Products",
+        label: "All Dresses",
         icon: List
       },
       {
         path: "/admin/products/add",
         activePaths: ["/admin/products/edit/:id"],
-        label: "Add Product",
+        label: "Add Dress",
         icon: PlusCircle
       },
       {
         path: "/admin/products/stock",
         activePaths: ["/admin/products/stock/add"],
-        label: "Stock Details",
+        label: "Dress Stock",
         icon: Archive
       },
       { path: "/admin/products/category", label: "Categories", icon: Layers },
-      { path: "/admin/metals", label: "Add Metal", icon: Gem },
+      { path: "/admin/metals", label: "Fabrics & Materials", icon: Scissors },
     ],
   },
 
+  {
+    label: "Orders",
+    icon: ClipboardList,
+    children: [
+      { path: "/admin/tack-orders", label: "Take Order", icon: ClipboardList },
+      { path: "/admin/tackAllOrders", label: "All Orders", icon: Files },
+    ],
+  },
+
+  { path: "/admin/billings", label: "Billing", icon: Files },
+
   
 
-  // {
-  //   label: "Marketings Management",
-  //   icon: Megaphone,
-  //   children: [
-  //     { path: "/admin/banners", label: "Offers & Banners", icon: Tag },
-  //     { path: "/admin/videos", label: "Showcase Videos", icon: Video },
-  //     { path: "/admin/reviews", label: "Reviews", icon: Star },
+  
+
+  {
+    label: "Marketings",
+    icon: Megaphone,
+    children: [
+      { path: "/admin/banners", label: "Offers & Banners", icon: Tag },
+      { path: "/admin/videos", label: "Showcase Videos", icon: Video },
+      { path: "/admin/reviews", label: "Reviews", icon: Star },
       
-  //   ],
-  // },
+    ],
+  },
 
 
   // {
@@ -255,18 +218,18 @@ const Sidebar = ({ isOpen, onClose, collapsed, onToggleCollapse }) => {
           <div className={`relative flex items-center ${collapsed ? "gap-3 lg:justify-center" : "gap-3"}`}>
             <div className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-gradient-to-br from-white to-amber-50 shadow-lg shadow-black/15 ring-1 ring-amber-200/70">
               <img
-                src="/Images/logo.png"
-                alt="Sri Golds"
+                src="/Images/logo1.png"
+                alt="Fashion Hub & Dress Studio"
                 className="w-11 h-11 object-contain"
               />
             </div>
             <div className={`min-w-0 overflow-hidden ${collapsed ? "lg:hidden" : ""}`}>
               <p className="mb-1 truncate font-serif text-lg font-bold leading-none tracking-wide text-[#F5C45E]">
-                Sri Golds
+                Fashion Hub
               </p>
               <span className="inline-flex items-center gap-1.5 text-[9px] font-bold uppercase tracking-[0.16em] text-emerald-50/70">
                 <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-[#F5C45E] shadow-[0_0_8px_rgba(245,196,94,0.7)]" />
-                Admin workspace
+                Dress Studio
               </span>
             </div>
           </div>
@@ -404,14 +367,14 @@ const Sidebar = ({ isOpen, onClose, collapsed, onToggleCollapse }) => {
         {/* ========== STORE PROMOTION ========== */}
         <div className={`relative z-10 ${collapsed ? "lg:hidden" : ""}`}>
           <Link to="/" className="group relative mx-3 mb-4 block h-36 overflow-hidden rounded-2xl border border-white/15 shadow-lg shadow-black/15 transition-all duration-300 hover:-translate-y-0.5 hover:border-amber-200/50 hover:shadow-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F5C45E]">
-            <img src="/images/Luxury Gold Jewelry Showcase.png" alt="" className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />
+            <img src="/Images/logo1.png" alt="" className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />
             <div className="absolute inset-0 bg-gradient-to-br from-[#032F2B]/95 via-[#063D37]/75 to-[#063D37]/20" />
             <div className="relative flex h-full flex-col items-start justify-center p-3.5">
               <span className="mb-2 inline-flex items-center gap-1.5 rounded-full border border-amber-200/25 bg-black/20 px-2 py-1 text-[8px] font-extrabold uppercase tracking-[0.14em] text-[#F8D77E] backdrop-blur-sm">
-                <Gem size={10} />
+                <Shirt size={10} />
                 Storefront
               </span>
-              <span className="max-w-32 font-serif text-sm font-bold leading-snug text-white">Premium Jewellery Collection</span>
+              <span className="max-w-32 font-serif text-sm font-bold leading-snug text-white">Latest Dress Collection</span>
               <span className="mt-2 inline-flex items-center gap-1 rounded-lg bg-[#F5C45E] px-2.5 py-1.5 text-[10px] font-extrabold text-[#003B3B] shadow-sm transition-all group-hover:gap-2 group-hover:bg-white">
                 Visit store <ArrowUpRight size={12} />
               </span>
