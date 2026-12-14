@@ -8,16 +8,13 @@ import authRouter from "./src/routers/authRoutes.js";
 import bannersRouter from "./src/routers/bannersRoutes.js";
 import dashboardRouter from "./src/routers/dashboardRoutes.js";
 import { categoriesRouter, productsRouter } from "./src/routers/productsRoutes.js";
+import reviewsRouter from "./src/routers/reviewsRoutes.js";
 import storeRouter from "./src/routers/storeRoutes.js";
-import { initializeBannersModule } from "./src/modules/bannersModule.js";
-import { initializeProductsModule } from "./src/modules/productsModule.js";
-<<<<<<< Updated upstream
-=======
 import videosRouter from "./src/routers/videosRoutes.js";
 import { initializeBannersModule } from "./src/modules/bannersModule.js";
 import { initializeProductsModule } from "./src/modules/productsModule.js";
+import { initializeReviewsModule } from "./src/modules/reviewsModule.js";
 import { initializeVideosModule } from "./src/modules/videosModule.js";
->>>>>>> Stashed changes
 
 dotenv.config();
 
@@ -36,12 +33,8 @@ app.use("/api/dashboard", dashboardRouter);
 app.use("/api", storeRouter);
 app.use("/api", categoriesRouter);
 app.use("/api/products", productsRouter);
-<<<<<<< Updated upstream
-=======
-app.use("/api", categoriesRouter);
-app.use("/api/products", productsRouter);
+app.use("/api/reviews", reviewsRouter);
 app.use("/api/videos", videosRouter);
->>>>>>> Stashed changes
 
 app.get("/", (_request, response) => {
   response.json({ name: "Fashion Hub & Dress Studio API", status: "running" });
@@ -58,12 +51,8 @@ async function startServer() {
   await connectDatabase();
   await initializeProductsModule();
   await initializeBannersModule();
-<<<<<<< Updated upstream
-=======
-  await initializeProductsModule();
-  await initializeBannersModule();
+  await initializeReviewsModule();
   await initializeVideosModule();
->>>>>>> Stashed changes
   app.listen(port, () => {
     console.log(`Backend server running at http://localhost:${port}`);
   });
