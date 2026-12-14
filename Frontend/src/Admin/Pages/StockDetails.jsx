@@ -8,6 +8,9 @@ import { toast, Toaster } from "react-hot-toast";
 import {
     FiBox,
     FiAlertCircle,
+    FiCheckCircle,
+    FiChevronRight,
+    FiRefreshCw,
     FiTrendingDown,
     FiSearch,
     FiSave,
@@ -117,10 +120,10 @@ const StockDetails = () => {
     const getStatusStyle = (status) => {
         switch (status) {
             case "Active":
-            case "In Stock": return "bg-[var(--brand-primary)] text-[var(--brand-primary)] border-[var(--brand-primary)]";
-            case "Low Stock": return "bg-[var(--brand-gold)] text-[var(--brand-gold)] border-[var(--brand-gold)]";
-            case "Out of Stock": return "bg-[var(--brand-danger)] text-[var(--brand-danger)] border-[var(--brand-danger)]";
-            default: return "bg-[var(--brand-surface)] text-[var(--brand-text)] border-[var(--brand-surface)]";
+            case "In Stock": return "bg-emerald-50 text-emerald-700 border-emerald-200";
+            case "Low Stock": return "bg-amber-50 text-amber-800 border-amber-200";
+            case "Out of Stock": return "bg-rose-50 text-rose-700 border-rose-200";
+            default: return "bg-[var(--brand-surface)] text-[var(--brand-text)] border-[var(--brand-border)]";
         }
     };
 
@@ -304,56 +307,139 @@ const StockDetails = () => {
         <div className="space-y-5 pb-10">
             <Toaster position="top-right" />
 
-            <section className="relative isolate overflow-hidden rounded-[28px] bg-gradient-to-r from-[var(--brand-primary-dark)] via-[var(--brand-primary)] to-[var(--brand-primary)] px-6 py-7 text-[var(--brand-surface)] shadow-[0_20px_45px_rgba(var(--brand-primary-rgb), 0.18)] sm:px-9 sm:py-8">
-                <div aria-hidden="true" className="pointer-events-none absolute -right-8 -top-28 -z-10 h-80 w-80 rounded-full border border-[var(--brand-surface)]/10">
-                    <div className="absolute inset-8 rounded-full border border-[var(--brand-surface)]/10" />
-                </div>
-                <div className="relative flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
-                    <div className="max-w-3xl">
-                        <p className="mb-3 text-[11px] font-extrabold uppercase tracking-[0.2em] text-[var(--brand-primary)]">
-                            Inventory Management <span className="mx-1.5 text-[var(--brand-primary)]/70">·</span> Stock Overview
-                        </p>
-                        <h1 className="text-3xl font-black tracking-tight sm:text-4xl">Stock Details</h1>
-                        <p className="mt-2 max-w-2xl text-sm leading-6 text-[var(--brand-primary)] sm:text-base">
-                            Monitor product availability, identify low stock, and keep your inventory up to date.
-                        </p>
-                    </div>
-                    <button
-                        type="button"
-                        onClick={() => setIsAddStockOpen(true)}
-                        className="inline-flex min-h-14 shrink-0 items-center justify-center gap-2.5 self-start rounded-2xl bg-[var(--brand-surface)] px-6 py-3 text-sm font-extrabold text-[var(--brand-primary-dark)] shadow-lg shadow-black/10 transition hover:-translate-y-0.5 hover:bg-[var(--brand-primary)] focus:outline-none focus:ring-4 focus:ring-[var(--brand-surface)]/30 sm:self-center"
-                    >
-                        <FiPlus size={18} /> Add Stock
-                    </button>
-                </div>
-            </section>
-
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
                 {[
-                    { label: "Total Products", value: visibleStats.total || 0, sub: "All inventory products", icon: <FiBox size={23} />, card: "border-t-[var(--brand-primary)] bg-gradient-to-br from-[var(--brand-surface)] to-[var(--brand-surface)]", iconBg: "bg-[var(--brand-primary)]", dot: "bg-[var(--brand-primary)]", text: "text-[var(--brand-primary)]" },
-                    { label: "Active Products", value: visibleStats.active || 0, sub: "Currently available", icon: <FiCheckCircle />, card: "border-t-emerald-500 bg-gradient-to-br from-[var(--brand-primary)] to-[var(--brand-surface)]", iconBg: "bg-[var(--brand-primary)]", dot: "bg-[var(--brand-primary)]", text: "text-[var(--brand-primary)]" },
-                    { label: "Out of Stock", value: visibleStats.outOfStock || 0, sub: "Unavailable products", icon: <FiAlertCircle />, card: "border-t-amber-500 bg-gradient-to-br from-[var(--brand-gold)] to-[var(--brand-surface)]", iconBg: "bg-[var(--brand-gold)]", dot: "bg-[var(--brand-gold)]", text: "text-[var(--brand-gold)]" },
-                    { label: "Low Stock", value: visibleStats.lowStock || 0, sub: "Products running low", icon: <FiTrendingDown />, card: "border-t-rose-500 bg-gradient-to-br from-[var(--brand-danger)] to-[var(--brand-surface)]", iconBg: "bg-[var(--brand-danger)]", dot: "bg-[var(--brand-danger)]", text: "text-[var(--brand-danger)]" },
-                ].map((stat) => (
-                    <article key={stat.label} className={`relative flex min-h-[154px] items-center justify-between gap-3 overflow-hidden rounded-[22px] border-x border-b border-t-4 border-x-slate-200/70 border-b-slate-200/70 p-5 shadow-[0_5px_15px_rgba(var(--brand-text-rgb), 0.055)] transition hover:-translate-y-0.5 hover:shadow-md sm:p-6 ${stat.card}`}>
-                        <div className="min-w-0">
-                            <p className="truncate text-[11px] font-extrabold uppercase tracking-[0.14em] text-[var(--brand-muted)]">{stat.label}</p>
-                            <p className="my-2 text-4xl font-black leading-none tabular-nums text-[var(--brand-text)]">{stat.value}</p>
-                            <p className={`flex items-center gap-2 text-xs font-bold ${stat.text}`}>
-                                <span className={`h-2 w-2 shrink-0 rounded-full ${stat.dot}`} />
-                                <span className="truncate">{stat.sub}</span>
-                            </p>
-                        </div>
-                        <div className={`flex h-14 w-14 shrink-0 items-center justify-center rounded-[18px] text-[var(--brand-surface)] shadow-lg shadow-slate-900/10 ${stat.iconBg}`}>
-                            {stat.icon}
-                        </div>
-                    </article>
-                ))}
+                    {
+                        label: "Total Products",
+                        value: visibleStats.total || 0,
+                        sub: "All inventory products",
+                        icon: FiBox,
+                        gradient: "linear-gradient(135deg, #7A1F5C 0%, #52113C 55%, #340825 100%)",
+                        glowColor: "#F472B6",
+                        accentColor: "#F9A8D4",
+                        borderColor: "rgba(249, 168, 212, 0.28)",
+                        filterStatus: "All",
+                    },
+                    {
+                        label: "Active Products",
+                        value: visibleStats.active || 0,
+                        sub: "Currently available",
+                        icon: FiCheckCircle,
+                        gradient: "linear-gradient(135deg, #047857 0%, #065F46 55%, #023B2B 100%)",
+                        glowColor: "#34D399",
+                        accentColor: "#6EE7B7",
+                        borderColor: "rgba(110, 231, 183, 0.28)",
+                        filterStatus: "In Stock",
+                    },
+                    {
+                        label: "Out of Stock",
+                        value: visibleStats.outOfStock || 0,
+                        sub: "Unavailable products",
+                        icon: FiAlertCircle,
+                        gradient: "linear-gradient(135deg, #BE123C 0%, #881337 55%, #4C0519 100%)",
+                        glowColor: "#FB7185",
+                        accentColor: "#FDA4AF",
+                        borderColor: "rgba(253, 164, 175, 0.30)",
+                        filterStatus: "Out of Stock",
+                    },
+                    {
+                        label: "Low Stock",
+                        value: visibleStats.lowStock || 0,
+                        sub: "Products running low",
+                        icon: FiTrendingDown,
+                        gradient: "linear-gradient(135deg, #B45309 0%, #854D0E 55%, #4A2804 100%)",
+                        glowColor: "#FBBF24",
+                        accentColor: "#FDE68A",
+                        borderColor: "rgba(253, 230, 138, 0.30)",
+                        filterStatus: "Low Stock",
+                    },
+                ].map((stat) => {
+                    const Icon = stat.icon;
+                    const isSelected = stat.filterStatus !== "All" && statusFilter === stat.filterStatus;
+
+                    return (
+                        <button
+                            key={stat.label}
+                            type="button"
+                            onClick={() => {
+                                setLoading(true);
+                                setCurrentPage(1);
+                                setStatusFilter((prev) =>
+                                    stat.filterStatus === "All"
+                                        ? "All"
+                                        : prev === stat.filterStatus
+                                            ? "All"
+                                            : stat.filterStatus
+                                );
+                            }}
+                            style={{
+                                background: stat.gradient,
+                                borderColor: isSelected ? "#F5C45E" : stat.borderColor,
+                            }}
+                            className={`group relative flex min-h-[188px] min-w-0 w-full flex-col justify-between overflow-hidden rounded-[22px] border p-4 text-left text-white shadow-[0_14px_30px_rgba(var(--brand-text-rgb),0.16)] transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_22px_42px_rgba(var(--brand-text-rgb),0.26)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-gold-light)] sm:p-5 ${
+                                isSelected ? "ring-2 ring-[var(--brand-gold-light)]/75" : ""
+                            }`}
+                        >
+                            <div aria-hidden="true" className="pointer-events-none absolute inset-x-6 top-0 h-px bg-gradient-to-r from-transparent via-white/55 to-transparent" />
+                            <div
+                                aria-hidden="true"
+                                style={{ background: `radial-gradient(circle, ${stat.glowColor} 0%, transparent 70%)` }}
+                                className="pointer-events-none absolute -right-10 -top-10 h-36 w-36 opacity-35 blur-2xl transition-all duration-500 group-hover:scale-125 group-hover:opacity-55"
+                            />
+                            <span
+                                aria-hidden="true"
+                                className="pointer-events-none absolute -bottom-3 -right-2 text-[74px] leading-none text-white/[0.08] transition-transform duration-500 group-hover:scale-110"
+                            >
+                                <Icon />
+                            </span>
+
+                            <div className="relative z-10 flex min-w-0 w-full items-center justify-between gap-3">
+                                <div className="flex min-w-0 items-center gap-3">
+                                    <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-white/25 bg-white/[0.15] text-lg text-white shadow-inner shadow-white/15 backdrop-blur-md transition-transform duration-300 group-hover:scale-105">
+                                        <Icon size={19} />
+                                    </span>
+                                    <p className="truncate text-[11px] font-extrabold uppercase tracking-[0.13em] text-white/90">
+                                        {stat.label}
+                                    </p>
+                                </div>
+                                <span
+                                    aria-hidden="true"
+                                    className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-white/20 bg-white/[0.12] text-white/90 backdrop-blur-sm transition-all duration-200 group-hover:translate-x-0.5 group-hover:bg-white/25"
+                                >
+                                    <FiChevronRight />
+                                </span>
+                            </div>
+
+                            <div className="relative z-10 mt-5 min-w-0 w-full">
+                                <p className="truncate text-[32px] font-black leading-none tracking-tight text-white tabular-nums drop-shadow-sm">
+                                    {Number(stat.value || 0).toLocaleString("en-IN")}
+                                </p>
+                                <div className="mt-3 inline-flex max-w-full items-center gap-1.5 rounded-full border border-white/15 bg-black/25 px-2.5 py-1 text-[10px] font-bold text-white/95 backdrop-blur-sm">
+                                    <span
+                                        style={{ backgroundColor: loadError ? "#FDA4AF" : stat.accentColor }}
+                                        className={`h-1.5 w-1.5 shrink-0 rounded-full ${!loadError ? "animate-pulse" : ""}`}
+                                    />
+                                    <span className="truncate">{stat.sub}</span>
+                                </div>
+                            </div>
+
+                            <div className="relative z-10 mt-4 flex w-full items-center justify-between border-t border-white/15 pt-2.5 text-[10px] font-medium text-white/75">
+                                <span className="flex items-center gap-1.5">
+                                    <FiRefreshCw size={10} className={isLoading ? "animate-spin" : ""} />
+                                    {loadError ? "Load error" : isLoading ? "Loading…" : "Live stock"}
+                                </span>
+                                <span style={{ color: stat.accentColor }} className="font-bold opacity-85 transition-opacity group-hover:opacity-100">
+                                    {isSelected ? "Filtered" : "View →"}
+                                </span>
+                            </div>
+                        </button>
+                    );
+                })}
             </div>
 
-            <section aria-label="Stock search and filters" className="space-y-4 rounded-[22px] border border-[var(--brand-border)]/80 bg-[var(--brand-surface)] p-4 shadow-[0_8px_24px_rgba(var(--brand-text-rgb), 0.045)] sm:p-5">
-                <div className="flex flex-wrap items-center gap-x-3 gap-y-3">
-                    <label className="relative min-w-[260px] flex-[1_1_320px]">
+            <section aria-label="Stock search and filters" className="rounded-[22px] border border-[var(--brand-border)]/80 bg-[var(--brand-surface)] p-4 shadow-[0_8px_24px_rgba(var(--brand-text-rgb), 0.045)] sm:p-5">
+                <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-3">
+                    <label className="relative min-w-[260px] flex-[0_1_320px]">
                         <FiSearch className="absolute left-4 top-1/2 -translate-y-1/2 text-[var(--brand-muted)]" size={17} aria-hidden="true" />
                         <span className="sr-only">Search products by name, SKU, or category</span>
                         <input
@@ -368,61 +454,56 @@ const StockDetails = () => {
                             }}
                         />
                     </label>
-                    <select
-                        aria-label="Filter products by stock status"
-                        value={statusFilter}
-                        onChange={(event) => {
-                            setLoading(true);
-                            setCurrentPage(1);
-                            setStatusFilter(event.target.value);
-                        }}
-                        className="min-h-12 min-w-48 rounded-[14px] border border-[var(--brand-border)] bg-[var(--brand-surface)]/60 px-3.5 text-sm font-semibold text-[var(--brand-text)] shadow-sm outline-none transition hover:border-[var(--brand-primary)] hover:bg-[var(--brand-surface)] focus:border-[var(--brand-primary)] focus:bg-[var(--brand-surface)] focus:ring-4 focus:ring-[var(--brand-primary)]/10"
-                    >
-                        <option value="All">All stock statuses</option>
-                        <option>In Stock</option>
-                        <option>Low Stock</option>
-                        <option>Out of Stock</option>
-                    </select>
-                </div>
-                <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--brand-surface)] pt-4">
-                    <p className="text-xs font-medium text-[var(--brand-muted)]">
-                        Showing {pagination.total ? (currentPage - 1) * itemsPerPage + 1 : 0}–{Math.min(currentPage * itemsPerPage, pagination.total)} of {pagination.total} products
-                    </p>
-                    <div className="flex rounded-xl border border-[var(--brand-border)] bg-[var(--brand-surface)]/80 p-1 shadow-inner" role="group" aria-label="Stock view mode">
+                    <div className="flex flex-nowrap items-center gap-2">
+                        <select
+                            aria-label="Filter products by stock status"
+                            value={statusFilter}
+                            onChange={(event) => {
+                                setLoading(true);
+                                setCurrentPage(1);
+                                setStatusFilter(event.target.value);
+                            }}
+                            className="min-h-12 min-w-40 rounded-[14px] border border-[var(--brand-border)] bg-[var(--brand-surface)]/60 px-2.5 text-sm font-semibold text-[var(--brand-text)] shadow-sm outline-none transition hover:border-[var(--brand-primary)] hover:bg-[var(--brand-surface)] focus:border-[var(--brand-primary)] focus:bg-[var(--brand-surface)] focus:ring-4 focus:ring-[var(--brand-primary)]/10"
+                        >
+                            <option value="All">All stock statuses</option>
+                            <option>In Stock</option>
+                            <option>Low Stock</option>
+                            <option>Out of Stock</option>
+                        </select>
                         <button
                             type="button"
-                            onClick={() => setViewMode("table")}
-                            className={`inline-flex h-9 w-9 items-center justify-center rounded-lg transition-all ${viewMode === "table" ? "bg-[var(--brand-primary-dark)] text-[var(--brand-surface)] shadow-sm" : "text-[var(--brand-muted)] hover:text-[var(--brand-text)]"}`}
-                            aria-label="Table view"
-                            aria-pressed={viewMode === "table"}
-                            title="Table view"
+                            onClick={() => setIsAddStockOpen(true)}
+                            className="inline-flex min-h-12 shrink-0 items-center justify-center gap-2 rounded-[14px] bg-[var(--brand-primary-dark)] px-3 text-sm font-extrabold text-[var(--brand-surface)] shadow-sm transition hover:bg-[var(--brand-primary)] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[var(--brand-primary)]/20"
                         >
-                            <FiList size={17} />
+                            <FiPlus size={17} /> Add Stock
                         </button>
-                        <button
-                            type="button"
-                            onClick={() => setViewMode("card")}
-                            className={`inline-flex h-9 w-9 items-center justify-center rounded-lg transition-all ${viewMode === "card" ? "bg-[var(--brand-primary-dark)] text-[var(--brand-surface)] shadow-sm" : "text-[var(--brand-muted)] hover:text-[var(--brand-text)]"}`}
-                            aria-label="Card view"
-                            aria-pressed={viewMode === "card"}
-                            title="Card view"
-                        >
-                            <FiGrid size={17} />
-                        </button>
+                        <div className="flex shrink-0 rounded-xl border border-[var(--brand-border)] bg-[var(--brand-surface)]/80 p-1 shadow-inner" role="group" aria-label="Stock view mode">
+                            <button
+                                type="button"
+                                onClick={() => setViewMode("table")}
+                                className={`inline-flex h-9 w-9 items-center justify-center rounded-lg transition-all ${viewMode === "table" ? "bg-[var(--brand-primary-dark)] text-[var(--brand-surface)] shadow-sm" : "text-[var(--brand-muted)] hover:text-[var(--brand-text)]"}`}
+                                aria-label="Table view"
+                                aria-pressed={viewMode === "table"}
+                                title="Table view"
+                            >
+                                <FiList size={17} />
+                            </button>
+                            <button
+                                type="button"
+                                onClick={() => setViewMode("card")}
+                                className={`inline-flex h-9 w-9 items-center justify-center rounded-lg transition-all ${viewMode === "card" ? "bg-[var(--brand-primary-dark)] text-[var(--brand-surface)] shadow-sm" : "text-[var(--brand-muted)] hover:text-[var(--brand-text)]"}`}
+                                aria-label="Card view"
+                                aria-pressed={viewMode === "card"}
+                                title="Card view"
+                            >
+                                <FiGrid size={17} />
+                            </button>
+                        </div>
                     </div>
                 </div>
             </section>
 
-            <section className="overflow-hidden rounded-2xl border border-[var(--brand-border)]/80 bg-[var(--brand-surface)] shadow-[0_8px_24px_rgba(var(--brand-text-rgb), 0.05)]">
-                <div className="flex flex-col gap-2 border-b border-[var(--brand-surface)] px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-5">
-                    <div>
-                        <h2 className="text-sm font-extrabold text-[var(--brand-text)]">Inventory List</h2>
-                        <p className="mt-0.5 text-xs text-[var(--brand-muted)]">Review stock levels and update quantities as needed.</p>
-                    </div>
-                    <span className="inline-flex w-fit items-center rounded-full bg-[var(--brand-primary)] px-3 py-1.5 text-[11px] font-bold text-[var(--brand-primary)]">
-                        {pagination.total || 0} products
-                    </span>
-                </div>
+            <section className="overflow-hidden rounded-2xl border border-[var(--brand-border)]/80 bg-[var(--brand-surface)] shadow-[0_8px_24px_rgba(var(--brand-text-rgb),0.05)]">
                 <div className="overflow-x-auto">
                     {isLoading ? (
                         <div className="flex flex-col items-center justify-center py-20">
@@ -461,7 +542,7 @@ const StockDetails = () => {
                                         const status = deriveStatus(stock);
 
                                         return (
-                                            <tr key={product.id} className="group h-[86px] odd:bg-[var(--brand-surface)] even:bg-[var(--brand-surface)]/60 transition-colors hover:bg-[var(--brand-primary)]/70">
+                                            <tr key={product.id} className="group h-[86px] odd:bg-[var(--brand-surface)] even:bg-[var(--brand-surface)]/60 transition-colors hover:bg-[var(--brand-primary)]/5">
                                                 <td className="border-b border-[var(--brand-surface)] px-5 py-4 text-sm font-semibold tabular-nums text-[var(--brand-muted)]">
                                                     {(currentPage - 1) * itemsPerPage + index + 1}
                                                 </td>
@@ -483,7 +564,7 @@ const StockDetails = () => {
                                                     </div>
                                                 </td>
                                                 <td className="border-b border-[var(--brand-surface)] px-5 py-4">
-                                                    <span className="inline-flex rounded-lg border border-[var(--brand-primary)] bg-[var(--brand-primary)] px-2.5 py-1 text-[11px] font-bold text-[var(--brand-primary)]">
+                                                    <span className="inline-flex rounded-lg border border-[var(--brand-primary)]/20 bg-[var(--brand-primary)]/10 px-2.5 py-1 text-[11px] font-bold text-[var(--brand-primary-dark)]">
                                                         {product.category || "Uncategorized"}
                                                     </span>
                                                 </td>
@@ -500,7 +581,7 @@ const StockDetails = () => {
                                                         title="Click to update stock"
                                                         className="group/stock inline-flex flex-col items-start gap-1 text-sm font-black text-[var(--brand-text)] transition-colors hover:text-[var(--brand-primary-dark)]"
                                                     >
-                                                        <span className="inline-flex min-w-10 items-center justify-center rounded-lg border border-[var(--brand-border)] bg-[var(--brand-surface)] px-2 py-1 tabular-nums shadow-sm group-hover/stock:border-[var(--brand-primary)] group-hover/stock:bg-[var(--brand-primary)]">{stock}</span>
+                                                        <span className="inline-flex min-w-10 items-center justify-center rounded-lg border border-[var(--brand-border)] bg-[var(--brand-surface)] px-2 py-1 tabular-nums shadow-sm group-hover/stock:border-[var(--brand-primary)] group-hover/stock:bg-[var(--brand-primary)]/10">{stock}</span>
                                                         <span className="text-[9px] font-bold uppercase tracking-wide text-[var(--brand-muted)] group-hover/stock:text-[var(--brand-primary)]">units · edit</span>
                                                     </button>
                                                 </td>
@@ -514,7 +595,7 @@ const StockDetails = () => {
                                                         <button
                                                             onClick={() => openUpdateModal(product)}
                                                             aria-label={`Update stock for ${product.name}`}
-                                                            className="flex h-9 w-9 items-center justify-center rounded-xl border border-[var(--brand-primary)] bg-[var(--brand-primary)] text-[var(--brand-primary)] transition-all hover:border-[var(--brand-primary)] hover:bg-[var(--brand-primary)] hover:text-[var(--brand-surface)]"
+                                                            className="flex h-9 w-9 items-center justify-center rounded-xl border border-[var(--brand-primary)]/25 bg-[var(--brand-primary)]/10 text-[var(--brand-primary-dark)] transition-all hover:border-[var(--brand-primary)] hover:bg-[var(--brand-primary)] hover:text-[var(--brand-surface)]"
                                                             title="Update Stock"
                                                         >
                                                             <FiEdit2 size={13} />
@@ -560,7 +641,7 @@ const StockDetails = () => {
                                             <div className="min-h-[104px] min-w-0">
                                                 <h3 className="truncate text-[16px] font-extrabold leading-5 text-[var(--brand-text)]">{product.name}</h3>
                                                 <p className="mt-1.5 truncate text-[11px] font-medium text-[var(--brand-muted)]">SKU: {product.productId || `FP${String(product.id).padStart(3, "0")}`}</p>
-                                                <span className="mt-3 inline-flex rounded-lg border border-[var(--brand-primary)] bg-[var(--brand-primary)] px-2.5 py-1.5 text-[11px] font-bold text-[var(--brand-primary)]">
+                                                <span className="mt-3 inline-flex rounded-lg border border-[var(--brand-primary)]/20 bg-[var(--brand-primary)]/10 px-2.5 py-1.5 text-[11px] font-bold text-[var(--brand-primary-dark)]">
                                                     {product.category || "Uncategorized"}
                                                 </span>
                                             </div>
@@ -608,10 +689,7 @@ const StockDetails = () => {
 
                 {/* Pagination UI */}
                 {totalPages > 0 && (
-                    <div className="px-5 py-4 border-t border-[var(--brand-surface)] flex items-center justify-between bg-[var(--brand-surface)]">
-                        <p className="text-xs text-[var(--brand-muted)] font-medium">
-                            Showing {pagination.total ? (currentPage - 1) * itemsPerPage + 1 : 0} to {Math.min(currentPage * itemsPerPage, pagination.total)} of {pagination.total} products
-                        </p>
+                    <div className="px-5 py-4 border-t border-[var(--brand-surface)] flex items-center justify-end bg-[var(--brand-surface)]">
                         <div className="flex items-center gap-2">
                             <button
                                 onClick={() => changePage(Math.max(currentPage - 1, 1))}
@@ -789,6 +867,4 @@ const StockDetails = () => {
     );
 };
 
-// SVG Helper Components
-const FiCheckCircle = () => <svg stroke="currentColor" fill="none" strokeWidth="2.5" viewBox="0 0 24 24" strokeLinecap="round" strokeLinejoin="round" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
 export default StockDetails;

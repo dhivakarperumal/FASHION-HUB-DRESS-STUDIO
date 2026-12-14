@@ -202,24 +202,24 @@ const Sidebar = ({ isOpen, onClose, collapsed, onToggleCollapse }) => {
       <aside
         className={`
         fixed top-0 left-0 z-50 h-full
-        bg-gradient-to-b from-[var(--brand-primary-dark)] via-[var(--brand-primary-dark)] to-[var(--brand-primary-dark)]
-        border-r border-[var(--brand-surface)]/10 shadow-[12px_0_40px_rgba(var(--brand-text-rgb), 0.18)]
+        bg-gradient-to-b from-[var(--brand-primary-dark)] via-[#3B0A2A] to-[#27061C]
+        border-r border-[var(--brand-surface)]/10 shadow-[12px_0_40px_rgba(var(--brand-text-rgb),0.22)]
         font-sans
         
         flex flex-col transition-all duration-300
         ${isOpen ? "translate-x-0" : "-translate-x-full"}
         lg:translate-x-0
-        ${collapsed ? "lg:w-20 w-full" : "w-full lg:w-72"}
+        ${collapsed ? "lg:w-20 w-full" : "w-full lg:w-[19rem]"}
       `}
       >
-        <div aria-hidden="true" className="pointer-events-none absolute -right-24 top-24 h-72 w-72 rounded-full bg-[var(--brand-primary)]/[0.08] blur-3xl" />
-        <div aria-hidden="true" className="pointer-events-none absolute -left-24 bottom-32 h-64 w-64 rounded-full bg-[var(--brand-gold)]/[0.07] blur-3xl" />
+        <div aria-hidden="true" className="pointer-events-none absolute -right-24 top-24 h-72 w-72 rounded-full bg-[var(--brand-primary-light)]/15 blur-3xl" />
+        <div aria-hidden="true" className="pointer-events-none absolute -left-24 bottom-32 h-64 w-64 rounded-full bg-[var(--brand-gold)]/10 blur-3xl" />
 
         {/* ========== LOGO ========== */}
-        <div className="relative z-10 overflow-hidden border-b border-[var(--brand-surface)]/10 bg-[var(--brand-surface)]/[0.025] px-4 py-5">
-          <div className="pointer-events-none absolute inset-x-0 top-0 h-24 bg-gradient-to-br from-[var(--brand-primary)]/10 via-transparent to-[var(--brand-gold)]/10" />
+        <div className="relative z-10 overflow-hidden border-b border-[var(--brand-surface)]/10 bg-[var(--brand-surface)]/[0.03] px-4 py-5">
+          <div className="pointer-events-none absolute inset-x-0 top-0 h-24 bg-gradient-to-br from-[var(--brand-primary)]/15 via-transparent to-[var(--brand-gold)]/10" />
           <div className={`relative flex items-center ${collapsed ? "gap-3 lg:justify-center" : "gap-3"}`}>
-            <div className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-gradient-to-br from-[var(--brand-surface)] to-[var(--brand-gold)] shadow-lg shadow-black/15 ring-1 ring-[var(--brand-gold)]/70">
+            <div className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-gradient-to-br from-[var(--brand-surface)] to-[var(--brand-gold-light)] shadow-lg shadow-black/20 ring-1 ring-[var(--brand-gold-light)]/75">
               <img
                 src="/Images/logo.png"
                 alt="Fashion Hub & Dress Studio"
@@ -230,8 +230,8 @@ const Sidebar = ({ isOpen, onClose, collapsed, onToggleCollapse }) => {
               <p className="mb-1 truncate font-serif text-lg font-bold leading-none tracking-wide text-[var(--brand-gold-light)]">
                 Fashion Hub
               </p>
-              <span className="inline-flex items-center gap-1.5 text-[9px] font-bold uppercase tracking-[0.16em] text-[var(--brand-primary)]/70">
-                <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-[var(--brand-gold-light)] shadow-[0_0_8px_rgba(var(--brand-gold-rgb), 0.7)]" />
+              <span className="inline-flex items-center gap-1.5 text-[9px] font-bold uppercase tracking-[0.16em] text-[var(--brand-surface)]/75">
+                <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-[var(--brand-gold-light)] shadow-[0_0_8px_rgba(var(--brand-gold-rgb),0.75)]" />
                 Dress Studio
               </span>
             </div>
@@ -280,30 +280,35 @@ const Sidebar = ({ isOpen, onClose, collapsed, onToggleCollapse }) => {
                       group relative flex w-full items-center gap-3 rounded-xl border px-3 py-2.5 text-left transition-all duration-200
                       ${collapsed ? "lg:justify-center lg:px-0" : ""}
                       ${isAnyChildActive
-                        ? "border-[var(--brand-primary)]/20 bg-gradient-to-r from-[var(--brand-primary)] via-[var(--brand-primary)] to-[var(--brand-primary)] text-[var(--brand-surface)] shadow-[0_8px_20px_rgba(var(--brand-text-rgb), 0.24)]"
+                        ? "border-[var(--brand-gold-light)]/35 bg-gradient-to-r from-[var(--brand-primary)]/70 via-[var(--brand-primary-light)]/35 to-[var(--brand-gold)]/10 text-[var(--brand-surface)] shadow-[0_8px_22px_rgba(0,0,0,0.22)]"
                         : isMenuOpen
-                          ? "border-[var(--brand-surface)]/10 bg-[var(--brand-surface)]/[0.08] text-[var(--brand-surface)]"
-                          : "border-transparent text-[var(--brand-surface)]/80 hover:border-[var(--brand-surface)]/[0.08] hover:bg-[var(--brand-surface)]/[0.07] hover:text-[var(--brand-surface)]"
+                          ? "border-[var(--brand-surface)]/12 bg-[var(--brand-surface)]/[0.08] text-[var(--brand-surface)]"
+                          : "border-transparent text-[var(--brand-surface)]/80 hover:border-[var(--brand-surface)]/10 hover:bg-[var(--brand-surface)]/[0.07] hover:text-[var(--brand-surface)]"
                       }
                     `}
                   >
-                    {isAnyChildActive && <span aria-hidden="true" className="absolute bottom-2 left-0 top-2 w-0.5 rounded-r-full bg-[var(--brand-gold-light)]" />}
-                    <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border transition-all ${isAnyChildActive ? "border-[var(--brand-gold)]/25 bg-[var(--brand-gold)]/10 shadow-inner shadow-amber-100/10" : "border-[var(--brand-surface)]/[0.07] bg-[var(--brand-surface)]/[0.045] group-hover:border-[var(--brand-surface)]/15 group-hover:bg-[var(--brand-surface)]/[0.1]"}`}>
+                    {isAnyChildActive && (
+                      <span
+                        aria-hidden="true"
+                        className="absolute bottom-2 left-0 top-2 w-1 rounded-r-full bg-gradient-to-b from-[var(--brand-gold-light)] to-[var(--brand-gold)] shadow-[0_0_10px_rgba(var(--brand-gold-rgb),0.7)]"
+                      />
+                    )}
+                    <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border transition-all ${isAnyChildActive ? "border-[var(--brand-gold-light)]/45 bg-gradient-to-br from-[var(--brand-gold-light)]/25 to-[var(--brand-gold)]/15 shadow-inner" : "border-[var(--brand-surface)]/[0.08] bg-[var(--brand-surface)]/[0.045] group-hover:border-[var(--brand-surface)]/20 group-hover:bg-[var(--brand-surface)]/[0.1]"}`}>
                       <Icon className={`h-[18px] w-[18px] transition-colors ${isAnyChildActive ? "text-[var(--brand-gold-light)]" : "text-[var(--brand-surface)]/75 group-hover:text-[var(--brand-surface)]"}`} />
                     </span>
 
-                    <span className={`flex-1 text-sm font-semibold tracking-wide ${collapsed ? "lg:hidden" : ""}`}>
+                    <span className={`flex-1 text-sm font-semibold tracking-wide ${collapsed ? "lg:hidden" : ""} ${isAnyChildActive ? "text-[var(--brand-gold-light)]" : ""}`}>
                       {item.label}
                     </span>
                     <ChevronDown
-                      className={`h-4 w-4 shrink-0 text-[var(--brand-surface)]/70 transition-transform ${collapsed ? "lg:hidden" : ""} ${isMenuOpen ? "rotate-180 text-[var(--brand-surface)]" : ""}`}
+                      className={`h-4 w-4 shrink-0 transition-transform ${collapsed ? "lg:hidden" : ""} ${isMenuOpen ? "rotate-180" : ""} ${isAnyChildActive ? "text-[var(--brand-gold-light)]" : "text-[var(--brand-surface)]/70"}`}
                     />
                   </button>
 
                   {/* ===== SUB MENU ===== */}
                   <div
-                    className={`hide-scrollbar ml-3 space-y-1 overflow-y-auto pl-3 transition-all duration-300 ${collapsed ? "lg:hidden" : ""}
-                    ${isMenuOpen ? "max-h-80 py-1 opacity-100" : "max-h-0 opacity-0"}`}
+                    className={`hide-scrollbar ml-7 space-y-1.5 overflow-y-auto border-l border-[var(--brand-surface)]/15 pl-3 transition-all duration-300 ${collapsed ? "lg:hidden" : ""}
+                    ${isMenuOpen ? "max-h-[48rem] py-1.5 opacity-100" : "max-h-0 opacity-0"}`}
                   >
                     {item.children.map((sub) => {
                       const SubIcon = sub.icon;
@@ -316,16 +321,21 @@ const Sidebar = ({ isOpen, onClose, collapsed, onToggleCollapse }) => {
                           onClick={() => isOpen && onClose()}
                           title={sub.label}
                           className={`
-                            flex items-center gap-3 rounded-lg px-3 py-2.5 text-xs font-medium tracking-wide transition-all duration-200
+                            group relative flex items-center gap-3 rounded-lg border px-3 py-2.5 text-xs tracking-wide transition-all duration-200
                             ${isActive
-                              ? "bg-[var(--brand-surface)]/[0.1] text-[var(--brand-surface)] shadow-sm ring-1 ring-inset ring-[var(--brand-surface)]/[0.08]"
-                              : "text-[var(--brand-surface)]/75 hover:bg-[var(--brand-surface)]/[0.06] hover:text-[var(--brand-surface)]"
+                              ? "border-[var(--brand-gold-light)]/40 bg-gradient-to-r from-[var(--brand-gold)]/25 via-[var(--brand-primary-light)]/30 to-transparent font-semibold text-[var(--brand-surface)] shadow-[0_6px_16px_rgba(0,0,0,0.2)]"
+                              : "border-transparent font-medium text-[var(--brand-surface)]/70 hover:border-[var(--brand-surface)]/10 hover:bg-[var(--brand-surface)]/[0.06] hover:text-[var(--brand-surface)]"
                             }
                           `}
                         >
-                          <SubIcon className={`h-4 w-4 shrink-0 ${isActive ? "text-[var(--brand-gold-light)]" : "text-[var(--brand-surface)]/70"}`} />
-                          <span className="flex-1">{sub.label}</span>
-                          {isActive && <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-[var(--brand-gold-light)]" />}
+                          <SubIcon className={`h-4 w-4 shrink-0 transition-colors ${isActive ? "text-[var(--brand-gold-light)]" : "text-[var(--brand-surface)]/65 group-hover:text-[var(--brand-surface)]"}`} />
+                          <span className="flex-1 truncate">{sub.label}</span>
+                          {isActive && (
+                            <span
+                              aria-hidden="true"
+                              className="h-2 w-2 shrink-0 rounded-full bg-[var(--brand-gold-light)] shadow-[0_0_8px_rgba(var(--brand-gold-rgb),0.85)]"
+                            />
+                          )}
                         </NavLink>
                       );
                     })}
@@ -352,16 +362,27 @@ const Sidebar = ({ isOpen, onClose, collapsed, onToggleCollapse }) => {
                   group relative flex items-center gap-3 rounded-xl border px-3 py-2.5 transition-all duration-200
                   ${collapsed ? "lg:justify-center lg:px-0" : ""}
                   ${isActive
-                    ? "border-[var(--brand-primary)]/20 bg-gradient-to-r from-[var(--brand-primary)] via-[var(--brand-primary)] to-[var(--brand-primary)] text-[var(--brand-surface)] shadow-[0_8px_20px_rgba(var(--brand-text-rgb), 0.24)]"
-                    : "border-transparent text-[var(--brand-surface)]/80 hover:translate-x-0.5 hover:border-[var(--brand-surface)]/[0.08] hover:bg-[var(--brand-surface)]/[0.07] hover:text-[var(--brand-surface)]"
+                    ? "border-[var(--brand-gold-light)]/45 bg-gradient-to-r from-[var(--brand-primary-light)]/55 via-[var(--brand-primary)]/60 to-[var(--brand-gold)]/15 text-[var(--brand-surface)] shadow-[0_10px_24px_-4px_rgba(0,0,0,0.32),inset_0_1px_0_rgba(255,255,255,0.16)]"
+                    : "border-transparent text-[var(--brand-surface)]/80 hover:translate-x-0.5 hover:border-[var(--brand-surface)]/10 hover:bg-[var(--brand-surface)]/[0.07] hover:text-[var(--brand-surface)]"
                   }
                 `}
               >
-                {isActive && <span aria-hidden="true" className="absolute bottom-2 left-0 top-2 w-0.5 rounded-r-full bg-[var(--brand-gold-light)]" />}
-                <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border transition-all ${isActive ? "border-[var(--brand-gold)]/25 bg-[var(--brand-gold)]/10 shadow-inner shadow-amber-100/10" : "border-[var(--brand-surface)]/[0.07] bg-[var(--brand-surface)]/[0.045] group-hover:border-[var(--brand-surface)]/15 group-hover:bg-[var(--brand-surface)]/[0.1]"}`}>
-                  <Icon className={`h-[18px] w-[18px] transition-colors ${isActive ? "text-[var(--brand-gold-light)]" : "text-[var(--brand-surface)]/75 group-hover:text-[var(--brand-surface)]"}`} />
+                {isActive && (
+                  <span
+                    aria-hidden="true"
+                    className="absolute bottom-2 left-0 top-2 w-1 rounded-r-full bg-gradient-to-b from-[var(--brand-gold-light)] to-[var(--brand-gold)] shadow-[0_0_10px_rgba(var(--brand-gold-rgb),0.8)]"
+                  />
+                )}
+                <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border transition-all ${isActive ? "border-[var(--brand-gold-light)]/60 bg-gradient-to-br from-[var(--brand-gold-light)] to-[var(--brand-gold)] shadow-[0_4px_14px_rgba(var(--brand-gold-rgb),0.4)]" : "border-[var(--brand-surface)]/[0.08] bg-[var(--brand-surface)]/[0.045] group-hover:border-[var(--brand-surface)]/20 group-hover:bg-[var(--brand-surface)]/[0.1]"}`}>
+                  <Icon className={`h-[18px] w-[18px] transition-colors ${isActive ? "text-[var(--brand-primary-dark)]" : "text-[var(--brand-surface)]/75 group-hover:text-[var(--brand-surface)]"}`} />
                 </span>
-                <span className={`text-sm font-semibold tracking-wide ${collapsed ? "lg:hidden" : ""}`}>{item.label}</span>
+                <span className={`flex-1 text-sm font-semibold tracking-wide ${collapsed ? "lg:hidden" : ""}`}>{item.label}</span>
+                {isActive && (
+                  <span
+                    aria-hidden="true"
+                    className={`h-2 w-2 shrink-0 rounded-full bg-[var(--brand-gold-light)] shadow-[0_0_8px_rgba(var(--brand-gold-rgb),0.85)] ${collapsed ? "lg:hidden" : ""}`}
+                  />
+                )}
               </NavLink>
             );
           })}
@@ -377,7 +398,7 @@ const Sidebar = ({ isOpen, onClose, collapsed, onToggleCollapse }) => {
                 <Shirt size={10} />
                 Storefront
               </span>
-              <span className="max-w-32 font-serif text-sm font-bold leading-snug text-[var(--brand-surface)]">Latest Dress Collection</span>
+              <span className="whitespace-nowrap font-serif text-sm font-bold leading-snug text-[var(--brand-surface)]">Latest Dress Collection</span>
               <span className="mt-2 inline-flex items-center gap-1 rounded-lg bg-[var(--brand-gold-light)] px-2.5 py-1.5 text-[10px] font-extrabold text-[var(--brand-primary-dark)] shadow-sm transition-all group-hover:gap-2 group-hover:bg-[var(--brand-surface)]">
                 Visit store <ArrowUpRight size={12} />
               </span>
@@ -394,9 +415,9 @@ const Sidebar = ({ isOpen, onClose, collapsed, onToggleCollapse }) => {
             hidden lg:flex absolute -right-3 top-1/2 -translate-y-1/2
             w-6 h-6 rounded-full
             bg-[var(--brand-surface)] border border-[var(--brand-primary)]
-            shadow-[0_4px_12px_rgba(var(--brand-text-rgb), 0.14)]
+            shadow-[0_4px_12px_rgba(var(--brand-text-rgb),0.14)]
             items-center justify-center
-            text-[var(--brand-primary)] transition-all hover:scale-110 hover:border-[var(--brand-gold)] hover:text-[var(--brand-gold)] z-50
+            text-[var(--brand-primary)] transition-all hover:scale-110 hover:border-[var(--brand-gold)] hover:bg-[var(--brand-gold-light)] hover:text-[var(--brand-primary-dark)] z-50
           "
         >
           <ChevronLeft

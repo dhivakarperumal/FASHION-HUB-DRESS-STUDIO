@@ -9,18 +9,18 @@ import {
     FiImage,
     FiUploadCloud,
     FiSearch,
-    FiGrid,
-    FiList,
     FiChevronLeft,
     FiChevronRight,
     FiCheckCircle,
     FiAlertCircle,
     FiBox,
+    FiRefreshCw,
 } from "react-icons/fi";
 import imageCompression from "browser-image-compression";
 import { toast, Toaster } from "react-hot-toast";
 import { useAuth } from "../../PrivateRouter/AuthContext";
 import useAdminCachedList from "../useAdminCachedList";
+import ManagementToolbar from "../Components/ManagementToolbar";
 
 const resolveBackendImageUrl = (image) => {
     if (/^(https?:)?\/\//i.test(image) || image.startsWith("data:")) return image;
@@ -108,10 +108,6 @@ const Category = () => {
     const inactiveCount = categories.filter(c => c.status === 'Inactive').length;
 
     // ---- Event Handlers ----
-    const handleSearch = (e) => {
-        setSearchQuery(e.target.value);
-        setCurrentPage(1);
-    };
 
     const handleAddSubcategory = (e) => {
         if (e.key === 'Enter' && subInput.trim()) {
@@ -267,24 +263,24 @@ const Category = () => {
         <div className="space-y-5 pb-10 font-sans">
             <Toaster position="top-right" />
 
-            <section className="relative isolate overflow-hidden rounded-[28px] bg-gradient-to-r from-[var(--brand-primary-dark)] via-[var(--brand-primary)] to-[var(--brand-primary)] px-6 py-7 text-[var(--brand-surface)] shadow-[0_20px_45px_rgba(var(--brand-primary-rgb), 0.18)] sm:px-9 sm:py-8">
+            <section className="relative isolate overflow-hidden rounded-[28px] bg-gradient-to-r from-[var(--brand-primary-dark)] via-[var(--brand-primary)] to-[var(--brand-primary)] px-6 py-7 text-[var(--brand-surface)] shadow-[0_20px_45px_rgba(var(--brand-primary-rgb),0.18)] sm:px-9 sm:py-8">
                 <div aria-hidden="true" className="pointer-events-none absolute -right-8 -top-28 -z-10 h-80 w-80 rounded-full border border-[var(--brand-surface)]/10">
                     <div className="absolute inset-8 rounded-full border border-[var(--brand-surface)]/10" />
                 </div>
                 <div className="relative flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
                     <div className="max-w-3xl">
-                        <p className="mb-3 text-[11px] font-extrabold uppercase tracking-[0.2em] text-[var(--brand-primary)]">
-                            Dress Studio <span className="mx-1.5 text-[var(--brand-primary)]/70">·</span> Categories
+                        <p className="mb-3 text-[11px] font-extrabold uppercase tracking-[0.2em] text-[var(--brand-gold-light)]">
+                            Dress Studio <span className="mx-1.5 text-[var(--brand-surface)]/50">·</span> Categories
                         </p>
                         <h1 className="text-3xl font-black tracking-tight sm:text-4xl">Categories</h1>
-                        <p className="mt-2 max-w-2xl text-sm leading-6 text-[var(--brand-primary)] sm:text-base">
+                        <p className="mt-2 max-w-2xl text-sm leading-6 text-[var(--brand-surface)]/85 sm:text-base">
                             Organize dress collections by style, occasion, and customer.
                         </p>
                     </div>
                     <button
                         type="button"
                         onClick={openAddModal}
-                        className="inline-flex min-h-14 shrink-0 items-center justify-center gap-2.5 self-start rounded-2xl bg-[var(--brand-surface)] px-6 py-3 text-sm font-extrabold text-[var(--brand-primary-dark)] shadow-lg shadow-black/10 transition hover:-translate-y-0.5 hover:bg-[var(--brand-primary)] focus:outline-none focus:ring-4 focus:ring-[var(--brand-surface)]/30 sm:self-center"
+                        className="inline-flex min-h-14 shrink-0 items-center justify-center gap-2.5 self-start rounded-2xl bg-[var(--brand-surface)] px-6 py-3 text-sm font-extrabold text-[var(--brand-primary-dark)] shadow-lg shadow-black/10 transition hover:-translate-y-0.5 hover:bg-[var(--brand-gold-light)] focus:outline-none focus:ring-4 focus:ring-[var(--brand-surface)]/30 sm:self-center"
                     >
                         <FiPlus size={18} /> Add New Category
                     </button>
@@ -293,80 +289,158 @@ const Category = () => {
 
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
                 {[
-                    { label: "Total Categories", value: categories.length, sub: "All category collections", icon: <FiBox size={23} />, card: "border-t-[var(--brand-primary)] bg-gradient-to-br from-[var(--brand-surface)] to-[var(--brand-surface)]", iconBg: "bg-[var(--brand-primary)]", dot: "bg-[var(--brand-primary)]", text: "text-[var(--brand-primary)]" },
-                    { label: "Active", value: activeCount, sub: "Currently available", icon: <FiCheckCircle size={23} />, card: "border-t-emerald-500 bg-gradient-to-br from-[var(--brand-primary)] to-[var(--brand-surface)]", iconBg: "bg-[var(--brand-primary)]", dot: "bg-[var(--brand-primary)]", text: "text-[var(--brand-primary)]" },
-                    { label: "Inactive", value: inactiveCount, sub: "Unavailable categories", icon: <FiAlertCircle size={23} />, card: "border-t-amber-500 bg-gradient-to-br from-[var(--brand-gold)] to-[var(--brand-surface)]", iconBg: "bg-[var(--brand-gold)]", dot: "bg-[var(--brand-gold)]", text: "text-[var(--brand-gold)]" },
-                ].map((stat) => (
-                    <article key={stat.label} className={`relative flex min-h-[148px] items-center justify-between gap-3 overflow-hidden rounded-[22px] border-x border-b border-t-4 border-x-slate-200/70 border-b-slate-200/70 p-5 shadow-[0_5px_15px_rgba(var(--brand-text-rgb), 0.055)] transition hover:-translate-y-0.5 hover:shadow-md sm:p-6 ${stat.card}`}>
-                        <div className="min-w-0">
-                            <p className="truncate text-[11px] font-extrabold uppercase tracking-[0.14em] text-[var(--brand-muted)]">{stat.label}</p>
-                            <p className="my-2 text-4xl font-black leading-none tabular-nums text-[var(--brand-text)]">{stat.value}</p>
-                            <p className={`flex items-center gap-2 text-xs font-bold ${stat.text}`}>
-                                <span className={`h-2 w-2 shrink-0 rounded-full ${stat.dot}`} />
-                                <span className="truncate">{stat.sub}</span>
-                            </p>
-                        </div>
-                        <div className={`flex h-14 w-14 shrink-0 items-center justify-center rounded-[18px] text-[var(--brand-surface)] shadow-lg shadow-slate-900/10 ${stat.iconBg}`}>
-                            {stat.icon}
-                        </div>
-                    </article>
-                ))}
+                    {
+                        label: "Total Categories",
+                        value: categories.length,
+                        sub: "All category collections",
+                        icon: FiBox,
+                        gradient: "linear-gradient(135deg, #7A1F5C 0%, #52113C 55%, #340825 100%)",
+                        glowColor: "#F472B6",
+                        accentColor: "#F9A8D4",
+                        borderColor: "rgba(249, 168, 212, 0.28)",
+                        filterStatus: "All",
+                    },
+                    {
+                        label: "Active",
+                        value: activeCount,
+                        sub: "Currently available",
+                        icon: FiCheckCircle,
+                        gradient: "linear-gradient(135deg, #047857 0%, #065F46 55%, #023B2B 100%)",
+                        glowColor: "#34D399",
+                        accentColor: "#6EE7B7",
+                        borderColor: "rgba(110, 231, 183, 0.28)",
+                        filterStatus: "Active",
+                    },
+                    {
+                        label: "Inactive",
+                        value: inactiveCount,
+                        sub: "Unavailable categories",
+                        icon: FiAlertCircle,
+                        gradient: "linear-gradient(135deg, #B45309 0%, #854D0E 55%, #4A2804 100%)",
+                        glowColor: "#FBBF24",
+                        accentColor: "#FDE68A",
+                        borderColor: "rgba(253, 230, 138, 0.30)",
+                        filterStatus: "Inactive",
+                    },
+                ].map((stat) => {
+                    const Icon = stat.icon;
+                    const isSelected = stat.filterStatus !== "All" && statusFilter === stat.filterStatus;
+
+                    return (
+                        <button
+                            key={stat.label}
+                            type="button"
+                            onClick={() => {
+                                setCurrentPage(1);
+                                setStatusFilter((prev) =>
+                                    stat.filterStatus === "All"
+                                        ? "All"
+                                        : prev === stat.filterStatus
+                                            ? "All"
+                                            : stat.filterStatus
+                                );
+                            }}
+                            style={{
+                                background: stat.gradient,
+                                borderColor: isSelected ? "#F5C45E" : stat.borderColor,
+                            }}
+                            className={`group relative flex min-h-[188px] min-w-0 w-full flex-col justify-between overflow-hidden rounded-[22px] border p-4 text-left text-white shadow-[0_14px_30px_rgba(var(--brand-text-rgb),0.16)] transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_22px_42px_rgba(var(--brand-text-rgb),0.26)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-gold-light)] sm:p-5 ${
+                                isSelected ? "ring-2 ring-[var(--brand-gold-light)]/75" : ""
+                            }`}
+                        >
+                            <div aria-hidden="true" className="pointer-events-none absolute inset-x-6 top-0 h-px bg-gradient-to-r from-transparent via-white/55 to-transparent" />
+                            <div
+                                aria-hidden="true"
+                                style={{ background: `radial-gradient(circle, ${stat.glowColor} 0%, transparent 70%)` }}
+                                className="pointer-events-none absolute -right-10 -top-10 h-36 w-36 opacity-35 blur-2xl transition-all duration-500 group-hover:scale-125 group-hover:opacity-55"
+                            />
+                            <span
+                                aria-hidden="true"
+                                className="pointer-events-none absolute -bottom-3 -right-2 text-[74px] leading-none text-white/[0.08] transition-transform duration-500 group-hover:scale-110"
+                            >
+                                <Icon />
+                            </span>
+
+                            <div className="relative z-10 flex min-w-0 w-full items-center justify-between gap-3">
+                                <div className="flex min-w-0 items-center gap-3">
+                                    <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-white/25 bg-white/[0.15] text-lg text-white shadow-inner shadow-white/15 backdrop-blur-md transition-transform duration-300 group-hover:scale-105">
+                                        <Icon size={19} />
+                                    </span>
+                                    <p className="truncate text-[11px] font-extrabold uppercase tracking-[0.13em] text-white/90">
+                                        {stat.label}
+                                    </p>
+                                </div>
+                                <span
+                                    aria-hidden="true"
+                                    className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-white/20 bg-white/[0.12] text-white/90 backdrop-blur-sm transition-all duration-200 group-hover:translate-x-0.5 group-hover:bg-white/25"
+                                >
+                                    <FiChevronRight />
+                                </span>
+                            </div>
+
+                            <div className="relative z-10 mt-5 min-w-0 w-full">
+                                <p className="truncate text-[32px] font-black leading-none tracking-tight text-white tabular-nums drop-shadow-sm">
+                                    {Number(stat.value || 0).toLocaleString("en-IN")}
+                                </p>
+                                <div className="mt-3 inline-flex max-w-full items-center gap-1.5 rounded-full border border-white/15 bg-black/25 px-2.5 py-1 text-[10px] font-bold text-white/95 backdrop-blur-sm">
+                                    <span
+                                        style={{ backgroundColor: stat.accentColor }}
+                                        className="h-1.5 w-1.5 shrink-0 rounded-full animate-pulse"
+                                    />
+                                    <span className="truncate">{stat.sub}</span>
+                                </div>
+                            </div>
+
+                            <div className="relative z-10 mt-4 flex w-full items-center justify-between border-t border-white/15 pt-2.5 text-[10px] font-medium text-white/75">
+                                <span className="flex items-center gap-1.5">
+                                    <FiRefreshCw size={10} className={loading ? "animate-spin" : ""} />
+                                    {loading ? "Loading…" : "Live catalog"}
+                                </span>
+                                <span style={{ color: stat.accentColor }} className="font-bold opacity-85 transition-opacity group-hover:opacity-100">
+                                    {isSelected ? "Filtered" : "View →"}
+                                </span>
+                            </div>
+                        </button>
+                    );
+                })}
             </div>
 
-            <section aria-label="Category search and filters" className="space-y-4 rounded-[22px] border border-[var(--brand-border)]/80 bg-[var(--brand-surface)] p-4 shadow-[0_8px_24px_rgba(var(--brand-text-rgb), 0.045)] sm:p-5">
-                <div className="flex flex-wrap items-center gap-3">
-                    <label className="relative min-w-[240px] flex-[1_1_320px]">
-                        <FiSearch className="absolute left-4 top-1/2 -translate-y-1/2 text-[var(--brand-muted)]" size={17} aria-hidden="true" />
-                        <span className="sr-only">Search categories by name or ID</span>
-                        <input
-                            type="search"
-                            placeholder="Search categories by name or ID..."
-                            value={searchQuery}
-                            onChange={handleSearch}
-                            className="min-h-12 w-full rounded-[14px] border border-[var(--brand-border)] bg-[var(--brand-surface)]/60 py-2.5 pl-11 pr-4 text-sm font-medium text-[var(--brand-text)] shadow-sm outline-none transition placeholder:font-normal placeholder:text-[var(--brand-muted)] hover:border-[var(--brand-border)] hover:bg-[var(--brand-surface)] focus:border-[var(--brand-primary)] focus:bg-[var(--brand-surface)] focus:ring-4 focus:ring-[var(--brand-primary)]/10"
-                        />
-                    </label>
-                    <select
-                        aria-label="Filter categories by status"
-                        value={statusFilter}
-                        onChange={(event) => { setStatusFilter(event.target.value); setCurrentPage(1); }}
-                        className="min-h-12 min-w-48 rounded-[14px] border border-[var(--brand-border)] bg-[var(--brand-surface)]/60 px-3.5 text-sm font-semibold text-[var(--brand-text)] shadow-sm outline-none transition hover:border-[var(--brand-primary)] hover:bg-[var(--brand-surface)] focus:border-[var(--brand-primary)] focus:bg-[var(--brand-surface)] focus:ring-4 focus:ring-[var(--brand-primary)]/10"
-                    >
-                        <option value="All">All statuses</option>
-                        <option value="Active">Active</option>
-                        <option value="Inactive">Inactive</option>
-                    </select>
-                </div>
-                <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--brand-surface)] pt-4">
-                    <p className="text-xs font-medium text-[var(--brand-muted)]">
-                        Showing {filteredCategories.length ? (currentPage - 1) * itemsPerPage + 1 : 0}–{Math.min(currentPage * itemsPerPage, filteredCategories.length)} of {filteredCategories.length} categories
-                    </p>
-                    <div className="flex rounded-xl border border-[var(--brand-border)] bg-[var(--brand-surface)]/80 p-1 shadow-inner" role="group" aria-label="Category view mode">
-                        <button
-                            type="button"
-                            onClick={() => setViewMode("table")}
-                            className={`inline-flex h-9 w-9 items-center justify-center rounded-lg transition-all ${viewMode === "table" ? "bg-[var(--brand-primary-dark)] text-[var(--brand-surface)] shadow-sm" : "text-[var(--brand-muted)] hover:text-[var(--brand-text)]"}`}
-                            aria-label="Table view"
-                            aria-pressed={viewMode === "table"}
-                            title="Table view"
-                        >
-                            <FiList size={17} />
-                        </button>
-                        <button
-                            type="button"
-                            onClick={() => setViewMode("grid")}
-                            className={`inline-flex h-9 w-9 items-center justify-center rounded-lg transition-all ${viewMode === "grid" ? "bg-[var(--brand-primary-dark)] text-[var(--brand-surface)] shadow-sm" : "text-[var(--brand-muted)] hover:text-[var(--brand-text)]"}`}
-                            aria-label="Card view"
-                            aria-pressed={viewMode === "grid"}
-                            title="Card view"
-                        >
-                            <FiGrid size={17} />
-                        </button>
-                    </div>
-                </div>
-            </section>
+            <ManagementToolbar
+                searchQuery={searchQuery}
+                onSearchChange={(nextSearch) => {
+                    setSearchQuery(nextSearch);
+                    setCurrentPage(1);
+                }}
+                searchPlaceholder="Search..."
+                filters={{ status: statusFilter }}
+                defaultFilters={{ status: "All" }}
+                filterGroups={[
+                    {
+                        key: "status",
+                        label: "Status",
+                        options: [
+                            { label: "All", value: "All" },
+                            { label: "Active", value: "Active" },
+                            { label: "Inactive", value: "Inactive" },
+                        ],
+                    },
+                ]}
+                activeFilterCount={statusFilter !== "All" ? 1 : 0}
+                onFilterChange={(nextFilters) => {
+                    setStatusFilter(nextFilters.status || "All");
+                    setCurrentPage(1);
+                }}
+                onClearFilters={() => {
+                    setStatusFilter("All");
+                    setCurrentPage(1);
+                }}
+                viewMode={viewMode === "grid" ? "card" : "table"}
+                onViewModeChange={(mode) => setViewMode(mode === "card" ? "grid" : "table")}
+                onAddNew={openAddModal}
+                addNewLabel="Add New"
+            />
 
-            <section className="overflow-hidden rounded-2xl border border-[var(--brand-border)]/80 bg-[var(--brand-surface)] shadow-[0_8px_24px_rgba(var(--brand-text-rgb), 0.05)]">
+            <section className="overflow-hidden rounded-2xl border border-[var(--brand-border)]/80 bg-[var(--brand-surface)] shadow-[0_8px_24px_rgba(var(--brand-text-rgb),0.05)]">
                 {loading ? (
                     <div className="flex flex-col items-center justify-center py-20">
                         <div className="mb-4 h-8 w-8 animate-spin rounded-full border-4 border-[var(--brand-primary)]/20 border-t-[var(--brand-primary)]" />
@@ -389,9 +463,9 @@ const Category = () => {
                                 <col className="w-[14%]" />
                             </colgroup>
                             <thead>
-                                <tr className="bg-gradient-to-r from-[var(--brand-primary-dark)] via-[var(--brand-primary)] to-[var(--brand-primary)]">
+                                <tr className="bg-gradient-to-r from-[var(--brand-gold-light)] via-[var(--brand-gold)] to-[var(--brand-gold-light)]">
                                     {["S.No.", "Category", "Subcategories", "Status", "Actions"].map((heading) => (
-                                        <th key={heading} scope="col" className="whitespace-nowrap border-b border-[var(--brand-surface)]/15 px-5 py-4 text-[11px] font-extrabold uppercase tracking-[0.14em] text-[var(--brand-surface)]">{heading}</th>
+                                        <th key={heading} scope="col" className="whitespace-nowrap border-b border-[var(--brand-gold-dark)]/25 px-5 py-4 text-[11px] font-extrabold uppercase tracking-[0.14em] text-[var(--brand-primary-dark)]">{heading}</th>
                                     ))}
                                 </tr>
                             </thead>
@@ -403,7 +477,7 @@ const Category = () => {
                                     const imageUrl = getCategoryImageUrl(cat.images);
 
                                     return (
-                                        <tr key={cat.catId} className="group h-[82px] odd:bg-[var(--brand-surface)] even:bg-[var(--brand-surface)]/60 transition-colors hover:bg-[var(--brand-primary)]/70">
+                                        <tr key={cat.catId} className="group h-[82px] odd:bg-[var(--brand-surface)] even:bg-[var(--brand-surface)]/60 transition-colors hover:bg-[var(--brand-primary)]/5">
                                             <td className="border-b border-[var(--brand-surface)] px-5 py-4 text-sm font-semibold tabular-nums text-[var(--brand-muted)]">{serialNumber}</td>
                                             <td className="border-b border-[var(--brand-surface)] px-5 py-4">
                                                 <div className="flex min-w-0 items-center gap-3">
@@ -423,7 +497,7 @@ const Category = () => {
                                             <td className="border-b border-[var(--brand-surface)] px-5 py-3">
                                                 <div className="flex max-h-14 flex-wrap gap-1 overflow-hidden" title={subcategoryNames.join(", ")}>
                                                     {subcategoryNames.slice(0, 4).map((subcategory) => (
-                                                        <span key={subcategory} className="rounded-md bg-[var(--brand-primary)] px-2 py-1 text-[10px] font-semibold text-[var(--brand-primary)]">{subcategory}</span>
+                                                        <span key={subcategory} className="rounded-md bg-[var(--brand-primary)]/10 px-2 py-1 text-[10px] font-semibold text-[var(--brand-primary-dark)]">{subcategory}</span>
                                                     ))}
                                                     {subcategoryNames.length > 4 && (
                                                         <span className="rounded-md bg-[var(--brand-surface)] px-2 py-1 text-[10px] font-semibold text-[var(--brand-text)]">+{subcategoryNames.length - 4}</span>
@@ -432,16 +506,16 @@ const Category = () => {
                                                 </div>
                                             </td>
                                             <td className="border-b border-[var(--brand-surface)] px-5 py-4">
-                                                <span className={`inline-flex rounded-full border px-3 py-1 text-[11px] font-bold ${status === "Active" ? "border-[var(--brand-primary)] bg-[var(--brand-primary)] text-[var(--brand-primary)]" : "border-[var(--brand-border)] bg-[var(--brand-surface)] text-[var(--brand-text)]"}`}>
+                                                <span className={`inline-flex rounded-full border px-3 py-1 text-[11px] font-bold ${status === "Active" ? "border-emerald-200 bg-emerald-50 text-emerald-700" : "border-[var(--brand-border)] bg-[var(--brand-surface)] text-[var(--brand-text)]"}`}>
                                                     {status}
                                                 </span>
                                             </td>
                                             <td className="border-b border-[var(--brand-surface)] px-5 py-4">
                                                 <div className="flex items-center justify-center gap-2">
-                                                    <button type="button" disabled={refreshing} onClick={() => openEditModal(cat)} className="flex h-9 w-9 items-center justify-center rounded-xl border border-[var(--brand-primary)] bg-[var(--brand-primary)] text-[var(--brand-primary)] transition-all hover:border-[var(--brand-primary)] hover:bg-[var(--brand-primary)] hover:text-[var(--brand-surface)] disabled:cursor-not-allowed disabled:opacity-50" title="Edit category" aria-label={`Edit ${cat.name}`}>
+                                                    <button type="button" disabled={refreshing} onClick={() => openEditModal(cat)} className="flex h-9 w-9 items-center justify-center rounded-xl border border-[var(--brand-primary)]/25 bg-[var(--brand-primary)]/10 text-[var(--brand-primary-dark)] transition-all hover:border-[var(--brand-primary)] hover:bg-[var(--brand-primary)] hover:text-[var(--brand-surface)] disabled:cursor-not-allowed disabled:opacity-50" title="Edit category" aria-label={`Edit ${cat.name}`}>
                                                         <FiEdit2 size={14} />
                                                     </button>
-                                                    <button type="button" disabled={refreshing} onClick={() => handleDeleteCategory(cat.catId)} className="flex h-9 w-9 items-center justify-center rounded-xl border border-[var(--brand-danger)] bg-[var(--brand-danger)] text-[var(--brand-danger)] transition-all hover:border-[var(--brand-danger)] hover:bg-[var(--brand-danger)] hover:text-[var(--brand-surface)] disabled:cursor-not-allowed disabled:opacity-50" title="Delete category" aria-label={`Delete ${cat.name}`}>
+                                                    <button type="button" disabled={refreshing} onClick={() => handleDeleteCategory(cat.catId)} className="flex h-9 w-9 items-center justify-center rounded-xl border border-[var(--brand-danger)]/25 bg-[var(--brand-danger)]/10 text-[var(--brand-danger)] transition-all hover:border-[var(--brand-danger)] hover:bg-[var(--brand-danger)] hover:text-[var(--brand-surface)] disabled:cursor-not-allowed disabled:opacity-50" title="Delete category" aria-label={`Delete ${cat.name}`}>
                                                         <FiTrash2 size={14} />
                                                     </button>
                                                 </div>
@@ -460,15 +534,15 @@ const Category = () => {
                             const imageUrl = getCategoryImageUrl(cat.images);
 
                             return (
-                                <article key={cat.catId} className="group overflow-hidden rounded-[20px] border border-[var(--brand-border)]/80 bg-[var(--brand-surface)] shadow-[0_3px_10px_rgba(var(--brand-text-rgb), 0.06)] transition-all duration-200 hover:-translate-y-1 hover:border-[var(--brand-primary)] hover:shadow-[0_14px_28px_rgba(var(--brand-text-rgb), 0.12)]">
-                                    <div className="relative h-40 overflow-hidden bg-gradient-to-br from-[var(--brand-surface)] to-[var(--brand-primary)]">
+                                <article key={cat.catId} className="group overflow-hidden rounded-[20px] border border-[var(--brand-border)]/80 bg-[var(--brand-surface)] shadow-[0_3px_10px_rgba(var(--brand-text-rgb),0.06)] transition-all duration-200 hover:-translate-y-1 hover:border-[var(--brand-primary)] hover:shadow-[0_14px_28px_rgba(var(--brand-text-rgb),0.12)]">
+                                    <div className="relative h-40 overflow-hidden bg-gradient-to-br from-[var(--brand-surface)] to-[var(--brand-primary)]/10">
                                         {imageUrl ? (
                                             <img src={imageUrl} alt={cat.name} onError={(event) => { event.currentTarget.style.display = "none"; }} className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />
                                         ) : (
                                             <div className="flex h-full w-full items-center justify-center text-[var(--brand-primary)]/40"><FiImage size={34} /></div>
                                         )}
                                         <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-[var(--brand-text)]/20 to-transparent" />
-                                        <span className={`absolute right-3 top-3 inline-flex rounded-full border px-3 py-1.5 text-[11px] font-extrabold shadow-sm ${status === "Active" ? "border-[var(--brand-primary)] bg-[var(--brand-primary)]/95 text-[var(--brand-primary)]" : "border-[var(--brand-border)] bg-[var(--brand-surface)]/95 text-[var(--brand-text)]"}`}>{status}</span>
+                                        <span className={`absolute right-3 top-3 inline-flex rounded-full border px-3 py-1.5 text-[11px] font-extrabold shadow-sm ${status === "Active" ? "border-emerald-200 bg-emerald-50/95 text-emerald-700" : "border-[var(--brand-border)] bg-[var(--brand-surface)]/95 text-[var(--brand-text)]"}`}>{status}</span>
                                     </div>
                                     <div className="p-4 sm:p-[18px]">
                                         <div className="flex items-start justify-between gap-2">
@@ -479,7 +553,7 @@ const Category = () => {
                                             <p className="mb-2 text-[11px] font-medium text-[var(--brand-muted)]">Subcategories</p>
                                             <div className="flex max-h-20 flex-wrap gap-1.5 overflow-hidden" title={subcategoryNames.join(", ")}>
                                                 {subcategoryNames.slice(0, 8).map((subcategory) => (
-                                                    <span key={subcategory} className="rounded-md bg-[var(--brand-primary)] px-2 py-1 text-[10px] font-semibold text-[var(--brand-primary)]">{subcategory}</span>
+                                                    <span key={subcategory} className="rounded-md bg-[var(--brand-primary)]/10 px-2 py-1 text-[10px] font-semibold text-[var(--brand-primary-dark)]">{subcategory}</span>
                                                 ))}
                                                 {subcategoryNames.length > 8 && (
                                                     <span className="rounded-md bg-[var(--brand-surface)] px-2 py-1 text-[10px] font-semibold text-[var(--brand-text)]">+{subcategoryNames.length - 8} more</span>
@@ -492,10 +566,10 @@ const Category = () => {
                                             <p className={`mt-1 text-sm font-extrabold ${status === "Active" ? "text-[var(--brand-primary)]" : "text-[var(--brand-muted)]"}`}>{status}</p>
                                         </div>
                                         <div className="mt-4 flex gap-2">
-                                            <button type="button" disabled={refreshing} onClick={() => openEditModal(cat)} className="flex min-h-10 flex-1 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[var(--brand-primary-dark)] to-[var(--brand-primary)] px-3 py-2 text-xs font-extrabold text-[var(--brand-surface)] shadow-[0_4px_10px_rgba(var(--brand-primary-rgb), 0.18)] transition-all hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50">
+                                            <button type="button" disabled={refreshing} onClick={() => openEditModal(cat)} className="flex min-h-10 flex-1 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[var(--brand-primary-dark)] to-[var(--brand-primary)] px-3 py-2 text-xs font-extrabold text-[var(--brand-surface)] shadow-[0_4px_10px_rgba(var(--brand-primary-rgb),0.18)] transition-all hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50">
                                                 <FiEdit2 size={13} /> Edit Category
                                             </button>
-                                            <button type="button" disabled={refreshing} onClick={() => handleDeleteCategory(cat.catId)} className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[var(--brand-danger)] bg-[var(--brand-danger)] text-[var(--brand-danger)] transition-colors hover:border-[var(--brand-danger)] hover:bg-[var(--brand-danger)] hover:text-[var(--brand-surface)] disabled:cursor-not-allowed disabled:opacity-50" title="Delete category" aria-label={`Delete ${cat.name}`}>
+                                            <button type="button" disabled={refreshing} onClick={() => handleDeleteCategory(cat.catId)} className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[var(--brand-danger)]/25 bg-[var(--brand-danger)]/10 text-[var(--brand-danger)] transition-colors hover:border-[var(--brand-danger)] hover:bg-[var(--brand-danger)] hover:text-[var(--brand-surface)] disabled:cursor-not-allowed disabled:opacity-50" title="Delete category" aria-label={`Delete ${cat.name}`}>
                                                 <FiTrash2 size={14} />
                                             </button>
                                         </div>
@@ -521,7 +595,7 @@ const Category = () => {
                                 <FiChevronLeft size={16} />
                             </button>
                             <span className="flex h-9 min-w-9 items-center justify-center rounded-xl border border-[var(--brand-primary)] bg-[var(--brand-primary)] px-3 text-sm font-bold text-[var(--brand-surface)] shadow-sm">
-                                {currentPage} <span className="mx-1 text-[var(--brand-primary)]">/</span> {totalPages}
+                                {currentPage} <span className="mx-1 text-[var(--brand-surface)]/70">/</span> {totalPages}
                             </span>
                             <button
                                 type="button"
@@ -544,7 +618,7 @@ const Category = () => {
                         role="dialog"
                         aria-modal="true"
                         aria-labelledby="category-modal-title"
-                        className="flex max-h-[92vh] w-full max-w-3xl animate-in zoom-in-95 flex-col overflow-hidden rounded-[26px] border border-[var(--brand-surface)]/60 bg-[var(--brand-surface)] shadow-[0_28px_90px_rgba(var(--brand-text-rgb), 0.35)] duration-200"
+                        className="flex max-h-[92vh] w-full max-w-3xl animate-in zoom-in-95 flex-col overflow-hidden rounded-[26px] border border-[var(--brand-surface)]/60 bg-[var(--brand-surface)] shadow-[0_28px_90px_rgba(var(--brand-text-rgb),0.35)] duration-200"
                     >
                         <div className="relative isolate overflow-hidden bg-gradient-to-r from-[var(--brand-primary-dark)] via-[var(--brand-primary)] to-[var(--brand-primary)] px-5 py-5 text-[var(--brand-surface)] sm:px-7">
                             <div aria-hidden="true" className="pointer-events-none absolute -right-10 -top-32 -z-10 h-64 w-64 rounded-full border border-[var(--brand-surface)]/10">
@@ -552,11 +626,11 @@ const Category = () => {
                             </div>
                             <div className="relative flex items-start justify-between gap-4">
                                 <div>
-                                    <p className="text-[10px] font-extrabold uppercase tracking-[0.2em] text-[var(--brand-primary)]">Category Management</p>
+                                    <p className="text-[10px] font-extrabold uppercase tracking-[0.2em] text-[var(--brand-gold-light)]">Category Management</p>
                                     <h2 id="category-modal-title" className="mt-1 text-xl font-black tracking-tight sm:text-2xl">
                                         {isEditing ? "Edit Category" : "Add New Category"}
                                     </h2>
-                                    <p className="mt-1 text-xs text-[var(--brand-primary)] sm:text-sm">
+                                    <p className="mt-1 text-xs text-[var(--brand-surface)]/85 sm:text-sm">
                                         {isEditing ? "Update this clothing collection and its images." : "Create a dress collection and organize its styles."}
                                     </p>
                                 </div>
@@ -640,13 +714,13 @@ const Category = () => {
                                             {subcategories.length > 0 && (
                                                 <div className="mb-2 flex flex-wrap gap-2">
                                                     {subcategories.map((sub, index) => (
-                                                        <span key={`${sub}-${index}`} className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--brand-primary)] bg-[var(--brand-primary)] px-2.5 py-1.5 text-xs font-bold text-[var(--brand-primary)]">
+                                                        <span key={`${sub}-${index}`} className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--brand-primary)]/25 bg-[var(--brand-primary)]/10 px-2.5 py-1.5 text-xs font-bold text-[var(--brand-primary-dark)]">
                                                             {sub}
                                                             <button
                                                                 type="button"
                                                                 onClick={() => removeSubcategory(sub)}
                                                                 aria-label={`Remove ${sub}`}
-                                                                className="text-[var(--brand-primary)] transition-colors hover:text-[var(--brand-danger)]"
+                                                                className="text-[var(--brand-primary-dark)] transition-colors hover:text-[var(--brand-danger)]"
                                                             >
                                                                 <FiX size={13} />
                                                             </button>
@@ -680,14 +754,14 @@ const Category = () => {
                                                             type="button"
                                                             onClick={() => removeImage(index)}
                                                             aria-label={`Remove image ${index + 1}`}
-                                                            className="absolute right-1.5 top-1.5 flex h-7 w-7 items-center justify-center rounded-lg bg-[var(--brand-surface)]/95 text-[var(--brand-danger)] shadow-sm transition-colors hover:bg-[var(--brand-danger)]"
+                                                            className="absolute right-1.5 top-1.5 flex h-7 w-7 items-center justify-center rounded-lg bg-[var(--brand-surface)]/95 text-[var(--brand-danger)] shadow-sm transition-colors hover:bg-[var(--brand-danger)] hover:text-[var(--brand-surface)]"
                                                         >
                                                             <FiX size={14} />
                                                         </button>
                                                     </div>
                                                 ))}
                                                 {formData.images.length < 20 && (
-                                                    <label className="flex aspect-[4/3] cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-[var(--brand-border)] bg-[var(--brand-surface)] text-center transition-colors hover:border-[var(--brand-primary)] hover:bg-[var(--brand-primary)]/60 focus-within:border-[var(--brand-primary)] focus-within:ring-4 focus-within:ring-[var(--brand-primary)]/10">
+                                                    <label className="flex aspect-[4/3] cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-[var(--brand-border)] bg-[var(--brand-surface)] text-center transition-colors hover:border-[var(--brand-primary)] hover:bg-[var(--brand-primary)]/10 focus-within:border-[var(--brand-primary)] focus-within:ring-4 focus-within:ring-[var(--brand-primary)]/10">
                                                         <FiPlus className="mb-1 text-[var(--brand-primary)]" size={18} />
                                                         <span className="text-[10px] font-bold text-[var(--brand-text)]">Add images</span>
                                                         <input type="file" accept="image/png,image/jpeg" multiple onChange={handleImageUpload} className="sr-only" />
@@ -695,7 +769,7 @@ const Category = () => {
                                                 )}
                                             </div>
                                         ) : (
-                                            <label className="flex min-h-[154px] cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-[var(--brand-border)] bg-[var(--brand-surface)]/80 px-5 py-6 text-center transition-colors hover:border-[var(--brand-primary)] hover:bg-[var(--brand-primary)]/60 focus-within:border-[var(--brand-primary)] focus-within:ring-4 focus-within:ring-[var(--brand-primary)]/10">
+                                            <label className="flex min-h-[154px] cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-[var(--brand-border)] bg-[var(--brand-surface)]/80 px-5 py-6 text-center transition-colors hover:border-[var(--brand-primary)] hover:bg-[var(--brand-primary)]/10 focus-within:border-[var(--brand-primary)] focus-within:ring-4 focus-within:ring-[var(--brand-primary)]/10">
                                                 <span className="mb-2 flex h-10 w-10 items-center justify-center rounded-xl bg-[var(--brand-surface)] text-[var(--brand-primary)] shadow-sm">
                                                     <FiUploadCloud size={19} />
                                                 </span>
@@ -723,7 +797,7 @@ const Category = () => {
                                     type="button"
                                     onClick={handleSaveCategory}
                                     disabled={!formData.name.trim()}
-                                    className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-gradient-to-r from-[var(--brand-primary-dark)] to-[var(--brand-primary)] px-6 py-2.5 text-sm font-extrabold text-[var(--brand-surface)] shadow-[0_5px_14px_rgba(var(--brand-primary-rgb), 0.2)] transition-all hover:brightness-110 focus:outline-none focus:ring-4 focus:ring-[var(--brand-primary)]/15 disabled:cursor-not-allowed disabled:opacity-50 disabled:shadow-none"
+                                    className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-gradient-to-r from-[var(--brand-primary-dark)] to-[var(--brand-primary)] px-6 py-2.5 text-sm font-extrabold text-[var(--brand-surface)] shadow-[0_5px_14px_rgba(var(--brand-primary-rgb),0.2)] transition-all hover:brightness-110 focus:outline-none focus:ring-4 focus:ring-[var(--brand-primary)]/15 disabled:cursor-not-allowed disabled:opacity-50 disabled:shadow-none"
                                 >
                                     {isEditing ? "Update Category" : "Save Category"}
                                 </button>

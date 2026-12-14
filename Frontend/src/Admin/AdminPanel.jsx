@@ -25,7 +25,7 @@ const AdminLayout = () => {
     }, []);
 
     return (
-        <div className="admin-root flex min-h-screen bg-[var(--brand-surface)] text-[var(--brand-text)]">
+        <div className="admin-root flex min-h-screen bg-gradient-to-br from-[var(--brand-surface)] via-[var(--brand-surface)] to-[var(--brand-primary)]/40 text-[var(--brand-text)]">
 
             {/* Sidebar */}
             <Sidebar
@@ -40,7 +40,7 @@ const AdminLayout = () => {
                 className={`
           flex flex-col flex-1 min-w-0 min-h-screen
           transition-all duration-300 ease-in-out
-          ${isLargeScreen ? (sidebarCollapsed ? "lg:ml-20" : "lg:ml-72") : ""}
+          ${isLargeScreen ? (sidebarCollapsed ? "lg:ml-20" : "lg:ml-[19rem]") : ""}
         `}
             >
                 {/* Header */}
@@ -59,7 +59,7 @@ const AdminLayout = () => {
 
                 {/* Footer */}
                 {!isTackOrdersPage && (
-                    <footer className="glass-footer mt-10 border-t border-[var(--brand-border)] bg-[var(--brand-surface)]/80 px-4 py-4 text-center text-xs font-medium text-[var(--brand-muted)]">
+                    <footer className="glass-footer mt-10 border-t border-[var(--brand-border)] bg-gradient-to-br from-[var(--brand-surface)] via-[var(--brand-surface)] to-[var(--brand-primary)]/40 px-4 py-4 text-center text-xs font-medium text-[var(--brand-muted)]">
                         © {new Date().getFullYear()} Q-Techx Solutions. All rights reserved.
                     </footer>
                 )}
