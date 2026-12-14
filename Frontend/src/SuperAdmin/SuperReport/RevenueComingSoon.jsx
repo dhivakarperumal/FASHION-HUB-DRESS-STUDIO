@@ -9,14 +9,14 @@ export default function RevenueComingSoon({ onSwitchToLive }) {
         <div className="pointer-events-none absolute -bottom-24 -left-24 h-64 w-64 rounded-full bg-amber-100/40 blur-3xl" />
 
         {/* Badge */}
-        <div className="inline-flex items-center gap-2 rounded-full border border-emerald-600/20 bg-emerald-50 px-4 py-1.5 text-xs font-bold tracking-wider uppercase text-[#07564B]">
-          <Sparkles className="h-4 w-4 text-[#07564B]" />
+        <div className="inline-flex items-center gap-2 rounded-full border border-emerald-600/20 bg-emerald-50 px-4 py-1.5 text-xs font-bold tracking-wider uppercase text-[var(--brand-primary-dark)]">
+          <Sparkles className="h-4 w-4 text-[var(--brand-primary-dark)]" />
           Super Admin Financial Intelligence
         </div>
 
         {/* Title */}
         <h1 className="mt-6 text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-900">
-          Revenue Reports – <span className="text-[#07564B]">Coming Soon</span>
+          Revenue Reports – <span className="text-[var(--brand-primary-dark)]">Coming Soon</span>
         </h1>
 
         {/* Description */}
@@ -28,7 +28,7 @@ export default function RevenueComingSoon({ onSwitchToLive }) {
         {/* Feature Highlights Grid */}
         <div className="mt-8 grid grid-cols-1 sm:grid-cols-3 gap-4 text-left">
           <div className="rounded-2xl border border-slate-100 bg-slate-50/70 p-4 transition hover:bg-slate-50">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#07564B]/10 text-[#07564B]">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[var(--brand-primary-dark)]/10 text-[var(--brand-primary-dark)]">
               <TrendingUp className="h-5 w-5" />
             </div>
             <h3 className="mt-3 text-sm font-bold text-slate-800">Real-Time Analytics</h3>
@@ -58,7 +58,7 @@ export default function RevenueComingSoon({ onSwitchToLive }) {
             <button
               type="button"
               onClick={onSwitchToLive}
-              className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#07564B] to-[#0a6f62] px-6 py-3.5 text-sm font-bold text-white shadow-lg shadow-emerald-950/20 transition hover:from-[#06473e] hover:to-[#08594e] active:scale-[0.98]"
+              className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[var(--brand-primary-dark)] to-[var(--brand-primary)] px-6 py-3.5 text-sm font-bold text-white shadow-lg shadow-emerald-950/20 transition hover:from-[var(--brand-primary-dark)] hover:to-[var(--brand-primary-dark)] active:scale-[0.98]"
             >
               <span>Launch Live Revenue Reports Dashboard</span>
               <ArrowRight className="h-4 w-4" />

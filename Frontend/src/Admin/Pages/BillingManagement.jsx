@@ -58,7 +58,7 @@ const EMPTY_PRODUCT = {
 };
 const EMPTY_EXCHANGE = { product_name: "", category: "", category_is_other: false, metal_type: "Gold", purity: "22K", weight: "", wastage_weight: "" };
 const PURITY_LABELS = { "999": "24K", "916": "22K", "833": "20K", "750": "18K", "585": "14K" };
-const inputClass = "mt-1 block w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm text-slate-800 outline-none focus:border-[#008577] focus:ring-2 focus:ring-emerald-100";
+const inputClass = "mt-1 block w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm text-slate-800 outline-none focus:border-[var(--brand-primary)] focus:ring-2 focus:ring-emerald-100";
 const labelClass = "block text-xs font-semibold text-slate-600";
 
 function decodeArray(value) {
@@ -526,7 +526,7 @@ function CatalogProductOption({ product, selected, onClick }) {
       role="option"
       aria-selected={selected}
       onClick={onClick}
-      className={`flex w-full items-center gap-3 border-b border-slate-100 px-3 py-2.5 text-left last:border-b-0 hover:bg-emerald-50 ${selected ? "bg-emerald-50 text-[#00695C]" : "text-slate-700"}`}
+      className={`flex w-full items-center gap-3 border-b border-slate-100 px-3 py-2.5 text-left last:border-b-0 hover:bg-emerald-50 ${selected ? "bg-emerald-50 text-[var(--brand-primary-dark)]" : "text-slate-700"}`}
     >
       <span className="relative flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-slate-200 bg-slate-50 text-slate-300">
         <FiImage size={18} aria-hidden="true" />
@@ -544,7 +544,7 @@ function CatalogProductOption({ product, selected, onClick }) {
         <span className="mt-0.5 block truncate text-xs text-slate-500">
           {product.category || "Uncategorized"} · {product.purity || "Purity not set"}
         </span>
-        <span className="mt-0.5 block text-xs font-semibold text-[#00695C]">{currency(price)}</span>
+        <span className="mt-0.5 block text-xs font-semibold text-[var(--brand-primary-dark)]">{currency(price)}</span>
       </span>
     </button>
   );
@@ -578,7 +578,7 @@ function CatalogProductFields({ product, catalogProducts, loading, onSelect, sel
               type="button"
               onClick={() => setSelectionMode(option.value)}
               aria-pressed={selectionMode === option.value}
-              className={`flex-1 rounded-md px-4 py-2 text-xs font-semibold transition ${selectionMode === option.value ? "bg-[#00695C] text-white shadow-sm" : "text-slate-600 hover:bg-white"}`}
+              className={`flex-1 rounded-md px-4 py-2 text-xs font-semibold transition ${selectionMode === option.value ? "bg-[var(--brand-primary-dark)] text-white shadow-sm" : "text-slate-600 hover:bg-white"}`}
             >
               {option.label}
             </button>
@@ -1123,30 +1123,30 @@ export default function BillingManagement() {
           <title>Bill ${escapeHtml(bill.invoice_no)}</title>
           <style>
             * { box-sizing: border-box; }
-            body { margin: 0; padding: 36px; color: #1e293b; font: 14px Arial, sans-serif; }
+            body { margin: 0; padding: 36px; color: var(--brand-info); font: 14px Arial, sans-serif; }
             header { display: flex; flex-direction: column; align-items: center; gap: 12px; padding-bottom: 12px; text-align: center; }
             .brand { display: flex; flex-direction: column; align-items: center; gap: 6px; }
             .logo { display: block; width: 96px; height: 76px; object-fit: contain; }
-            h1 { margin: 0 0 6px; color: #00695c; font-size: 26px; }
-            .address { max-width: 620px; color: #475569; line-height: 1.5; }
-            .invoice-meta { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; padding: 12px 0; border-top: 1px solid #cbd5e1; border-bottom: 2px solid #00695c; }
+            h1 { margin: 0 0 6px; color: var(--brand-primary-dark); font-size: 26px; }
+            .address { max-width: 620px; color: var(--brand-info); line-height: 1.5; }
+            .invoice-meta { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; padding: 12px 0; border-top: 1px solid var(--brand-info); border-bottom: 2px solid var(--brand-primary-dark); }
             .invoice-meta-right { text-align: right; }
             h2 { margin: 24px 0 10px; font-size: 16px; }
             p { margin: 4px 0; }
             .customers { display: flex; flex-wrap: wrap; gap: 20px; }
             .customer { min-width: 200px; line-height: 1.6; }
             table { width: 100%; margin-top: 12px; border-collapse: collapse; }
-            th, td { padding: 10px 8px; border-bottom: 1px solid #e2e8f0; text-align: left; }
-            th { background: #f1f5f9; font-size: 11px; text-transform: uppercase; }
+            th, td { padding: 10px 8px; border-bottom: 1px solid var(--brand-surface); text-align: left; }
+            th { background: var(--brand-surface); font-size: 11px; text-transform: uppercase; }
             .amount { text-align: right; white-space: nowrap; }
-            .exchange { color: #be123c; font-weight: 600; }
+            .exchange { color: var(--brand-danger); font-weight: 600; }
             th.amount { text-align: right; }
             .totals { width: min(100%, 340px); margin: 20px 0 0 auto; }
             .total-row { display: flex; justify-content: space-between; gap: 20px; padding: 6px 0; }
-            .grand-total { margin-top: 6px; padding-top: 12px; border-top: 2px solid #cbd5e1; font-size: 18px; font-weight: 700; }
-            footer { margin-top: 36px; padding-top: 16px; border-top: 1px solid #cbd5e1; color: #475569; text-align: center; line-height: 1.6; }
-            footer strong { display: block; margin-bottom: 4px; color: #00695c; font-size: 15px; }
-            footer .thanks { color: #1e293b; font-weight: 600; }
+            .grand-total { margin-top: 6px; padding-top: 12px; border-top: 2px solid var(--brand-info); font-size: 18px; font-weight: 700; }
+            footer { margin-top: 36px; padding-top: 16px; border-top: 1px solid var(--brand-info); color: var(--brand-info); text-align: center; line-height: 1.6; }
+            footer strong { display: block; margin-bottom: 4px; color: var(--brand-primary-dark); font-size: 15px; }
+            footer .thanks { color: var(--brand-info); font-weight: 600; }
             @page { margin: 0; }
             @media print { body { padding: 12mm; } }
           </style>
@@ -1482,7 +1482,7 @@ export default function BillingManagement() {
     <main className="min-h-screen space-y-5 bg-slate-50/70 py-1 text-slate-800">
       {!showForm ? (
         <>
-          <header className="flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-gradient-to-r from-[#063f36] via-[#075348] to-[#0b6b5b] px-5 py-5 text-white shadow-[0_14px_32px_rgba(6,63,54,0.18)] sm:px-7">
+          <header className="flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-gradient-to-r from-[var(--brand-primary-dark)] via-[var(--brand-primary-dark)] to-[var(--brand-primary)] px-5 py-5 text-white shadow-[0_14px_32px_rgba(6,63,54,0.18)] sm:px-7">
             <div>
               <p className="text-[10px] font-extrabold uppercase tracking-[0.18em] text-emerald-200">Payments &amp; invoices</p>
               <h1 className="mt-1 text-xl font-black tracking-tight sm:text-2xl">Billing overview</h1>
@@ -1512,7 +1512,7 @@ export default function BillingManagement() {
               >
                 <FiUpload size={16} /> {importingBillingHistory ? "Importing..." : "Import XLSX"}
               </button>
-              <button type="button" onClick={() => setShowForm(true)} className="inline-flex h-11 items-center gap-2 rounded-xl bg-white px-4 text-sm font-bold text-[#075348] shadow-sm transition hover:bg-emerald-50">
+              <button type="button" onClick={() => setShowForm(true)} className="inline-flex h-11 items-center gap-2 rounded-xl bg-white px-4 text-sm font-bold text-[var(--brand-primary-dark)] shadow-sm transition hover:bg-emerald-50">
                 <FiPlus size={18} /> New bill
               </button>
             </div>
@@ -1586,7 +1586,7 @@ export default function BillingManagement() {
                 onChange={(event) => { setBillSearch(event.target.value); setBillPage(1); }}
                 placeholder="Search bills by invoice, customer, phone..."
                 aria-label="Search bills"
-                className="h-[52px] w-full rounded-xl border border-slate-200 bg-slate-50/70 pl-11 pr-11 text-sm text-slate-700 outline-none placeholder:text-slate-400 focus:border-[#00695C] focus:ring-2 focus:ring-emerald-100"
+                className="h-[52px] w-full rounded-xl border border-slate-200 bg-slate-50/70 pl-11 pr-11 text-sm text-slate-700 outline-none placeholder:text-slate-400 focus:border-[var(--brand-primary-dark)] focus:ring-2 focus:ring-emerald-100"
               />
               {billSearch && (
                 <button type="button" onClick={() => { setBillSearch(""); setBillPage(1); }} aria-label="Clear bill search" className="absolute right-3 top-1/2 -translate-y-1/2 rounded-lg p-1.5 text-slate-400 transition hover:bg-slate-200 hover:text-slate-700">
@@ -1600,7 +1600,7 @@ export default function BillingManagement() {
                 value={paymentFilter}
                 onChange={(event) => { setPaymentFilter(event.target.value); setBillPage(1); }}
                 aria-label="Filter bills by payment type"
-                className="h-[52px] min-w-[160px] rounded-xl border border-slate-200 bg-slate-50/70 px-4 text-sm font-semibold text-slate-600 outline-none focus:border-[#00695C] focus:ring-2 focus:ring-emerald-100"
+                className="h-[52px] min-w-[160px] rounded-xl border border-slate-200 bg-slate-50/70 px-4 text-sm font-semibold text-slate-600 outline-none focus:border-[var(--brand-primary-dark)] focus:ring-2 focus:ring-emerald-100"
               >
                 <option value="ALL">All Payment Types</option>
                 <option value="FULL_PAYMENT">Full Payment</option>
@@ -1612,7 +1612,7 @@ export default function BillingManagement() {
                   onClick={() => setBillView("list")}
                   aria-label="Show bills as a list"
                   aria-pressed={billView === "list"}
-                  className={`flex h-10 w-10 items-center justify-center rounded-lg transition ${billView === "list" ? "bg-[#004D40] text-white shadow-sm" : "text-slate-500 hover:bg-white"}`}
+                  className={`flex h-10 w-10 items-center justify-center rounded-lg transition ${billView === "list" ? "bg-[var(--brand-primary-dark)] text-white shadow-sm" : "text-slate-500 hover:bg-white"}`}
                 >
                   <FiList size={19} />
                 </button>
@@ -1621,7 +1621,7 @@ export default function BillingManagement() {
                   onClick={() => setBillView("grid")}
                   aria-label="Show bills as cards"
                   aria-pressed={billView === "grid"}
-                  className={`flex h-10 w-10 items-center justify-center rounded-lg transition ${billView === "grid" ? "bg-[#004D40] text-white shadow-sm" : "text-slate-500 hover:bg-white"}`}
+                  className={`flex h-10 w-10 items-center justify-center rounded-lg transition ${billView === "grid" ? "bg-[var(--brand-primary-dark)] text-white shadow-sm" : "text-slate-500 hover:bg-white"}`}
                 >
                   <FiGrid size={18} />
                 </button>
@@ -1641,7 +1641,7 @@ export default function BillingManagement() {
             {billView === "list" ? (
             <div className="overflow-x-auto">
               <table className="w-full min-w-[1100px] text-left">
-                <thead className="bg-gradient-to-r from-[#07564B] via-[#064A41] to-[#043D37] text-[10px] uppercase tracking-[0.12em] text-white">
+                <thead className="bg-gradient-to-r from-[var(--brand-primary-dark)] via-[var(--brand-primary-dark)] to-[var(--brand-primary-dark)] text-[10px] uppercase tracking-[0.12em] text-white">
                   <tr>
                     <th className="px-4 py-4 font-extrabold">S.No.</th>
                     <th className="px-4 py-4 font-extrabold">Invoice</th>
@@ -1678,7 +1678,7 @@ export default function BillingManagement() {
                       <tr key={bill.id} className="group text-sm transition-colors hover:bg-emerald-50/40">
                         <td className="px-4 py-4 text-xs font-semibold text-slate-400">{(displayBillPage - 1) * BILL_PAGE_SIZE + index + 1}</td>
                         <td className="px-4 py-4">
-                          <p className="font-bold text-[#00695C]">{bill.invoice_no}</p>
+                          <p className="font-bold text-[var(--brand-primary-dark)]">{bill.invoice_no}</p>
                           {bill.source_tack_order_id && <span className="mt-1 inline-flex rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-bold text-emerald-700">Take order</span>}
                         </td>
                         <td className="px-4 py-4 text-slate-700">
@@ -1700,7 +1700,7 @@ export default function BillingManagement() {
                         <td className="px-4 py-4">
                           <div className="flex justify-end gap-0.5">
                             <button type="button" onClick={() => setViewingBill(bill)} className="rounded-md p-2 text-sky-700 hover:bg-sky-50" aria-label={`View bill ${bill.invoice_no}`} title="View"><FiEye /></button>
-                            <button type="button" onClick={() => printBill(bill)} className="rounded-md p-2 text-[#00695C] hover:bg-emerald-50" aria-label={`Print bill ${bill.invoice_no}`} title="Print"><FiPrinter /></button>
+                            <button type="button" onClick={() => printBill(bill)} className="rounded-md p-2 text-[var(--brand-primary-dark)] hover:bg-emerald-50" aria-label={`Print bill ${bill.invoice_no}`} title="Print"><FiPrinter /></button>
                             {Number(bill.paid_amount) === 0 && <button type="button" onClick={() => editBill(bill)} className="rounded-md p-2 text-amber-700 hover:bg-amber-50" aria-label={`Edit bill ${bill.invoice_no}`} title="Edit"><FiEdit2 /></button>}
                             <button type="button" onClick={() => deleteBill(bill)} disabled={Number(bill.payment_count) > 0 || Number(bill.paid_amount) > 0} className="rounded-md p-2 text-rose-600 hover:bg-rose-50 disabled:cursor-not-allowed disabled:opacity-40" aria-label={Number(bill.payment_count) > 0 || Number(bill.paid_amount) > 0 ? `Cannot delete ${bill.invoice_no}; payment history exists` : `Delete bill ${bill.invoice_no}`} title={Number(bill.payment_count) > 0 || Number(bill.paid_amount) > 0 ? "Payment history is preserved; this bill cannot be deleted" : "Delete"}><FiTrash2 /></button>
                           </div>
@@ -1763,7 +1763,7 @@ export default function BillingManagement() {
                           </div>
                           <div className="flex shrink-0 items-center gap-1 border-l border-slate-100 pl-2">
                             <button type="button" onClick={() => setViewingBill(bill)} className="rounded-lg p-2 text-sky-700 transition hover:bg-sky-50" aria-label={`View bill ${bill.invoice_no}`} title="View"><FiEye /></button>
-                            <button type="button" onClick={() => printBill(bill)} className="rounded-lg p-2 text-[#00695C] transition hover:bg-emerald-50" aria-label={`Print bill ${bill.invoice_no}`} title="Print"><FiPrinter /></button>
+                            <button type="button" onClick={() => printBill(bill)} className="rounded-lg p-2 text-[var(--brand-primary-dark)] transition hover:bg-emerald-50" aria-label={`Print bill ${bill.invoice_no}`} title="Print"><FiPrinter /></button>
                             {Number(bill.paid_amount) === 0 && <button type="button" onClick={() => editBill(bill)} className="rounded-lg p-2 text-amber-700 transition hover:bg-amber-50" aria-label={`Edit bill ${bill.invoice_no}`} title="Edit"><FiEdit2 /></button>}
                             <button type="button" onClick={() => deleteBill(bill)} disabled={Number(bill.payment_count) > 0 || Number(bill.paid_amount) > 0} className="rounded-lg p-2 text-rose-600 transition hover:bg-rose-50 disabled:cursor-not-allowed disabled:opacity-40" aria-label={Number(bill.payment_count) > 0 || Number(bill.paid_amount) > 0 ? `Cannot delete ${bill.invoice_no}; payment history exists` : `Delete bill ${bill.invoice_no}`} title={Number(bill.payment_count) > 0 || Number(bill.paid_amount) > 0 ? "Payment history is preserved; this bill cannot be deleted" : "Delete"}><FiTrash2 /></button>
                           </div>
@@ -1804,7 +1804,7 @@ export default function BillingManagement() {
         </>
       ) : (
         <form onSubmit={saveBill} className="space-y-5">
-          <header className="flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-gradient-to-r from-[#063f36] via-[#075348] to-[#0b6b5b] px-5 py-5 text-white shadow-[0_14px_32px_rgba(6,63,54,0.18)] sm:px-7">
+          <header className="flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-gradient-to-r from-[var(--brand-primary-dark)] via-[var(--brand-primary-dark)] to-[var(--brand-primary)] px-5 py-5 text-white shadow-[0_14px_32px_rgba(6,63,54,0.18)] sm:px-7">
             <div className="flex min-w-0 items-center gap-4">
               <button type="button" onClick={() => { setShowForm(false); resetForm(); }} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-white/20 bg-white/10 text-white transition hover:bg-white/20" aria-label="Back to bills"><FiArrowLeft size={19} /></button>
               <div className="min-w-0">
@@ -1898,7 +1898,7 @@ export default function BillingManagement() {
                   onSelect={selectCatalogProduct}
                 />
                 <div className="mt-auto flex justify-end">
-                  <button type="button" onClick={addSelectedProduct} disabled={!productToAdd.product_id} className="inline-flex items-center gap-1.5 rounded-lg bg-[#00695C] px-4 py-2.5 text-sm font-bold text-white hover:bg-[#008577] disabled:cursor-not-allowed disabled:opacity-50">
+                  <button type="button" onClick={addSelectedProduct} disabled={!productToAdd.product_id} className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--brand-primary-dark)] px-4 py-2.5 text-sm font-bold text-white hover:bg-[var(--brand-primary)] disabled:cursor-not-allowed disabled:opacity-50">
                     <FiPlus /> Add Product
                   </button>
                 </div>
@@ -1928,7 +1928,7 @@ export default function BillingManagement() {
             ) : (
               <div className="w-full overflow-x-auto rounded-lg border border-slate-200">
                 <table className="w-full min-w-[980px] border-collapse text-left">
-                  <thead className="bg-gradient-to-r from-[#07564B] via-[#064A41] to-[#043D37] text-xs uppercase tracking-wide text-white">
+                  <thead className="bg-gradient-to-r from-[var(--brand-primary-dark)] via-[var(--brand-primary-dark)] to-[var(--brand-primary-dark)] text-xs uppercase tracking-wide text-white">
                     <tr>
                       <th className="px-4 py-3 font-semibold">Product</th>
                       <th className="px-4 py-3 font-semibold">Category</th>
@@ -2045,7 +2045,7 @@ export default function BillingManagement() {
             <div className="grid gap-3 sm:grid-cols-2">
               {[["FULL_PAYMENT", "Full payment", "Record payment without gold exchange."], ["EXCHANGE_GOLD", "Exchange gold", "Apply gold exchange credit to the bill."]].map(([value, label, description]) => (
                 <label key={value} className={`flex cursor-pointer items-start gap-3 rounded-xl border p-4 transition ${paymentType === value ? "border-emerald-600 bg-emerald-50 ring-2 ring-emerald-600/10" : "border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50"}`}>
-                  <input type="radio" name="payment_type" value={value} checked={paymentType === value} onChange={() => setPaymentType(value)} className="mt-1 accent-[#008577]" />
+                  <input type="radio" name="payment_type" value={value} checked={paymentType === value} onChange={() => setPaymentType(value)} className="mt-1 accent-[var(--brand-primary)]" />
                   <span className={`mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg ${paymentType === value ? "bg-emerald-700 text-white" : "bg-slate-100 text-slate-500"}`}>
                     {value === "EXCHANGE_GOLD" ? <FiRepeat aria-hidden="true" /> : <FiCreditCard aria-hidden="true" />}
                   </span>
@@ -2090,7 +2090,7 @@ export default function BillingManagement() {
           </section>
 
           <section className="w-full overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-md xl:sticky xl:top-5">
-            <div className="flex items-center justify-between gap-3 bg-gradient-to-r from-[#063f36] to-[#0b6b5b] px-5 py-4 text-white">
+            <div className="flex items-center justify-between gap-3 bg-gradient-to-r from-[var(--brand-primary-dark)] to-[var(--brand-primary)] px-5 py-4 text-white">
               <div>
                 <p className="text-[10px] font-extrabold uppercase tracking-[0.15em] text-emerald-200">Final review</p>
                 <h2 className="mt-0.5 text-base font-extrabold">Bill summary</h2>
@@ -2172,7 +2172,7 @@ export default function BillingManagement() {
           </div>
           <footer className="flex flex-col-reverse items-stretch justify-between gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:flex-row sm:items-center sm:px-5">
             <p className="text-center text-xs text-slate-500 sm:text-left">Please review customer, item, tax, and payment details before saving.</p>
-            <button type="submit" disabled={saving || !validGst || !validDiscount || !validAdvanceAmount || !validCashCollected || (paymentType === "EXCHANGE_GOLD" && exchangeCredit > subtotal)} className="inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#00695C] to-[#008577] px-6 py-3 text-sm font-extrabold text-white shadow-sm transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-60"><FiSave />{saving ? (editingBillId ? "Updating Bill..." : "Saving Bill...") : (editingBillId ? "Update Bill" : "Save Bill")}</button>
+            <button type="submit" disabled={saving || !validGst || !validDiscount || !validAdvanceAmount || !validCashCollected || (paymentType === "EXCHANGE_GOLD" && exchangeCredit > subtotal)} className="inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[var(--brand-primary-dark)] to-[var(--brand-primary)] px-6 py-3 text-sm font-extrabold text-white shadow-sm transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-60"><FiSave />{saving ? (editingBillId ? "Updating Bill..." : "Saving Bill...") : (editingBillId ? "Update Bill" : "Save Bill")}</button>
           </footer>
         </form>
       )}

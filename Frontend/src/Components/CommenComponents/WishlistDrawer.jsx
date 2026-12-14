@@ -41,9 +41,9 @@ export default function WishlistDrawer({ isOpen, onClose }) {
         role="dialog"
         aria-modal="true"
         aria-label="My wishlist"
-        className="absolute right-0 top-0 flex h-full w-full max-w-sm flex-col bg-[#F7F3EE] shadow-2xl"
+        className="absolute right-0 top-0 flex h-full w-full max-w-sm flex-col bg-[var(--brand-surface)] shadow-2xl"
       >
-        <header className="flex items-center justify-between bg-[#004D40] px-5 py-4 text-white">
+        <header className="flex items-center justify-between bg-[var(--brand-primary-dark)] px-5 py-4 text-white">
           <div>
             <h2 className="text-lg font-bold">My Wishlist</h2>
             <p className="text-xs text-emerald-100">{wishlist.length} saved items</p>

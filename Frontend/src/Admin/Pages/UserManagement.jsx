@@ -407,7 +407,7 @@ export default function UserManagement() {
 
   return (
     <section className="min-h-full space-y-5 bg-slate-50/70 p-3 sm:p-5">
-      <header className="flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-gradient-to-r from-[#063f36] via-[#075348] to-[#0b6b5b] px-5 py-6 text-white shadow-lg sm:px-7">
+      <header className="flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-gradient-to-r from-[var(--brand-primary-dark)] via-[var(--brand-primary-dark)] to-[var(--brand-primary)] px-5 py-6 text-white shadow-lg sm:px-7">
         <div>
           <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-emerald-200">Customer directory</p>
           <h1 className="mt-1 text-2xl font-black sm:text-3xl">Users Management</h1>
@@ -417,7 +417,7 @@ export default function UserManagement() {
           type="button"
           onClick={refreshCustomers}
           disabled={refreshing}
-          className="inline-flex h-11 items-center gap-2 rounded-xl bg-white px-4 text-sm font-bold text-[#075348] transition hover:bg-emerald-50 disabled:cursor-wait disabled:opacity-70"
+          className="inline-flex h-11 items-center gap-2 rounded-xl bg-white px-4 text-sm font-bold text-[var(--brand-primary-dark)] transition hover:bg-emerald-50 disabled:cursor-wait disabled:opacity-70"
         >
           <RefreshCw size={17} className={refreshing ? "animate-spin" : ""} aria-hidden="true" />
           {refreshing ? "Refreshing..." : "Refresh"}
@@ -476,7 +476,7 @@ export default function UserManagement() {
             }}
             placeholder={`Search ${currentCategory.label.toLowerCase()}...`}
             aria-label={`Search ${currentCategory.label.toLowerCase()}`}
-            className="h-11 w-full rounded-xl border border-slate-200 bg-slate-50 pl-10 pr-3 text-sm outline-none focus:border-[#087768] focus:ring-2 focus:ring-emerald-100"
+            className="h-11 w-full rounded-xl border border-slate-200 bg-slate-50 pl-10 pr-3 text-sm outline-none focus:border-[var(--brand-primary)] focus:ring-2 focus:ring-emerald-100"
           />
         </label>
         <div className="grid gap-2 sm:grid-cols-2 xl:flex xl:flex-nowrap">
@@ -528,7 +528,7 @@ export default function UserManagement() {
               aria-label="Show customers in table view"
               aria-pressed={viewMode === "table"}
               title="Table view"
-              className={`flex h-9 w-9 items-center justify-center rounded-lg transition ${viewMode === "table" ? "bg-[#075348] text-white shadow-sm" : "text-slate-500 hover:bg-white"}`}
+              className={`flex h-9 w-9 items-center justify-center rounded-lg transition ${viewMode === "table" ? "bg-[var(--brand-primary-dark)] text-white shadow-sm" : "text-slate-500 hover:bg-white"}`}
             >
               <List size={18} aria-hidden="true" />
             </button>
@@ -538,7 +538,7 @@ export default function UserManagement() {
               aria-label="Show customers in card view"
               aria-pressed={viewMode === "cards"}
               title="Card view"
-              className={`flex h-9 w-9 items-center justify-center rounded-lg transition ${viewMode === "cards" ? "bg-[#075348] text-white shadow-sm" : "text-slate-500 hover:bg-white"}`}
+              className={`flex h-9 w-9 items-center justify-center rounded-lg transition ${viewMode === "cards" ? "bg-[var(--brand-primary-dark)] text-white shadow-sm" : "text-slate-500 hover:bg-white"}`}
             >
               <LayoutGrid size={17} aria-hidden="true" />
             </button>
@@ -556,7 +556,7 @@ export default function UserManagement() {
         {viewMode === "table" ? (
           <div className="overflow-x-auto">
             <table className="w-full min-w-[800px] text-left text-sm">
-              <thead className="bg-gradient-to-r from-[#003B3B] to-[#008577] text-[10px] font-bold uppercase tracking-wide text-white">
+              <thead className="bg-gradient-to-r from-[var(--brand-primary-dark)] to-[var(--brand-primary)] text-[10px] font-bold uppercase tracking-wide text-white">
                 <tr>
                   <th className="rounded-tl-xl px-4 py-4">S No</th>
                   <th className="px-4 py-4">Customer</th>
@@ -578,7 +578,7 @@ export default function UserManagement() {
                     <td className="px-5 py-4">
                       <div className="flex flex-wrap gap-1.5">
                         {CATEGORIES.filter((category) => customer.sources[category.key]).map((category) => (
-                          <span key={category.key} className="inline-flex rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-[#087768]">
+                          <span key={category.key} className="inline-flex rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-[var(--brand-primary)]">
                             {category.label.replace(/s$/, "")}
                           </span>
                         ))}
@@ -609,7 +609,7 @@ export default function UserManagement() {
                     <h3 className="truncate font-bold text-slate-800">{customer.name}</h3>
                     <p className="mt-1 break-all text-xs text-slate-500">{customer.email || customer.phone || "No contact details"}</p>
                   </div>
-                  <span className="shrink-0 rounded-lg bg-emerald-50 px-2 py-1 text-xs font-semibold text-[#087768]">
+                  <span className="shrink-0 rounded-lg bg-emerald-50 px-2 py-1 text-xs font-semibold text-[var(--brand-primary)]">
                     {formatDate(customer.date)}
                   </span>
                 </div>
@@ -651,7 +651,7 @@ export default function UserManagement() {
             >
               <ChevronLeft size={16} aria-hidden="true" />
             </button>
-            <span className="min-w-9 rounded-md bg-[#008577] px-2.5 py-2 text-center text-xs font-bold text-white">{safePage}</span>
+            <span className="min-w-9 rounded-md bg-[var(--brand-primary)] px-2.5 py-2 text-center text-xs font-bold text-white">{safePage}</span>
             <span className="px-1 text-xs text-slate-400">of {Math.max(totalPages, 1)}</span>
             <button
               type="button"
@@ -677,7 +677,7 @@ function CustomerLinks({ customer }) {
         state={{ customer }}
         aria-label={`View details for ${customer.name}`}
         title="View customer details"
-        className="inline-flex items-center gap-1 rounded-lg px-2 py-2 text-xs font-bold text-[#087768] transition hover:bg-emerald-50"
+        className="inline-flex items-center gap-1 rounded-lg px-2 py-2 text-xs font-bold text-[var(--brand-primary)] transition hover:bg-emerald-50"
       >
         <Eye size={16} aria-hidden="true" />
         View

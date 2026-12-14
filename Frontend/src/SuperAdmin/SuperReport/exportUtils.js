@@ -59,15 +59,15 @@ export function exportToExcel(filename, sheetName, headers, rows) {
   <Style ss:ID="Default" ss:Name="Normal">
    <Alignment ss:Vertical="Center"/>
    <Borders/>
-   <Font ss:FontName="Calibri" x:Family="Swiss" ss:Size="11" ss:Color="#000000"/>
+   <Font ss:FontName="Calibri" x:Family="Swiss" ss:Size="11" ss:Color="var(--brand-text)"/>
   </Style>
   <Style ss:ID="HeaderStyle">
    <Alignment ss:Horizontal="Center" ss:Vertical="Center"/>
    <Borders>
-    <Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#07564B"/>
+    <Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="var(--brand-primary-dark)"/>
    </Borders>
-   <Font ss:FontName="Calibri" x:Family="Swiss" ss:Size="11" ss:Color="#FFFFFF" ss:Bold="1"/>
-   <Interior ss:Color="#07564B" ss:Pattern="Solid"/>
+   <Font ss:FontName="Calibri" x:Family="Swiss" ss:Size="11" ss:Color="var(--brand-surface)" ss:Bold="1"/>
+   <Interior ss:Color="var(--brand-primary-dark)" ss:Pattern="Solid"/>
   </Style>
  </Styles>
  <Worksheet ss:Name="${escapeXml(sheetName || 'Revenue Report')}">
@@ -124,27 +124,27 @@ export function printElement(elementId, title = 'Revenue Report') {
           @page { size: landscape; margin: 15mm; }
           body {
             font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-            color: #1e293b;
+            color: var(--brand-info);
             margin: 0;
             padding: 20px;
-            background: #fff;
+            background: var(--brand-surface);
           }
           .print-header {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            border-bottom: 2px solid #07564B;
+            border-bottom: 2px solid var(--brand-primary-dark);
             padding-bottom: 12px;
             margin-bottom: 20px;
           }
           .print-header h1 {
-            color: #07564B;
+            color: var(--brand-primary-dark);
             margin: 0 0 4px 0;
             font-size: 22px;
           }
           .print-header p {
             margin: 0;
-            color: #64748b;
+            color: var(--brand-info);
             font-size: 12px;
           }
           table {
@@ -154,7 +154,7 @@ export function printElement(elementId, title = 'Revenue Report') {
             margin-top: 10px;
           }
           th {
-            background-color: #07564B;
+            background-color: var(--brand-primary-dark);
             color: white;
             text-align: left;
             padding: 8px 10px;
@@ -162,10 +162,10 @@ export function printElement(elementId, title = 'Revenue Report') {
           }
           td {
             padding: 8px 10px;
-            border-bottom: 1px solid #e2e8f0;
+            border-bottom: 1px solid var(--brand-surface);
           }
           tr:nth-child(even) td {
-            background-color: #f8fafc;
+            background-color: var(--brand-surface);
           }
           .badge {
             display: inline-block;
@@ -175,10 +175,10 @@ export function printElement(elementId, title = 'Revenue Report') {
             font-size: 10px;
             text-transform: uppercase;
           }
-          .badge-paid { background: #dcfce7; color: #15803d; }
-          .badge-pending { background: #fef3c7; color: #b45309; }
-          .badge-failed { background: #fee2e2; color: #b91c1c; }
-          .badge-refunded { background: #f3e8ff; color: #7e22ce; }
+          .badge-paid { background: var(--brand-surface); color: var(--brand-primary); }
+          .badge-pending { background: var(--brand-surface); color: var(--brand-gold-dark); }
+          .badge-failed { background: var(--brand-surface); color: var(--brand-danger); }
+          .badge-refunded { background: var(--brand-surface); color: var(--brand-accent); }
           .no-print { display: none !important; }
         </style>
       </head>
@@ -189,7 +189,7 @@ export function printElement(elementId, title = 'Revenue Report') {
             <p>Generated on ${new Date().toLocaleString('en-IN')}</p>
           </div>
           <div style="text-align: right;">
-            <strong style="color: #07564B; font-size: 16px;">Fashion Hub SaaS</strong>
+            <strong style="color: var(--brand-primary-dark); font-size: 16px;">Fashion Hub SaaS</strong>
             <p>Super Admin Financial Intelligence</p>
           </div>
         </div>

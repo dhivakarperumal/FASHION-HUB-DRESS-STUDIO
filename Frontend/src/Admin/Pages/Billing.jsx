@@ -102,7 +102,7 @@ const Billing = () => {
             {/* Billing Stats */}
             <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
               <div className="min-h-[132px] bg-white p-5 rounded-2xl border border-gray-200 shadow-[0_2px_8px_rgba(15,23,42,0.08)] flex items-center gap-5">
-                    <div className="h-[70px] w-[70px] shrink-0 rounded-[1.25rem] bg-[#FF9200] text-white flex items-center justify-center shadow-lg shadow-orange-100">
+                    <div className="h-[70px] w-[70px] shrink-0 rounded-[1.25rem] bg-[var(--brand-gold)] text-white flex items-center justify-center shadow-lg shadow-orange-100">
                         <FiCreditCard size={30} strokeWidth={2.5} />
                     </div>
                     <div className="min-w-0">
@@ -112,7 +112,7 @@ const Billing = () => {
                     </div>
                 </div>
                 <div className="min-h-[132px] bg-white p-5 rounded-2xl border border-gray-200 shadow-[0_2px_8px_rgba(15,23,42,0.08)] flex items-center gap-5">
-                    <div className="h-[70px] w-[70px] shrink-0 rounded-[1.25rem] bg-gradient-to-br from-[#4b0b78] to-[#7c22ce] text-white flex items-center justify-center shadow-lg shadow-purple-200">
+                    <div className="h-[70px] w-[70px] shrink-0 rounded-[1.25rem] bg-gradient-to-br from-[var(--brand-primary-dark)] to-[var(--brand-accent)] text-white flex items-center justify-center shadow-lg shadow-purple-200">
                         <FiDollarSign size={30} strokeWidth={2.5} />
                     </div>
                     <div className="min-w-0">
@@ -122,7 +122,7 @@ const Billing = () => {
                     </div>
                 </div>
                 <div className="min-h-[132px] bg-white p-5 rounded-2xl border border-gray-200 shadow-[0_2px_8px_rgba(15,23,42,0.08)] flex items-center gap-5">
-                    <div className="h-[70px] w-[70px] shrink-0 rounded-[1.25rem] bg-[#00C7A5] text-white flex items-center justify-center shadow-lg shadow-emerald-100">
+                    <div className="h-[70px] w-[70px] shrink-0 rounded-[1.25rem] bg-[var(--brand-primary-light)] text-white flex items-center justify-center shadow-lg shadow-emerald-100">
                         <FiShoppingBag size={30} strokeWidth={2.5} />
                     </div>
                     <div className="min-w-0">
@@ -195,7 +195,7 @@ const Billing = () => {
                         </div>
                         <button
                         onClick={() => navigate("/admin/orders/shop-create")}
-                        className="flex items-center gap-2 px-6 py-3 bg-[#4b0b78] hover:bg-[#260642] text-white rounded-md text-sm font-bold transition-all shadow-lg shadow-purple-200"
+                        className="flex items-center gap-2 px-6 py-3 bg-[var(--brand-primary-dark)] hover:bg-[var(--brand-primary-dark)] text-white rounded-md text-sm font-bold transition-all shadow-lg shadow-purple-200"
                         >
                             <FiPlus /> Create New Order
                         </button>
@@ -208,9 +208,9 @@ const Billing = () => {
                     <div className="overflow-x-auto">
                         <table className="w-full text-left text-sm">
                         <thead>
-                            <tr className="bg-[#350866] text-[#FCD34D]">
+                            <tr className="bg-[var(--brand-primary-dark)] text-[var(--brand-gold)]">
                                 <th className="px-6 py-5 w-12 rounded-tl-[2rem]">
-                                    <input type="checkbox" aria-label="Select all orders" className="h-4 w-4 accent-[#FCD34D]" />
+                                    <input type="checkbox" aria-label="Select all orders" className="h-4 w-4 accent-[var(--brand-gold)]" />
                                 </th>
                                 <th className="px-6 py-5 text-[10px] font-black uppercase tracking-wider">Order ID</th>
                                 <th className="px-6 py-5 text-[10px] font-black uppercase tracking-wider">Customer</th>
@@ -225,7 +225,7 @@ const Billing = () => {
                             {paginatedInvoices.map((inv) => (
                                 <tr key={inv.id} className="hover:bg-blue-50/20 transition-colors group">
                                     <td className="px-6 py-6">
-                                        <input type="checkbox" aria-label={`Select ${inv.id}`} className="h-4 w-4 accent-[#4b0b78]" />
+                                        <input type="checkbox" aria-label={`Select ${inv.id}`} className="h-4 w-4 accent-[var(--brand-primary-dark)]" />
                                     </td>
                                     <td className="px-6 py-6 text-xs font-bold text-slate-800">{inv.id}</td>
                                     <td className="px-6 py-6 text-xs font-bold text-slate-700">{inv.customer}</td>
@@ -271,7 +271,7 @@ const Billing = () => {
                                         <h3 className="text-lg font-black text-slate-800 mt-1">{inv.id}</h3>
                                     </div>
                                     <div className="flex items-center gap-3">
-                                        <input type="checkbox" aria-label={`Select ${inv.id}`} className="h-4 w-4 accent-[#4b0b78]" />
+                                        <input type="checkbox" aria-label={`Select ${inv.id}`} className="h-4 w-4 accent-[var(--brand-primary-dark)]" />
                                         <span className={`px-3 py-1.5 rounded-full text-[10px] font-black uppercase tracking-widest whitespace-nowrap ${getStatusStyle(inv.status)}`}>
                                             {inv.status}
                                         </span>
@@ -330,7 +330,7 @@ const Billing = () => {
                                     type="button"
                                     key={page}
                                     onClick={() => setCurrentPage(page)}
-                                    className={`min-w-9 h-9 px-2 rounded-lg border text-xs font-bold transition-colors ${currentPage === page ? "bg-[#4b0b78] border-[#4b0b78] text-white" : "border-gray-200 text-gray-600 hover:bg-gray-50"}`}
+                                    className={`min-w-9 h-9 px-2 rounded-lg border text-xs font-bold transition-colors ${currentPage === page ? "bg-[var(--brand-primary-dark)] border-[var(--brand-primary-dark)] text-white" : "border-gray-200 text-gray-600 hover:bg-gray-50"}`}
                                 >
                                     {page}
                                 </button>

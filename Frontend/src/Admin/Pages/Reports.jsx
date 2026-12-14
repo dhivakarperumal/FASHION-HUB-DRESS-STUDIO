@@ -547,7 +547,7 @@ const AdminReports = () => {
       datasets: [{
         label: "Amount (INR)",
         data: metrics.map(([, value]) => Number(value) || 0),
-        backgroundColor: ["#0b806b", "#37a987", "#83cdb1", "#b6e4d1"],
+        backgroundColor: ["var(--brand-primary)", "var(--brand-primary-light)", "var(--brand-primary-light)", "var(--brand-primary-light)"],
         borderRadius: 6,
         maxBarThickness: 36
       }]
@@ -568,8 +568,8 @@ const AdminReports = () => {
       labels,
       datasets: [{
         data: labels.map((label) => counts[label]),
-        backgroundColor: ["#0b806b", "#83cdb1", "#f4bb54", "#e36b67", "#64748b"],
-        borderColor: "#ffffff",
+        backgroundColor: ["var(--brand-primary)", "var(--brand-primary-light)", "var(--brand-gold)", "var(--brand-danger)", "var(--brand-info)"],
+        borderColor: "var(--brand-surface)",
         borderWidth: 3
       }]
     };
@@ -589,7 +589,7 @@ const AdminReports = () => {
     scales: {
       x: {
         beginAtZero: true,
-        grid: { color: "#eef2f0" },
+        grid: { color: "var(--brand-surface)" },
         ticks: { callback: (value) => Number(value).toLocaleString("en-IN") }
       },
       y: { grid: { display: false } }
@@ -719,7 +719,7 @@ const AdminReports = () => {
 
   return (
     <main className="mx-auto w-full max-w-[1600px] space-y-5 pb-8">
-      <header className="flex flex-col justify-between gap-5 rounded-2xl bg-gradient-to-r from-[#064e45] to-[#0b806b] p-5 text-white shadow-sm sm:flex-row sm:items-center sm:p-7">
+      <header className="flex flex-col justify-between gap-5 rounded-2xl bg-gradient-to-r from-[var(--brand-primary-dark)] to-[var(--brand-primary)] p-5 text-white shadow-sm sm:flex-row sm:items-center sm:p-7">
         <div>
           <div className="mb-2 flex items-center gap-2 text-xs font-bold uppercase tracking-[0.16em] text-emerald-100">
             <BarChart3 size={15} /> Financial insights
@@ -881,7 +881,7 @@ const AdminReports = () => {
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full min-w-[1050px] border-collapse text-left text-sm">
-              <thead className="bg-[#075e4e] text-white">
+              <thead className="bg-[var(--brand-primary-dark)] text-white">
                 <tr>{columns.map((column) => <th key={column.key} scope="col" className="whitespace-nowrap px-4 py-3 text-[10px] font-extrabold uppercase tracking-wide">{column.label}</th>)}<th className="px-4 py-3 text-[10px] font-extrabold uppercase tracking-wide">Actions</th></tr>
               </thead>
               <tbody>

@@ -72,7 +72,7 @@ const HomeSections = () => {
 
   return (
     <main className="space-y-6">
-      <header className="rounded-2xl bg-gradient-to-r from-[#003B3B] via-[#00594f] to-[#087568] px-5 py-6 text-white shadow-lg sm:px-7">
+      <header className="rounded-2xl bg-gradient-to-r from-[var(--brand-primary-dark)] via-[var(--brand-primary-dark)] to-[var(--brand-primary)] px-5 py-6 text-white shadow-lg sm:px-7">
         <p className="text-xs font-bold uppercase tracking-[0.18em] text-emerald-200">Storefront settings</p>
         <h1 className="mt-1 text-2xl font-black sm:text-3xl">Home Product Sections</h1>
         <p className="mt-2 max-w-2xl text-sm text-white/75">
@@ -90,7 +90,7 @@ const HomeSections = () => {
         <section aria-label="Home product section order" className="space-y-3">
           {sections.map((section, index) => (
             <article key={section.key} className="flex flex-wrap items-center gap-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
-              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-sm font-black text-[#00695C]">
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-sm font-black text-[var(--brand-primary-dark)]">
                 {index + 1}
               </span>
               <div className="min-w-0 flex-1">
@@ -113,8 +113,8 @@ const HomeSections = () => {
                   role="switch"
                   aria-checked={section.visible}
                   aria-label={`${section.visible ? "Hide" : "Show"} ${section.label} on home page`}
-                  className={`relative inline-flex h-7 w-12 shrink-0 items-center rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#087568] focus-visible:ring-offset-2 ${
-                    section.visible ? "bg-[#087568]" : "bg-slate-300"
+                  className={`relative inline-flex h-7 w-12 shrink-0 items-center rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-primary)] focus-visible:ring-offset-2 ${
+                    section.visible ? "bg-[var(--brand-primary)]" : "bg-slate-300"
                   }`}
                 >
                   <span
@@ -157,7 +157,7 @@ const HomeSections = () => {
               type="button"
               onClick={saveSections}
               disabled={saving}
-              className="inline-flex items-center gap-2 rounded-xl bg-[#003B3B] px-5 py-3 text-sm font-bold text-white transition hover:bg-[#087568] disabled:cursor-wait disabled:opacity-60"
+              className="inline-flex items-center gap-2 rounded-xl bg-[var(--brand-primary-dark)] px-5 py-3 text-sm font-bold text-white transition hover:bg-[var(--brand-primary)] disabled:cursor-wait disabled:opacity-60"
             >
               <FiSave aria-hidden="true" />
               {saving ? "Saving..." : "Save Home Layout"}

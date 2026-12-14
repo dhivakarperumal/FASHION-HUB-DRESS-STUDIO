@@ -186,9 +186,9 @@ function Panel({ title, subtitle, action, children, className = "" }) {
     <section className={`min-w-0 overflow-hidden rounded-2xl border border-slate-200/80 bg-white p-4 shadow-[0_8px_24px_rgba(15,23,42,0.045)] transition-shadow duration-300 hover:shadow-[0_12px_30px_rgba(15,23,42,0.08)] sm:p-5 ${className}`}>
       <div className="mb-5 flex flex-wrap items-start justify-between gap-3">
         <div className="flex items-start gap-3">
-          <span aria-hidden="true" className="mt-0.5 h-8 w-1 shrink-0 rounded-full bg-gradient-to-b from-[#D4A017] to-[#07564B]" />
+          <span aria-hidden="true" className="mt-0.5 h-8 w-1 shrink-0 rounded-full bg-gradient-to-b from-[var(--brand-gold)] to-[var(--brand-primary-dark)]" />
           <div>
-            <h2 className="text-base font-semibold tracking-tight text-[#1F2937]">{title}</h2>
+            <h2 className="text-base font-semibold tracking-tight text-[var(--brand-info)]">{title}</h2>
           {subtitle && <p className="mt-1 text-xs text-slate-500">{subtitle}</p>}
           </div>
         </div>
@@ -215,7 +215,7 @@ const chartOptions = {
   plugins: {
     legend: { display: false },
     tooltip: {
-      backgroundColor: "#1F2937",
+      backgroundColor: "var(--brand-info)",
       padding: 10,
       displayColors: false
     }
@@ -223,12 +223,12 @@ const chartOptions = {
   scales: {
     x: {
       grid: { display: false },
-      ticks: { color: "#6B7280", maxRotation: 0, autoSkip: true }
+      ticks: { color: "var(--brand-muted)", maxRotation: 0, autoSkip: true }
     },
     y: {
       beginAtZero: true,
-      grid: { color: "#EEF0F3" },
-      ticks: { color: "#6B7280", precision: 0 }
+      grid: { color: "var(--brand-surface)" },
+      ticks: { color: "var(--brand-muted)", precision: 0 }
     }
   }
 };
@@ -335,8 +335,8 @@ export default function SuperDashboard() {
     datasets: [{
       label: "Revenue",
       data: (analytics?.monthlyRevenue || []).map((item) => item.revenue),
-      backgroundColor: "#07564B",
-      hoverBackgroundColor: "#043D37",
+      backgroundColor: "var(--brand-primary-dark)",
+      hoverBackgroundColor: "var(--brand-primary-dark)",
       borderRadius: 2,
       maxBarThickness: 30
     }]
@@ -347,9 +347,9 @@ export default function SuperDashboard() {
     datasets: [{
       label: "Gold shops",
       data: (analytics?.shopRegistrations || []).map((item) => item.registrations),
-      borderColor: "#07564B",
+      borderColor: "var(--brand-primary-dark)",
       backgroundColor: "rgba(7, 86, 75, 0.12)",
-      pointBackgroundColor: "#07564B",
+      pointBackgroundColor: "var(--brand-primary-dark)",
       fill: true,
       tension: 0.3,
       pointRadius: 3,
@@ -362,7 +362,7 @@ export default function SuperDashboard() {
     datasets: [{
       label: "Subscriptions",
       data: (analytics?.subscriptionGrowth || []).map((item) => item.subscriptions),
-      borderColor: "#365C4B",
+      borderColor: "var(--brand-primary)",
       backgroundColor: "rgba(54, 92, 75, 0.12)",
       fill: true,
       tension: 0.3,
@@ -375,7 +375,7 @@ export default function SuperDashboard() {
     labels: ["Active", "Expired"],
     datasets: [{
       data: [analytics?.shopStatus?.active || 0, analytics?.shopStatus?.expired || 0],
-      backgroundColor: ["#D4A017", "#CBD5E1"],
+      backgroundColor: ["var(--brand-gold)", "var(--brand-info)"],
       borderWidth: 0,
       hoverOffset: 4
     }]
@@ -388,7 +388,7 @@ export default function SuperDashboard() {
     plugins: {
       legend: {
         position: "bottom",
-        labels: { usePointStyle: true, padding: 18, color: "#4B5563" }
+        labels: { usePointStyle: true, padding: 18, color: "var(--brand-info)" }
       }
     }
   }), []);
@@ -429,14 +429,14 @@ export default function SuperDashboard() {
     <div className="mx-auto w-full max-w-[1600px] space-y-6 pb-8">
       <section
         aria-labelledby="dashboard-welcome-title"
-        className="relative flex min-h-[176px] items-center overflow-hidden rounded-2xl border border-[#A87908]/70 bg-[#003B32] shadow-[0_12px_30px_rgba(4,61,55,0.16)] ring-1 ring-inset ring-white/15 sm:min-h-[188px] lg:min-h-[196px]"
+        className="relative flex min-h-[176px] items-center overflow-hidden rounded-2xl border border-[var(--brand-gold-dark)]/70 bg-[var(--brand-primary-dark)] shadow-[0_12px_30px_rgba(4,61,55,0.16)] ring-1 ring-inset ring-white/15 sm:min-h-[188px] lg:min-h-[196px]"
       >
         <img
           src="/images/registerbanner1.png"
           alt=""
           className="absolute inset-0 h-full w-full object-cover object-center"
         />
-        <div className="absolute inset-0 bg-gradient-to-r from-[#002D27]/95 via-[#003B32]/80 to-[#003B32]/10" />
+        <div className="absolute inset-0 bg-gradient-to-r from-[var(--brand-primary-dark)]/95 via-[var(--brand-primary-dark)]/80 to-[var(--brand-primary-dark)]/10" />
         <div className="absolute right-3 top-3 z-20 flex items-center gap-2 sm:right-5 sm:top-4">
           {lastUpdated && (
             <span className="hidden text-[10px] text-white/80 sm:inline">
@@ -451,7 +451,7 @@ export default function SuperDashboard() {
               void fetchDashboard();
             }}
             disabled={refreshing}
-            className="inline-flex h-9 items-center gap-2 rounded-xl border border-white/40 bg-[#003B32]/75 px-2.5 text-xs font-semibold text-white shadow-sm backdrop-blur transition hover:border-white/70 hover:bg-[#003B32] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFE39A] focus-visible:ring-offset-2 focus-visible:ring-offset-[#003B32] disabled:cursor-wait disabled:opacity-60 sm:px-3"
+            className="inline-flex h-9 items-center gap-2 rounded-xl border border-white/40 bg-[var(--brand-primary-dark)]/75 px-2.5 text-xs font-semibold text-white shadow-sm backdrop-blur transition hover:border-white/70 hover:bg-[var(--brand-primary-dark)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-gold-light)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--brand-primary-dark)] disabled:cursor-wait disabled:opacity-60 sm:px-3"
           >
             <RefreshCw size={14} className={refreshing ? "animate-spin" : ""} />
             <span className="hidden sm:inline">Refresh</span>
@@ -459,26 +459,26 @@ export default function SuperDashboard() {
         </div>
         <div className="relative z-10 flex min-h-[170px] w-full items-center px-5 sm:min-h-[184px] sm:px-9">
           <div className="max-w-[82%] sm:max-w-[64%]">
-            <p className="inline-flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.2em] text-[#FFE39A] sm:text-xs">
-              <span aria-hidden="true" className="h-px w-5 bg-[#FFE39A]/80" />
+            <p className="inline-flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.2em] text-[var(--brand-gold-light)] sm:text-xs">
+              <span aria-hidden="true" className="h-px w-5 bg-[var(--brand-gold-light)]/80" />
               Welcome to
             </p>
             <h2
               id="dashboard-welcome-title"
-              className="mt-0.5 font-serif text-2xl font-bold leading-tight text-[#FFD15C] sm:text-4xl lg:text-5xl"
+              className="mt-0.5 font-serif text-2xl font-bold leading-tight text-[var(--brand-gold-light)] sm:text-4xl lg:text-5xl"
             >
               Fashion Hub Superadmin
             </h2>
             <p className="mt-2 max-w-md text-[10px] leading-relaxed text-white/90 sm:text-sm">
               Manage your gold retail platform from one place.
             </p>
-            <div className="mt-3 hidden items-center gap-2 text-[9px] font-bold uppercase tracking-[0.2em] text-[#FFE39A] sm:flex">
+            <div className="mt-3 hidden items-center gap-2 text-[9px] font-bold uppercase tracking-[0.2em] text-[var(--brand-gold-light)] sm:flex">
               <span>Purity</span><span className="text-white/50">|</span>
               <span>Trust</span><span className="text-white/50">|</span>
               <span>Prosperity</span>
             </div>
           </div>
-          <div className="ml-auto hidden max-w-[190px] space-y-3 pr-3 text-[#FFE39A] lg:block">
+          <div className="ml-auto hidden max-w-[190px] space-y-3 pr-3 text-[var(--brand-gold-light)] lg:block">
             <div className="flex items-center gap-2">
               <Gem size={18} className="shrink-0" />
               <span className="text-[9px] font-bold uppercase leading-tight tracking-wide">Traditional Values</span>
@@ -530,29 +530,29 @@ export default function SuperDashboard() {
             <h2 id="quick-access-title" className="text-xs font-bold uppercase tracking-[0.14em] text-slate-600">Quick Actions &amp; Shortcuts</h2>
             <p className="mt-1 text-xs text-slate-500">One-click access to common platform tasks</p>
           </div>
-          <span className="border border-[#E8E1CF] bg-[#FBF8F0] px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wide text-[#805B05]">
+          <span className="border border-[var(--brand-gold-light)] bg-[var(--brand-surface)] px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wide text-[var(--brand-gold-dark)]">
             Super Admin
           </span>
         </div>
         <nav aria-label="Dashboard shortcuts" className="grid grid-cols-2 gap-3 sm:grid-cols-4">
           {[
-            { label: "Gold Shop Management", detail: "Review registrations", to: "/superadmin/goldshop", icon: Store, color: "from-[#07564B] to-[#008577]" },
-            { label: "User Management", detail: "Manage platform accounts", to: "/superadmin/users", icon: Users, color: "from-[#17364D] to-[#28708A]" },
-            { label: "Subscription Plans", detail: "Manage available plans", to: "/superadmin/subscription-plans", icon: CreditCard, color: "from-[#A87908] to-[#D4A017]" },
-            { label: "Notifications", detail: "Review platform activity", to: "/superadmin/profile?tab=notifications", icon: Bell, color: "from-[#71384D] to-[#A94760]" }
+            { label: "Gold Shop Management", detail: "Review registrations", to: "/superadmin/goldshop", icon: Store, color: "from-[var(--brand-primary-dark)] to-[var(--brand-primary)]" },
+            { label: "User Management", detail: "Manage platform accounts", to: "/superadmin/users", icon: Users, color: "from-[var(--brand-info)] to-[var(--brand-info)]" },
+            { label: "Subscription Plans", detail: "Manage available plans", to: "/superadmin/subscription-plans", icon: CreditCard, color: "from-[var(--brand-gold-dark)] to-[var(--brand-gold)]" },
+            { label: "Notifications", detail: "Review platform activity", to: "/superadmin/profile?tab=notifications", icon: Bell, color: "from-[var(--brand-muted)] to-[var(--brand-danger)]" }
           ].map(({ label, detail, to, icon: Icon, color }) => (
             <Link
               key={label}
               to={to}
-              className="group relative flex min-h-[140px] flex-col items-center justify-center gap-2.5 rounded-2xl border border-slate-100 bg-gradient-to-br from-slate-50/90 to-white px-3 py-4 text-center transition duration-200 hover:-translate-y-1 hover:border-[#D4A017]/60 hover:from-white hover:to-[#FFFCF4] hover:shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D4A017]"
+              className="group relative flex min-h-[140px] flex-col items-center justify-center gap-2.5 rounded-2xl border border-slate-100 bg-gradient-to-br from-slate-50/90 to-white px-3 py-4 text-center transition duration-200 hover:-translate-y-1 hover:border-[var(--brand-gold)]/60 hover:from-white hover:to-[var(--brand-surface)] hover:shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-gold)]"
             >
-              <span aria-hidden="true" className="absolute right-3 top-3 text-slate-300 transition-colors group-hover:text-[#A87908]">
+              <span aria-hidden="true" className="absolute right-3 top-3 text-slate-300 transition-colors group-hover:text-[var(--brand-gold-dark)]">
                 <ArrowUpRight size={15} />
               </span>
               <span className={`flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br ${color} text-white shadow-sm transition-transform group-hover:scale-105`}>
                 <Icon size={19} strokeWidth={1.8} />
               </span>
-              <span className="block text-xs font-bold leading-snug text-slate-800 group-hover:text-[#07564B] sm:text-[13px]">{label}</span>
+              <span className="block text-xs font-bold leading-snug text-slate-800 group-hover:text-[var(--brand-primary-dark)] sm:text-[13px]">{label}</span>
               <span className="block text-[11px] leading-snug text-slate-500">{detail}</span>
             </Link>
           ))}
@@ -605,7 +605,7 @@ export default function SuperDashboard() {
                 <div className="relative mx-auto h-56 w-full max-w-[260px]">
                   <Doughnut data={shopStatusChartData} options={shopStatusOptions} />
                   <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
-                    <span className="text-2xl font-semibold text-[#1F2937]">
+                    <span className="text-2xl font-semibold text-[var(--brand-info)]">
                       {formatCount((analytics?.shopStatus?.active || 0) + (analytics?.shopStatus?.expired || 0))}
                     </span>
                     <span className="text-xs text-slate-500">Approved shops</span>
@@ -613,7 +613,7 @@ export default function SuperDashboard() {
                 </div>
                 <dl className="space-y-3 text-sm">
                   <div className="flex items-center justify-between gap-4">
-                    <dt className="flex items-center gap-2 text-slate-600"><span className="h-2.5 w-2.5 bg-[#D4A017]" />Active</dt>
+                    <dt className="flex items-center gap-2 text-slate-600"><span className="h-2.5 w-2.5 bg-[var(--brand-gold)]" />Active</dt>
                     <dd className="font-semibold text-slate-800">{formatCount(analytics?.shopStatus?.active)}</dd>
                   </div>
                   <div className="flex items-center justify-between gap-4">
@@ -631,7 +631,7 @@ export default function SuperDashboard() {
           title="Recent Shop Registrations"
           subtitle="Latest onboarding activity and approval decisions"
           action={(
-            <Link to="/superadmin/goldshop" className="inline-flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-xs font-semibold text-[#805B05] transition hover:bg-[#FBF8F0] hover:text-[#5F4300] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D4A017]">
+            <Link to="/superadmin/goldshop" className="inline-flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-xs font-semibold text-[var(--brand-gold-dark)] transition hover:bg-[var(--brand-surface)] hover:text-[var(--brand-gold-dark)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-gold)]">
               Manage shops <ExternalLink size={13} />
             </Link>
           )}
@@ -639,7 +639,7 @@ export default function SuperDashboard() {
         <div className="overflow-x-auto rounded-2xl border border-slate-200/80 bg-white shadow-md shadow-slate-900/[0.04]">
             <table aria-label="Recent shop registrations" className="w-full min-w-[1050px] border-separate border-spacing-0 text-left text-xs">
             <thead>
-              <tr className="bg-gradient-to-r from-[#064E3B] via-[#08796B] to-[#0D776D] text-[10px] font-extrabold uppercase tracking-[0.12em] text-white">
+              <tr className="bg-gradient-to-r from-[var(--brand-primary-dark)] via-[var(--brand-primary)] to-[var(--brand-primary)] text-[10px] font-extrabold uppercase tracking-[0.12em] text-white">
                   <th className="rounded-tl-xl border-b border-white/10 px-4 py-4">Shop ID</th>
                   <th className="border-b border-white/10 px-4 py-4">Shop name</th>
                   <th className="border-b border-white/10 px-4 py-4">Owner</th>
@@ -748,7 +748,7 @@ export default function SuperDashboard() {
           title="Recent Payments"
           subtitle="Latest subscription transactions across gold shops"
           action={(
-            <Link to="/superadmin/payments" className="inline-flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-xs font-semibold text-[#805B05] transition hover:bg-[#FBF8F0] hover:text-[#5F4300] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D4A017]">
+            <Link to="/superadmin/payments" className="inline-flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-xs font-semibold text-[var(--brand-gold-dark)] transition hover:bg-[var(--brand-surface)] hover:text-[var(--brand-gold-dark)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-gold)]">
               Payment management <ExternalLink size={13} />
             </Link>
           )}
@@ -772,7 +772,7 @@ export default function SuperDashboard() {
           <div className="overflow-x-auto">
             <table aria-label="Recent payments" className="w-full min-w-[760px] border-separate border-spacing-0 text-left text-xs">
             <thead>
-              <tr className="bg-gradient-to-r from-[#064E3B] via-[#08796B] to-[#0D776D] text-[10px] font-extrabold uppercase tracking-[0.12em] text-white">
+              <tr className="bg-gradient-to-r from-[var(--brand-primary-dark)] via-[var(--brand-primary)] to-[var(--brand-primary)] text-[10px] font-extrabold uppercase tracking-[0.12em] text-white">
                   <th className="rounded-tl-xl border-b border-white/10 px-4 py-4">Payment ID</th>
                   <th className="border-b border-white/10 px-4 py-4">Gold shop</th>
                   <th className="border-b border-white/10 px-4 py-4">Plan</th>

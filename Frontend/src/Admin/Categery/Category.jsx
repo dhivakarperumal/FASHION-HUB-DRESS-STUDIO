@@ -300,7 +300,7 @@ const Category = () => {
         <div className="space-y-5 pb-10 font-sans">
             <Toaster position="top-right" />
 
-            <section className="relative isolate overflow-hidden rounded-[28px] bg-gradient-to-r from-[#064e45] via-[#087968] to-[#008577] px-6 py-7 text-white shadow-[0_20px_45px_rgba(4,78,69,0.18)] sm:px-9 sm:py-8">
+            <section className="relative isolate overflow-hidden rounded-[28px] bg-gradient-to-r from-[var(--brand-primary-dark)] via-[var(--brand-primary)] to-[var(--brand-primary)] px-6 py-7 text-white shadow-[0_20px_45px_rgba(4,78,69,0.18)] sm:px-9 sm:py-8">
                 <div aria-hidden="true" className="pointer-events-none absolute -right-8 -top-28 -z-10 h-80 w-80 rounded-full border border-white/10">
                     <div className="absolute inset-8 rounded-full border border-white/10" />
                 </div>
@@ -317,7 +317,7 @@ const Category = () => {
                     <button
                         type="button"
                         onClick={openAddModal}
-                        className="inline-flex min-h-14 shrink-0 items-center justify-center gap-2.5 self-start rounded-2xl bg-white px-6 py-3 text-sm font-extrabold text-[#064e45] shadow-lg shadow-black/10 transition hover:-translate-y-0.5 hover:bg-emerald-50 focus:outline-none focus:ring-4 focus:ring-white/30 sm:self-center"
+                        className="inline-flex min-h-14 shrink-0 items-center justify-center gap-2.5 self-start rounded-2xl bg-white px-6 py-3 text-sm font-extrabold text-[var(--brand-primary-dark)] shadow-lg shadow-black/10 transition hover:-translate-y-0.5 hover:bg-emerald-50 focus:outline-none focus:ring-4 focus:ring-white/30 sm:self-center"
                     >
                         <FiPlus size={18} /> Add New Category
                     </button>
@@ -326,7 +326,7 @@ const Category = () => {
 
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
                 {[
-                    { label: "Total Categories", value: categories.length, sub: "All category collections", icon: <FiBox size={23} />, card: "border-t-[#00b8a9] bg-gradient-to-br from-[#eefbf9] to-white", iconBg: "bg-[#009b8b]", dot: "bg-[#009b8b]", text: "text-[#007d70]" },
+                    { label: "Total Categories", value: categories.length, sub: "All category collections", icon: <FiBox size={23} />, card: "border-t-[var(--brand-primary)] bg-gradient-to-br from-[var(--brand-surface)] to-white", iconBg: "bg-[var(--brand-primary)]", dot: "bg-[var(--brand-primary)]", text: "text-[var(--brand-primary)]" },
                     { label: "Active", value: activeCount, sub: "Currently available", icon: <FiCheckCircle size={23} />, card: "border-t-emerald-500 bg-gradient-to-br from-emerald-50 to-white", iconBg: "bg-emerald-600", dot: "bg-emerald-600", text: "text-emerald-700" },
                     { label: "Inactive", value: inactiveCount, sub: "Unavailable categories", icon: <FiAlertCircle size={23} />, card: "border-t-amber-500 bg-gradient-to-br from-amber-50 to-white", iconBg: "bg-amber-500", dot: "bg-amber-600", text: "text-amber-700" },
                 ].map((stat) => (
@@ -356,14 +356,14 @@ const Category = () => {
                             placeholder="Search categories by name or ID..."
                             value={searchQuery}
                             onChange={handleSearch}
-                            className="min-h-12 w-full rounded-[14px] border border-slate-200 bg-slate-50/60 py-2.5 pl-11 pr-4 text-sm font-medium text-slate-700 shadow-sm outline-none transition placeholder:font-normal placeholder:text-slate-400 hover:border-slate-300 hover:bg-white focus:border-[#008577] focus:bg-white focus:ring-4 focus:ring-emerald-700/10"
+                            className="min-h-12 w-full rounded-[14px] border border-slate-200 bg-slate-50/60 py-2.5 pl-11 pr-4 text-sm font-medium text-slate-700 shadow-sm outline-none transition placeholder:font-normal placeholder:text-slate-400 hover:border-slate-300 hover:bg-white focus:border-[var(--brand-primary)] focus:bg-white focus:ring-4 focus:ring-emerald-700/10"
                         />
                     </label>
                     <CustomSelect
                         aria-label="Filter categories by status"
                         value={statusFilter}
                         onChange={(event) => { setStatusFilter(event.target.value); setCurrentPage(1); }}
-                        className="min-h-12 min-w-48 rounded-[14px] border border-slate-200 bg-slate-50/60 px-3.5 text-sm font-semibold text-slate-700 shadow-sm outline-none transition hover:border-emerald-300 hover:bg-white focus:border-[#008577] focus:bg-white focus:ring-4 focus:ring-emerald-700/10"
+                        className="min-h-12 min-w-48 rounded-[14px] border border-slate-200 bg-slate-50/60 px-3.5 text-sm font-semibold text-slate-700 shadow-sm outline-none transition hover:border-emerald-300 hover:bg-white focus:border-[var(--brand-primary)] focus:bg-white focus:ring-4 focus:ring-emerald-700/10"
                     >
                         <option value="All">All statuses</option>
                         <option value="Active">Active</option>
@@ -378,7 +378,7 @@ const Category = () => {
                         <button
                             type="button"
                             onClick={() => setViewMode("table")}
-                            className={`inline-flex h-9 w-9 items-center justify-center rounded-lg transition-all ${viewMode === "table" ? "bg-[#003B3B] text-white shadow-sm" : "text-slate-400 hover:text-slate-700"}`}
+                            className={`inline-flex h-9 w-9 items-center justify-center rounded-lg transition-all ${viewMode === "table" ? "bg-[var(--brand-primary-dark)] text-white shadow-sm" : "text-slate-400 hover:text-slate-700"}`}
                             aria-label="Table view"
                             aria-pressed={viewMode === "table"}
                             title="Table view"
@@ -388,7 +388,7 @@ const Category = () => {
                         <button
                             type="button"
                             onClick={() => setViewMode("grid")}
-                            className={`inline-flex h-9 w-9 items-center justify-center rounded-lg transition-all ${viewMode === "grid" ? "bg-[#003B3B] text-white shadow-sm" : "text-slate-400 hover:text-slate-700"}`}
+                            className={`inline-flex h-9 w-9 items-center justify-center rounded-lg transition-all ${viewMode === "grid" ? "bg-[var(--brand-primary-dark)] text-white shadow-sm" : "text-slate-400 hover:text-slate-700"}`}
                             aria-label="Card view"
                             aria-pressed={viewMode === "grid"}
                             title="Card view"
@@ -414,7 +414,7 @@ const Category = () => {
                 </div>
                 {loading ? (
                     <div className="flex flex-col items-center justify-center py-20">
-                        <div className="mb-4 h-8 w-8 animate-spin rounded-full border-4 border-emerald-500/20 border-t-[#008577]" />
+                        <div className="mb-4 h-8 w-8 animate-spin rounded-full border-4 border-emerald-500/20 border-t-[var(--brand-primary)]" />
                         <p className="text-sm font-bold text-slate-500">Loading categories...</p>
                     </div>
                 ) : currentCategories.length === 0 ? (
@@ -436,7 +436,7 @@ const Category = () => {
                                 <col className="w-[10%]" />
                             </colgroup>
                             <thead>
-                                <tr className="bg-gradient-to-r from-[#064e45] via-[#087968] to-[#008577]">
+                                <tr className="bg-gradient-to-r from-[var(--brand-primary-dark)] via-[var(--brand-primary)] to-[var(--brand-primary)]">
                                     {["S.No.", "Category", "Description", "Products", "Status", "Created / Updated", "Actions"].map((heading) => (
                                         <th key={heading} scope="col" className="whitespace-nowrap border-b border-white/15 px-5 py-4 text-[11px] font-extrabold uppercase tracking-[0.14em] text-white">{heading}</th>
                                     ))}
@@ -539,7 +539,7 @@ const Category = () => {
                                             <p className="truncate"><span className="font-bold text-slate-700">Updated:</span> {cat.updated_by_name || cat.updated_by || "—"} · {formatAuditDateTime(cat.updated_at)}</p>
                                         </div>
                                         <div className="mt-4 flex gap-2">
-                                            <button type="button" disabled={refreshing} onClick={() => openEditModal(cat)} className="flex min-h-10 flex-1 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#07564B] to-[#008577] px-3 py-2 text-xs font-extrabold text-white shadow-[0_4px_10px_rgba(0,107,98,0.18)] transition-all hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50">
+                                            <button type="button" disabled={refreshing} onClick={() => openEditModal(cat)} className="flex min-h-10 flex-1 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[var(--brand-primary-dark)] to-[var(--brand-primary)] px-3 py-2 text-xs font-extrabold text-white shadow-[0_4px_10px_rgba(0,107,98,0.18)] transition-all hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50">
                                                 <FiEdit2 size={13} /> Edit Category
                                             </button>
                                             <button type="button" disabled={refreshing} onClick={() => handleDeleteCategory(cat.catId)} className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-rose-100 bg-rose-50 text-rose-600 transition-colors hover:border-rose-600 hover:bg-rose-600 hover:text-white disabled:cursor-not-allowed disabled:opacity-50" title="Delete category" aria-label={`Delete ${cat.name}`}>
@@ -593,7 +593,7 @@ const Category = () => {
                         aria-labelledby="category-modal-title"
                         className="flex max-h-[92vh] w-full max-w-3xl animate-in zoom-in-95 flex-col overflow-hidden rounded-[26px] border border-white/60 bg-white shadow-[0_28px_90px_rgba(2,20,18,0.35)] duration-200"
                     >
-                        <div className="relative isolate overflow-hidden bg-gradient-to-r from-[#064e45] via-[#087968] to-[#008577] px-5 py-5 text-white sm:px-7">
+                        <div className="relative isolate overflow-hidden bg-gradient-to-r from-[var(--brand-primary-dark)] via-[var(--brand-primary)] to-[var(--brand-primary)] px-5 py-5 text-white sm:px-7">
                             <div aria-hidden="true" className="pointer-events-none absolute -right-10 -top-32 -z-10 h-64 w-64 rounded-full border border-white/10">
                                 <div className="absolute inset-8 rounded-full border border-white/10" />
                             </div>
@@ -656,7 +656,7 @@ const Category = () => {
                                             placeholder="e.g. Gold Necklace"
                                             required
                                             autoFocus
-                                            className="min-h-11 w-full rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-medium text-slate-800 outline-none transition placeholder:text-slate-400 hover:border-slate-300 focus:border-[#008577] focus:ring-4 focus:ring-emerald-700/10"
+                                            className="min-h-11 w-full rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-medium text-slate-800 outline-none transition placeholder:text-slate-400 hover:border-slate-300 focus:border-[var(--brand-primary)] focus:ring-4 focus:ring-emerald-700/10"
                                         />
                                     </div>
                                     <div>
@@ -668,7 +668,7 @@ const Category = () => {
                                             onChange={handleInputChange}
                                             placeholder="Add a short description for this category..."
                                             rows="5"
-                                            className="w-full resize-none rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-medium text-slate-800 outline-none transition placeholder:text-slate-400 hover:border-slate-300 focus:border-[#008577] focus:ring-4 focus:ring-emerald-700/10"
+                                            className="w-full resize-none rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-medium text-slate-800 outline-none transition placeholder:text-slate-400 hover:border-slate-300 focus:border-[var(--brand-primary)] focus:ring-4 focus:ring-emerald-700/10"
                                         />
                                     </div>
                                 </section>
@@ -683,7 +683,7 @@ const Category = () => {
                                             <label htmlFor="subcategory-input" className="text-xs font-bold text-slate-700">Subcategories <span className="font-medium text-slate-400">(optional)</span></label>
                                             <span className="text-[10px] font-medium text-slate-400">Press Enter to add</span>
                                         </div>
-                                        <div className="min-h-[120px] rounded-xl border border-slate-200 bg-white p-3 transition focus-within:border-[#008577] focus-within:ring-4 focus-within:ring-emerald-700/10">
+                                        <div className="min-h-[120px] rounded-xl border border-slate-200 bg-white p-3 transition focus-within:border-[var(--brand-primary)] focus-within:ring-4 focus-within:ring-emerald-700/10">
                                             {subcategories.length > 0 && (
                                                 <div className="mb-2 flex flex-wrap gap-2">
                                                     {subcategories.map((sub, index) => (
@@ -734,7 +734,7 @@ const Category = () => {
                                                     </div>
                                                 ))}
                                                 {formData.images.length < 20 && (
-                                                    <label className="flex aspect-[4/3] cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-slate-300 bg-slate-50 text-center transition-colors hover:border-[#008577] hover:bg-emerald-50/60 focus-within:border-[#008577] focus-within:ring-4 focus-within:ring-emerald-700/10">
+                                                    <label className="flex aspect-[4/3] cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-slate-300 bg-slate-50 text-center transition-colors hover:border-[var(--brand-primary)] hover:bg-emerald-50/60 focus-within:border-[var(--brand-primary)] focus-within:ring-4 focus-within:ring-emerald-700/10">
                                                         <FiPlus className="mb-1 text-emerald-700" size={18} />
                                                         <span className="text-[10px] font-bold text-slate-600">Add images</span>
                                                         <input type="file" accept="image/png,image/jpeg" multiple onChange={handleImageUpload} className="sr-only" />
@@ -742,7 +742,7 @@ const Category = () => {
                                                 )}
                                             </div>
                                         ) : (
-                                            <label className="flex min-h-[154px] cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-slate-300 bg-slate-50/80 px-5 py-6 text-center transition-colors hover:border-[#008577] hover:bg-emerald-50/60 focus-within:border-[#008577] focus-within:ring-4 focus-within:ring-emerald-700/10">
+                                            <label className="flex min-h-[154px] cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-slate-300 bg-slate-50/80 px-5 py-6 text-center transition-colors hover:border-[var(--brand-primary)] hover:bg-emerald-50/60 focus-within:border-[var(--brand-primary)] focus-within:ring-4 focus-within:ring-emerald-700/10">
                                                 <span className="mb-2 flex h-10 w-10 items-center justify-center rounded-xl bg-white text-emerald-700 shadow-sm">
                                                     <FiUploadCloud size={19} />
                                                 </span>
@@ -770,7 +770,7 @@ const Category = () => {
                                     type="button"
                                     onClick={handleSaveCategory}
                                     disabled={!formData.name.trim()}
-                                    className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-gradient-to-r from-[#07564B] to-[#008577] px-6 py-2.5 text-sm font-extrabold text-white shadow-[0_5px_14px_rgba(0,107,98,0.2)] transition-all hover:brightness-110 focus:outline-none focus:ring-4 focus:ring-emerald-700/15 disabled:cursor-not-allowed disabled:opacity-50 disabled:shadow-none"
+                                    className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-gradient-to-r from-[var(--brand-primary-dark)] to-[var(--brand-primary)] px-6 py-2.5 text-sm font-extrabold text-white shadow-[0_5px_14px_rgba(0,107,98,0.2)] transition-all hover:brightness-110 focus:outline-none focus:ring-4 focus:ring-emerald-700/15 disabled:cursor-not-allowed disabled:opacity-50 disabled:shadow-none"
                                 >
                                     {isEditing ? "Update Category" : "Save Category"}
                                 </button>

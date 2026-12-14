@@ -158,8 +158,8 @@ function StatCard({ label, value, note, icon: Icon, theme }) {
 function Modal({ title, onClose, children, footer, wide = false }) {
   return (
     <div className="fixed inset-0 z-[115] flex h-screen items-center justify-center overflow-hidden bg-slate-950/60 backdrop-blur-sm [height:100dvh]">
-      <section role="dialog" aria-modal="true" aria-label={title} className={`flex h-[90vh] min-h-0 w-full ${wide ? "max-w-5xl" : "max-w-2xl"} flex-col overflow-hidden rounded-none bg-[#fbfaf7] shadow-2xl sm:rounded-3xl [height:90dvh]`}>
-        <header className="flex shrink-0 items-center justify-between gap-4 border-b border-amber-100 bg-[#17241f] px-5 py-4 text-white">
+      <section role="dialog" aria-modal="true" aria-label={title} className={`flex h-[90vh] min-h-0 w-full ${wide ? "max-w-5xl" : "max-w-2xl"} flex-col overflow-hidden rounded-none bg-[var(--brand-surface)] shadow-2xl sm:rounded-3xl [height:90dvh]`}>
+        <header className="flex shrink-0 items-center justify-between gap-4 border-b border-amber-100 bg-[var(--brand-primary-dark)] px-5 py-4 text-white">
           <h2 className="text-lg font-bold">{title}</h2>
           <button type="button" onClick={onClose} aria-label="Close dialog" className="rounded-full p-2 text-white/70 hover:bg-white/10 hover:text-white">
             <X size={19} />
@@ -169,7 +169,7 @@ function Modal({ title, onClose, children, footer, wide = false }) {
           <div className="w-full">{children}</div>
         </div>
         {footer && (
-          <footer className="flex shrink-0 justify-end gap-2 border-t border-slate-100 bg-[#fbfaf7] px-4 py-4 sm:px-5">
+          <footer className="flex shrink-0 justify-end gap-2 border-t border-slate-100 bg-[var(--brand-surface)] px-4 py-4 sm:px-5">
             {footer}
           </footer>
         )}
@@ -732,7 +732,7 @@ export default function AllGoldsShop() {
 
   return (
     <main className="space-y-5 pb-6">
-      <section className="relative isolate overflow-hidden rounded-3xl bg-gradient-to-br from-[#063B35] via-[#075F54] to-[#0D776D] p-5 text-white shadow-[0_18px_38px_rgba(4,78,67,0.2)] sm:p-6">
+      <section className="relative isolate overflow-hidden rounded-3xl bg-gradient-to-br from-[var(--brand-primary-dark)] via-[var(--brand-primary-dark)] to-[var(--brand-primary)] p-5 text-white shadow-[0_18px_38px_rgba(4,78,67,0.2)] sm:p-6">
         <div aria-hidden="true" className="absolute -right-12 -top-24 h-64 w-64 rounded-full border border-white/10 bg-white/5" />
         <div aria-hidden="true" className="absolute -right-2 -top-14 h-44 w-44 rounded-full border border-amber-200/20 bg-amber-300/10 blur-sm" />
         <div className="relative flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
@@ -935,7 +935,7 @@ export default function AllGoldsShop() {
         ) : (
           <div className="overflow-x-auto overscroll-x-contain">
             <table className="w-full min-w-[1220px] table-auto overflow-hidden rounded-t-2xl text-left text-sm">
-              <thead className="bg-gradient-to-r from-[#064E3B] via-[#08796B] to-[#0D776D] text-[10px] font-extrabold uppercase tracking-[0.08em] text-white">
+              <thead className="bg-gradient-to-r from-[var(--brand-primary-dark)] via-[var(--brand-primary)] to-[var(--brand-primary)] text-[10px] font-extrabold uppercase tracking-[0.08em] text-white">
                 <tr>
                   <th className="whitespace-nowrap rounded-tl-2xl px-4 py-4">Shop ID</th><th className="px-4 py-4">Shop name</th><th className="px-4 py-4">Owner</th><th className="px-4 py-4">Plan</th><th className="px-4 py-4">Payment confirmation</th><th className="px-4 py-4">Approval status</th><th className="px-4 py-4">Review</th><th className="rounded-tr-2xl px-4 py-4">Actions</th>
                 </tr>
@@ -1054,7 +1054,7 @@ export default function AllGoldsShop() {
           footer={(
             <>
               <button type="button" disabled={paymentSubmitting} onClick={() => setPaymentVerification(null)} className="rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-bold text-slate-700 disabled:opacity-50">Cancel</button>
-              <button type="submit" form="subscription-payment-form" disabled={paymentSubmitting || !isVerifiablePayment(paymentVerification.shop, paymentVerification.payment)} className="inline-flex items-center gap-2 rounded-xl bg-[#00796B] px-4 py-2.5 text-sm font-bold text-white disabled:cursor-wait disabled:opacity-60">
+              <button type="submit" form="subscription-payment-form" disabled={paymentSubmitting || !isVerifiablePayment(paymentVerification.shop, paymentVerification.payment)} className="inline-flex items-center gap-2 rounded-xl bg-[var(--brand-primary)] px-4 py-2.5 text-sm font-bold text-white disabled:cursor-wait disabled:opacity-60">
                 {paymentSubmitting && <LoaderCircle size={16} className="animate-spin" />}
                 {paymentSubmitting ? "Verifying…" : "Confirm Payment"}
               </button>
@@ -1129,7 +1129,7 @@ export default function AllGoldsShop() {
           footer={(
             <>
               <button type="button" disabled={approvalSubmitting} onClick={() => setPendingApproval(null)} className="rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-bold text-slate-700 disabled:opacity-50">Cancel</button>
-              <button type="button" disabled={approvalSubmitting} onClick={confirmApproveShop} className="inline-flex items-center gap-2 rounded-xl bg-[#00796B] px-4 py-2.5 text-sm font-bold text-white disabled:cursor-wait disabled:opacity-60">
+              <button type="button" disabled={approvalSubmitting} onClick={confirmApproveShop} className="inline-flex items-center gap-2 rounded-xl bg-[var(--brand-primary)] px-4 py-2.5 text-sm font-bold text-white disabled:cursor-wait disabled:opacity-60">
                 {approvalSubmitting && <LoaderCircle size={16} className="animate-spin" />}
                 {approvalSubmitting ? "Approving…" : "Verify & Approve"}
               </button>
@@ -1181,7 +1181,7 @@ export default function AllGoldsShop() {
         <Modal
           title="Shop Admin login approved"
           onClose={() => setApprovalCredentials(null)}
-          footer={<button type="button" onClick={() => setApprovalCredentials(null)} className="rounded-xl bg-[#00796B] px-4 py-2.5 text-sm font-bold text-white">Done</button>}
+          footer={<button type="button" onClick={() => setApprovalCredentials(null)} className="rounded-xl bg-[var(--brand-primary)] px-4 py-2.5 text-sm font-bold text-white">Done</button>}
         >
           <div className="space-y-4">
             <p className="text-sm text-slate-600">

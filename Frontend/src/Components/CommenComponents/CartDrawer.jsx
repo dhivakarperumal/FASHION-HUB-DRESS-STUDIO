@@ -111,7 +111,7 @@ const CartDrawer = ({ isOpen, onClose }) => {
                           <span className="flex items-center gap-1.5">
                             <span
                               className="h-3 w-3 rounded-full border border-gray-300"
-                              style={{ backgroundColor: item.colorHex || "#d1d5db" }}
+                              style={{ backgroundColor: item.colorHex || "var(--brand-info)" }}
                             />
                             Color: {item.colorName}
                           </span>

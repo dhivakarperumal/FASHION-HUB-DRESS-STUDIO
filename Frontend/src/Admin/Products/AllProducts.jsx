@@ -272,12 +272,12 @@ const AllProducts = () => {
 
             {loading ? (
                 <div className="flex flex-col items-center justify-center rounded-2xl border border-slate-200 bg-white py-32 shadow-sm">
-                    <div className="mb-4 h-10 w-10 animate-spin rounded-full border-4 border-[#008577]/20 border-t-[#008577]"></div>
+                    <div className="mb-4 h-10 w-10 animate-spin rounded-full border-4 border-[var(--brand-primary)]/20 border-t-[var(--brand-primary)]"></div>
                     <p className="text-gray-400 font-bold text-sm">Loading products...</p>
                 </div>
             ) : (
                 <>
-                    <section className="relative isolate overflow-hidden rounded-[28px] bg-gradient-to-r from-[#064e45] via-[#087968] to-[#008577] px-6 py-7 text-white shadow-[0_20px_45px_rgba(4,78,69,0.18)] sm:px-9 sm:py-8">
+                    <section className="relative isolate overflow-hidden rounded-[28px] bg-gradient-to-r from-[var(--brand-primary-dark)] via-[var(--brand-primary)] to-[var(--brand-primary)] px-6 py-7 text-white shadow-[0_20px_45px_rgba(4,78,69,0.18)] sm:px-9 sm:py-8">
                         <div aria-hidden="true" className="pointer-events-none absolute -right-8 -top-28 -z-10 h-80 w-80 rounded-full border border-white/10">
                             <div className="absolute inset-8 rounded-full border border-white/10" />
                         </div>
@@ -294,7 +294,7 @@ const AllProducts = () => {
                             <button
                                 type="button"
                                 onClick={() => navigate("/admin/products/add")}
-                                className="inline-flex min-h-14 shrink-0 items-center justify-center gap-2.5 rounded-2xl bg-white px-6 py-3 text-sm font-extrabold text-[#064e45] shadow-lg shadow-black/10 transition hover:-translate-y-0.5 hover:bg-emerald-50 focus:outline-none focus:ring-4 focus:ring-white/30"
+                                className="inline-flex min-h-14 shrink-0 items-center justify-center gap-2.5 rounded-2xl bg-white px-6 py-3 text-sm font-extrabold text-[var(--brand-primary-dark)] shadow-lg shadow-black/10 transition hover:-translate-y-0.5 hover:bg-emerald-50 focus:outline-none focus:ring-4 focus:ring-white/30"
                             >
                                 <FiPlus size={18} /> Add New Jewel
                             </button>
@@ -304,7 +304,7 @@ const AllProducts = () => {
                     {/* Stats Cards */}
                     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
                         {[
-                            { label: "Total Products", value: stats.total, sub: "All catalog products", icon: <FiBox size={23} />, card: "border-t-[#00b8a9] bg-gradient-to-br from-[#eefbf9] to-white", iconBg: "bg-[#009b8b]", dot: "bg-[#009b8b]", text: "text-[#007d70]" },
+                            { label: "Total Products", value: stats.total, sub: "All catalog products", icon: <FiBox size={23} />, card: "border-t-[var(--brand-primary)] bg-gradient-to-br from-[var(--brand-surface)] to-white", iconBg: "bg-[var(--brand-primary)]", dot: "bg-[var(--brand-primary)]", text: "text-[var(--brand-primary)]" },
                             { label: "Active Products", value: stats.active, sub: "Currently active", icon: <FiCheckCircle />, card: "border-t-emerald-500 bg-gradient-to-br from-emerald-50 to-white", iconBg: "bg-emerald-600", dot: "bg-emerald-600", text: "text-emerald-700" },
                             { label: "Out of Stock", value: stats.outOfStock || 0, sub: "Unavailable products", icon: <FiAlertCircle />, card: "border-t-amber-500 bg-gradient-to-br from-amber-50 to-white", iconBg: "bg-amber-500", dot: "bg-amber-600", text: "text-amber-700" },
                             { label: "Low Stock", value: stats.lowStock, sub: "Products running low", icon: <FiXCircle />, card: "border-t-rose-500 bg-gradient-to-br from-rose-50 to-white", iconBg: "bg-rose-600", dot: "bg-rose-600", text: "text-rose-700" },
@@ -334,26 +334,26 @@ const AllProducts = () => {
                             <input
                                 type="search"
                                 placeholder="Search jewelry by name, SKU..."
-                                className="min-h-12 w-full rounded-[14px] border border-slate-200 bg-slate-50/60 py-2.5 pl-11 pr-4 text-sm font-medium text-slate-700 shadow-sm outline-none transition placeholder:font-normal placeholder:text-slate-400 hover:border-slate-300 hover:bg-white focus:border-[#008577] focus:bg-white focus:ring-4 focus:ring-emerald-700/10"
+                                className="min-h-12 w-full rounded-[14px] border border-slate-200 bg-slate-50/60 py-2.5 pl-11 pr-4 text-sm font-medium text-slate-700 shadow-sm outline-none transition placeholder:font-normal placeholder:text-slate-400 hover:border-slate-300 hover:bg-white focus:border-[var(--brand-primary)] focus:bg-white focus:ring-4 focus:ring-emerald-700/10"
                                 value={searchTerm}
                                 onChange={(event) => setSearchTerm(event.target.value)}
                             />
                         </label>
-                            <CustomSelect value={categoryFilter} onChange={(event) => setCategoryFilter(event.target.value)} className="min-h-12 rounded-[14px] border border-slate-200 bg-slate-50/60 px-3.5 text-sm font-semibold text-slate-700 shadow-sm outline-none transition hover:border-emerald-300 hover:bg-white focus:border-[#008577] focus:bg-white focus:ring-4 focus:ring-emerald-700/10">
+                            <CustomSelect value={categoryFilter} onChange={(event) => setCategoryFilter(event.target.value)} className="min-h-12 rounded-[14px] border border-slate-200 bg-slate-50/60 px-3.5 text-sm font-semibold text-slate-700 shadow-sm outline-none transition hover:border-emerald-300 hover:bg-white focus:border-[var(--brand-primary)] focus:bg-white focus:ring-4 focus:ring-emerald-700/10">
                                 <option value="">All categories</option>
                                 {filterOptions.categories.map((category) => <option key={category} value={category}>{category}</option>)}
                             </CustomSelect>
-                            <CustomSelect value={purityFilter} onChange={(event) => setPurityFilter(event.target.value)} className="min-h-12 rounded-[14px] border border-slate-200 bg-slate-50/60 px-3.5 text-sm font-semibold text-slate-700 shadow-sm outline-none transition hover:border-emerald-300 hover:bg-white focus:border-[#008577] focus:bg-white focus:ring-4 focus:ring-emerald-700/10">
+                            <CustomSelect value={purityFilter} onChange={(event) => setPurityFilter(event.target.value)} className="min-h-12 rounded-[14px] border border-slate-200 bg-slate-50/60 px-3.5 text-sm font-semibold text-slate-700 shadow-sm outline-none transition hover:border-emerald-300 hover:bg-white focus:border-[var(--brand-primary)] focus:bg-white focus:ring-4 focus:ring-emerald-700/10">
                                 <option value="">All purities</option>
                                 {filterOptions.purities.map((purity) => <option key={purity} value={purity}>{purity}</option>)}
                             </CustomSelect>
-                            <CustomSelect value={stockFilter} onChange={(event) => setStockFilter(event.target.value)} className="min-h-12 rounded-[14px] border border-slate-200 bg-slate-50/60 px-3.5 text-sm font-semibold text-slate-700 shadow-sm outline-none transition hover:border-emerald-300 hover:bg-white focus:border-[#008577] focus:bg-white focus:ring-4 focus:ring-emerald-700/10">
+                            <CustomSelect value={stockFilter} onChange={(event) => setStockFilter(event.target.value)} className="min-h-12 rounded-[14px] border border-slate-200 bg-slate-50/60 px-3.5 text-sm font-semibold text-slate-700 shadow-sm outline-none transition hover:border-emerald-300 hover:bg-white focus:border-[var(--brand-primary)] focus:bg-white focus:ring-4 focus:ring-emerald-700/10">
                                 <option value="">All stock</option>
                                 <option value="in-stock">In stock</option>
                                 <option value="low-stock">Low stock</option>
                                 <option value="out-of-stock">Out of stock</option>
                             </CustomSelect>
-                            <CustomSelect value={lastPriceUpdateFilter} onChange={(event) => setLastPriceUpdateFilter(event.target.value)} className="min-h-12 rounded-[14px] border border-slate-200 bg-slate-50/60 px-3.5 text-sm font-semibold text-slate-700 shadow-sm outline-none transition hover:border-emerald-300 hover:bg-white focus:border-[#008577] focus:bg-white focus:ring-4 focus:ring-emerald-700/10">
+                            <CustomSelect value={lastPriceUpdateFilter} onChange={(event) => setLastPriceUpdateFilter(event.target.value)} className="min-h-12 rounded-[14px] border border-slate-200 bg-slate-50/60 px-3.5 text-sm font-semibold text-slate-700 shadow-sm outline-none transition hover:border-emerald-300 hover:bg-white focus:border-[var(--brand-primary)] focus:bg-white focus:ring-4 focus:ring-emerald-700/10">
                                 <option value="">All price updates</option>
                                 <option value="updated">Price updated</option>
                                 <option value="not-updated">Never updated</option>
@@ -362,7 +362,7 @@ const AllProducts = () => {
                                 const [nextSortBy, nextSortOrder] = event.target.value.split(":");
                                 setSortBy(nextSortBy);
                                 setSortOrder(nextSortOrder);
-                            }} className="min-h-12 rounded-[14px] border border-slate-200 bg-slate-50/60 px-3.5 text-sm font-semibold text-slate-700 shadow-sm outline-none transition hover:border-emerald-300 hover:bg-white focus:border-[#008577] focus:bg-white focus:ring-4 focus:ring-emerald-700/10">
+                            }} className="min-h-12 rounded-[14px] border border-slate-200 bg-slate-50/60 px-3.5 text-sm font-semibold text-slate-700 shadow-sm outline-none transition hover:border-emerald-300 hover:bg-white focus:border-[var(--brand-primary)] focus:bg-white focus:ring-4 focus:ring-emerald-700/10">
                                 <option value="created_at:desc">Newest first</option>
                                 <option value="name:asc">Name A–Z</option>
                                 <option value="final_selling_price:asc">Price low-high</option>
@@ -383,10 +383,10 @@ const AllProducts = () => {
                             </button>
                             <div className="flex flex-wrap items-center gap-3">
                                 <div className="flex rounded-xl border border-slate-200 bg-slate-100/80 p-1 shadow-inner" role="group" aria-label="Product view mode">
-                                    <button type="button" onClick={() => setViewMode("table")} aria-label="Table view" aria-pressed={viewMode === "table"} className={`inline-flex h-9 w-9 items-center justify-center rounded-lg transition-all ${viewMode === "table" ? "bg-[#003B3B] text-white shadow-sm" : "text-slate-400 hover:text-slate-700"}`}>
+                                    <button type="button" onClick={() => setViewMode("table")} aria-label="Table view" aria-pressed={viewMode === "table"} className={`inline-flex h-9 w-9 items-center justify-center rounded-lg transition-all ${viewMode === "table" ? "bg-[var(--brand-primary-dark)] text-white shadow-sm" : "text-slate-400 hover:text-slate-700"}`}>
                                         <FiList size={17} />
                                     </button>
-                                    <button type="button" onClick={() => setViewMode("grid")} aria-label="Grid view" aria-pressed={viewMode === "grid"} className={`inline-flex h-9 w-9 items-center justify-center rounded-lg transition-all ${viewMode === "grid" ? "bg-[#003B3B] text-white shadow-sm" : "text-slate-400 hover:text-slate-700"}`}>
+                                    <button type="button" onClick={() => setViewMode("grid")} aria-label="Grid view" aria-pressed={viewMode === "grid"} className={`inline-flex h-9 w-9 items-center justify-center rounded-lg transition-all ${viewMode === "grid" ? "bg-[var(--brand-primary-dark)] text-white shadow-sm" : "text-slate-400 hover:text-slate-700"}`}>
                                         <FiGrid size={17} />
                                     </button>
                                 </div>
@@ -409,7 +409,7 @@ const AllProducts = () => {
                                         <col className="w-[19%]" />
                                     </colgroup>
                                     <thead>
-                                        <tr className="bg-gradient-to-r from-[#064e45] via-[#087968] to-[#008577]">
+                                        <tr className="bg-gradient-to-r from-[var(--brand-primary-dark)] via-[var(--brand-primary)] to-[var(--brand-primary)]">
                                             {["S No", "Image", "Product Name", "Category", "Price", "Weight (g)", "Actions"].map((heading) => (
                                                 <th key={heading} scope="col" className="whitespace-nowrap border-b border-white/15 px-5 py-5 text-[11px] font-extrabold uppercase tracking-[0.14em] text-white">{heading}</th>
                                             ))}
@@ -432,14 +432,14 @@ const AllProducts = () => {
                                                     <span className="block truncate">{product.name}</span>
                                                 </td>
                                                 <td className="border-b border-slate-100 px-5 py-4 text-sm font-medium text-slate-600">{product.category || "—"}</td>
-                                                <td className="border-b border-slate-100 px-5 py-4 text-[15px] font-black tabular-nums text-[#07564B]">{formatMoney(product.final_selling_price)}</td>
+                                                <td className="border-b border-slate-100 px-5 py-4 text-[15px] font-black tabular-nums text-[var(--brand-primary-dark)]">{formatMoney(product.final_selling_price)}</td>
                                                 <td className="border-b border-slate-100 px-5 py-4 text-sm font-medium tabular-nums text-slate-600">{product.gross_weight ?? "—"}</td>
                                                 <td className="border-b border-slate-100 px-5 py-4">
                                                     <div className="flex items-center gap-2.5">
                                                         <Link
                                                             to={`/admin/products/${product.id}`}
                                                             aria-label={`View ${product.name}`}
-                                                            className="flex h-10 w-10 items-center justify-center rounded-xl bg-slate-100 text-[#07564B] transition hover:bg-[#07564B] hover:text-white focus:outline-none focus:ring-4 focus:ring-emerald-700/15"
+                                                            className="flex h-10 w-10 items-center justify-center rounded-xl bg-slate-100 text-[var(--brand-primary-dark)] transition hover:bg-[var(--brand-primary-dark)] hover:text-white focus:outline-none focus:ring-4 focus:ring-emerald-700/15"
                                                             title="View"
                                                         >
                                                             <FiEye size={15} />
@@ -477,7 +477,7 @@ const AllProducts = () => {
                                     <button
                                         onClick={() => setCurrentPage(prev => Math.max(prev - 1, 1))}
                                         disabled={currentPage === 1}
-                                        className="flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-500 transition hover:border-[#008577] hover:text-[#008577] disabled:cursor-not-allowed disabled:opacity-35"
+                                        className="flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-500 transition hover:border-[var(--brand-primary)] hover:text-[var(--brand-primary)] disabled:cursor-not-allowed disabled:opacity-35"
                                     >‹</button>
                                     {[...Array(Math.min(totalPages, 5))].map((_, i) => {
                                         const page = i + 1;
@@ -485,7 +485,7 @@ const AllProducts = () => {
                                             <button
                                                 key={page}
                                                 onClick={() => setCurrentPage(page)}
-                                                className={`h-10 w-10 rounded-xl text-sm font-bold transition-all border ${currentPage === page ? "bg-[#003B3B] border-[#003B3B] text-white shadow-md shadow-[#003B3B]/20" : "bg-white border-gray-200 text-gray-500 hover:border-[#003B3B]"}`}
+                                                className={`h-10 w-10 rounded-xl text-sm font-bold transition-all border ${currentPage === page ? "bg-[var(--brand-primary-dark)] border-[var(--brand-primary-dark)] text-white shadow-md shadow-[var(--brand-primary-dark)]/20" : "bg-white border-gray-200 text-gray-500 hover:border-[var(--brand-primary-dark)]"}`}
                                             >
                                                 {page}
                                             </button>
@@ -495,7 +495,7 @@ const AllProducts = () => {
                                     {totalPages > 5 && (
                                         <button
                                             onClick={() => setCurrentPage(totalPages)}
-                                            className={`h-10 w-10 rounded-xl text-sm font-bold border ${currentPage === totalPages ? "bg-[#003B3B] border-[#003B3B] text-white" : "bg-white border-gray-200 text-gray-500 hover:border-[#003B3B]"}`}
+                                            className={`h-10 w-10 rounded-xl text-sm font-bold border ${currentPage === totalPages ? "bg-[var(--brand-primary-dark)] border-[var(--brand-primary-dark)] text-white" : "bg-white border-gray-200 text-gray-500 hover:border-[var(--brand-primary-dark)]"}`}
                                         >
                                             {totalPages}
                                         </button>
@@ -503,7 +503,7 @@ const AllProducts = () => {
                                     <button
                                         onClick={() => setCurrentPage(prev => Math.min(prev + 1, totalPages))}
                                         disabled={currentPage === totalPages}
-                                        className="flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-500 transition hover:border-[#008577] hover:text-[#008577] disabled:cursor-not-allowed disabled:opacity-35"
+                                        className="flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-500 transition hover:border-[var(--brand-primary)] hover:text-[var(--brand-primary)] disabled:cursor-not-allowed disabled:opacity-35"
                                     >›</button>
                                 </div>
                             </div>
@@ -537,7 +537,7 @@ const AllProducts = () => {
                                     </div>
                                     <div className="p-4">
                                         <div className="flex items-center justify-between gap-2">
-                                            <p className="text-[10px] font-bold uppercase tracking-widest text-[#008577] truncate">{product.category || "Uncategorized"}</p>
+                                            <p className="text-[10px] font-bold uppercase tracking-widest text-[var(--brand-primary)] truncate">{product.category || "Uncategorized"}</p>
                                             <p className="text-[10px] text-gray-500 font-semibold uppercase tracking-wide shrink-0">
                                                 Metal: {product.metal_type || "—"}
                                             </p>
@@ -548,7 +548,7 @@ const AllProducts = () => {
                                                 <p className="text-base font-black text-slate-800">{formatCurrency(product.offer_price || product.mrp || 0)}</p>
                                                 <p className="text-[10px] text-gray-400">Stock: {product.total_stock ?? 0}</p>
                                             </div>
-                                            <Link to={`/admin/products/${product.id}`} className="px-3 py-1.5 bg-[#003B3B]/10 text-[#003B3B] rounded-lg text-xs font-bold hover:bg-[#003B3B] hover:text-white transition-all">
+                                            <Link to={`/admin/products/${product.id}`} className="px-3 py-1.5 bg-[var(--brand-primary-dark)]/10 text-[var(--brand-primary-dark)] rounded-lg text-xs font-bold hover:bg-[var(--brand-primary-dark)] hover:text-white transition-all">
                                                 View
                                             </Link>
                                         </div>
@@ -576,10 +576,10 @@ const AllProducts = () => {
                 <div className="fixed inset-0 z-[100] flex h-screen w-screen items-center justify-center bg-transparent p-4">
                     <div className="absolute inset-0 z-0 bg-slate-900/60 backdrop-blur-[3px]" onClick={() => setCurrentProduct(null)}></div>
                     <div className="relative z-10 bg-white w-full max-w-md rounded-[2.5rem] shadow-2xl overflow-hidden animate-in zoom-in-95 duration-300">
-                        <div className="bg-gradient-to-r from-[#1F0A3C] to-[#3c096c] p-8 text-white relative">
+                        <div className="bg-gradient-to-r from-[var(--brand-primary-dark)] to-[var(--brand-primary-dark)] p-8 text-white relative">
                             <div className="absolute top-0 right-0 p-8 opacity-10"><FiPackage size={80} /></div>
                             <h2 className="text-2xl font-black italic uppercase tracking-tight truncate">{currentProduct.name}</h2>
-                            <p className="text-xs text-[#FCD34D]/60 font-bold uppercase tracking-widest mt-1">Stock Controller</p>
+                            <p className="text-xs text-[var(--brand-gold)]/60 font-bold uppercase tracking-widest mt-1">Stock Controller</p>
                         </div>
 
                         <form onSubmit={handleStockUpdate} className="p-8 space-y-6">
@@ -594,7 +594,7 @@ const AllProducts = () => {
                                     <input
                                         autoFocus
                                         type="number"
-                                        className="w-full px-6 py-4 bg-gray-50 border-2 border-transparent focus:border-[#7b2cbf]/30 rounded-2xl outline-none font-bold text-slate-800 transition-all text-2xl text-center"
+                                        className="w-full px-6 py-4 bg-gray-50 border-2 border-transparent focus:border-[var(--brand-accent)]/30 rounded-2xl outline-none font-bold text-slate-800 transition-all text-2xl text-center"
                                         placeholder="0"
                                         value={newStock}
                                         onChange={(e) => setNewStock(e.target.value)}
@@ -606,9 +606,9 @@ const AllProducts = () => {
                             <button
                                 type="submit"
                                 disabled={updatingStock}
-                                className="w-full py-5 bg-[#003B3B] hover:bg-[#008577] text-white rounded-2xl font-black uppercase tracking-widest text-xs transition-all active:scale-95 shadow-xl shadow-[#003B3B]/20 flex items-center justify-center gap-3"
+                                className="w-full py-5 bg-[var(--brand-primary-dark)] hover:bg-[var(--brand-primary)] text-white rounded-2xl font-black uppercase tracking-widest text-xs transition-all active:scale-95 shadow-xl shadow-[var(--brand-primary-dark)]/20 flex items-center justify-center gap-3"
                             >
-                                {updatingStock ? <div className="w-4 h-4 border-2 border-t-[#FCD34D] rounded-full animate-spin"></div> : "Sync Stock Record"}
+                                {updatingStock ? <div className="w-4 h-4 border-2 border-t-[var(--brand-gold)] rounded-full animate-spin"></div> : "Sync Stock Record"}
                             </button>
 
                             <button
@@ -631,10 +631,10 @@ const AllProducts = () => {
                 <div className="fixed inset-0 z-[100] flex h-screen w-screen items-center justify-center bg-transparent p-4">
                     <div className="absolute inset-0 z-0 bg-slate-900/60 backdrop-blur-[3px]" onClick={() => setIsRapidAddOpen(false)}></div>
                     <div className="relative z-10 bg-white w-full max-w-md rounded-[2.5rem] shadow-2xl overflow-hidden animate-in zoom-in-95 duration-300">
-                        <div className="bg-gradient-to-r from-[#1F0A3C] to-[#3c096c] p-8 text-white relative">
+                        <div className="bg-gradient-to-r from-[var(--brand-primary-dark)] to-[var(--brand-primary-dark)] p-8 text-white relative">
                             <div className="absolute top-0 right-0 p-8 opacity-10"><FiBox size={80} /></div>
                             <h2 className="text-2xl font-black italic uppercase tracking-tight">Rapid Addition</h2>
-                            <p className="text-xs text-[#FCD34D]/60 font-bold uppercase tracking-widest mt-1">Instant AJAX Listing</p>
+                            <p className="text-xs text-[var(--brand-gold)]/60 font-bold uppercase tracking-widest mt-1">Instant AJAX Listing</p>
                         </div>
 
                         <div className="p-8 space-y-6">
@@ -644,7 +644,7 @@ const AllProducts = () => {
                                     <input
                                         autoFocus
                                         type="text"
-                                        className="w-full px-6 py-4 bg-gray-50 border-2 border-transparent focus:border-[#7b2cbf]/30 rounded-2xl outline-none font-bold text-slate-800 transition-all"
+                                        className="w-full px-6 py-4 bg-gray-50 border-2 border-transparent focus:border-[var(--brand-accent)]/30 rounded-2xl outline-none font-bold text-slate-800 transition-all"
                                         placeholder="e.g. Traditional Silk"
                                         value={rapidProd.name}
                                         onChange={(e) => setRapidProd({ ...rapidProd, name: e.target.value })}
@@ -657,7 +657,7 @@ const AllProducts = () => {
                                         <FaRupeeSign className="absolute left-6 top-1/2 -translate-y-1/2 text-slate-400" />
                                         <input
                                             type="number"
-                                            className="w-full pl-12 pr-6 py-4 bg-gray-50 border-2 border-transparent focus:border-[#7b2cbf]/30 rounded-2xl outline-none font-bold text-slate-800 transition-all"
+                                            className="w-full pl-12 pr-6 py-4 bg-gray-50 border-2 border-transparent focus:border-[var(--brand-accent)]/30 rounded-2xl outline-none font-bold text-slate-800 transition-all"
                                             placeholder="2999"
                                             value={rapidProd.mrp}
                                             onChange={(e) => setRapidProd({ ...rapidProd, mrp: e.target.value })}
@@ -671,16 +671,16 @@ const AllProducts = () => {
                                 <button
                                     onClick={(e) => handleRapidAdd(e, true)}
                                     disabled={rapidSaving}
-                                    className="w-full py-5 bg-white border-2 border-[#003B3B]/20 hover:bg-[#003B3B]/5 text-[#003B3B] rounded-2xl font-black uppercase tracking-widest text-xs transition-all active:scale-95 flex items-center justify-center gap-3"
+                                    className="w-full py-5 bg-white border-2 border-[var(--brand-primary-dark)]/20 hover:bg-[var(--brand-primary-dark)]/5 text-[var(--brand-primary-dark)] rounded-2xl font-black uppercase tracking-widest text-xs transition-all active:scale-95 flex items-center justify-center gap-3"
                                 >
                                     List & Add Another
                                 </button>
                                 <button
                                     onClick={(e) => handleRapidAdd(e, false)}
                                     disabled={rapidSaving}
-                                    className="w-full py-5 bg-[#003B3B] hover:bg-[#008577] text-white rounded-2xl font-black uppercase tracking-widest text-xs transition-all active:scale-95 shadow-xl shadow-[#003B3B]/20 flex items-center justify-center gap-3"
+                                    className="w-full py-5 bg-[var(--brand-primary-dark)] hover:bg-[var(--brand-primary)] text-white rounded-2xl font-black uppercase tracking-widest text-xs transition-all active:scale-95 shadow-xl shadow-[var(--brand-primary-dark)]/20 flex items-center justify-center gap-3"
                                 >
-                                    {rapidSaving ? <div className="w-4 h-4 border-2 border-t-[#FCD34D] rounded-full animate-spin"></div> : "Save & Close"}
+                                    {rapidSaving ? <div className="w-4 h-4 border-2 border-t-[var(--brand-gold)] rounded-full animate-spin"></div> : "Save & Close"}
                                 </button>
                             </div>
 

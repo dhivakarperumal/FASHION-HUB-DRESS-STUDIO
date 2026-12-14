@@ -188,7 +188,7 @@ function createInitialForm(shop) {
   };
 }
 
-const inputClass = "mt-1.5 w-full rounded-xl border border-stone-200 bg-white px-3.5 py-2.5 text-sm text-stone-800 outline-none transition placeholder:text-stone-400 focus:border-[#008577] focus:ring-4 focus:ring-emerald-100";
+const inputClass = "mt-1.5 w-full rounded-xl border border-stone-200 bg-white px-3.5 py-2.5 text-sm text-stone-800 outline-none transition placeholder:text-stone-400 focus:border-[var(--brand-primary)] focus:ring-4 focus:ring-emerald-100";
 const labelClass = "text-xs font-semibold uppercase tracking-wide text-stone-600";
 
 function Field({
@@ -730,10 +730,10 @@ export default function AddGoldShop({
         aria-labelledby={registrationMode ? undefined : "gold-shop-form-title"}
         className={registrationMode
           ? "mx-auto flex w-full flex-col lg:h-full lg:min-h-0 lg:overflow-hidden"
-          : "flex h-[90vh] min-h-0 w-full max-w-4xl flex-col overflow-hidden rounded-none bg-[#fbfaf7] shadow-2xl sm:rounded-3xl [height:90dvh]"}
+          : "flex h-[90vh] min-h-0 w-full max-w-4xl flex-col overflow-hidden rounded-none bg-[var(--brand-surface)] shadow-2xl sm:rounded-3xl [height:90dvh]"}
       >
         {!registrationMode && (
-          <header className="flex shrink-0 items-start justify-between gap-4 border-b border-amber-100 bg-gradient-to-r from-[#13211d] to-[#26342d] px-5 py-5 text-white sm:px-7">
+          <header className="flex shrink-0 items-start justify-between gap-4 border-b border-amber-100 bg-gradient-to-r from-[var(--brand-primary-dark)] to-[var(--brand-primary-dark)] px-5 py-5 text-white sm:px-7">
             <div>
               <p className="text-xs font-semibold uppercase tracking-[0.18em] text-amber-300">Gold Shops Management</p>
               <h2 id="gold-shop-form-title" className="mt-1 text-xl font-bold sm:text-2xl">
@@ -963,13 +963,13 @@ export default function AddGoldShop({
                   <ArrowLeft size={16} /> Previous
                 </button>
                 {activeTabIndex === TABS.length - 1 ? (
-                  <button type="submit" disabled={submitting || shopDetailsLoading || Boolean(shopDetailsError) || (!isEditing && !plans.length)} className="inline-flex min-h-12 min-w-[160px] items-center justify-center gap-2 rounded-full bg-[#064A41] px-6 py-2.5 text-sm font-bold text-white shadow-md transition hover:bg-[#043D37] hover:shadow-lg disabled:cursor-not-allowed disabled:opacity-60 sm:min-w-[184px]">
+                  <button type="submit" disabled={submitting || shopDetailsLoading || Boolean(shopDetailsError) || (!isEditing && !plans.length)} className="inline-flex min-h-12 min-w-[160px] items-center justify-center gap-2 rounded-full bg-[var(--brand-primary-dark)] px-6 py-2.5 text-sm font-bold text-white shadow-md transition hover:bg-[var(--brand-primary-dark)] hover:shadow-lg disabled:cursor-not-allowed disabled:opacity-60 sm:min-w-[184px]">
                     {submitting && <LoaderCircle className="h-4 w-4 animate-spin" />}
                     {isEditing ? "Save Changes" : "Save Gold Shop"}
                     {!submitting && <ArrowRight size={17} />}
                   </button>
                 ) : (
-                  <button type="submit" disabled={shopDetailsLoading || Boolean(shopDetailsError)} className="inline-flex min-h-12 min-w-[160px] items-center justify-center gap-2 rounded-full bg-[#064A41] px-6 py-2.5 text-sm font-bold text-white shadow-md transition hover:bg-[#043D37] hover:shadow-lg disabled:cursor-not-allowed disabled:opacity-50 sm:min-w-[184px]">
+                  <button type="submit" disabled={shopDetailsLoading || Boolean(shopDetailsError)} className="inline-flex min-h-12 min-w-[160px] items-center justify-center gap-2 rounded-full bg-[var(--brand-primary-dark)] px-6 py-2.5 text-sm font-bold text-white shadow-md transition hover:bg-[var(--brand-primary-dark)] hover:shadow-lg disabled:cursor-not-allowed disabled:opacity-50 sm:min-w-[184px]">
                     Save &amp; Next <ArrowRight size={17} />
                   </button>
                 )}
@@ -981,7 +981,7 @@ export default function AddGoldShop({
           </div>
 
           {!registrationMode && (
-            <footer className="flex shrink-0 justify-between gap-3 border-t border-stone-200 bg-[#fbfaf7] px-4 py-4 sm:px-6">
+            <footer className="flex shrink-0 justify-between gap-3 border-t border-stone-200 bg-[var(--brand-surface)] px-4 py-4 sm:px-6">
               <button type="button" disabled={shopDetailsLoading || Boolean(shopDetailsError) || activeTabIndex === 0} onClick={() => { setActiveTab(TABS[activeTabIndex - 1].id); setFormError(""); }} className="inline-flex items-center gap-2 rounded-xl border border-stone-300 px-4 py-2 text-xs font-semibold text-stone-700 disabled:opacity-40">
                 Previous
               </button>

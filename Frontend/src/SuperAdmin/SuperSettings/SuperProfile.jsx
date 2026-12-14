@@ -280,7 +280,7 @@ export default function SuperProfile() {
         </span>
         <h2 className="mt-4 text-lg font-extrabold text-stone-900">Your profile could not load</h2>
         <p className="mt-1 text-sm text-rose-800">{loadError}</p>
-        <button type="button" onClick={retryProfileLoad} className="mt-5 inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#123b32] to-[#1b5847] px-5 py-2.5 text-sm font-extrabold text-white shadow-md shadow-emerald-950/15 transition hover:-translate-y-0.5">
+        <button type="button" onClick={retryProfileLoad} className="mt-5 inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[var(--brand-primary-dark)] to-[var(--brand-primary)] px-5 py-2.5 text-sm font-extrabold text-white shadow-md shadow-emerald-950/15 transition hover:-translate-y-0.5">
           <RefreshCw size={15} />
           Try again
         </button>
@@ -290,19 +290,19 @@ export default function SuperProfile() {
 
   return (
     <main className="mx-auto w-full max-w-[1400px] space-y-6 pb-8">
-      <section className="relative isolate overflow-hidden rounded-[28px] border border-emerald-950/10 bg-gradient-to-br from-[#123b32] via-[#174b3e] to-[#0d3029] p-5 text-white shadow-[0_24px_60px_-34px_rgba(18,59,50,0.85)] sm:p-8">
+      <section className="relative isolate overflow-hidden rounded-[28px] border border-emerald-950/10 bg-gradient-to-br from-[var(--brand-primary-dark)] via-[var(--brand-primary-dark)] to-[var(--brand-primary-dark)] p-5 text-white shadow-[0_24px_60px_-34px_rgba(18,59,50,0.85)] sm:p-8">
         <div aria-hidden="true" className="absolute -right-20 -top-32 -z-10 h-80 w-80 rounded-full border-[34px] border-white/[0.04]" />
         <div aria-hidden="true" className="absolute -bottom-28 right-1/3 -z-10 h-56 w-56 rounded-full bg-amber-400/[0.08] blur-3xl" />
         <div aria-hidden="true" className="absolute -left-20 -top-24 -z-10 h-64 w-64 rounded-full bg-emerald-300/[0.06] blur-3xl" />
         <div className="relative flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex min-w-0 items-center gap-5">
             <div className="relative h-24 w-24 shrink-0 rounded-[26px] bg-gradient-to-br from-amber-200 to-amber-500 p-1 shadow-xl shadow-black/20">
-              <div className="flex h-full w-full items-center justify-center overflow-hidden rounded-[22px] bg-[#123b32] text-2xl font-black text-amber-100">
+              <div className="flex h-full w-full items-center justify-center overflow-hidden rounded-[22px] bg-[var(--brand-primary-dark)] text-2xl font-black text-amber-100">
                 {profile.profile_image
                   ? <img src={photoUrl(profile.profile_image)} alt={`${profile.name || "Super Admin"} profile`} className="h-full w-full object-cover" />
                   : initials}
               </div>
-              <span className="absolute -bottom-2 -right-2 flex h-8 w-8 items-center justify-center rounded-full border-[3px] border-[#174b3e] bg-emerald-400 text-emerald-950">
+              <span className="absolute -bottom-2 -right-2 flex h-8 w-8 items-center justify-center rounded-full border-[3px] border-[var(--brand-primary-dark)] bg-emerald-400 text-emerald-950">
                 <Check size={15} strokeWidth={3} />
               </span>
             </div>
@@ -351,7 +351,7 @@ export default function SuperProfile() {
                 aria-selected={activeTab === id}
                 aria-controls={`super-profile-panel-${id}`}
                 onClick={() => setSearchParams(id === "personal" ? {} : { tab: id })}
-                className={`inline-flex min-w-max items-center gap-3 rounded-2xl px-3 py-3 text-left text-sm font-semibold transition lg:w-full ${activeTab === id ? "bg-gradient-to-r from-[#123b32] to-[#1b5847] text-white shadow-lg shadow-emerald-950/15" : "text-stone-600 hover:bg-emerald-50/70 hover:text-emerald-950"}`}
+                className={`inline-flex min-w-max items-center gap-3 rounded-2xl px-3 py-3 text-left text-sm font-semibold transition lg:w-full ${activeTab === id ? "bg-gradient-to-r from-[var(--brand-primary-dark)] to-[var(--brand-primary)] text-white shadow-lg shadow-emerald-950/15" : "text-stone-600 hover:bg-emerald-50/70 hover:text-emerald-950"}`}
               >
                 <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${activeTab === id ? "bg-amber-300 text-emerald-950 shadow-sm" : "bg-stone-100 text-stone-500"}`}><Icon size={17} /></span>
                 <span>{label}</span>
@@ -405,7 +405,7 @@ export default function SuperProfile() {
                     </label>
                   </div>
                   <div className="flex justify-end border-t border-stone-100 pt-4">
-                    <button type="submit" disabled={savingProfile} className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#123b32] to-[#1b5847] px-5 py-3 text-sm font-extrabold text-white shadow-md shadow-emerald-950/15 transition hover:-translate-y-0.5 hover:shadow-lg disabled:cursor-wait disabled:opacity-60">
+                    <button type="submit" disabled={savingProfile} className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[var(--brand-primary-dark)] to-[var(--brand-primary)] px-5 py-3 text-sm font-extrabold text-white shadow-md shadow-emerald-950/15 transition hover:-translate-y-0.5 hover:shadow-lg disabled:cursor-wait disabled:opacity-60">
                       {savingProfile ? <LoaderCircle size={16} className="animate-spin" /> : <Save size={16} />}
                       {savingProfile ? "Saving..." : "Save changes"}
                     </button>
@@ -474,7 +474,7 @@ export default function SuperProfile() {
                     ))}
                   </div>
                   <div className="flex justify-end border-t border-stone-200/70 pt-4">
-                    <button type="submit" disabled={savingPassword} className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#123b32] to-[#1b5847] px-5 py-3 text-sm font-extrabold text-white shadow-md shadow-emerald-950/15 transition hover:-translate-y-0.5 hover:shadow-lg disabled:cursor-wait disabled:opacity-60">
+                    <button type="submit" disabled={savingPassword} className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[var(--brand-primary-dark)] to-[var(--brand-primary)] px-5 py-3 text-sm font-extrabold text-white shadow-md shadow-emerald-950/15 transition hover:-translate-y-0.5 hover:shadow-lg disabled:cursor-wait disabled:opacity-60">
                       {savingPassword ? <LoaderCircle size={16} className="animate-spin" /> : <KeyRound size={16} />}
                       {savingPassword ? "Updating..." : "Update password"}
                     </button>

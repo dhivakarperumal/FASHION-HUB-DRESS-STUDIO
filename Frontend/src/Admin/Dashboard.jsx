@@ -270,59 +270,59 @@ const Dashboard = () => {
     {
       id: "total_customers",
       icon: <FiUsers />,
-      accentColor: "#047857",
-      glowColor: "#6EE7B7",
-      gradient: "linear-gradient(135deg, #059669 0%, #047857 48%, #064E3B 100%)",
+      accentColor: "var(--brand-primary)",
+      glowColor: "var(--brand-primary-light)",
+      gradient: "linear-gradient(135deg, var(--brand-primary) 0%, var(--brand-primary) 48%, var(--brand-primary-dark) 100%)",
       trendUp: true
     },
     {
       id: "active_gold_loans",
       icon: <FaCoins />,
-      accentColor: "#A16207",
-      glowColor: "#FDE68A",
-      gradient: "linear-gradient(135deg, #D97706 0%, #A16207 52%, #713F12 100%)"
+      accentColor: "var(--brand-gold-dark)",
+      glowColor: "var(--brand-gold-light)",
+      gradient: "linear-gradient(135deg, var(--brand-gold) 0%, var(--brand-gold-dark) 52%, var(--brand-gold-dark) 100%)"
     },
     {
       id: "today_collection",
       icon: <FaRupeeSign />,
-      accentColor: "#0369A1",
-      glowColor: "#7DD3FC",
-      gradient: "linear-gradient(135deg, #0284C7 0%, #0369A1 52%, #1E3A8A 100%)"
+      accentColor: "var(--brand-info)",
+      glowColor: "var(--brand-info)",
+      gradient: "linear-gradient(135deg, var(--brand-info) 0%, var(--brand-info) 52%, var(--brand-info) 100%)"
     },
     {
       id: "gold_stock_value",
       icon: <FaGem />,
-      accentColor: "#B45309",
-      glowColor: "#FDBA74",
-      gradient: "linear-gradient(135deg, #EA580C 0%, #C2410C 52%, #7C2D12 100%)"
+      accentColor: "var(--brand-gold-dark)",
+      glowColor: "var(--brand-gold-light)",
+      gradient: "linear-gradient(135deg, var(--brand-muted) 0%, var(--brand-danger) 52%, var(--brand-danger) 100%)"
     },
     {
       id: "total_products",
       icon: <FiBox />,
-      accentColor: "#0E7490",
-      glowColor: "#67E8F9",
-      gradient: "linear-gradient(135deg, #0F766E 0%, #0E7490 52%, #164E63 100%)"
+      accentColor: "var(--brand-info)",
+      glowColor: "var(--brand-primary-light)",
+      gradient: "linear-gradient(135deg, var(--brand-primary) 0%, var(--brand-info) 52%, var(--brand-info) 100%)"
     },
     {
       id: "total_categories",
       icon: <FiLayers />,
-      accentColor: "#6D28D9",
-      glowColor: "#C4B5FD",
-      gradient: "linear-gradient(135deg, #7C3AED 0%, #6D28D9 52%, #4C1D95 100%)"
+      accentColor: "var(--brand-accent)",
+      glowColor: "var(--brand-info)",
+      gradient: "linear-gradient(135deg, var(--brand-accent) 0%, var(--brand-accent) 52%, var(--brand-primary-dark) 100%)"
     },
     {
       id: "completed_loans",
       icon: <FaCoins />,
-      accentColor: "#0F766E",
-      glowColor: "#5EEAD4",
-      gradient: "linear-gradient(135deg, #0D9488 0%, #0F766E 52%, #134E4A 100%)"
+      accentColor: "var(--brand-primary)",
+      glowColor: "var(--brand-primary-light)",
+      gradient: "linear-gradient(135deg, var(--brand-primary) 0%, var(--brand-primary) 52%, var(--brand-primary-dark) 100%)"
     },
     {
       id: "low_stock_products",
       icon: <FiAlertTriangle />,
-      accentColor: "#BE123C",
-      glowColor: "#FDA4AF",
-      gradient: "linear-gradient(135deg, #E11D48 0%, #BE123C 52%, #881337 100%)"
+      accentColor: "var(--brand-danger)",
+      glowColor: "var(--brand-danger)",
+      gradient: "linear-gradient(135deg, var(--brand-danger) 0%, var(--brand-danger) 52%, var(--brand-danger) 100%)"
     }
   ].map((card) => {
     const defaultStat = DEFAULT_DASHBOARD_DATA.stats.find((stat) => stat.id === card.id);
@@ -365,8 +365,8 @@ const Dashboard = () => {
       {
         label: 'Sales',
         data: barValues,
-        backgroundColor: '#2DD4BF', // soft emerald / teal like the screenshot
-        hoverBackgroundColor: '#0D9488',
+        backgroundColor: 'var(--brand-primary-light)', // soft emerald / teal like the screenshot
+        hoverBackgroundColor: 'var(--brand-primary)',
         borderRadius: 6,
         borderSkipped: false,
         categoryPercentage: 0.65,
@@ -381,9 +381,9 @@ const Dashboard = () => {
     plugins: {
       legend: { display: false },
       tooltip: {
-        backgroundColor: '#0F172A',
-        titleColor: '#F8FAFC',
-        bodyColor: '#34D399',
+        backgroundColor: 'var(--brand-info)',
+        titleColor: 'var(--brand-surface)',
+        bodyColor: 'var(--brand-primary-light)',
         padding: { top: 8, bottom: 8, left: 12, right: 12 },
         cornerRadius: 8,
         displayColors: false,
@@ -405,14 +405,14 @@ const Dashboard = () => {
             if (value >= 100000) return `${(value / 1000).toFixed(0)}K`;
             return `${(value / 1000).toFixed(0)}K`;
           },
-          color: '#94A3B8',
+          color: 'var(--brand-info)',
           font: { size: 11, weight: '500' }
         },
-        grid: { color: '#F1F5F9', drawBorder: false },
+        grid: { color: 'var(--brand-surface)', drawBorder: false },
         border: { dash: [4, 4], display: false }
       },
       x: {
-        ticks: { color: '#94A3B8', font: { size: 11, weight: '500' } },
+        ticks: { color: 'var(--brand-info)', font: { size: 11, weight: '500' } },
         grid: { display: false, drawBorder: false }
       }
     }
@@ -420,7 +420,7 @@ const Dashboard = () => {
 
   // ── Doughnut Chart: Loan Status ──────────────────────────────────
   const loanStatusLabels = ['Active', 'Processing', 'Pending', 'Overdue', 'Completed'];
-  const loanStatusColors = ['#10B981', '#F59E0B', '#38BDF8', '#EF4444', '#0F766E'];
+  const loanStatusColors = ['var(--brand-primary-light)', 'var(--brand-gold)', 'var(--brand-info)', 'var(--brand-danger)', 'var(--brand-primary)'];
   const loanStatusValues = [
     loanStatusCounts.Active ?? 0,
     loanStatusCounts.Processing ?? 0,
@@ -449,9 +449,9 @@ const Dashboard = () => {
     plugins: {
       legend: { display: false },
       tooltip: {
-        backgroundColor: '#0F172A',
-        titleColor: '#F8FAFC',
-        bodyColor: '#F8FAFC',
+        backgroundColor: 'var(--brand-info)',
+        titleColor: 'var(--brand-surface)',
+        bodyColor: 'var(--brand-surface)',
         cornerRadius: 8,
         callbacks: {
           label: (ctx) => ` ${ctx.label}: ${ctx.raw} (${((ctx.raw / totalLoanStatusSum) * 100).toFixed(0)}%)`
@@ -468,16 +468,16 @@ const Dashboard = () => {
   }));
 
   return (
-    <div className="min-h-screen space-y-6 bg-gradient-to-br from-slate-50 via-[#F8FAFC] to-emerald-50/40 pb-12">
+    <div className="min-h-screen space-y-6 bg-gradient-to-br from-slate-50 via-[var(--brand-surface)] to-emerald-50/40 pb-12">
       <Toaster position="top-right" />
 
       <section aria-label="Dashboard overview" className="flex flex-col gap-3 rounded-2xl border border-slate-200/70 bg-white/85 p-3.5 shadow-sm backdrop-blur-sm sm:flex-row sm:items-center sm:justify-between sm:px-4">
         <div className="flex min-w-0 items-center gap-3">
-          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#07564B] to-[#0B8A78] text-white shadow-md shadow-emerald-900/15">
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[var(--brand-primary-dark)] to-[var(--brand-primary)] text-white shadow-md shadow-emerald-900/15">
             <FiActivity size={18} />
           </span>
           <div className="min-w-0">
-            <p className="text-[10px] font-extrabold uppercase tracking-[0.16em] text-[#08796B]">Store pulse</p>
+            <p className="text-[10px] font-extrabold uppercase tracking-[0.16em] text-[var(--brand-primary)]">Store pulse</p>
             <p className="truncate text-xs font-medium text-slate-500">A live snapshot of your business at a glance</p>
           </div>
         </div>
@@ -499,7 +499,7 @@ const Dashboard = () => {
             onClick={refreshDashboardNow}
             disabled={manualRefreshing}
             aria-label="Refresh dashboard data"
-            className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#07564B] px-3.5 py-2 text-[10px] font-extrabold text-white shadow-sm transition hover:bg-[#08796B] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-2 disabled:cursor-wait disabled:opacity-70"
+            className="inline-flex items-center justify-center gap-2 rounded-xl bg-[var(--brand-primary-dark)] px-3.5 py-2 text-[10px] font-extrabold text-white shadow-sm transition hover:bg-[var(--brand-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-2 disabled:cursor-wait disabled:opacity-70"
           >
             <FiRefreshCw className={manualRefreshing ? "animate-spin" : ""} />
             {manualRefreshing ? "Refreshing" : "Refresh"}
@@ -507,37 +507,37 @@ const Dashboard = () => {
         </div>
       </section>
 
-      <section className="group relative flex min-h-[178px] items-center overflow-hidden rounded-2xl border border-amber-200/70 bg-[#003B32] shadow-lg shadow-emerald-950/10 sm:min-h-[196px]">
+      <section className="group relative flex min-h-[178px] items-center overflow-hidden rounded-2xl border border-amber-200/70 bg-[var(--brand-primary-dark)] shadow-lg shadow-emerald-950/10 sm:min-h-[196px]">
         <img
           src="/images/Hero/hero4.png"
           alt=""
           className="absolute inset-0 h-full w-full object-cover object-center transition-transform duration-700 group-hover:scale-[1.02]"
         />
-        <div className="absolute inset-0 bg-gradient-to-r from-[#002D27]/95 via-[#003B32]/80 to-[#003B32]/15" />
-        <div className="absolute inset-0 bg-gradient-to-t from-[#001F1B]/35 via-transparent to-white/[0.04]" />
+        <div className="absolute inset-0 bg-gradient-to-r from-[var(--brand-primary-dark)]/95 via-[var(--brand-primary-dark)]/80 to-[var(--brand-primary-dark)]/15" />
+        <div className="absolute inset-0 bg-gradient-to-t from-[var(--brand-primary-dark)]/35 via-transparent to-white/[0.04]" />
         <div className="relative z-10 flex h-full w-full items-center px-5 sm:px-9">
           <div className="max-w-[58%] sm:max-w-[52%]">
             <span className="mb-2 inline-flex items-center gap-1.5 rounded-full border border-amber-200/30 bg-black/20 px-2.5 py-1 text-[8px] font-extrabold uppercase tracking-[0.18em] text-amber-100 backdrop-blur-sm sm:text-[9px]">
-              <FaGem className="text-[#F5C45E]" />
+              <FaGem className="text-[var(--brand-gold-light)]" />
               Admin dashboard
             </span>
-            <p className="text-xs font-semibold tracking-wide text-[#F6D991] sm:text-base" style={{ color: "#FFE39A", textShadow: "0 1px 4px rgba(0,0,0,0.8)" }}>Welcome to</p>
+            <p className="text-xs font-semibold tracking-wide text-[var(--brand-gold-light)] sm:text-base" style={{ color: "var(--brand-gold-light)", textShadow: "0 1px 4px rgba(0,0,0,0.8)" }}>Welcome to</p>
             <h1
               className="mt-0.5 font-serif text-3xl font-bold leading-none sm:text-5xl"
-              style={{ color: "#FFD15C", textShadow: "0 2px 8px rgba(0,0,0,0.9)" }}
+              style={{ color: "var(--brand-gold-light)", textShadow: "0 2px 8px rgba(0,0,0,0.9)" }}
             >
               Fashion Hub
             </h1>
-            <p className="mt-2 max-w-md text-[10px] leading-relaxed text-white/90 sm:text-sm" style={{ color: "#FFFFFF", textShadow: "0 1px 4px rgba(0,0,0,0.85)" }}>
+            <p className="mt-2 max-w-md text-[10px] leading-relaxed text-white/90 sm:text-sm" style={{ color: "var(--brand-surface)", textShadow: "0 1px 4px rgba(0,0,0,0.85)" }}>
               Your trusted jewellery &amp; gold loan management partner
             </p>
-            <div className="mt-3 hidden items-center gap-2 text-[9px] font-bold uppercase tracking-[0.2em] text-[#F6D991] sm:flex" style={{ color: "#FFE39A", textShadow: "0 1px 4px rgba(0,0,0,0.85)" }}>
+            <div className="mt-3 hidden items-center gap-2 text-[9px] font-bold uppercase tracking-[0.2em] text-[var(--brand-gold-light)] sm:flex" style={{ color: "var(--brand-gold-light)", textShadow: "0 1px 4px rgba(0,0,0,0.85)" }}>
               <span>Purity</span><span className="text-white/50">|</span>
               <span>Trust</span><span className="text-white/50">|</span>
               <span>Prosperity</span>
             </div>
           </div>
-          <div className="ml-auto hidden max-w-[180px] space-y-3 pr-3 text-[#F6D991] lg:block" style={{ color: "#FFE39A", textShadow: "0 1px 4px rgba(0,0,0,0.85)" }}>
+          <div className="ml-auto hidden max-w-[180px] space-y-3 pr-3 text-[var(--brand-gold-light)] lg:block" style={{ color: "var(--brand-gold-light)", textShadow: "0 1px 4px rgba(0,0,0,0.85)" }}>
             <div className="flex items-center gap-2">
               <FaGem className="shrink-0 text-lg" />
               <span className="text-[9px] font-bold uppercase leading-tight tracking-wide">Traditional Values</span>
@@ -685,7 +685,7 @@ const Dashboard = () => {
             {!superAdminContact?.email && !superAdminContact?.phone && (
               <p role="status" className="mt-3 text-xs text-amber-700">Contact details are not configured. Your request was still sent to the Super Admin.</p>
             )}
-            <button type="button" onClick={() => setSuperAdminContactOpen(false)} className="mt-5 w-full rounded-xl bg-[#00796B] px-4 py-3 text-sm font-bold text-white hover:bg-[#00695C]">Close</button>
+            <button type="button" onClick={() => setSuperAdminContactOpen(false)} className="mt-5 w-full rounded-xl bg-[var(--brand-primary)] px-4 py-3 text-sm font-bold text-white hover:bg-[var(--brand-primary-dark)]">Close</button>
           </section>
         </div>
       )}
@@ -753,7 +753,7 @@ const Dashboard = () => {
                   className="mt-3 inline-flex max-w-full items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.13] px-2.5 py-1 text-[10px] font-bold text-white shadow-sm backdrop-blur-sm"
                 >
                   <span
-                    style={{ backgroundColor: card.id === "today_collection" ? "#FDE68A" : metricsError ? "#FDA4AF" : "#86EFAC" }}
+                    style={{ backgroundColor: card.id === "today_collection" ? "var(--brand-gold-light)" : metricsError ? "var(--brand-danger)" : "var(--brand-primary-light)" }}
                     className={`h-1.5 w-1.5 shrink-0 rounded-full ${!metricsError && card.id !== "today_collection" ? "animate-pulse" : ""}`}
                   />
                   <span className="truncate">{card.trend}</span>
@@ -775,7 +775,7 @@ const Dashboard = () => {
       <div className="rounded-2xl border border-slate-200/70 bg-gradient-to-br from-white via-white to-emerald-50/40 p-4 shadow-sm sm:p-5">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2.5">
-            <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-emerald-50 text-[#08796B]">
+            <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-emerald-50 text-[var(--brand-primary)]">
               <FiArrowRight size={15} />
             </span>
             <div>
@@ -789,14 +789,14 @@ const Dashboard = () => {
         </div>
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-8">
           {[
-            { label: "Add Product", icon: <FiBox size={18} />, color: "from-[#004D40] to-[#008577]", path: "/admin/products/add" },
-            { label: "New Bill", icon: <FiFileText size={18} />, color: "from-[#003B3B] to-[#008577]", path: "/admin/billings?new=1" },
-            { label: "New Loan", icon: <FaHandHoldingUsd size={18} />, color: "from-[#0F766E] to-[#14B8A6]", path: "/admin/loans/createloan" },
-            { label: "All Loans", icon: <FaCoins size={18} />, color: "from-[#047857] to-[#34D399]", path: "/admin/loans/allloans" },
-            { label: "Customers", icon: <FiUsers size={18} />, color: "from-[#B7791F] to-[#F5C45E]", path: "/admin/loans/customermanagement" },
-            { label: "Stock Details", icon: <FiBox size={18} />, color: "from-[#B45309] to-[#F59E0B]", path: "/admin/products/stock" },
-            { label: "Add Fund", icon: <FiPlus size={18} />, color: "from-[#0F766E] to-[#14B8A6]", path: "/admin/funds" },
-            { label: "Daily Gold Rate", icon: <FaGem size={18} />, color: "from-[#003B3B] to-[#008577]", path: "/admin/settings/daily-gold-rate" }
+            { label: "Add Product", icon: <FiBox size={18} />, color: "from-[var(--brand-primary-dark)] to-[var(--brand-primary)]", path: "/admin/products/add" },
+            { label: "New Bill", icon: <FiFileText size={18} />, color: "from-[var(--brand-primary-dark)] to-[var(--brand-primary)]", path: "/admin/billings?new=1" },
+            { label: "New Loan", icon: <FaHandHoldingUsd size={18} />, color: "from-[var(--brand-primary)] to-[var(--brand-primary-light)]", path: "/admin/loans/createloan" },
+            { label: "All Loans", icon: <FaCoins size={18} />, color: "from-[var(--brand-primary)] to-[var(--brand-primary-light)]", path: "/admin/loans/allloans" },
+            { label: "Customers", icon: <FiUsers size={18} />, color: "from-[var(--brand-gold)] to-[var(--brand-gold-light)]", path: "/admin/loans/customermanagement" },
+            { label: "Stock Details", icon: <FiBox size={18} />, color: "from-[var(--brand-gold-dark)] to-[var(--brand-gold)]", path: "/admin/products/stock" },
+            { label: "Add Fund", icon: <FiPlus size={18} />, color: "from-[var(--brand-primary)] to-[var(--brand-primary-light)]", path: "/admin/funds" },
+            { label: "Daily Gold Rate", icon: <FaGem size={18} />, color: "from-[var(--brand-primary-dark)] to-[var(--brand-primary)]", path: "/admin/settings/daily-gold-rate" }
           ].map((action) => (
             <button
               key={action.label}
@@ -807,7 +807,7 @@ const Dashboard = () => {
               <span className={`flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br ${action.color} text-white shadow-md ring-1 ring-white/70 transition-transform duration-200 group-hover:scale-110`}>
                 {action.icon}
               </span>
-              <span className="text-center text-[11px] font-extrabold leading-tight text-slate-700 transition-colors group-hover:text-[#08796B]">{action.label}</span>
+              <span className="text-center text-[11px] font-extrabold leading-tight text-slate-700 transition-colors group-hover:text-[var(--brand-primary)]">{action.label}</span>
             </button>
           ))}
         </div>
@@ -819,7 +819,7 @@ const Dashboard = () => {
         <div className="flex flex-col rounded-2xl border border-slate-200/70 bg-gradient-to-br from-white via-white to-slate-50/80 p-5 shadow-sm transition-shadow hover:shadow-md sm:p-6 lg:col-span-8">
           <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-3">
-              <span className="flex h-10 w-10 items-center justify-center rounded-xl border border-emerald-100 bg-emerald-50 text-[#08796B]">
+              <span className="flex h-10 w-10 items-center justify-center rounded-xl border border-emerald-100 bg-emerald-50 text-[var(--brand-primary)]">
                 <FiFileText size={17} />
               </span>
               <div>
@@ -895,7 +895,7 @@ const Dashboard = () => {
         <div className="flex flex-col rounded-2xl border border-slate-200/70 bg-gradient-to-br from-white via-white to-slate-50/80 p-5 shadow-sm transition-shadow hover:shadow-md sm:p-6 lg:col-span-8">
           <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-3">
-              <span className="flex h-10 w-10 items-center justify-center rounded-xl border border-emerald-100 bg-emerald-50 text-[#08796B]">
+              <span className="flex h-10 w-10 items-center justify-center rounded-xl border border-emerald-100 bg-emerald-50 text-[var(--brand-primary)]">
                 <FaHandHoldingUsd size={17} />
               </span>
               <div>
@@ -905,7 +905,7 @@ const Dashboard = () => {
             </div>
             <button
               onClick={() => navigate('/admin/loans/allloans')}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-100 bg-white px-3 py-2 text-[11px] font-extrabold text-[#08796B] shadow-sm transition hover:border-emerald-200 hover:bg-emerald-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-100 bg-white px-3 py-2 text-[11px] font-extrabold text-[var(--brand-primary)] shadow-sm transition hover:border-emerald-200 hover:bg-emerald-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
             >
               View All <FiArrowRight className="text-xs" />
             </button>
@@ -914,7 +914,7 @@ const Dashboard = () => {
           <div className="overflow-x-auto rounded-xl border border-slate-100 shadow-sm">
             <table className="w-full min-w-[760px] border-separate border-spacing-0 text-left text-xs">
               <thead>
-                <tr className="bg-gradient-to-r from-[#064E3B] via-[#08796B] to-[#0D776D] text-[10px] font-extrabold uppercase tracking-[0.12em] text-white">
+                <tr className="bg-gradient-to-r from-[var(--brand-primary-dark)] via-[var(--brand-primary)] to-[var(--brand-primary)] text-[10px] font-extrabold uppercase tracking-[0.12em] text-white">
                   <th className="rounded-tl-xl px-4 py-3.5">S No</th>
                   <th className="px-4 py-3.5">Loan ID</th>
                   <th className="px-4 py-3.5">Customer</th>
@@ -1020,7 +1020,7 @@ const Dashboard = () => {
                     }}
                   />
                   <div className="min-w-0">
-                    <p className="truncate text-xs font-extrabold leading-tight text-slate-800 transition-colors group-hover:text-[#08796B]">
+                    <p className="truncate text-xs font-extrabold leading-tight text-slate-800 transition-colors group-hover:text-[var(--brand-primary)]">
                       {prod.name}
                     </p>
                     <p className="mt-1 text-[10px] font-medium text-slate-400">

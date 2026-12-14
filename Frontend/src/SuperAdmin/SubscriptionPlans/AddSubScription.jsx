@@ -47,7 +47,7 @@ const EMPTY = {
   features: DEFAULT_FEATURES
 };
 
-const inputClass = "mt-1.5 min-h-11 w-full rounded-xl border border-slate-200 bg-slate-50/70 px-3 py-2.5 text-sm font-medium text-slate-800 outline-none transition placeholder:text-slate-400 hover:border-slate-300 focus:border-[#008577] focus:bg-white focus:ring-4 focus:ring-emerald-100/70";
+const inputClass = "mt-1.5 min-h-11 w-full rounded-xl border border-slate-200 bg-slate-50/70 px-3 py-2.5 text-sm font-medium text-slate-800 outline-none transition placeholder:text-slate-400 hover:border-slate-300 focus:border-[var(--brand-primary)] focus:bg-white focus:ring-4 focus:ring-emerald-100/70";
 const labelClass = "block min-w-0 text-[11px] font-bold text-slate-600";
 
 function numberField(label, name, value, onChange, min = 0, placeholder = "0", required = false) {
@@ -170,9 +170,9 @@ export default function AddSubScription({ initialPlan = null, mode = "create", s
         role="dialog"
         aria-modal="true"
         aria-labelledby="subscription-plan-dialog-title"
-        className="my-auto flex max-h-[calc(100dvh-1.5rem)] w-full max-w-6xl flex-col overflow-hidden rounded-3xl border border-white/70 bg-[#F6F9F7] shadow-2xl shadow-slate-950/40 sm:max-h-[calc(100dvh-3rem)]"
+        className="my-auto flex max-h-[calc(100dvh-1.5rem)] w-full max-w-6xl flex-col overflow-hidden rounded-3xl border border-white/70 bg-[var(--brand-surface)] shadow-2xl shadow-slate-950/40 sm:max-h-[calc(100dvh-3rem)]"
       >
-        <header className="relative isolate flex shrink-0 items-center justify-between gap-4 overflow-hidden rounded-t-3xl bg-gradient-to-r from-[#063B35] via-[#075F54] to-[#0D776D] px-5 py-4 text-white sm:px-7 sm:py-5">
+        <header className="relative isolate flex shrink-0 items-center justify-between gap-4 overflow-hidden rounded-t-3xl bg-gradient-to-r from-[var(--brand-primary-dark)] via-[var(--brand-primary-dark)] to-[var(--brand-primary)] px-5 py-4 text-white sm:px-7 sm:py-5">
           <span aria-hidden="true" className="absolute -right-8 -top-20 h-48 w-48 rounded-full border border-white/10 bg-white/5" />
           <div className="relative flex min-w-0 items-center gap-3.5">
             <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-white/15 bg-white/10 text-amber-200 shadow-inner">
@@ -300,7 +300,7 @@ export default function AddSubScription({ initialPlan = null, mode = "create", s
 
           <footer className="sticky bottom-0 z-20 -mx-4 -mb-4 mt-5 flex flex-col-reverse gap-2 border-t border-slate-200 bg-white/95 px-4 py-3 backdrop-blur sm:-mx-6 sm:-mb-6 sm:flex-row sm:justify-end sm:px-6 sm:py-4">
             <button type="button" onClick={onCancel} className="min-h-11 rounded-xl border border-slate-200 bg-white px-5 text-xs font-bold text-slate-600 transition hover:border-slate-300 hover:bg-slate-50">Cancel</button>
-            <button type="submit" disabled={submitting} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#00695C] to-[#008577] px-5 text-xs font-extrabold text-white shadow-md shadow-emerald-900/15 transition hover:-translate-y-0.5 hover:shadow-lg disabled:cursor-not-allowed disabled:opacity-50">
+            <button type="submit" disabled={submitting} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[var(--brand-primary-dark)] to-[var(--brand-primary)] px-5 text-xs font-extrabold text-white shadow-md shadow-emerald-900/15 transition hover:-translate-y-0.5 hover:shadow-lg disabled:cursor-not-allowed disabled:opacity-50">
               {submitting && <LoaderCircle size={15} className="animate-spin" />}
               {mode === "edit" ? "Save Changes" : "Create Plan"}
             </button>

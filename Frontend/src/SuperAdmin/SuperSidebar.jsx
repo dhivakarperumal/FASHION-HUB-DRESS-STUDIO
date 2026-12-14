@@ -108,7 +108,7 @@ const SuperSidebar = ({ isOpen, onClose, collapsed, onToggleCollapse }) => {
       <aside
         className={`
         fixed top-0 left-0 z-50 h-full
-        bg-gradient-to-b from-[#07564B] via-[#064A41] to-[#033B35]
+        bg-gradient-to-b from-[var(--brand-primary-dark)] via-[var(--brand-primary-dark)] to-[var(--brand-primary-dark)]
         border-r border-white/10 shadow-[12px_0_40px_rgba(2,28,25,0.18)]
         font-sans
         
@@ -130,7 +130,7 @@ const SuperSidebar = ({ isOpen, onClose, collapsed, onToggleCollapse }) => {
               />
             </div>
             <div className={`min-w-0 overflow-hidden ${collapsed ? "lg:hidden" : ""}`}>
-              <p className="mb-1 truncate font-serif text-xl font-bold leading-none tracking-wide text-[#F5C45E]">
+              <p className="mb-1 truncate font-serif text-xl font-bold leading-none tracking-wide text-[var(--brand-gold-light)]">
                 Fashion Hub
               </p>
               <p className="truncate text-sm font-medium tracking-wide text-emerald-50/75">
@@ -172,9 +172,9 @@ const SuperSidebar = ({ isOpen, onClose, collapsed, onToggleCollapse }) => {
                       open: !paymentsMenuOpen,
                     })}
                     title={collapsed ? item.label : undefined}
-                    className={`group relative flex min-h-14 w-full items-center gap-3 rounded-2xl border px-4 text-left transition-all duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-200/90 focus-visible:ring-offset-2 focus-visible:ring-offset-[#064A41] ${collapsed ? "lg:justify-center lg:px-1" : ""} ${isActive ? "border-amber-100/80 bg-gradient-to-r from-[#E2B02B] via-[#D4A017] to-[#B98208] text-[#123B32] shadow-[0_10px_26px_rgba(168,121,8,0.32)] ring-1 ring-inset ring-white/20" : "border-transparent text-emerald-50/75 hover:translate-x-0.5 hover:border-white/[0.08] hover:bg-white/[0.07] hover:text-white"}`}
+                    className={`group relative flex min-h-14 w-full items-center gap-3 rounded-2xl border px-4 text-left transition-all duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-200/90 focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--brand-primary-dark)] ${collapsed ? "lg:justify-center lg:px-1" : ""} ${isActive ? "border-amber-100/80 bg-gradient-to-r from-[var(--brand-gold)] via-[var(--brand-gold)] to-[var(--brand-gold-dark)] text-[var(--brand-primary-dark)] shadow-[0_10px_26px_rgba(168,121,8,0.32)] ring-1 ring-inset ring-white/20" : "border-transparent text-emerald-50/75 hover:translate-x-0.5 hover:border-white/[0.08] hover:bg-white/[0.07] hover:text-white"}`}
                   >
-                    <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${isActive ? "bg-white/30 text-[#123B32]" : "bg-white/[0.045] text-emerald-100/75 group-hover:bg-white/[0.09] group-hover:text-white"}`}>
+                    <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${isActive ? "bg-white/30 text-[var(--brand-primary-dark)]" : "bg-white/[0.045] text-emerald-100/75 group-hover:bg-white/[0.09] group-hover:text-white"}`}>
                       <Icon className="h-5 w-5 shrink-0" />
                     </span>
                     <span className={`min-w-0 flex-1 text-sm leading-snug tracking-wide ${isActive ? "font-bold" : "font-semibold"} ${collapsed ? "lg:hidden" : ""}`}>{item.label}</span>
@@ -219,20 +219,20 @@ const SuperSidebar = ({ isOpen, onClose, collapsed, onToggleCollapse }) => {
                 }}
                 className={`
                   group relative flex min-h-14 items-center gap-3 rounded-2xl border transition-all duration-300
-                  focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-200/90 focus-visible:ring-offset-2 focus-visible:ring-offset-[#064A41]
+                  focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-200/90 focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--brand-primary-dark)]
                   ${collapsed ? "lg:justify-center lg:px-1 px-4" : "px-4"}
                   ${isActive
-                    ? "border-amber-100/80 bg-gradient-to-r from-[#E2B02B] via-[#D4A017] to-[#B98208] text-[#123B32] shadow-[0_10px_26px_rgba(168,121,8,0.32)] ring-1 ring-inset ring-white/20"
+                    ? "border-amber-100/80 bg-gradient-to-r from-[var(--brand-gold)] via-[var(--brand-gold)] to-[var(--brand-gold-dark)] text-[var(--brand-primary-dark)] shadow-[0_10px_26px_rgba(168,121,8,0.32)] ring-1 ring-inset ring-white/20"
                     : "border-transparent text-emerald-50/75 hover:translate-x-0.5 hover:border-white/[0.08] hover:bg-white/[0.07] hover:text-white"
                   }
                 `}
               >
                 <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl transition-all duration-300 ${isActive ? "scale-[1.03] bg-white/30 shadow-[inset_0_1px_2px_rgba(255,255,255,0.32)] ring-1 ring-inset ring-white/25" : "bg-white/[0.045] group-hover:bg-white/[0.09]"}`}>
-                  <Icon className={`h-5 w-5 shrink-0 transition-colors ${isActive ? "text-[#123B32]" : "text-emerald-100/75 group-hover:text-white"}`} />
+                  <Icon className={`h-5 w-5 shrink-0 transition-colors ${isActive ? "text-[var(--brand-primary-dark)]" : "text-emerald-100/75 group-hover:text-white"}`} />
                 </span>
                 <span className={`min-w-0 flex-1 text-sm leading-snug tracking-wide ${isActive ? "font-bold" : "font-semibold"} ${collapsed ? "lg:hidden" : ""}`}>{item.label}</span>
                 {isActive && (
-                  <span aria-hidden="true" className={`h-2 w-2 shrink-0 rounded-full bg-[#FFF8D6] shadow-[0_0_10px_rgba(255,248,214,0.95)] ring-4 ring-[#FFF2B8]/20 ${collapsed ? "lg:hidden" : ""}`} />
+                  <span aria-hidden="true" className={`h-2 w-2 shrink-0 rounded-full bg-[var(--brand-surface)] shadow-[0_0_10px_rgba(255,248,214,0.95)] ring-4 ring-[var(--brand-gold-light)]/20 ${collapsed ? "lg:hidden" : ""}`} />
                 )}
               </NavLink>
             );
@@ -244,9 +244,9 @@ const SuperSidebar = ({ isOpen, onClose, collapsed, onToggleCollapse }) => {
             title={collapsed ? `${displayName} - ${roleLabel}` : undefined}
             className={`flex h-20 items-center rounded-2xl border border-white/[0.09] bg-gradient-to-br from-white/[0.07] to-white/[0.025] px-3 shadow-inner shadow-white/[0.02] ${collapsed ? "lg:justify-center lg:px-0 gap-3 lg:gap-0" : "gap-3"}`}
           >
-            <span className="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-amber-200 via-amber-300 to-amber-500 text-base font-black text-[#123b32] shadow-md shadow-black/15 ring-1 ring-white/30">
+            <span className="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-amber-200 via-amber-300 to-amber-500 text-base font-black text-[var(--brand-primary-dark)] shadow-md shadow-black/15 ring-1 ring-white/30">
               <span>{avatarInitial}</span>
-              <span className="absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full border-2 border-[#064A41] bg-emerald-300" />
+              <span className="absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full border-2 border-[var(--brand-primary-dark)] bg-emerald-300" />
             </span>
             <span className={`min-w-0 flex-1 ${collapsed ? "lg:hidden" : ""}`}>
                 <span className="block truncate text-sm font-bold text-white">{displayName}</span>

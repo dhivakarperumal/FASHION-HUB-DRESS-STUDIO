@@ -139,7 +139,7 @@ export default function PaymentHistoryTable({
       <div className="overflow-x-auto bg-slate-50/50 px-3 pb-2 sm:px-4">
         <table className="w-full border-separate border-spacing-0 text-left text-xs">
           <thead>
-            <tr className="bg-gradient-to-r from-[#064E3B] via-[#08796B] to-[#0D776D] text-[10px] font-extrabold uppercase tracking-[0.08em] text-white">
+            <tr className="bg-gradient-to-r from-[var(--brand-primary-dark)] via-[var(--brand-primary)] to-[var(--brand-primary)] text-[10px] font-extrabold uppercase tracking-[0.08em] text-white">
               <th className="rounded-tl-xl py-3 px-4">Transaction ID</th>
               <th className="py-3 px-4">Invoice Number</th>
               <th className="py-3 px-4">Shop Name</th>

@@ -197,12 +197,12 @@ export default function GoldShopDetails() {
         </div>
       ) : shop ? (
         <>
-          <header className="relative isolate overflow-hidden rounded-[28px] bg-[#123b32] px-5 py-6 text-white shadow-[0_18px_50px_-28px_rgba(18,59,50,0.75)] sm:px-8 sm:py-8">
+          <header className="relative isolate overflow-hidden rounded-[28px] bg-[var(--brand-primary-dark)] px-5 py-6 text-white shadow-[0_18px_50px_-28px_rgba(18,59,50,0.75)] sm:px-8 sm:py-8">
             <div aria-hidden="true" className="absolute -right-16 -top-32 -z-10 h-80 w-80 rounded-full border-[34px] border-white/[0.035]" />
             <div aria-hidden="true" className="absolute -bottom-28 right-40 -z-10 h-56 w-56 rounded-full bg-amber-400/[0.08] blur-3xl" />
             <div className="relative flex flex-col justify-between gap-7 lg:flex-row lg:items-start">
               <div className="flex min-w-0 items-start gap-4">
-                <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-amber-200 to-amber-500 text-[#26342d] shadow-lg shadow-black/15">
+                <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-amber-200 to-amber-500 text-[var(--brand-primary-dark)] shadow-lg shadow-black/15">
                   <Building2 size={25} />
                 </span>
                 <div className="min-w-0">
@@ -254,7 +254,7 @@ export default function GoldShopDetails() {
                     aria-selected={activeTab === tabId}
                     aria-controls={`gold-shop-detail-panel-${tabId}`}
                     onClick={() => setActiveTab(tabId)}
-                    className={`group inline-flex min-w-max items-center gap-3 rounded-2xl px-3 py-3 text-left text-sm font-semibold transition lg:w-full ${activeTab === tabId ? "bg-[#123b32] text-white shadow-md shadow-emerald-950/10" : "text-stone-600 hover:bg-stone-50 hover:text-stone-900"}`}
+                    className={`group inline-flex min-w-max items-center gap-3 rounded-2xl px-3 py-3 text-left text-sm font-semibold transition lg:w-full ${activeTab === tabId ? "bg-[var(--brand-primary-dark)] text-white shadow-md shadow-emerald-950/10" : "text-stone-600 hover:bg-stone-50 hover:text-stone-900"}`}
                   >
                     <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-xl ${activeTab === tabId ? "bg-white/10 text-amber-300" : "bg-stone-100 text-stone-500 transition group-hover:bg-amber-50 group-hover:text-amber-700"}`}><Icon size={16} /></span>
                     <span>{label}</span>
@@ -303,7 +303,7 @@ export default function GoldShopDetails() {
                   {shop.subscriptions?.length ? (
                     <div className="overflow-x-auto rounded-2xl border border-stone-200">
                       <table className="w-full min-w-[700px] text-left text-sm">
-                        <thead className="bg-[#f8f6f0] text-[10px] font-bold uppercase tracking-[0.12em] text-stone-500">
+                        <thead className="bg-[var(--brand-surface)] text-[10px] font-bold uppercase tracking-[0.12em] text-stone-500">
                           <tr><th className="p-3">Plan</th><th className="p-3">Duration</th><th className="p-3">Amount</th><th className="p-3">Period</th><th className="p-3">Payment</th><th className="p-3">Status</th></tr>
                         </thead>
                         <tbody className="divide-y divide-stone-100 bg-white">
@@ -330,7 +330,7 @@ export default function GoldShopDetails() {
                   {shop.payments?.length ? (
                     <div className="overflow-x-auto rounded-2xl border border-stone-200">
                       <table className="w-full min-w-[720px] text-left text-sm">
-                        <thead className="bg-[#f8f6f0] text-[10px] font-bold uppercase tracking-[0.12em] text-stone-500">
+                        <thead className="bg-[var(--brand-surface)] text-[10px] font-bold uppercase tracking-[0.12em] text-stone-500">
                           <tr><th className="p-3">Transaction</th><th className="p-3">Amount</th><th className="p-3">Method</th><th className="p-3">Status</th><th className="p-3">Date</th><th className="p-3">Action</th></tr>
                         </thead>
                         <tbody className="divide-y divide-stone-100 bg-white">
@@ -343,7 +343,7 @@ export default function GoldShopDetails() {
                               <td className="p-4 text-stone-600">{formatDate(payment.payment_date || payment.created_at)}</td>
                               <td className="p-3">
                                 {Number(payment.subscription_id) === Number(shop.current_subscription_id) && payment.payment_status !== "paid"
-                                  ? <button type="button" onClick={() => openPaymentConfirmation(payment)} className="whitespace-nowrap rounded-xl bg-[#123b32] px-3.5 py-2 text-xs font-bold text-white shadow-sm transition hover:bg-[#0d3029]">Confirm received</button>
+                                  ? <button type="button" onClick={() => openPaymentConfirmation(payment)} className="whitespace-nowrap rounded-xl bg-[var(--brand-primary-dark)] px-3.5 py-2 text-xs font-bold text-white shadow-sm transition hover:bg-[var(--brand-primary-dark)]">Confirm received</button>
                                   : "—"}
                               </td>
                             </tr>
@@ -408,8 +408,8 @@ export default function GoldShopDetails() {
 
       {paymentToConfirm && shop && (
         <div className="fixed inset-0 z-[130] flex h-screen items-center justify-center overflow-hidden bg-slate-950/60 backdrop-blur-sm [height:100dvh]">
-          <section role="dialog" aria-modal="true" aria-labelledby="confirm-shop-payment-title" className="flex h-[90vh] min-h-0 w-full max-w-xl flex-col overflow-hidden rounded-none bg-[#fbfaf7] shadow-2xl sm:rounded-3xl [height:90dvh]">
-            <header className="flex shrink-0 items-center justify-between gap-4 bg-[#17241f] px-5 py-4 text-white">
+          <section role="dialog" aria-modal="true" aria-labelledby="confirm-shop-payment-title" className="flex h-[90vh] min-h-0 w-full max-w-xl flex-col overflow-hidden rounded-none bg-[var(--brand-surface)] shadow-2xl sm:rounded-3xl [height:90dvh]">
+            <header className="flex shrink-0 items-center justify-between gap-4 bg-[var(--brand-primary-dark)] px-5 py-4 text-white">
               <h2 id="confirm-shop-payment-title" className="text-lg font-bold">Confirm subscription payment</h2>
               <button type="button" disabled={paymentSubmitting} onClick={() => setPaymentToConfirm(null)} aria-label="Close dialog" className="rounded-full p-2 text-white/70 hover:bg-white/10 disabled:opacity-50">
                 <X size={19} />
@@ -450,9 +450,9 @@ export default function GoldShopDetails() {
               </label>
             </form>
             </div>
-            <footer className="flex shrink-0 justify-end gap-2 border-t border-stone-200 bg-[#fbfaf7] px-5 py-4">
+            <footer className="flex shrink-0 justify-end gap-2 border-t border-stone-200 bg-[var(--brand-surface)] px-5 py-4">
               <button type="button" disabled={paymentSubmitting} onClick={() => setPaymentToConfirm(null)} className="rounded-xl border border-stone-300 px-4 py-2.5 text-sm font-bold text-stone-700 disabled:opacity-50">Cancel</button>
-              <button type="submit" form="confirm-shop-payment-form" disabled={paymentSubmitting} className="inline-flex items-center gap-2 rounded-xl bg-[#00796B] px-4 py-2.5 text-sm font-bold text-white disabled:cursor-wait disabled:opacity-60">
+              <button type="submit" form="confirm-shop-payment-form" disabled={paymentSubmitting} className="inline-flex items-center gap-2 rounded-xl bg-[var(--brand-primary)] px-4 py-2.5 text-sm font-bold text-white disabled:cursor-wait disabled:opacity-60">
                 {paymentSubmitting && <LoaderCircle size={16} className="animate-spin" />}
                 {paymentSubmitting ? "Confirming…" : "Confirm payment received"}
               </button>

@@ -53,8 +53,8 @@ export default function RevenueCharts({
             {
               label: "Daily Revenue",
               data: daily.length > 0 ? daily.map((d) => d.revenue) : [0],
-              backgroundColor: "#07564B",
-              hoverBackgroundColor: "#0A6F62",
+              backgroundColor: "var(--brand-primary-dark)",
+              hoverBackgroundColor: "var(--brand-primary)",
               borderRadius: 6,
               maxBarThickness: 32
             }
@@ -68,8 +68,8 @@ export default function RevenueCharts({
             {
               label: "Weekly Revenue",
               data: weekly.length > 0 ? weekly.map((w) => w.revenue) : [0],
-              backgroundColor: "#0A6F62",
-              hoverBackgroundColor: "#07564B",
+              backgroundColor: "var(--brand-primary)",
+              hoverBackgroundColor: "var(--brand-primary-dark)",
               borderRadius: 8,
               maxBarThickness: 40
             }
@@ -83,8 +83,8 @@ export default function RevenueCharts({
             {
               label: "Yearly Revenue",
               data: yearly.length > 0 ? yearly.map((y) => y.revenue) : [0],
-              backgroundColor: "#07564B",
-              hoverBackgroundColor: "#0D9488",
+              backgroundColor: "var(--brand-primary-dark)",
+              hoverBackgroundColor: "var(--brand-primary)",
               borderRadius: 8,
               maxBarThickness: 48
             }
@@ -99,13 +99,13 @@ export default function RevenueCharts({
               type: "line",
               label: "Growth Rate (%)",
               data: growth.length > 0 ? growth.map((g) => g.growthRate) : [0],
-              borderColor: "#10B981",
+              borderColor: "var(--brand-primary-light)",
               backgroundColor: "rgba(16, 185, 129, 0.12)",
               borderWidth: 2.5,
               fill: true,
               tension: 0.35,
-              pointBackgroundColor: "#10B981",
-              pointBorderColor: "#fff",
+              pointBackgroundColor: "var(--brand-primary-light)",
+              pointBorderColor: "var(--brand-surface)",
               pointBorderWidth: 2,
               pointRadius: 4,
               pointHoverRadius: 6,
@@ -116,7 +116,7 @@ export default function RevenueCharts({
               label: "Revenue (₹)",
               data: growth.length > 0 ? growth.map((g) => g.revenue) : [0],
               backgroundColor: "rgba(7, 86, 75, 0.8)",
-              hoverBackgroundColor: "#07564B",
+              hoverBackgroundColor: "var(--brand-primary-dark)",
               borderRadius: 6,
               maxBarThickness: 28,
               yAxisID: "y"
@@ -132,8 +132,8 @@ export default function RevenueCharts({
             {
               label: "Monthly Revenue",
               data: monthly.length > 0 ? monthly.map((m) => m.revenue) : [0],
-              backgroundColor: "#07564B",
-              hoverBackgroundColor: "#0D9488",
+              backgroundColor: "var(--brand-primary-dark)",
+              hoverBackgroundColor: "var(--brand-primary)",
               borderRadius: 8,
               maxBarThickness: 36
             }
@@ -163,7 +163,7 @@ export default function RevenueCharts({
           }
         },
         tooltip: {
-          backgroundColor: "#0F172A",
+          backgroundColor: "var(--brand-info)",
           titleFont: { size: 13, weight: 700 },
           bodyFont: { size: 12 },
           padding: 12,
@@ -185,14 +185,14 @@ export default function RevenueCharts({
           grid: { display: false },
           ticks: {
             font: { size: 11, weight: 600 },
-            color: "#64748B"
+            color: "var(--brand-info)"
           }
         },
         y: {
-          grid: { color: "#F1F5F9", strokeDashArray: [4, 4] },
+          grid: { color: "var(--brand-surface)", strokeDashArray: [4, 4] },
           ticks: {
             font: { size: 11 },
-            color: "#64748B",
+            color: "var(--brand-info)",
             callback: (val) => (val >= 1000 ? `₹${(val / 1000).toFixed(0)}k` : formatCurrency(val))
           }
         },
@@ -202,7 +202,7 @@ export default function RevenueCharts({
             grid: { display: false },
             ticks: {
               font: { size: 11 },
-              color: "#10B981",
+              color: "var(--brand-primary-light)",
               callback: (val) => `${val}%`
             }
           }
@@ -220,13 +220,13 @@ export default function RevenueCharts({
     const labels = dataToUse.map((p) => p.planName);
     const revenues = dataToUse.map((p) => p.totalRevenue || 0);
     const colors = [
-      "#07564B",
-      "#0D9488",
-      "#10B981",
-      "#F59E0B",
-      "#6366F1",
-      "#EC4899",
-      "#8B5CF6"
+      "var(--brand-primary-dark)",
+      "var(--brand-primary)",
+      "var(--brand-primary-light)",
+      "var(--brand-gold)",
+      "var(--brand-info)",
+      "var(--brand-muted)",
+      "var(--brand-info)"
     ];
 
     return {
@@ -236,7 +236,7 @@ export default function RevenueCharts({
           data: revenues.length > 0 ? revenues : [1],
           backgroundColor: colors.slice(0, Math.max(1, labels.length)),
           borderWidth: 2,
-          borderColor: "#FFFFFF",
+          borderColor: "var(--brand-surface)",
           hoverOffset: 6
         }
       ]
@@ -257,7 +257,7 @@ export default function RevenueCharts({
         }
       },
       tooltip: {
-        backgroundColor: "#0F172A",
+        backgroundColor: "var(--brand-info)",
         padding: 10,
         cornerRadius: 8,
         callbacks: {

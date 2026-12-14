@@ -53,7 +53,7 @@ function Login() {
     >
       <div className="mx-auto mb-4 w-full max-w-md text-center">
         <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-emerald-800">Secure admin access</p>
-        <h1 className="mt-2 text-3xl font-bold tracking-tight text-[#172a23]">Login</h1>
+        <h1 className="mt-2 text-3xl font-bold tracking-tight text-[var(--brand-primary-dark)]">Login</h1>
         <p className="mt-1 text-sm text-stone-600">Sign in to your Fashion Hub account to continue.</p>
       </div>
       <form onSubmit={handleSubmit} className="mx-auto w-full max-w-md space-y-5">
@@ -74,7 +74,7 @@ function Login() {
                   placeholder="Enter your email or mobile number"
                   value={form.identifier}
                   onChange={handleChange}
-                  className="w-full rounded-xl border border-stone-200 bg-white p-3.5 pl-12 text-sm font-medium text-stone-800 outline-none transition-all focus:border-[#008577] focus:ring-2 focus:ring-emerald-600/15"
+                  className="w-full rounded-xl border border-stone-200 bg-white p-3.5 pl-12 text-sm font-medium text-stone-800 outline-none transition-all focus:border-[var(--brand-primary)] focus:ring-2 focus:ring-emerald-600/15"
                   required
                 />
               </div>
@@ -96,7 +96,7 @@ function Login() {
                   name="password"
                   placeholder="Enter your password"
                   onChange={handleChange}
-                  className="w-full rounded-xl border border-stone-200 bg-white p-3.5 pl-12 pr-12 text-sm font-medium text-stone-800 outline-none transition-all focus:border-[#008577] focus:ring-2 focus:ring-emerald-600/15"
+                  className="w-full rounded-xl border border-stone-200 bg-white p-3.5 pl-12 pr-12 text-sm font-medium text-stone-800 outline-none transition-all focus:border-[var(--brand-primary)] focus:ring-2 focus:ring-emerald-600/15"
                   required
                 />
                 <button
@@ -123,7 +123,7 @@ function Login() {
             {/* Login Button */}
             <button
               type="submit"
-              className="w-full rounded-xl bg-gradient-to-r from-[#064A41] to-[#008577] py-3.5 font-semibold text-white shadow-lg shadow-emerald-900/20 transition-all hover:-translate-y-0.5 hover:from-[#043D37] hover:to-[#00695C] flex items-center justify-center gap-2 relative overflow-hidden group cursor-pointer"
+              className="w-full rounded-xl bg-gradient-to-r from-[var(--brand-primary-dark)] to-[var(--brand-primary)] py-3.5 font-semibold text-white shadow-lg shadow-emerald-900/20 transition-all hover:-translate-y-0.5 hover:from-[var(--brand-primary-dark)] hover:to-[var(--brand-primary-dark)] flex items-center justify-center gap-2 relative overflow-hidden group cursor-pointer"
             >
               <span className="relative z-10 flex items-center gap-2 tracking-wide">
                 <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">

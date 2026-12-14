@@ -25,7 +25,7 @@ const AdminLayout = () => {
     }, []);
 
     return (
-        <div className="admin-root flex min-h-screen bg-[#F4F7F6] text-slate-900">
+        <div className="admin-root flex min-h-screen bg-[var(--brand-surface)] text-slate-900">
 
             {/* Sidebar */}
             <Sidebar

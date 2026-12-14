@@ -29,29 +29,29 @@ import useAdminCachedList from "../useAdminCachedList";
 const PAGE_SIZE = 8;
 const superAdminStatTones = {
     forest: {
-        card: "border-[#2F6B59] border-l-emerald-400 bg-[#123B32]",
-        icon: "bg-[#08745D] text-white",
+        card: "border-[var(--brand-primary)] border-l-emerald-400 bg-[var(--brand-primary-dark)]",
+        icon: "bg-[var(--brand-primary)] text-white",
         label: "text-emerald-50/90",
         detail: "text-emerald-300",
         bars: "bg-emerald-300",
     },
     gold: {
-        card: "border-[#8A702E] border-l-amber-400 bg-[#443719]",
-        icon: "bg-[#C58B11] text-white",
+        card: "border-[var(--brand-gold-dark)] border-l-amber-400 bg-[var(--brand-gold-dark)]",
+        icon: "bg-[var(--brand-gold)] text-white",
         label: "text-amber-50/90",
         detail: "text-amber-300",
         bars: "bg-amber-300",
     },
     blue: {
-        card: "border-[#3B7897] border-l-sky-400 bg-[#17364D]",
-        icon: "bg-[#007A61] text-white",
+        card: "border-[var(--brand-info)] border-l-sky-400 bg-[var(--brand-info)]",
+        icon: "bg-[var(--brand-primary)] text-white",
         label: "text-sky-50/90",
         detail: "text-sky-300",
         bars: "bg-sky-300",
     },
     rust: {
-        card: "border-[#905342] border-l-orange-300 bg-[#4A2B25]",
-        icon: "bg-[#C58B11] text-white",
+        card: "border-[var(--brand-danger)] border-l-orange-300 bg-[var(--brand-danger)]",
+        icon: "bg-[var(--brand-gold)] text-white",
         label: "text-orange-50/90",
         detail: "text-orange-200",
         bars: "bg-orange-200",
@@ -295,14 +295,14 @@ const Users = () => {
     ];
 
     return (
-        <section className="min-h-screen bg-[#F4F7F6] px-0 py-1 text-slate-800">
+        <section className="min-h-screen bg-[var(--brand-surface)] px-0 py-1 text-slate-800">
             <div className="mx-auto max-w-[1600px] space-y-4">
                 {!isSuperAdminUsersPage && (
                     <header className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
                         <div>
                             <Link
                                 to="/admin/settings"
-                                className="mb-3 inline-flex items-center gap-2 rounded-lg bg-[#00695C] px-3 py-2 text-xs font-bold text-white transition hover:bg-[#008577]"
+                                className="mb-3 inline-flex items-center gap-2 rounded-lg bg-[var(--brand-primary-dark)] px-3 py-2 text-xs font-bold text-white transition hover:bg-[var(--brand-primary)]"
                             >
                                 <FiChevronLeft size={16} /> Back to Settings
                             </Link>
@@ -311,7 +311,7 @@ const Users = () => {
                             <button
                                 type="button"
                                 onClick={openAddModal}
-                                className="inline-flex items-center justify-center gap-2 rounded-lg bg-[#00695C] px-4 py-2.5 text-sm font-bold text-white shadow-md transition hover:bg-[#008577]"
+                                className="inline-flex items-center justify-center gap-2 rounded-lg bg-[var(--brand-primary-dark)] px-4 py-2.5 text-sm font-bold text-white shadow-md transition hover:bg-[var(--brand-primary)]"
                             >
                                 <FiPlus /> Add Customer
                             </button>
@@ -377,7 +377,7 @@ const Users = () => {
                                 value={searchTerm}
                                 onChange={(event) => setSearchTerm(event.target.value)}
                                 placeholder="Search name, phone, email..."
-                                className="w-full rounded-lg border border-slate-200 py-2.5 pl-9 pr-3 text-xs outline-none transition placeholder:text-slate-400 focus:border-[#008577] focus:ring-2 focus:ring-emerald-100"
+                                className="w-full rounded-lg border border-slate-200 py-2.5 pl-9 pr-3 text-xs outline-none transition placeholder:text-slate-400 focus:border-[var(--brand-primary)] focus:ring-2 focus:ring-emerald-100"
                             />
                         </label>
                         <div className="flex flex-wrap items-center gap-2 lg:justify-end">
@@ -397,7 +397,7 @@ const Users = () => {
                                             type="button"
                                             onClick={() => setStatusFilter(value)}
                                             aria-pressed={statusFilter === value}
-                                            className={`rounded-md px-3 py-2 text-xs font-semibold transition ${statusFilter === value ? "bg-[#00695C] text-white shadow-sm" : "text-slate-600 hover:bg-white"}`}
+                                            className={`rounded-md px-3 py-2 text-xs font-semibold transition ${statusFilter === value ? "bg-[var(--brand-primary-dark)] text-white shadow-sm" : "text-slate-600 hover:bg-white"}`}
                                         >
                                             {label}
                                         </button>
@@ -410,7 +410,7 @@ const Users = () => {
                                         aria-label="Filter customers by status"
                                         value={statusFilter}
                                         onChange={(event) => setStatusFilter(event.target.value)}
-                                        className="appearance-none rounded-lg border border-slate-200 bg-white py-2.5 pl-8 pr-7 text-xs text-slate-600 outline-none focus:border-[#008577]"
+                                        className="appearance-none rounded-lg border border-slate-200 bg-white py-2.5 pl-8 pr-7 text-xs text-slate-600 outline-none focus:border-[var(--brand-primary)]"
                                     >
                                         <option value="all">All Status</option>
                                         <option value="active">Active</option>
@@ -425,7 +425,7 @@ const Users = () => {
                                     aria-label="Card view"
                                     title="Card view"
                                     aria-pressed={viewMode === "card"}
-                                    className={`inline-flex h-8 w-8 items-center justify-center rounded-md transition ${viewMode === "card" ? "bg-[#008577] text-white shadow-sm" : "text-slate-600 hover:bg-white"}`}
+                                    className={`inline-flex h-8 w-8 items-center justify-center rounded-md transition ${viewMode === "card" ? "bg-[var(--brand-primary)] text-white shadow-sm" : "text-slate-600 hover:bg-white"}`}
                                 >
                                     <FiGrid size={15} />
                                 </button>
@@ -435,7 +435,7 @@ const Users = () => {
                                     aria-label="Table view"
                                     title="Table view"
                                     aria-pressed={viewMode === "table"}
-                                    className={`inline-flex h-8 w-8 items-center justify-center rounded-md transition ${viewMode === "table" ? "bg-[#008577] text-white shadow-sm" : "text-slate-600 hover:bg-white"}`}
+                                    className={`inline-flex h-8 w-8 items-center justify-center rounded-md transition ${viewMode === "table" ? "bg-[var(--brand-primary)] text-white shadow-sm" : "text-slate-600 hover:bg-white"}`}
                                 >
                                     <FiList size={15} />
                                 </button>
@@ -444,7 +444,7 @@ const Users = () => {
                                 <button
                                     type="button"
                                     onClick={openAddModal}
-                                    className="inline-flex items-center justify-center gap-2 rounded-lg bg-[#00695C] px-4 py-2.5 text-sm font-bold text-white shadow-md transition hover:bg-[#008577]"
+                                    className="inline-flex items-center justify-center gap-2 rounded-lg bg-[var(--brand-primary-dark)] px-4 py-2.5 text-sm font-bold text-white shadow-md transition hover:bg-[var(--brand-primary)]"
                                 >
                                     <FiPlus /> Add Customer
                                 </button>
@@ -455,7 +455,7 @@ const Users = () => {
                         {viewMode === "table" ? <div className="overflow-x-auto">
                             <table className="w-full min-w-[720px] border-separate border-spacing-0 text-left">
                                 <thead>
-                                    <tr className="bg-gradient-to-r from-[#003B3B] to-[#008577] text-[10px] font-bold uppercase tracking-wide text-white">
+                                    <tr className="bg-gradient-to-r from-[var(--brand-primary-dark)] to-[var(--brand-primary)] text-[10px] font-bold uppercase tracking-wide text-white">
                                         <th className="rounded-tl-xl px-4 py-4">S No</th>
                                         <th className="px-4 py-4">Customer</th>
                                         <th className="px-4 py-4">Contact</th>
@@ -479,7 +479,7 @@ const Users = () => {
                                             <td className="px-3 py-3 text-xs font-medium text-slate-400">{(safePage - 1) * PAGE_SIZE + index + 1}</td>
                                             <td className="px-3 py-3">
                                                 <div className="flex items-center gap-2.5">
-                                                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#F7EBCB] text-xs font-bold text-[#795713]">{getInitials(user.name)}</div>
+                                                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[var(--brand-surface)] text-xs font-bold text-[var(--brand-gold-dark)]">{getInitials(user.name)}</div>
                                                     <span className="max-w-[150px] truncate text-xs font-bold text-slate-800">{user.name}</span>
                                                 </div>
                                             </td>
@@ -509,7 +509,7 @@ const Users = () => {
                                             <td className="px-3 py-3 text-xs text-slate-500">{formatJoinDate(user.created_at, { day: "2-digit", month: "short", year: "numeric" })}</td>
                                             <td className="px-3 py-3">
                                                 <div className="flex justify-end gap-1.5">
-                                                    <button type="button" title="View customer" aria-label={`View ${user.name}`} onClick={(event) => { event.stopPropagation(); setSelectedUserId(user.id); }} className="rounded-md border border-slate-200 p-2 text-slate-600 hover:border-emerald-300 hover:text-[#008577]"><FiEye size={14} /></button>
+                                                    <button type="button" title="View customer" aria-label={`View ${user.name}`} onClick={(event) => { event.stopPropagation(); setSelectedUserId(user.id); }} className="rounded-md border border-slate-200 p-2 text-slate-600 hover:border-emerald-300 hover:text-[var(--brand-primary)]"><FiEye size={14} /></button>
                                                     <button type="button" disabled={refreshing} title="Edit customer" aria-label={`Edit ${user.name}`} onClick={(event) => { event.stopPropagation(); openEditModal(user); }} className="rounded-md border border-slate-200 p-2 text-slate-600 hover:border-amber-300 hover:text-amber-700 disabled:cursor-not-allowed disabled:opacity-50"><FiEdit2 size={14} /></button>
                                                     <button type="button" disabled={refreshing} title="Delete customer" aria-label={`Delete ${user.name}`} onClick={(event) => { event.stopPropagation(); handleDeleteUser(user); }} className="rounded-md border border-rose-100 p-2 text-rose-500 hover:bg-rose-50 disabled:cursor-not-allowed disabled:opacity-50"><FiTrash2 size={14} /></button>
                                                 </div>
@@ -534,7 +534,7 @@ const Users = () => {
                                             >
                                                 <div className="flex items-start justify-between gap-3">
                                                     <div className="flex min-w-0 items-center gap-2.5">
-                                                        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#F7EBCB] text-xs font-bold text-[#795713]">{getInitials(user.name)}</div>
+                                                        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[var(--brand-surface)] text-xs font-bold text-[var(--brand-gold-dark)]">{getInitials(user.name)}</div>
                                                         <div className="min-w-0">
                                                             <p className="truncate text-sm font-bold text-slate-800">{user.name}</p>
                                                             <p className="text-[10px] text-slate-400">Customer #{user.id ?? "—"}</p>
@@ -548,7 +548,7 @@ const Users = () => {
                                                     <p className="capitalize text-slate-500">{user.role} · Joined {formatJoinDate(user.created_at, { day: "2-digit", month: "short", year: "numeric" })}</p>
                                                 </div>
                                                 <div className="mt-3 flex justify-end gap-1.5 border-t border-slate-100 pt-3">
-                                                    <button type="button" title="View customer" aria-label={`View ${user.name}`} onClick={(event) => { event.stopPropagation(); setSelectedUserId(user.id); }} className="rounded-md border border-slate-200 p-2 text-slate-600 hover:border-emerald-300 hover:text-[#008577]"><FiEye size={14} /></button>
+                                                    <button type="button" title="View customer" aria-label={`View ${user.name}`} onClick={(event) => { event.stopPropagation(); setSelectedUserId(user.id); }} className="rounded-md border border-slate-200 p-2 text-slate-600 hover:border-emerald-300 hover:text-[var(--brand-primary)]"><FiEye size={14} /></button>
                                                     <button type="button" disabled={refreshing} title="Edit customer" aria-label={`Edit ${user.name}`} onClick={(event) => { event.stopPropagation(); openEditModal(user); }} className="rounded-md border border-slate-200 p-2 text-slate-600 hover:border-amber-300 hover:text-amber-700 disabled:cursor-not-allowed disabled:opacity-50"><FiEdit2 size={14} /></button>
                                                     <button type="button" disabled={refreshing} title="Delete customer" aria-label={`Delete ${user.name}`} onClick={(event) => { event.stopPropagation(); handleDeleteUser(user); }} className="rounded-md border border-rose-100 p-2 text-rose-500 hover:bg-rose-50 disabled:cursor-not-allowed disabled:opacity-50"><FiTrash2 size={14} /></button>
                                                 </div>
@@ -565,7 +565,7 @@ const Users = () => {
                             </p>
                             <div className="flex items-center justify-end gap-1">
                                 <button type="button" onClick={() => setCurrentPage((page) => Math.max(1, page - 1))} disabled={safePage <= 1 || loading} aria-label="Previous page" className="rounded-md border border-slate-200 p-2 text-slate-500 hover:bg-slate-50 disabled:opacity-40"><FiChevronLeft /></button>
-                                <span className="min-w-9 rounded-md bg-[#008577] px-2.5 py-2 text-center text-xs font-bold text-white">{safePage}</span>
+                                <span className="min-w-9 rounded-md bg-[var(--brand-primary)] px-2.5 py-2 text-center text-xs font-bold text-white">{safePage}</span>
                                 <span className="px-1 text-xs text-slate-400">of {Math.max(totalPages, 1)}</span>
                                 <button type="button" onClick={() => setCurrentPage((page) => Math.min(Math.max(totalPages, 1), page + 1))} disabled={safePage >= totalPages || loading} aria-label="Next page" className="rounded-md border border-slate-200 p-2 text-slate-500 hover:bg-slate-50 disabled:opacity-40"><FiChevronRight /></button>
                             </div>
@@ -580,7 +580,7 @@ const Users = () => {
                         {selectedUser ? (
                             <>
                                 <div className="flex items-center gap-3 border-b border-slate-100 pb-4">
-                                    <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-[#F7EBCB] text-lg font-bold text-[#795713]">{getInitials(selectedUser.name)}</div>
+                                    <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-[var(--brand-surface)] text-lg font-bold text-[var(--brand-gold-dark)]">{getInitials(selectedUser.name)}</div>
                                     <div className="min-w-0">
                                         <p className="truncate text-sm font-bold text-slate-800">{selectedUser.name}</p>
                                         <p className="text-xs text-slate-400">Customer #{selectedUser.id ?? "—"}</p>
@@ -588,12 +588,12 @@ const Users = () => {
                                     </div>
                                 </div>
                                 <dl className="space-y-3 py-4 text-xs">
-                                    <div className="flex items-start gap-2"><FiMail className="mt-0.5 shrink-0 text-[#008577]" /><dt className="w-20 shrink-0 text-slate-500">Email</dt><dd className="break-all font-medium text-slate-700">{selectedUser.email || "Not provided"}</dd></div>
-                                    <div className="flex items-start gap-2"><FiPhone className="mt-0.5 shrink-0 text-[#008577]" /><dt className="w-20 shrink-0 text-slate-500">Phone</dt><dd className="font-medium text-slate-700">{selectedUser.phone || "Not provided"}</dd></div>
-                                    <div className="flex items-start gap-2"><FiUser className="mt-0.5 shrink-0 text-[#008577]" /><dt className="w-20 shrink-0 text-slate-500">Role</dt><dd className="font-medium capitalize text-slate-700">{selectedUser.role}</dd></div>
-                                    <div className="flex items-start gap-2"><FiCalendar className="mt-0.5 shrink-0 text-[#008577]" /><dt className="w-20 shrink-0 text-slate-500">Joined</dt><dd className="font-medium text-slate-700">{formatJoinDate(selectedUser.created_at, { day: "numeric", month: "long", year: "numeric" })}</dd></div>
+                                    <div className="flex items-start gap-2"><FiMail className="mt-0.5 shrink-0 text-[var(--brand-primary)]" /><dt className="w-20 shrink-0 text-slate-500">Email</dt><dd className="break-all font-medium text-slate-700">{selectedUser.email || "Not provided"}</dd></div>
+                                    <div className="flex items-start gap-2"><FiPhone className="mt-0.5 shrink-0 text-[var(--brand-primary)]" /><dt className="w-20 shrink-0 text-slate-500">Phone</dt><dd className="font-medium text-slate-700">{selectedUser.phone || "Not provided"}</dd></div>
+                                    <div className="flex items-start gap-2"><FiUser className="mt-0.5 shrink-0 text-[var(--brand-primary)]" /><dt className="w-20 shrink-0 text-slate-500">Role</dt><dd className="font-medium capitalize text-slate-700">{selectedUser.role}</dd></div>
+                                    <div className="flex items-start gap-2"><FiCalendar className="mt-0.5 shrink-0 text-[var(--brand-primary)]" /><dt className="w-20 shrink-0 text-slate-500">Joined</dt><dd className="font-medium text-slate-700">{formatJoinDate(selectedUser.created_at, { day: "numeric", month: "long", year: "numeric" })}</dd></div>
                                 </dl>
-                                <button type="button" onClick={() => openEditModal(selectedUser)} className="w-full rounded-lg bg-[#00695C] px-3 py-2.5 text-xs font-bold text-white shadow-sm transition hover:bg-[#008577]">Edit Customer</button>
+                                <button type="button" onClick={() => openEditModal(selectedUser)} className="w-full rounded-lg bg-[var(--brand-primary-dark)] px-3 py-2.5 text-xs font-bold text-white shadow-sm transition hover:bg-[var(--brand-primary)]">Edit Customer</button>
                             </>
                         ) : (
                             <div className="py-10 text-center text-xs text-slate-400">Choose a customer to view their details.</div>
@@ -627,13 +627,13 @@ const Users = () => {
                                         required={field.required}
                                         value={formData[field.name]}
                                         onChange={(event) => setFormData((current) => ({ ...current, [field.name]: event.target.value }))}
-                                        className="mt-1.5 w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm font-normal outline-none focus:border-[#008577] focus:ring-2 focus:ring-emerald-100"
+                                        className="mt-1.5 w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm font-normal outline-none focus:border-[var(--brand-primary)] focus:ring-2 focus:ring-emerald-100"
                                     />
                                 </label>
                             ))}
                             <label className="text-xs font-semibold text-slate-600">
                                 Role
-                                <select name="role" value={formData.role} onChange={(event) => setFormData((current) => ({ ...current, role: event.target.value }))} className="mt-1.5 w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm font-normal outline-none focus:border-[#008577]">
+                                <select name="role" value={formData.role} onChange={(event) => setFormData((current) => ({ ...current, role: event.target.value }))} className="mt-1.5 w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm font-normal outline-none focus:border-[var(--brand-primary)]">
                                     {isSuperAdminUsersPage ? (
                                         <option value="admin">Admin</option>
                                     ) : (
@@ -649,13 +649,13 @@ const Users = () => {
                             {!isEditing && (
                                 <label className="text-xs font-semibold text-slate-600">
                                     Password *
-                                    <input name="password" type="password" required value={formData.password} onChange={(event) => setFormData((current) => ({ ...current, password: event.target.value }))} className="mt-1.5 w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm font-normal outline-none focus:border-[#008577] focus:ring-2 focus:ring-emerald-100" />
+                                    <input name="password" type="password" required value={formData.password} onChange={(event) => setFormData((current) => ({ ...current, password: event.target.value }))} className="mt-1.5 w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm font-normal outline-none focus:border-[var(--brand-primary)] focus:ring-2 focus:ring-emerald-100" />
                                 </label>
                             )}
                         </div>
                         <div className="flex justify-end gap-2 border-t border-slate-100 px-6 py-4">
                             <button type="button" onClick={() => setIsModalOpen(false)} className="rounded-lg border border-slate-200 px-4 py-2.5 text-xs font-bold text-slate-600 hover:bg-slate-50">Cancel</button>
-                            <button type="submit" disabled={submitLoading} className="inline-flex min-w-32 items-center justify-center gap-2 rounded-lg bg-[#008577] px-4 py-2.5 text-xs font-bold text-white hover:bg-[#00695C] disabled:cursor-not-allowed disabled:opacity-60">
+                            <button type="submit" disabled={submitLoading} className="inline-flex min-w-32 items-center justify-center gap-2 rounded-lg bg-[var(--brand-primary)] px-4 py-2.5 text-xs font-bold text-white hover:bg-[var(--brand-primary-dark)] disabled:cursor-not-allowed disabled:opacity-60">
                                 {submitLoading && <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/40 border-t-white" />}
                                 {isEditing ? "Save Changes" : "Add Customer"}
                             </button>

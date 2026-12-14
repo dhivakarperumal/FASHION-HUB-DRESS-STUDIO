@@ -194,7 +194,7 @@ export default function AllSubscriptionPlan() {
 
   return (
     <main className="space-y-5 pb-6">
-      <section className="relative isolate overflow-hidden rounded-3xl bg-gradient-to-br from-[#063B35] via-[#075F54] to-[#0D776D] p-5 text-white shadow-[0_18px_38px_rgba(4,78,67,0.2)] sm:p-6">
+      <section className="relative isolate overflow-hidden rounded-3xl bg-gradient-to-br from-[var(--brand-primary-dark)] via-[var(--brand-primary-dark)] to-[var(--brand-primary)] p-5 text-white shadow-[0_18px_38px_rgba(4,78,67,0.2)] sm:p-6">
         <div aria-hidden="true" className="absolute -right-12 -top-24 h-64 w-64 rounded-full border border-white/10 bg-white/5" />
         <div aria-hidden="true" className="absolute -right-2 -top-14 h-44 w-44 rounded-full border border-amber-200/20 bg-amber-300/10 blur-sm" />
         <div className="relative flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
@@ -330,7 +330,7 @@ export default function AllSubscriptionPlan() {
         ) : (
           <div className="overflow-x-auto">
             <table aria-label="Subscription plans" className="w-full min-w-[1160px] table-auto overflow-hidden rounded-t-2xl text-left text-sm">
-              <thead className="bg-gradient-to-r from-[#063B35] via-[#08796B] to-[#0D776D] text-[10px] font-extrabold uppercase tracking-[0.1em] text-white">
+              <thead className="bg-gradient-to-r from-[var(--brand-primary-dark)] via-[var(--brand-primary)] to-[var(--brand-primary)] text-[10px] font-extrabold uppercase tracking-[0.1em] text-white">
                 <tr>
                   <th className="whitespace-nowrap rounded-tl-2xl px-4 py-4">S No</th>
                   <th className="whitespace-nowrap px-4 py-4">Plan ID</th>
@@ -402,7 +402,7 @@ export default function AllSubscriptionPlan() {
       {modal === "view" && selected && (
         <div className="fixed inset-0 z-[120] flex items-start justify-center overflow-y-auto bg-slate-950/60 p-3 backdrop-blur-sm sm:p-6">
           <section role="dialog" aria-modal="true" aria-label="Plan details" className="my-auto w-full max-w-3xl overflow-hidden rounded-2xl bg-white shadow-2xl">
-            <header className="flex items-center justify-between border-b border-slate-100 bg-[#153B35] px-5 py-4 text-white"><h2 className="text-lg font-bold">{selected.plan_name}</h2><button type="button" onClick={() => setModal(null)} className="rounded-full p-2 hover:bg-white/10"><X size={18} /></button></header>
+            <header className="flex items-center justify-between border-b border-slate-100 bg-[var(--brand-primary-dark)] px-5 py-4 text-white"><h2 className="text-lg font-bold">{selected.plan_name}</h2><button type="button" onClick={() => setModal(null)} className="rounded-full p-2 hover:bg-white/10"><X size={18} /></button></header>
             <div className="max-h-[75vh] overflow-y-auto p-5">
               <dl className="grid gap-3 sm:grid-cols-2">
                 {selectedPlanDetails.map(([label, value]) => (

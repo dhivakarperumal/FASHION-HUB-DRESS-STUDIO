@@ -87,7 +87,7 @@ const CodeSettings = () => {
 
   return (
     <main className="mx-auto max-w-5xl space-y-6">
-      <header className="rounded-2xl bg-gradient-to-r from-[#003B3B] via-[#00594f] to-[#087568] px-5 py-6 text-white shadow-lg sm:px-7">
+      <header className="rounded-2xl bg-gradient-to-r from-[var(--brand-primary-dark)] via-[var(--brand-primary-dark)] to-[var(--brand-primary)] px-5 py-6 text-white shadow-lg sm:px-7">
         <Link to="/admin/settings" className="inline-flex items-center gap-2 text-sm font-semibold text-white/80 transition hover:text-white">
           <FiArrowLeft /> All Settings
         </Link>
@@ -109,7 +109,7 @@ const CodeSettings = () => {
                   onChange={(event) => updateSetting("shopPrefix", event.target.value.toUpperCase())}
                   maxLength={10}
                   required
-                  className="mt-2 block w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm font-normal uppercase text-slate-800 outline-none focus:border-[#008577] focus:bg-white focus:ring-2 focus:ring-emerald-100"
+                  className="mt-2 block w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm font-normal uppercase text-slate-800 outline-none focus:border-[var(--brand-primary)] focus:bg-white focus:ring-2 focus:ring-emerald-100"
                 />
                 <span className="mt-1 block text-xs font-normal text-slate-500">Defaults to the first two characters of your shop name.</span>
               </label>
@@ -118,7 +118,7 @@ const CodeSettings = () => {
                 <select
                   value={settings.separator}
                   onChange={(event) => updateSetting("separator", event.target.value)}
-                  className="mt-2 block w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm font-normal text-slate-800 outline-none focus:border-[#008577] focus:bg-white focus:ring-2 focus:ring-emerald-100"
+                  className="mt-2 block w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm font-normal text-slate-800 outline-none focus:border-[var(--brand-primary)] focus:bg-white focus:ring-2 focus:ring-emerald-100"
                 >
                   <option value="-">Hyphen (-)</option>
                   <option value="_">Underscore (_)</option>
@@ -151,7 +151,7 @@ const CodeSettings = () => {
                       onChange={(event) => updateCode(key, "prefix", event.target.value.toUpperCase())}
                       maxLength={12}
                       required
-                      className="min-w-0 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm uppercase outline-none focus:border-[#008577] focus:ring-2 focus:ring-emerald-100"
+                      className="min-w-0 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm uppercase outline-none focus:border-[var(--brand-primary)] focus:ring-2 focus:ring-emerald-100"
                     />
                     <input
                       aria-label={`${label} number length`}
@@ -161,7 +161,7 @@ const CodeSettings = () => {
                       value={config.digits}
                       onChange={(event) => updateCode(key, "digits", event.target.value)}
                       required
-                      className="min-w-0 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm outline-none focus:border-[#008577] focus:ring-2 focus:ring-emerald-100"
+                      className="min-w-0 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm outline-none focus:border-[var(--brand-primary)] focus:ring-2 focus:ring-emerald-100"
                     />
                     <span className="flex items-center gap-2 truncate rounded-lg bg-emerald-50 px-3 py-2 font-mono text-sm font-bold text-emerald-900">
                       <FiHash className="shrink-0" /> {preview}
@@ -173,7 +173,7 @@ const CodeSettings = () => {
             </section>
 
             <div className="flex justify-end border-t border-slate-100 pt-5">
-              <button type="submit" disabled={saving || !hasChanges} className="inline-flex items-center gap-2 rounded-xl bg-[#00695C] px-5 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-[#008577] disabled:cursor-not-allowed disabled:opacity-50">
+              <button type="submit" disabled={saving || !hasChanges} className="inline-flex items-center gap-2 rounded-xl bg-[var(--brand-primary-dark)] px-5 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-[var(--brand-primary)] disabled:cursor-not-allowed disabled:opacity-50">
                 <FiSave /> {saving ? "Saving..." : "Save Code Settings"}
               </button>
             </div>

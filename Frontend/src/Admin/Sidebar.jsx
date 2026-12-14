@@ -236,7 +236,7 @@ const Sidebar = ({ isOpen, onClose, collapsed, onToggleCollapse }) => {
       <aside
         className={`
         fixed top-0 left-0 z-50 h-full
-        bg-gradient-to-b from-[#07564B] via-[#064A41] to-[#043D37]
+        bg-gradient-to-b from-[var(--brand-primary-dark)] via-[var(--brand-primary-dark)] to-[var(--brand-primary-dark)]
         border-r border-white/10 shadow-[12px_0_40px_rgba(2,28,25,0.18)]
         font-sans
         
@@ -261,11 +261,11 @@ const Sidebar = ({ isOpen, onClose, collapsed, onToggleCollapse }) => {
               />
             </div>
             <div className={`min-w-0 overflow-hidden ${collapsed ? "lg:hidden" : ""}`}>
-              <p className="mb-1 truncate font-serif text-lg font-bold leading-none tracking-wide text-[#F5C45E]">
+              <p className="mb-1 truncate font-serif text-lg font-bold leading-none tracking-wide text-[var(--brand-gold-light)]">
                 Fashion Hub
               </p>
               <span className="inline-flex items-center gap-1.5 text-[9px] font-bold uppercase tracking-[0.16em] text-emerald-50/70">
-                <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-[#F5C45E] shadow-[0_0_8px_rgba(245,196,94,0.7)]" />
+                <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-[var(--brand-gold-light)] shadow-[0_0_8px_rgba(245,196,94,0.7)]" />
                 Admin workspace
               </span>
             </div>
@@ -314,16 +314,16 @@ const Sidebar = ({ isOpen, onClose, collapsed, onToggleCollapse }) => {
                       group relative flex w-full items-center gap-3 rounded-xl border px-3 py-2.5 text-left transition-all duration-200
                       ${collapsed ? "lg:justify-center lg:px-0" : ""}
                       ${isAnyChildActive
-                        ? "border-emerald-200/20 bg-gradient-to-r from-[#0A8A78] via-[#087768] to-[#08695D] text-white shadow-[0_8px_20px_rgba(1,30,27,0.24)]"
+                        ? "border-emerald-200/20 bg-gradient-to-r from-[var(--brand-primary)] via-[var(--brand-primary)] to-[var(--brand-primary)] text-white shadow-[0_8px_20px_rgba(1,30,27,0.24)]"
                         : isMenuOpen
                           ? "border-white/10 bg-white/[0.08] text-white"
                           : "border-transparent text-emerald-50/75 hover:border-white/[0.08] hover:bg-white/[0.07] hover:text-white"
                       }
                     `}
                   >
-                    {isAnyChildActive && <span aria-hidden="true" className="absolute bottom-2 left-0 top-2 w-0.5 rounded-r-full bg-[#F5C45E]" />}
+                    {isAnyChildActive && <span aria-hidden="true" className="absolute bottom-2 left-0 top-2 w-0.5 rounded-r-full bg-[var(--brand-gold-light)]" />}
                     <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border transition-all ${isAnyChildActive ? "border-amber-200/25 bg-amber-200/10 shadow-inner shadow-amber-100/10" : "border-white/[0.07] bg-white/[0.045] group-hover:border-white/15 group-hover:bg-white/[0.1]"}`}>
-                      <Icon className={`h-[18px] w-[18px] transition-colors ${isAnyChildActive ? "text-[#FFE08A]" : "text-emerald-100/75 group-hover:text-white"}`} />
+                      <Icon className={`h-[18px] w-[18px] transition-colors ${isAnyChildActive ? "text-[var(--brand-gold-light)]" : "text-emerald-100/75 group-hover:text-white"}`} />
                     </span>
 
                     <span className={`flex-1 text-sm font-semibold tracking-wide ${collapsed ? "lg:hidden" : ""}`}>
@@ -357,9 +357,9 @@ const Sidebar = ({ isOpen, onClose, collapsed, onToggleCollapse }) => {
                             }
                           `}
                         >
-                          <SubIcon className={`h-4 w-4 shrink-0 ${isActive ? "text-[#F5C45E]" : "text-emerald-100/55"}`} />
+                          <SubIcon className={`h-4 w-4 shrink-0 ${isActive ? "text-[var(--brand-gold-light)]" : "text-emerald-100/55"}`} />
                           <span className="flex-1">{sub.label}</span>
-                          {isActive && <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-[#F5C45E]" />}
+                          {isActive && <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-[var(--brand-gold-light)]" />}
                         </NavLink>
                       );
                     })}
@@ -386,14 +386,14 @@ const Sidebar = ({ isOpen, onClose, collapsed, onToggleCollapse }) => {
                   group relative flex items-center gap-3 rounded-xl border px-3 py-2.5 transition-all duration-200
                   ${collapsed ? "lg:justify-center lg:px-0" : ""}
                   ${isActive
-                    ? "border-emerald-200/20 bg-gradient-to-r from-[#0A8A78] via-[#087768] to-[#08695D] text-white shadow-[0_8px_20px_rgba(1,30,27,0.24)]"
+                    ? "border-emerald-200/20 bg-gradient-to-r from-[var(--brand-primary)] via-[var(--brand-primary)] to-[var(--brand-primary)] text-white shadow-[0_8px_20px_rgba(1,30,27,0.24)]"
                     : "border-transparent text-emerald-50/75 hover:translate-x-0.5 hover:border-white/[0.08] hover:bg-white/[0.07] hover:text-white"
                   }
                 `}
               >
-                {isActive && <span aria-hidden="true" className="absolute bottom-2 left-0 top-2 w-0.5 rounded-r-full bg-[#F5C45E]" />}
+                {isActive && <span aria-hidden="true" className="absolute bottom-2 left-0 top-2 w-0.5 rounded-r-full bg-[var(--brand-gold-light)]" />}
                 <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border transition-all ${isActive ? "border-amber-200/25 bg-amber-200/10 shadow-inner shadow-amber-100/10" : "border-white/[0.07] bg-white/[0.045] group-hover:border-white/15 group-hover:bg-white/[0.1]"}`}>
-                  <Icon className={`h-[18px] w-[18px] transition-colors ${isActive ? "text-[#FFE08A]" : "text-emerald-100/75 group-hover:text-white"}`} />
+                  <Icon className={`h-[18px] w-[18px] transition-colors ${isActive ? "text-[var(--brand-gold-light)]" : "text-emerald-100/75 group-hover:text-white"}`} />
                 </span>
                 <span className={`text-sm font-semibold tracking-wide ${collapsed ? "lg:hidden" : ""}`}>{item.label}</span>
               </NavLink>
@@ -403,16 +403,16 @@ const Sidebar = ({ isOpen, onClose, collapsed, onToggleCollapse }) => {
 
         {/* ========== STORE PROMOTION ========== */}
         <div className={`relative z-10 ${collapsed ? "lg:hidden" : ""}`}>
-          <Link to="/" className="group relative mx-3 mb-4 block h-36 overflow-hidden rounded-2xl border border-white/15 shadow-lg shadow-black/15 transition-all duration-300 hover:-translate-y-0.5 hover:border-amber-200/50 hover:shadow-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F5C45E]">
+          <Link to="/" className="group relative mx-3 mb-4 block h-36 overflow-hidden rounded-2xl border border-white/15 shadow-lg shadow-black/15 transition-all duration-300 hover:-translate-y-0.5 hover:border-amber-200/50 hover:shadow-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-gold-light)]">
             <img src="/images/Luxury Gold Jewelry Showcase.png" alt="" className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />
-            <div className="absolute inset-0 bg-gradient-to-br from-[#032F2B]/95 via-[#063D37]/75 to-[#063D37]/20" />
+            <div className="absolute inset-0 bg-gradient-to-br from-[var(--brand-primary-dark)]/95 via-[var(--brand-primary-dark)]/75 to-[var(--brand-primary-dark)]/20" />
             <div className="relative flex h-full flex-col items-start justify-center p-3.5">
-              <span className="mb-2 inline-flex items-center gap-1.5 rounded-full border border-amber-200/25 bg-black/20 px-2 py-1 text-[8px] font-extrabold uppercase tracking-[0.14em] text-[#F8D77E] backdrop-blur-sm">
+              <span className="mb-2 inline-flex items-center gap-1.5 rounded-full border border-amber-200/25 bg-black/20 px-2 py-1 text-[8px] font-extrabold uppercase tracking-[0.14em] text-[var(--brand-gold-light)] backdrop-blur-sm">
                 <Gem size={10} />
                 Storefront
               </span>
               <span className="max-w-32 font-serif text-sm font-bold leading-snug text-white">Premium Jewellery Collection</span>
-              <span className="mt-2 inline-flex items-center gap-1 rounded-lg bg-[#F5C45E] px-2.5 py-1.5 text-[10px] font-extrabold text-[#003B3B] shadow-sm transition-all group-hover:gap-2 group-hover:bg-white">
+              <span className="mt-2 inline-flex items-center gap-1 rounded-lg bg-[var(--brand-gold-light)] px-2.5 py-1.5 text-[10px] font-extrabold text-[var(--brand-primary-dark)] shadow-sm transition-all group-hover:gap-2 group-hover:bg-white">
                 Visit store <ArrowUpRight size={12} />
               </span>
             </div>

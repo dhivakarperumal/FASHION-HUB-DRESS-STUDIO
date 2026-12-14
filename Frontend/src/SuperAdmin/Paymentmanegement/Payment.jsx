@@ -501,7 +501,7 @@ export default function PaymentManagement({ shopType = "all" }) {
   return (
     <div className="space-y-6 pb-12 font-sans">
       {/* ── TOP HEADER ──────────────────────────────────────────────────────── */}
-      <div className="relative overflow-hidden rounded-3xl border border-emerald-900/10 bg-gradient-to-br from-[#07564B] via-[#086257] to-[#0A7465] px-5 py-5 text-white shadow-lg shadow-emerald-950/10 sm:px-7 sm:py-6">
+      <div className="relative overflow-hidden rounded-3xl border border-emerald-900/10 bg-gradient-to-br from-[var(--brand-primary-dark)] via-[var(--brand-primary-dark)] to-[var(--brand-primary)] px-5 py-5 text-white shadow-lg shadow-emerald-950/10 sm:px-7 sm:py-6">
         <span aria-hidden="true" className="absolute -right-10 -top-20 h-56 w-56 rounded-full bg-white/10 blur-3xl" />
         <span aria-hidden="true" className="absolute bottom-[-5rem] right-1/3 h-40 w-40 rounded-full bg-amber-300/10 blur-3xl" />
         <div className="relative flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
@@ -742,7 +742,7 @@ export default function PaymentManagement({ shopType = "all" }) {
         <div className="overflow-x-auto overscroll-x-contain bg-slate-50/60 px-3 pb-2 sm:px-4">
           <table className="w-full min-w-[1040px] border-separate border-spacing-x-0 border-spacing-y-2 text-left text-xs">
             <thead>
-              <tr className="bg-gradient-to-r from-[#064E3B] via-[#08796B] to-[#0D776D] font-extrabold uppercase tracking-[0.08em] text-white shadow-sm">
+              <tr className="bg-gradient-to-r from-[var(--brand-primary-dark)] via-[var(--brand-primary)] to-[var(--brand-primary)] font-extrabold uppercase tracking-[0.08em] text-white shadow-sm">
                 <th className="whitespace-nowrap rounded-tl-xl px-4 py-4 text-[10px]">Shop ID</th>
                 <th className="whitespace-nowrap px-4 py-3.5 text-[10px]">Gold Shop</th>
                 <th className="whitespace-nowrap px-4 py-3.5 text-[10px]">Subscription plan</th>
@@ -1110,7 +1110,7 @@ export default function PaymentManagement({ shopType = "all" }) {
                   placeholder="Enter Bank / Gateway Transaction ID"
                   value={approveForm.transactionId}
                   onChange={(e) => setApproveForm({ ...approveForm, transactionId: e.target.value })}
-                  className="w-full rounded-xl border border-slate-200 px-3 py-2 text-slate-800 focus:border-[#07564B] focus:outline-none"
+                  className="w-full rounded-xl border border-slate-200 px-3 py-2 text-slate-800 focus:border-[var(--brand-primary-dark)] focus:outline-none"
                 />
               </div>
 
@@ -1119,7 +1119,7 @@ export default function PaymentManagement({ shopType = "all" }) {
                 <CustomSelect
                   value={approveForm.paymentMethod}
                   onChange={(e) => setApproveForm({ ...approveForm, paymentMethod: e.target.value })}
-                  className="w-full rounded-xl border border-slate-200 px-3 py-2 text-slate-800 focus:border-[#07564B] focus:outline-none"
+                  className="w-full rounded-xl border border-slate-200 px-3 py-2 text-slate-800 focus:border-[var(--brand-primary-dark)] focus:outline-none"
                 >
                   <option value="Bank Transfer">Bank Transfer</option>
                   <option value="UPI">UPI</option>
@@ -1137,7 +1137,7 @@ export default function PaymentManagement({ shopType = "all" }) {
                   placeholder="e.g. UTR12345678"
                   value={approveForm.paymentReference}
                   onChange={(e) => setApproveForm({ ...approveForm, paymentReference: e.target.value })}
-                  className="w-full rounded-xl border border-slate-200 px-3 py-2 text-slate-800 focus:border-[#07564B] focus:outline-none"
+                  className="w-full rounded-xl border border-slate-200 px-3 py-2 text-slate-800 focus:border-[var(--brand-primary-dark)] focus:outline-none"
                 />
               </div>
 
@@ -1152,7 +1152,7 @@ export default function PaymentManagement({ shopType = "all" }) {
                 <button
                   type="submit"
                   disabled={approving}
-                  className="rounded-xl bg-[#07564B] px-5 py-2 font-bold text-white shadow-sm hover:bg-[#06473E] disabled:opacity-50"
+                  className="rounded-xl bg-[var(--brand-primary-dark)] px-5 py-2 font-bold text-white shadow-sm hover:bg-[var(--brand-primary-dark)] disabled:opacity-50"
                 >
                   {approving ? "Approving..." : "Confirm & Approve"}
                 </button>

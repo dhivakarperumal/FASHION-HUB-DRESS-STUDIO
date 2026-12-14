@@ -478,7 +478,7 @@ const AddProducts = () => {
   return (
     <div className="space-y-5 pb-12">
       <Toaster position="top-right" />
-      <header className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-[#063f36] via-[#075348] to-[#0b6b5b] px-5 py-5 text-white shadow-[0_16px_36px_rgba(6,63,54,0.2)] sm:px-7 sm:py-6">
+      <header className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-[var(--brand-primary-dark)] via-[var(--brand-primary-dark)] to-[var(--brand-primary)] px-5 py-5 text-white shadow-[0_16px_36px_rgba(6,63,54,0.2)] sm:px-7 sm:py-6">
         <div aria-hidden="true" className="pointer-events-none absolute -right-10 -top-20 h-56 w-56 rounded-full border-[28px] border-white/5" />
         <div aria-hidden="true" className="pointer-events-none absolute -bottom-28 right-36 h-48 w-48 rounded-full bg-amber-300/10 blur-2xl" />
         <div className="relative flex flex-wrap items-center justify-between gap-5">
@@ -608,7 +608,7 @@ const AddProducts = () => {
                     />
                   )}
                   <div className="flex items-center justify-between gap-3 border-t border-gray-200 bg-white px-3 py-2">
-                    <a className="text-sm font-semibold text-[#003B3B] underline" href={resolveBackendImageUrl(formData.size_guide_chart)} target="_blank" rel="noreferrer">Open size guide</a>
+                    <a className="text-sm font-semibold text-[var(--brand-primary-dark)] underline" href={resolveBackendImageUrl(formData.size_guide_chart)} target="_blank" rel="noreferrer">Open size guide</a>
                     <button type="button" onClick={() => updateFormField("size_guide_chart", "")} aria-label="Remove size guide" className="text-red-500"><FiX /></button>
                   </div>
                 </div>
@@ -711,7 +711,7 @@ const AddProducts = () => {
                       />
                     )}
                     <div className="flex items-center justify-between gap-3 border-t border-gray-200 bg-white px-3 py-2">
-                      <a className="text-sm font-semibold text-[#003B3B] underline" href={resolveBackendImageUrl(formData.certificate)} target="_blank" rel="noreferrer">Open certificate</a>
+                      <a className="text-sm font-semibold text-[var(--brand-primary-dark)] underline" href={resolveBackendImageUrl(formData.certificate)} target="_blank" rel="noreferrer">Open certificate</a>
                       <button type="button" onClick={() => updateFormField("certificate", "")} aria-label="Remove certificate" className="text-red-500"><FiX /></button>
                     </div>
                   </div>
@@ -740,7 +740,7 @@ const AddProducts = () => {
                 ["best_seller", "Best Seller"]
               ].map(([name, label]) => (
                 <label key={name} className="inline-flex items-center gap-2 text-sm font-semibold text-slate-700">
-                  <input type="checkbox" name={name} checked={Boolean(formData[name])} onChange={handleChange} className="h-4 w-4 accent-[#003B3B]" />
+                  <input type="checkbox" name={name} checked={Boolean(formData[name])} onChange={handleChange} className="h-4 w-4 accent-[var(--brand-primary-dark)]" />
                   {label}
                 </label>
               ))}
@@ -750,7 +750,7 @@ const AddProducts = () => {
 
           <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-2">
           <section className="overflow-hidden rounded-[22px] border border-slate-200/80 bg-white shadow-[0_12px_30px_rgba(15,23,42,0.08)]">
-            <header className="flex items-center justify-between gap-3 bg-gradient-to-r from-[#063f36] to-[#0b6b5b] px-5 py-4 text-white">
+            <header className="flex items-center justify-between gap-3 bg-gradient-to-r from-[var(--brand-primary-dark)] to-[var(--brand-primary)] px-5 py-4 text-white">
               <div className="flex items-center gap-2.5">
                 <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-white/10"><FiImage size={18} aria-hidden="true" /></span>
                 <div>
@@ -806,7 +806,7 @@ const AddProducts = () => {
             <p className="mt-1 text-xs leading-relaxed text-slate-500">Review the product details and save to update your catalog.</p>
             <div className="mt-4 grid grid-cols-2 gap-3">
               <button type="button" onClick={() => navigate(-1)} className="rounded-xl border border-slate-200 px-3 py-3 text-sm font-bold text-slate-600 transition hover:border-slate-300 hover:bg-slate-50">Cancel</button>
-              <button type="submit" disabled={loading || uploading} className="inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#00695C] to-[#008577] px-3 py-3 text-sm font-extrabold text-white shadow-sm transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50">
+              <button type="submit" disabled={loading || uploading} className="inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[var(--brand-primary-dark)] to-[var(--brand-primary)] px-3 py-3 text-sm font-extrabold text-white shadow-sm transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50">
                 {loading ? <FiCheck /> : <FiSave />}
                 {loading ? "Saving..." : isEdit ? "Update" : "Save Product"}
               </button>

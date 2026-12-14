@@ -9,9 +9,6 @@
 
 
 
-@
-@import "tailwindcss";
-
 @theme {
   --color-primary: var(--brand-primary);
   --color-primary-light: var(--brand-primary-light);
@@ -33,9 +30,12 @@
 
 :root {
   --brand-primary: #7A1F5C;
+  --brand-primary-rgb: 122, 31, 92;
   --brand-primary-light: #A83A72;
   --brand-primary-dark: #4A0F35;
+  --brand-primary-dark-rgb: 74, 15, 53;
   --brand-gold: #D4A017;
+  --brand-gold-rgb: 212, 160, 23;
   --brand-gold-light: #F5C45E;
   --brand-gold-dark: #9A6B16;
   --brand-accent: #A83A72;

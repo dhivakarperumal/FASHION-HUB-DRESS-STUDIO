@@ -67,7 +67,7 @@ export default function ShopRevenueModal({ shopId, onClose }) {
         {/* Header */}
         <div className="sticky top-0 z-10 flex items-center justify-between border-b border-slate-100 bg-white/95 backdrop-blur px-6 py-4">
           <div className="flex items-center gap-3">
-            <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-emerald-50 text-[#07564B]">
+            <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-emerald-50 text-[var(--brand-primary-dark)]">
               <Store className="h-6 w-6" />
             </div>
             <div>
@@ -103,7 +103,7 @@ export default function ShopRevenueModal({ shopId, onClose }) {
         <div className="p-6 space-y-6 flex-1" id="printable-shop-report">
           {loading ? (
             <div className="flex flex-col items-center justify-center py-16 gap-3">
-              <div className="h-10 w-10 animate-spin rounded-full border-4 border-[#07564B] border-t-transparent" />
+              <div className="h-10 w-10 animate-spin rounded-full border-4 border-[var(--brand-primary-dark)] border-t-transparent" />
               <p className="text-sm font-semibold text-slate-500">Loading shop financials...</p>
             </div>
           ) : (

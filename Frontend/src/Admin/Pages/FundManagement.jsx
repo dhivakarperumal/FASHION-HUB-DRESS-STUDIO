@@ -125,11 +125,11 @@ function FundManagement() {
           <article
             key={label}
             className={`relative flex min-h-44 min-w-0 items-center gap-3 overflow-hidden rounded-2xl border-y border-r border-l-4 p-4 shadow-[0_3px_12px_rgba(30,41,59,0.1)] transition-all hover:-translate-y-0.5 hover:shadow-md ${
-              color === "emerald" ? "border-l-emerald-500 border-y-emerald-900/20 border-r-emerald-900/20 bg-[#123f35]" :
-              color === "amber" ? "border-l-amber-500 border-y-amber-900/20 border-r-amber-900/20 bg-[#40351c]" :
-              color === "sky" ? "border-l-sky-500 border-y-sky-900/20 border-r-sky-900/20 bg-[#173750]" :
-              color === "rose" ? "border-l-rose-500 border-y-rose-900/20 border-r-rose-900/20 bg-[#4a2a22]" :
-              "border-l-teal-500 border-y-teal-900/20 border-r-teal-900/20 bg-[#123d3b]"
+              color === "emerald" ? "border-l-emerald-500 border-y-emerald-900/20 border-r-emerald-900/20 bg-[var(--brand-primary-dark)]" :
+              color === "amber" ? "border-l-amber-500 border-y-amber-900/20 border-r-amber-900/20 bg-[var(--brand-gold-dark)]" :
+              color === "sky" ? "border-l-sky-500 border-y-sky-900/20 border-r-sky-900/20 bg-[var(--brand-info)]" :
+              color === "rose" ? "border-l-rose-500 border-y-rose-900/20 border-r-rose-900/20 bg-[var(--brand-danger)]" :
+              "border-l-teal-500 border-y-teal-900/20 border-r-teal-900/20 bg-[var(--brand-primary-dark)]"
             }`}
           >
             <span className={`z-10 grid h-12 w-12 shrink-0 place-items-center rounded-xl text-xl text-white shadow-md ${
@@ -170,7 +170,7 @@ function FundManagement() {
             onChange={(event) => updateFilter("search", event.target.value)}
             placeholder="Search fund entries"
             aria-label="Search fund entries"
-            className="h-[52px] w-full rounded-xl border border-slate-200 bg-slate-50/70 pl-11 pr-4 text-sm text-slate-700 outline-none placeholder:text-slate-400 focus:border-[#00695C] focus:ring-2 focus:ring-emerald-100"
+            className="h-[52px] w-full rounded-xl border border-slate-200 bg-slate-50/70 pl-11 pr-4 text-sm text-slate-700 outline-none placeholder:text-slate-400 focus:border-[var(--brand-primary-dark)] focus:ring-2 focus:ring-emerald-100"
           />
         </label>
         <div className="flex flex-wrap items-center gap-3 lg:ml-auto lg:justify-end">
@@ -181,7 +181,7 @@ function FundManagement() {
           <CustomSelect
             value={filters.transaction_type}
             onChange={(event) => updateFilter("transaction_type", event.target.value)}
-            className="h-[52px] min-w-[160px] rounded-xl border border-slate-200 bg-slate-50/70 px-4 text-sm font-semibold text-slate-600 outline-none focus:border-[#00695C] focus:ring-2 focus:ring-emerald-100"
+            className="h-[52px] min-w-[160px] rounded-xl border border-slate-200 bg-slate-50/70 px-4 text-sm font-semibold text-slate-600 outline-none focus:border-[var(--brand-primary-dark)] focus:ring-2 focus:ring-emerald-100"
             aria-label="Filter by transaction type"
           >
             <option value="ALL">All transaction types</option>
@@ -193,7 +193,7 @@ function FundManagement() {
               onClick={() => setViewMode("list")}
               aria-label="Show transactions as a list"
               aria-pressed={viewMode === "list"}
-              className={`flex h-10 w-10 items-center justify-center rounded-lg transition ${viewMode === "list" ? "bg-[#004D40] text-white shadow-sm" : "text-slate-500 hover:bg-white"}`}
+              className={`flex h-10 w-10 items-center justify-center rounded-lg transition ${viewMode === "list" ? "bg-[var(--brand-primary-dark)] text-white shadow-sm" : "text-slate-500 hover:bg-white"}`}
             >
               <List size={19} />
             </button>
@@ -202,12 +202,12 @@ function FundManagement() {
               onClick={() => setViewMode("grid")}
               aria-label="Show transactions as cards"
               aria-pressed={viewMode === "grid"}
-              className={`flex h-10 w-10 items-center justify-center rounded-lg transition ${viewMode === "grid" ? "bg-[#004D40] text-white shadow-sm" : "text-slate-500 hover:bg-white"}`}
+              className={`flex h-10 w-10 items-center justify-center rounded-lg transition ${viewMode === "grid" ? "bg-[var(--brand-primary-dark)] text-white shadow-sm" : "text-slate-500 hover:bg-white"}`}
             >
               <LayoutGrid size={18} />
             </button>
           </div>
-          <button type="button" onClick={openForm} className="inline-flex h-[52px] items-center gap-2 rounded-xl bg-[#004D40] px-5 text-sm font-bold text-white shadow-[0_8px_18px_rgba(0,77,64,0.2)] transition hover:bg-[#00695C]">
+          <button type="button" onClick={openForm} className="inline-flex h-[52px] items-center gap-2 rounded-xl bg-[var(--brand-primary-dark)] px-5 text-sm font-bold text-white shadow-[0_8px_18px_rgba(0,77,64,0.2)] transition hover:bg-[var(--brand-primary-dark)]">
             <Plus size={18} /> Add Fund Entry
           </button>
         </div>
@@ -217,7 +217,7 @@ function FundManagement() {
         {viewMode === "list" ? (
         <div className="overflow-x-auto">
           <table className="w-full min-w-[1000px] text-left text-sm">
-            <thead className="bg-[#00695C] text-xs uppercase tracking-wide text-white">
+            <thead className="bg-[var(--brand-primary-dark)] text-xs uppercase tracking-wide text-white">
               <tr>
                 <th className="px-5 py-4">S.No.</th>
                 <th className="px-5 py-4">Date</th>
@@ -293,7 +293,7 @@ function FundManagement() {
             >
               <ChevronLeft size={17} />
             </button>
-            <span aria-current="page" className="grid h-9 min-w-9 place-items-center rounded-xl bg-[#008577] px-3 font-semibold text-white shadow-sm">{page}</span>
+            <span aria-current="page" className="grid h-9 min-w-9 place-items-center rounded-xl bg-[var(--brand-primary)] px-3 font-semibold text-white shadow-sm">{page}</span>
             <button
               type="button"
               disabled={page >= pageCount}
@@ -349,7 +349,7 @@ function FundManagement() {
             </div>
             <footer className="flex justify-end gap-2 border-t border-slate-100 p-5">
               <button type="button" onClick={() => setShowForm(false)} className="rounded-lg border border-slate-200 px-4 py-2.5 text-sm font-bold text-slate-600">Cancel</button>
-              <button disabled={saving} className="rounded-lg bg-[#00695C] px-4 py-2.5 text-sm font-extrabold text-white disabled:opacity-50">
+              <button disabled={saving} className="rounded-lg bg-[var(--brand-primary-dark)] px-4 py-2.5 text-sm font-extrabold text-white disabled:opacity-50">
                 {saving ? "Saving…" : "Save Entry"}
               </button>
             </footer>

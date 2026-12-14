@@ -556,7 +556,7 @@ const SuperHeader = ({ onMenuClick }) => {
                   onChange={handleSearchInput}
                   onFocus={() => searchQuery && setShowSearchResults(true)}
                   placeholder="Search products, loans, customers..."
-                  className="w-full bg-white border border-slate-200 rounded-xl pl-9 pr-8 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#008577]/20 focus:border-[#008577] text-slate-700 transition-all"
+                  className="w-full bg-white border border-slate-200 rounded-xl pl-9 pr-8 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--brand-primary)]/20 focus:border-[var(--brand-primary)] text-slate-700 transition-all"
                 />
                 {searchQuery && (
                   <button onClick={clearSearch} className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700">
@@ -586,7 +586,7 @@ const SuperHeader = ({ onMenuClick }) => {
                             <div className="flex-1 min-w-0">
                               <div className="flex items-center justify-between gap-2">
                                 <p className="text-xs font-black text-slate-800 truncate">{item.title}</p>
-                                <span className="text-[9px] font-black text-[#008577] bg-emerald-50 px-1.5 py-0.5 rounded shrink-0 uppercase">{item.type}</span>
+                                <span className="text-[9px] font-black text-[var(--brand-primary)] bg-emerald-50 px-1.5 py-0.5 rounded shrink-0 uppercase">{item.type}</span>
                               </div>
                               <div className="flex items-center gap-2 mt-0.5">
                                 <span className="text-[10px] text-slate-400 font-bold truncate">{item.subtitle}</span>
@@ -612,8 +612,8 @@ const SuperHeader = ({ onMenuClick }) => {
               onClick={() => { setShowSearch(p => !p); if (showSearch) clearSearch(); }}
               className={`p-2.5 rounded-xl transition-all active:scale-95
               ${showSearch
-                ? 'bg-gradient-to-br from-[#004D40] to-[#008577] text-white shadow-lg shadow-emerald-900/20'
-                : 'bg-gradient-to-br from-[#004D40] to-[#008577] text-white shadow-md shadow-emerald-900/20 hover:shadow-lg hover:scale-105'}`}
+                ? 'bg-gradient-to-br from-[var(--brand-primary-dark)] to-[var(--brand-primary)] text-white shadow-lg shadow-emerald-900/20'
+                : 'bg-gradient-to-br from-[var(--brand-primary-dark)] to-[var(--brand-primary)] text-white shadow-md shadow-emerald-900/20 hover:shadow-lg hover:scale-105'}`}
             >
               <Search className="w-[18px] h-[18px]" />
             </button>
@@ -718,12 +718,12 @@ const SuperHeader = ({ onMenuClick }) => {
               }}
               className={`relative p-2.5 rounded-xl transition-all active:scale-95
               ${showNotifications
-                ? 'bg-gradient-to-br from-[#004D40] to-[#008577] text-white shadow-lg shadow-emerald-900/20'
-                : 'bg-gradient-to-br from-[#004D40] to-[#008577] text-white shadow-md shadow-emerald-900/20 hover:shadow-lg hover:scale-105'}`}
+                ? 'bg-gradient-to-br from-[var(--brand-primary-dark)] to-[var(--brand-primary)] text-white shadow-lg shadow-emerald-900/20'
+                : 'bg-gradient-to-br from-[var(--brand-primary-dark)] to-[var(--brand-primary)] text-white shadow-md shadow-emerald-900/20 hover:shadow-lg hover:scale-105'}`}
             >
               <Bell className="w-[18px] h-[18px]" />
               {unreadCount > 0 && (
-                <span className="absolute -top-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full bg-white text-[9px] font-black text-[#004D40] ring-2 ring-[#008577]">
+                <span className="absolute -top-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full bg-white text-[9px] font-black text-[var(--brand-primary-dark)] ring-2 ring-[var(--brand-primary)]">
                   {unreadCount}
                 </span>
               )}
@@ -739,7 +739,7 @@ const SuperHeader = ({ onMenuClick }) => {
                     <h3 className="text-sm font-black text-slate-800 uppercase tracking-tight">
                       {isSuperAdmin ? "Recent Platform Activity" : "Recent Activity"}
                     </h3>
-                    <span className="text-[10px] font-black bg-emerald-50 text-[#008577] px-2.5 py-1 rounded-lg uppercase">
+                    <span className="text-[10px] font-black bg-emerald-50 text-[var(--brand-primary)] px-2.5 py-1 rounded-lg uppercase">
                       {(notifications.today?.length || 0) + (notifications.earlier?.length || 0)} {isSuperAdmin ? "Items" : "Active"}
                     </span>
                   </div>
@@ -747,7 +747,7 @@ const SuperHeader = ({ onMenuClick }) => {
                   {desktopNotificationPermission !== "granted" && (
                     <div className="border-b border-slate-100 bg-emerald-50/60 px-5 py-3">
                       {desktopNotificationPermission === "default"
-                        ? <button type="button" onClick={() => void requestBrowserNotificationPermission()} className="text-xs font-bold text-[#00695C] hover:underline">Enable desktop alerts</button>
+                        ? <button type="button" onClick={() => void requestBrowserNotificationPermission()} className="text-xs font-bold text-[var(--brand-primary-dark)] hover:underline">Enable desktop alerts</button>
                         : <p className="text-xs leading-5 text-slate-600">
                           {desktopNotificationPermission === "denied"
                             ? "Notifications are blocked for this site. Allow them in your browser's site settings, then reload."
@@ -766,7 +766,7 @@ const SuperHeader = ({ onMenuClick }) => {
                         {notifications.today?.length > 0 && (
                           <>
                             <div className="px-5 py-2 bg-slate-50/50 sticky top-0 z-10 backdrop-blur-sm">
-                              <p className="text-[9px] font-black text-[#008577] uppercase tracking-[0.2em]">
+                              <p className="text-[9px] font-black text-[var(--brand-primary)] uppercase tracking-[0.2em]">
                                 {isSuperAdmin ? "Today's activity" : "Today's Loans"}
                               </p>
                             </div>
@@ -788,7 +788,7 @@ const SuperHeader = ({ onMenuClick }) => {
                                   <div className="flex items-center justify-between mb-0.5">
                                     <p className="text-sm font-black text-slate-800 tracking-tight">{loan.loan_number || `#GL-${loan.id}`}</p>
                                     {loan.principal_amount != null && (
-                                      <p className="text-[12px] text-[#008577] font-black">{formatCurrency(loan.principal_amount)}</p>
+                                      <p className="text-[12px] text-[var(--brand-primary)] font-black">{formatCurrency(loan.principal_amount)}</p>
                                     )}
                                   </div>
                                   <div className="flex items-center justify-between">
@@ -861,7 +861,7 @@ const SuperHeader = ({ onMenuClick }) => {
                   <Link
                     to={isSuperAdmin ? "/superadmin/goldshop" : "/admin/loans/allloans"}
                     onClick={() => setShowNotifications(false)}
-                    className="block w-full py-3.5 text-center text-[10px] font-black text-[#004D40] uppercase tracking-[0.2em] bg-emerald-50/60 hover:bg-emerald-50 transition-colors border-t border-slate-50"
+                    className="block w-full py-3.5 text-center text-[10px] font-black text-[var(--brand-primary-dark)] uppercase tracking-[0.2em] bg-emerald-50/60 hover:bg-emerald-50 transition-colors border-t border-slate-50"
                   >
                     {isSuperAdmin ? "Manage Gold Shops" : "View All Loans"} →
                   </Link>
@@ -893,7 +893,7 @@ const SuperHeader = ({ onMenuClick }) => {
                 ? 'bg-emerald-50 border border-emerald-200 shadow-md'
                 : 'bg-slate-50 border border-slate-200 hover:bg-emerald-50 hover:border-emerald-200'}`}
             >
-              <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-[#004D40] to-[#008577] flex items-center justify-center text-white text-xs font-black shadow-md shadow-emerald-900/20">
+              <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-[var(--brand-primary-dark)] to-[var(--brand-primary)] flex items-center justify-center text-white text-xs font-black shadow-md shadow-emerald-900/20">
                 {userName.charAt(0).toUpperCase()}
               </div>
 
@@ -901,7 +901,7 @@ const SuperHeader = ({ onMenuClick }) => {
                 <p className="text-xs font-black text-slate-800">
                   {userName}
                 </p>
-                <p className="text-[9px] text-[#008577] font-bold uppercase tracking-widest opacity-90">
+                <p className="text-[9px] text-[var(--brand-primary)] font-bold uppercase tracking-widest opacity-90">
                   {userRole}
                 </p>
               </div>
@@ -931,7 +931,7 @@ const SuperHeader = ({ onMenuClick }) => {
                     to={profilePath}
                     onClick={() => setShowDropdown(false)}
                     className="flex items-center gap-3 px-3 py-2.5 
-                    rounded-xl hover:bg-emerald-50 hover:text-[#004D40]
+                    rounded-xl hover:bg-emerald-50 hover:text-[var(--brand-primary-dark)]
                     text-sm text-slate-600 transition font-bold"
                   >
                     <User className="w-4 h-4 opacity-50" /> Profile
@@ -941,7 +941,7 @@ const SuperHeader = ({ onMenuClick }) => {
                     to={isSuperAdmin ? "/superadmin/profile?tab=security" : "/admin/settings"}
                     onClick={() => setShowDropdown(false)}
                     className="flex items-center gap-3 px-3 py-2.5 
-                    rounded-xl hover:bg-emerald-50 hover:text-[#004D40]
+                    rounded-xl hover:bg-emerald-50 hover:text-[var(--brand-primary-dark)]
                     text-sm text-slate-600 transition font-bold"
                   >
                     <Settings className="w-4 h-4 opacity-50" /> All Settings
@@ -969,7 +969,7 @@ const SuperHeader = ({ onMenuClick }) => {
               aria-live="polite"
               className="flex items-start gap-3 rounded-2xl border border-emerald-100 bg-white p-4 shadow-[0_16px_50px_rgba(15,23,42,0.2)]"
             >
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-[#008577]">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-[var(--brand-primary)]">
                 {alert.type === "shop"
                   ? <Store className="h-5 w-5" />
                   : <CreditCard className="h-5 w-5" />}
@@ -984,7 +984,7 @@ const SuperHeader = ({ onMenuClick }) => {
               >
                 <p className="text-sm font-extrabold text-slate-900">{alert.title}</p>
                 <p className="mt-1 truncate text-xs font-medium text-slate-600">{alert.message}</p>
-                <p className="mt-2 text-[10px] font-black uppercase tracking-wider text-[#008577]">Open activity</p>
+                <p className="mt-2 text-[10px] font-black uppercase tracking-wider text-[var(--brand-primary)]">Open activity</p>
               </button>
               <button
                 type="button"
@@ -1006,7 +1006,7 @@ const SuperHeader = ({ onMenuClick }) => {
             aria-labelledby="superadmin-desktop-notification-title"
             className="w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl"
           >
-            <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-emerald-50 text-[#008577]">
+            <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-emerald-50 text-[var(--brand-primary)]">
               <Bell className="h-6 w-6" />
             </div>
             <h2 id="superadmin-desktop-notification-title" className="text-lg font-black text-slate-800">
@@ -1032,7 +1032,7 @@ const SuperHeader = ({ onMenuClick }) => {
                   void requestBrowserNotificationPermission();
                   setShowDesktopNotificationPrompt(false);
                 }}
-                className="rounded-xl bg-[#008577] px-4 py-2.5 text-sm font-bold text-white hover:bg-[#00695C]"
+                className="rounded-xl bg-[var(--brand-primary)] px-4 py-2.5 text-sm font-bold text-white hover:bg-[var(--brand-primary-dark)]"
               >
                 Enable notifications
               </button>

@@ -22,7 +22,7 @@ const SuperAdminLayout = () => {
     }, []);
 
     return (
-        <div className="admin-root flex min-h-screen bg-[#F8F9FC] text-slate-900">
+        <div className="admin-root flex min-h-screen bg-[var(--brand-surface)] text-slate-900">
 
             {/* Sidebar */}
             <Sidebar

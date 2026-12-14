@@ -310,7 +310,7 @@ export default function Usermanagementdetails() {
                 </div>
             ) : user ? (
                 <>
-                    <header className="overflow-hidden rounded-[28px] bg-gradient-to-br from-[#063E38] via-[#00695C] to-[#008577] p-6 text-white shadow-lg sm:p-8">
+                    <header className="overflow-hidden rounded-[28px] bg-gradient-to-br from-[var(--brand-primary-dark)] via-[var(--brand-primary-dark)] to-[var(--brand-primary)] p-6 text-white shadow-lg sm:p-8">
                         <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
                             <div className="flex min-w-0 items-center gap-4">
                                 {user.profile_image ? (
@@ -361,7 +361,7 @@ export default function Usermanagementdetails() {
                                         aria-selected={activeTab === tabId}
                                         aria-controls={`user-details-panel-${tabId}`}
                                         onClick={() => setActiveTab(tabId)}
-                                        className={`inline-flex min-w-max items-center gap-3 rounded-2xl px-3 py-3 text-left text-sm font-semibold transition lg:w-full ${activeTab === tabId ? "bg-[#063E38] text-white shadow-md" : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"}`}
+                                        className={`inline-flex min-w-max items-center gap-3 rounded-2xl px-3 py-3 text-left text-sm font-semibold transition lg:w-full ${activeTab === tabId ? "bg-[var(--brand-primary-dark)] text-white shadow-md" : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"}`}
                                     >
                                         <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-xl ${activeTab === tabId ? "bg-white/10 text-amber-200" : "bg-slate-100 text-slate-500"}`}>
                                             <Icon size={16} />

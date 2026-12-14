@@ -91,7 +91,7 @@ export default function PaymentInvoiceModal({ paymentId, onClose }) {
         <div className="p-8 space-y-6 flex-1" id="printable-invoice-card">
           {loading ? (
             <div className="flex flex-col items-center justify-center py-16 gap-3">
-              <div className="h-8 w-8 animate-spin rounded-full border-4 border-[#07564B] border-t-transparent" />
+              <div className="h-8 w-8 animate-spin rounded-full border-4 border-[var(--brand-primary-dark)] border-t-transparent" />
               <p className="text-sm font-semibold text-slate-500">Loading invoice details...</p>
             </div>
           ) : (
@@ -99,7 +99,7 @@ export default function PaymentInvoiceModal({ paymentId, onClose }) {
               {/* Invoice Header */}
               <div className="flex justify-between items-start border-b border-slate-200 pb-6">
                 <div>
-                  <h1 className="text-2xl font-black text-[#07564B] tracking-tight">
+                  <h1 className="text-2xl font-black text-[var(--brand-primary-dark)] tracking-tight">
                     TAX INVOICE / RECEIPT
                   </h1>
                   <p className="text-xs text-slate-500 mt-1">Fashion Hub SaaS Platform Subscription</p>

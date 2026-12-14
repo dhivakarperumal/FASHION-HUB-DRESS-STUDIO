@@ -263,7 +263,7 @@ const StockDetails = () => {
         <div className="space-y-5 pb-10">
             <Toaster position="top-right" />
 
-            <section className="relative isolate overflow-hidden rounded-[28px] bg-gradient-to-r from-[#064e45] via-[#087968] to-[#008577] px-6 py-7 text-white shadow-[0_20px_45px_rgba(4,78,69,0.18)] sm:px-9 sm:py-8">
+            <section className="relative isolate overflow-hidden rounded-[28px] bg-gradient-to-r from-[var(--brand-primary-dark)] via-[var(--brand-primary)] to-[var(--brand-primary)] px-6 py-7 text-white shadow-[0_20px_45px_rgba(4,78,69,0.18)] sm:px-9 sm:py-8">
                 <div aria-hidden="true" className="pointer-events-none absolute -right-8 -top-28 -z-10 h-80 w-80 rounded-full border border-white/10">
                     <div className="absolute inset-8 rounded-full border border-white/10" />
                 </div>
@@ -280,7 +280,7 @@ const StockDetails = () => {
                     <button
                         type="button"
                         onClick={() => setIsAddStockOpen(true)}
-                        className="inline-flex min-h-14 shrink-0 items-center justify-center gap-2.5 self-start rounded-2xl bg-white px-6 py-3 text-sm font-extrabold text-[#064e45] shadow-lg shadow-black/10 transition hover:-translate-y-0.5 hover:bg-emerald-50 focus:outline-none focus:ring-4 focus:ring-white/30 sm:self-center"
+                        className="inline-flex min-h-14 shrink-0 items-center justify-center gap-2.5 self-start rounded-2xl bg-white px-6 py-3 text-sm font-extrabold text-[var(--brand-primary-dark)] shadow-lg shadow-black/10 transition hover:-translate-y-0.5 hover:bg-emerald-50 focus:outline-none focus:ring-4 focus:ring-white/30 sm:self-center"
                     >
                         <FiPlus size={18} /> Add Stock
                     </button>
@@ -289,7 +289,7 @@ const StockDetails = () => {
 
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
                 {[
-                    { label: "Total Products", value: visibleStats.total || 0, sub: "All inventory products", icon: <FiBox size={23} />, card: "border-t-[#00b8a9] bg-gradient-to-br from-[#eefbf9] to-white", iconBg: "bg-[#009b8b]", dot: "bg-[#009b8b]", text: "text-[#007d70]" },
+                    { label: "Total Products", value: visibleStats.total || 0, sub: "All inventory products", icon: <FiBox size={23} />, card: "border-t-[var(--brand-primary)] bg-gradient-to-br from-[var(--brand-surface)] to-white", iconBg: "bg-[var(--brand-primary)]", dot: "bg-[var(--brand-primary)]", text: "text-[var(--brand-primary)]" },
                     { label: "Active Products", value: visibleStats.active || 0, sub: "Currently available", icon: <FiCheckCircle />, card: "border-t-emerald-500 bg-gradient-to-br from-emerald-50 to-white", iconBg: "bg-emerald-600", dot: "bg-emerald-600", text: "text-emerald-700" },
                     { label: "Out of Stock", value: visibleStats.outOfStock || 0, sub: "Unavailable products", icon: <FiAlertCircle />, card: "border-t-amber-500 bg-gradient-to-br from-amber-50 to-white", iconBg: "bg-amber-500", dot: "bg-amber-600", text: "text-amber-700" },
                     { label: "Low Stock", value: visibleStats.lowStock || 0, sub: "Products running low", icon: <FiTrendingDown />, card: "border-t-rose-500 bg-gradient-to-br from-rose-50 to-white", iconBg: "bg-rose-600", dot: "bg-rose-600", text: "text-rose-700" },
@@ -318,7 +318,7 @@ const StockDetails = () => {
                         <input
                             type="search"
                             placeholder="Search products by name, SKU, category..."
-                            className="min-h-12 w-full rounded-[14px] border border-slate-200 bg-slate-50/60 py-2.5 pl-11 pr-4 text-sm font-medium text-slate-700 shadow-sm outline-none transition placeholder:font-normal placeholder:text-slate-400 hover:border-slate-300 hover:bg-white focus:border-[#008577] focus:bg-white focus:ring-4 focus:ring-emerald-700/10"
+                            className="min-h-12 w-full rounded-[14px] border border-slate-200 bg-slate-50/60 py-2.5 pl-11 pr-4 text-sm font-medium text-slate-700 shadow-sm outline-none transition placeholder:font-normal placeholder:text-slate-400 hover:border-slate-300 hover:bg-white focus:border-[var(--brand-primary)] focus:bg-white focus:ring-4 focus:ring-emerald-700/10"
                             value={searchTerm}
                             onChange={(event) => {
                                 setLoading(true);
@@ -335,7 +335,7 @@ const StockDetails = () => {
                             setCurrentPage(1);
                             setStatusFilter(event.target.value);
                         }}
-                        className="min-h-12 min-w-48 rounded-[14px] border border-slate-200 bg-slate-50/60 px-3.5 text-sm font-semibold text-slate-700 shadow-sm outline-none transition hover:border-emerald-300 hover:bg-white focus:border-[#008577] focus:bg-white focus:ring-4 focus:ring-emerald-700/10"
+                        className="min-h-12 min-w-48 rounded-[14px] border border-slate-200 bg-slate-50/60 px-3.5 text-sm font-semibold text-slate-700 shadow-sm outline-none transition hover:border-emerald-300 hover:bg-white focus:border-[var(--brand-primary)] focus:bg-white focus:ring-4 focus:ring-emerald-700/10"
                     >
                         <option value="All">All stock statuses</option>
                         <option>In Stock</option>
@@ -351,7 +351,7 @@ const StockDetails = () => {
                         <button
                             type="button"
                             onClick={() => setViewMode("table")}
-                            className={`inline-flex h-9 w-9 items-center justify-center rounded-lg transition-all ${viewMode === "table" ? "bg-[#003B3B] text-white shadow-sm" : "text-slate-400 hover:text-slate-700"}`}
+                            className={`inline-flex h-9 w-9 items-center justify-center rounded-lg transition-all ${viewMode === "table" ? "bg-[var(--brand-primary-dark)] text-white shadow-sm" : "text-slate-400 hover:text-slate-700"}`}
                             aria-label="Table view"
                             aria-pressed={viewMode === "table"}
                             title="Table view"
@@ -361,7 +361,7 @@ const StockDetails = () => {
                         <button
                             type="button"
                             onClick={() => setViewMode("card")}
-                            className={`inline-flex h-9 w-9 items-center justify-center rounded-lg transition-all ${viewMode === "card" ? "bg-[#003B3B] text-white shadow-sm" : "text-slate-400 hover:text-slate-700"}`}
+                            className={`inline-flex h-9 w-9 items-center justify-center rounded-lg transition-all ${viewMode === "card" ? "bg-[var(--brand-primary-dark)] text-white shadow-sm" : "text-slate-400 hover:text-slate-700"}`}
                             aria-label="Card view"
                             aria-pressed={viewMode === "card"}
                             title="Card view"
@@ -385,7 +385,7 @@ const StockDetails = () => {
                 <div className="overflow-x-auto">
                     {isLoading ? (
                         <div className="flex flex-col items-center justify-center py-20">
-                            <div className="w-8 h-8 border-4 border-emerald-500/20 border-t-[#008577] rounded-full animate-spin mb-4"></div>
+                            <div className="w-8 h-8 border-4 border-emerald-500/20 border-t-[var(--brand-primary)] rounded-full animate-spin mb-4"></div>
                             <p className="text-gray-500 font-bold text-sm">Loading stock details...</p>
                         </div>
                     ) : viewMode === "table" ? (
@@ -400,7 +400,7 @@ const StockDetails = () => {
                                 <col className="w-[10%]" />
                             </colgroup>
                             <thead>
-                                <tr className="bg-gradient-to-r from-[#064e45] via-[#087968] to-[#008577]">
+                                <tr className="bg-gradient-to-r from-[var(--brand-primary-dark)] via-[var(--brand-primary)] to-[var(--brand-primary)]">
                                     {["S.No.", "Product", "Category", "Price", "Stock", "Status", "Actions"].map((heading) => (
                                         <th key={heading} scope="col" className="whitespace-nowrap border-b border-white/15 px-5 py-4 text-[11px] font-extrabold uppercase tracking-[0.14em] text-white">{heading}</th>
                                     ))}
@@ -440,7 +440,7 @@ const StockDetails = () => {
                                                     </span>
                                                 </td>
                                                 <td className="border-b border-slate-100 px-5 py-4">
-                                                    <p className="whitespace-nowrap text-[15px] font-black tabular-nums text-[#07564B]">{formatCurrency(product.offer_price || product.discount_price || product.mrp || 0)}</p>
+                                                    <p className="whitespace-nowrap text-[15px] font-black tabular-nums text-[var(--brand-primary-dark)]">{formatCurrency(product.offer_price || product.discount_price || product.mrp || 0)}</p>
                                                     {product.mrp && product.offer_price && parseFloat(product.mrp) > parseFloat(product.offer_price) && (
                                                         <p className="mt-0.5 text-[11px] font-medium text-slate-400 line-through">{formatCurrency(product.mrp)}</p>
                                                     )}
@@ -450,7 +450,7 @@ const StockDetails = () => {
                                                         onClick={() => openUpdateModal(product)}
                                                         aria-label={`Update stock for ${product.name}`}
                                                         title="Click to update stock"
-                                                        className="group/stock inline-flex flex-col items-start gap-1 text-sm font-black text-slate-800 transition-colors hover:text-[#006B62]"
+                                                        className="group/stock inline-flex flex-col items-start gap-1 text-sm font-black text-slate-800 transition-colors hover:text-[var(--brand-primary-dark)]"
                                                     >
                                                         <span className="inline-flex min-w-10 items-center justify-center rounded-lg border border-slate-200 bg-white px-2 py-1 tabular-nums shadow-sm group-hover/stock:border-emerald-200 group-hover/stock:bg-emerald-50">{stock}</span>
                                                         <span className="text-[9px] font-bold uppercase tracking-wide text-slate-400 group-hover/stock:text-emerald-700">units · edit</span>
@@ -540,7 +540,7 @@ const StockDetails = () => {
                                             <button
                                                 type="button"
                                                 onClick={() => openUpdateModal(product)}
-                                                className="mt-5 flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#07564B] to-[#008577] px-4 py-2.5 text-xs font-extrabold text-white shadow-[0_4px_10px_rgba(0,107,98,0.18)] transition-all hover:brightness-110 focus:outline-none focus:ring-4 focus:ring-emerald-700/15"
+                                                className="mt-5 flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[var(--brand-primary-dark)] to-[var(--brand-primary)] px-4 py-2.5 text-xs font-extrabold text-white shadow-[0_4px_10px_rgba(0,107,98,0.18)] transition-all hover:brightness-110 focus:outline-none focus:ring-4 focus:ring-emerald-700/15"
                                             >
                                                 <FiEdit2 size={14} /> Update Stock
                                             </button>
@@ -608,10 +608,10 @@ const StockDetails = () => {
                 <div className="fixed inset-0 z-[99] flex h-screen w-screen items-center justify-center bg-transparent p-4">
                     <div className="absolute inset-0 z-0 bg-slate-900/60 backdrop-blur-[3px] animate-in fade-in duration-200" onClick={closeUpdateModal} />
                     <div className="relative z-10 bg-white rounded-[2rem] w-full max-w-lg shadow-2xl overflow-hidden animate-in zoom-in-95 duration-200 text-slate-800">
-                        <div className="bg-gradient-to-r from-[#003B3B] to-[#006B62] p-6 flex items-center justify-between">
+                        <div className="bg-gradient-to-r from-[var(--brand-primary-dark)] to-[var(--brand-primary-dark)] p-6 flex items-center justify-between">
                             <div>
                                 <h3 className="text-lg font-black text-white">Quick Stock Update</h3>
-                                <p className="text-xs font-bold text-[#F5C45E] mt-1">{selectedProduct.name}</p>
+                                <p className="text-xs font-bold text-[var(--brand-gold-light)] mt-1">{selectedProduct.name}</p>
                             </div>
                             <button onClick={closeUpdateModal} className="p-2 rounded-xl text-white/50 hover:text-white hover:bg-white/10 transition-colors">
                                 <FiX size={20} />
@@ -621,7 +621,7 @@ const StockDetails = () => {
                         <div className="p-6 max-h-[60vh] overflow-y-auto">
                             {fetchingDetail ? (
                                 <div className="py-10 flex flex-col items-center justify-center">
-                                    <div className="w-8 h-8 border-4 border-emerald-500/20 border-t-[#008577] rounded-full animate-spin mb-3"></div>
+                                    <div className="w-8 h-8 border-4 border-emerald-500/20 border-t-[var(--brand-primary)] rounded-full animate-spin mb-3"></div>
                                     <p className="text-xs font-bold text-gray-400">Loading variants...</p>
                                 </div>
                             ) : (
@@ -649,7 +649,7 @@ const StockDetails = () => {
                                                                         min="0"
                                                                         value={variantAdditions[`${vIndex}-${size}`] ?? ""}
                                                                         onChange={(e) => handleVariantStockChange(vIndex, size, e.target.value)}
-                                                                        className="w-full text-base font-black text-slate-800 outline-none placeholder:text-gray-300 bg-transparent border-b border-gray-100 focus:border-[#008577] transition-colors pb-1"
+                                                                        className="w-full text-base font-black text-slate-800 outline-none placeholder:text-gray-300 bg-transparent border-b border-gray-100 focus:border-[var(--brand-primary)] transition-colors pb-1"
                                                                         placeholder="Add"
                                                                     />
                                                                 </div>
@@ -660,7 +660,7 @@ const StockDetails = () => {
                                                     )}
                                                 </div>
                                             ))}
-                                            <p className="text-xs text-center bg-emerald-50 text-[#006B62] p-3 rounded-xl font-bold">
+                                            <p className="text-xs text-center bg-emerald-50 text-[var(--brand-primary-dark)] p-3 rounded-xl font-bold">
                                                 Total stock will be auto-calculated from variants.
                                             </p>
                                         </div>
@@ -672,13 +672,13 @@ const StockDetails = () => {
                                                 <span className="text-[10px] font-black text-gray-500 bg-gray-200 px-2 py-1 rounded-full">Current: {selectedProduct.total_stock ?? 0}</span>
                                             </div>
                                             <div className="relative">
-                                                <FiBox className="absolute left-4 top-1/2 -translate-y-1/2 text-[#006B62]" />
+                                                <FiBox className="absolute left-4 top-1/2 -translate-y-1/2 text-[var(--brand-primary-dark)]" />
                                                 <input
                                                     type="number"
                                                     min="0"
                                                     value={manualTotalStock}
                                                     onChange={(e) => setManualTotalStock(e.target.value)}
-                                                    className="w-full pl-12 pr-4 py-4 bg-white border border-gray-200 rounded-xl outline-none focus:border-[#008577] transition-all text-xl font-black text-slate-800 shadow-sm"
+                                                    className="w-full pl-12 pr-4 py-4 bg-white border border-gray-200 rounded-xl outline-none focus:border-[var(--brand-primary)] transition-all text-xl font-black text-slate-800 shadow-sm"
                                                     placeholder="Enter quantity to add"
                                                 />
                                             </div>
@@ -700,10 +700,10 @@ const StockDetails = () => {
                             <button
                                 onClick={handleSaveStock}
                                 disabled={isUpdating || fetchingDetail}
-                                className="flex items-center gap-2 px-6 py-2.5 bg-gradient-to-r from-[#003B3B] to-[#006B62] hover:from-[#002e2e] hover:to-[#00564f] text-[#F5C45E] rounded-xl text-sm font-black transition-all shadow-lg active:scale-95 disabled:opacity-50"
+                                className="flex items-center gap-2 px-6 py-2.5 bg-gradient-to-r from-[var(--brand-primary-dark)] to-[var(--brand-primary-dark)] hover:from-[var(--brand-primary-dark)] hover:to-[var(--brand-primary-dark)] text-[var(--brand-gold-light)] rounded-xl text-sm font-black transition-all shadow-lg active:scale-95 disabled:opacity-50"
                             >
                                 {isUpdating ? (
-                                    <><div className="w-4 h-4 border-2 border-[#F5C45E]/30 border-t-[#F5C45E] rounded-full animate-spin"></div> Saving...</>
+                                    <><div className="w-4 h-4 border-2 border-[var(--brand-gold-light)]/30 border-t-[var(--brand-gold-light)] rounded-full animate-spin"></div> Saving...</>
                                 ) : (
                                     <><FiSave /> Save Stock</>
                                 )}

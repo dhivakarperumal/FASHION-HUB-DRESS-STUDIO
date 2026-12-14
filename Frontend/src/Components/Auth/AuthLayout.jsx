@@ -21,14 +21,14 @@ export default function AuthLayout({
     return (
       <main className="min-h-screen bg-white lg:h-screen lg:overflow-hidden">
         <div className="flex min-h-screen w-full bg-white lg:h-full lg:min-h-0 lg:overflow-hidden">
-          <aside className={`relative hidden min-h-full flex-none flex-col justify-between overflow-hidden bg-[#063d2c] p-10 text-white lg:flex xl:p-14 ${wideFormPanel ? "lg:w-1/2" : "lg:w-[62%]"}`}>
+          <aside className={`relative hidden min-h-full flex-none flex-col justify-between overflow-hidden bg-[var(--brand-primary-dark)] p-10 text-white lg:flex xl:p-14 ${wideFormPanel ? "lg:w-1/2" : "lg:w-[62%]"}`}>
             <img
               src="/images/loginbanner.png"
               alt=""
               aria-hidden="true"
               className="absolute inset-0 h-full w-full object-cover"
             />
-            <div className="absolute inset-0 bg-gradient-to-br from-[#003B3B]/55 via-[#003B3B]/20 to-[#003B3B]/65" />
+            <div className="absolute inset-0 bg-gradient-to-br from-[var(--brand-primary-dark)]/55 via-[var(--brand-primary-dark)]/20 to-[var(--brand-primary-dark)]/65" />
             <div className="relative flex items-center gap-3">
               <span className="grid h-11 w-11 place-items-center rounded-xl border border-white/20 bg-white/10 text-amber-300 backdrop-blur-sm">
                 <Gem size={22} />
@@ -51,7 +51,7 @@ export default function AuthLayout({
               </p>
               <div className="mt-7 flex flex-wrap gap-2">
                 {["Gold", "Diamond", "Silver"].map((item) => (
-                  <span key={item} className="rounded-full bg-emerald-50 px-4 py-2 text-xs font-bold text-[#064A41]">
+                  <span key={item} className="rounded-full bg-emerald-50 px-4 py-2 text-xs font-bold text-[var(--brand-primary-dark)]">
                     {item}
                   </span>
                 ))}
@@ -75,17 +75,17 @@ export default function AuthLayout({
             </div>
           </aside>
 
-          <section className={`flex w-full min-w-0 flex-col lg:h-full lg:min-h-0 lg:flex-none lg:rounded-l-[5rem] ${wideFormPanel ? "bg-gradient-to-br from-[#fffdf7] via-[#fffaf0] to-[#f5ecd8] px-2 py-4 sm:px-3 sm:py-5 lg:ml-0 lg:px-4 lg:py-5 xl:px-5 lg:w-1/2" : "bg-white px-5 py-5 sm:px-8 sm:py-7 lg:ml-0 lg:px-10 lg:py-8 xl:px-14 lg:w-[38%]"}`}>
+          <section className={`flex w-full min-w-0 flex-col lg:h-full lg:min-h-0 lg:flex-none lg:rounded-l-[5rem] ${wideFormPanel ? "bg-gradient-to-br from-[var(--brand-surface)] via-[var(--brand-surface)] to-[var(--brand-surface)] px-2 py-4 sm:px-3 sm:py-5 lg:ml-0 lg:px-4 lg:py-5 xl:px-5 lg:w-1/2" : "bg-white px-5 py-5 sm:px-8 sm:py-7 lg:ml-0 lg:px-10 lg:py-8 xl:px-14 lg:w-[38%]"}`}>
             <div className="flex items-center justify-between gap-3">
               <div className="flex items-center gap-2 lg:hidden">
-                <span className="grid h-9 w-9 place-items-center rounded-lg bg-[#063d2c] text-amber-300">
+                <span className="grid h-9 w-9 place-items-center rounded-lg bg-[var(--brand-primary-dark)] text-amber-300">
                   <Gem size={19} />
                 </span>
-                <span className="text-xs font-black tracking-[0.12em] text-[#063d2c]">FASHION HUB</span>
+                <span className="text-xs font-black tracking-[0.12em] text-[var(--brand-primary-dark)]">FASHION HUB</span>
               </div>
               <div className="ml-auto text-right text-xs text-stone-500 sm:text-sm">
                 <span>{alternatePrompt} </span>
-                <Link to={alternateTo} className="font-bold text-[#00695C] hover:text-[#003B3B] hover:underline">
+                <Link to={alternateTo} className="font-bold text-[var(--brand-primary-dark)] hover:text-[var(--brand-primary-dark)] hover:underline">
                   {alternateLabel}
                 </Link>
               </div>
@@ -98,7 +98,7 @@ export default function AuthLayout({
             {!hideHeader && (
               <header className={`shrink-0 text-center ${minimalHeader ? "mb-1 mt-1" : wideFormPanel ? "mb-3 mt-2" : "mb-5 mt-3"}`}>
                 {!minimalHeader && <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-emerald-800">{eyebrow}</p>}
-                <h1 className={`font-bold tracking-tight text-[#172a23] ${minimalHeader ? "mt-0 text-xl sm:text-2xl" : `mt-2 ${wideFormPanel ? "text-xl sm:text-2xl" : "text-2xl sm:text-3xl"}`}`}>{title}</h1>
+                <h1 className={`font-bold tracking-tight text-[var(--brand-primary-dark)] ${minimalHeader ? "mt-0 text-xl sm:text-2xl" : `mt-2 ${wideFormPanel ? "text-xl sm:text-2xl" : "text-2xl sm:text-3xl"}`}`}>{title}</h1>
                 {!minimalHeader && <p className={`mx-auto max-w-md text-sm text-stone-600 ${wideFormPanel ? "mt-1 leading-5" : "mt-2 leading-6"}`}>{subtitle}</p>}
               </header>
             )}
@@ -120,15 +120,15 @@ export default function AuthLayout({
   }
 
   return (
-    <main className={`${fixedHeight ? "h-screen overflow-hidden" : "min-h-screen"} bg-[#f4f0e5] p-3 sm:p-5 lg:p-8`}>
+    <main className={`${fixedHeight ? "h-screen overflow-hidden" : "min-h-screen"} bg-[var(--brand-surface)] p-3 sm:p-5 lg:p-8`}>
       <div className={`mx-auto flex max-w-[920px] overflow-hidden rounded-[28px] border border-stone-200/80 bg-white shadow-[0_24px_80px_rgba(27,39,33,0.14)] ${fixedHeight ? "h-full min-h-0" : "min-h-[calc(100vh-1.5rem)] sm:min-h-[calc(100vh-2.5rem)] lg:min-h-[calc(100vh-4rem)]"}`}>
-        <section className={`flex w-full min-w-0 flex-col bg-[#fffdf8] ${fixedHeight ? "min-h-0 overflow-hidden px-3 py-3 sm:px-5 sm:py-4 lg:px-6 lg:py-5 xl:px-7" : "px-4 py-5 sm:px-7 sm:py-7 lg:px-10 lg:py-9 xl:px-14"}`}>
+        <section className={`flex w-full min-w-0 flex-col bg-[var(--brand-surface)] ${fixedHeight ? "min-h-0 overflow-hidden px-3 py-3 sm:px-5 sm:py-4 lg:px-6 lg:py-5 xl:px-7" : "px-4 py-5 sm:px-7 sm:py-7 lg:px-10 lg:py-9 xl:px-14"}`}>
           <div className="flex items-center justify-between gap-3">
             <div className="flex items-center gap-2.5">
-              <span className="grid h-10 w-10 place-items-center rounded-xl bg-[#063d2c] text-amber-300">
+              <span className="grid h-10 w-10 place-items-center rounded-xl bg-[var(--brand-primary-dark)] text-amber-300">
                 <Gem size={20} />
               </span>
-              <span className="text-xs font-black tracking-[0.14em] text-[#063d2c]">FASHION HUB</span>
+              <span className="text-xs font-black tracking-[0.14em] text-[var(--brand-primary-dark)]">FASHION HUB</span>
             </div>
             <div className="ml-auto text-right text-xs text-stone-500 sm:text-sm">
               <span>{alternatePrompt} </span>
@@ -142,7 +142,7 @@ export default function AuthLayout({
             <header className={`shrink-0 ${fixedHeight ? "mb-3 mt-3 lg:mt-4" : "mb-6 mt-7 sm:mb-8 lg:mt-10"}`}>
               <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-emerald-950">{eyebrow}</p>
               {fixedHeight && <span className="mt-2 block h-0.5 w-32 bg-gradient-to-r from-amber-500 to-amber-100" />}
-              <h1 className={`mt-2 font-semibold tracking-tight text-[#172a23] ${fixedHeight ? "text-2xl sm:text-3xl" : "text-3xl sm:text-4xl"}`}>{title}</h1>
+              <h1 className={`mt-2 font-semibold tracking-tight text-[var(--brand-primary-dark)] ${fixedHeight ? "text-2xl sm:text-3xl" : "text-3xl sm:text-4xl"}`}>{title}</h1>
               <p className="mt-2 max-w-2xl text-sm leading-6 text-stone-600">{subtitle}</p>
             </header>
           )}

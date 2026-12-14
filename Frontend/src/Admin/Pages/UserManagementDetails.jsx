@@ -71,7 +71,7 @@ export default function UserDetails() {
   if (!customer) {
     return (
       <section className="mx-auto max-w-3xl space-y-4 p-2">
-        <Link to="/admin/users/management" className="inline-flex items-center gap-2 text-sm font-bold text-[#087768] hover:underline">
+        <Link to="/admin/users/management" className="inline-flex items-center gap-2 text-sm font-bold text-[var(--brand-primary)] hover:underline">
           <ArrowLeft size={17} aria-hidden="true" /> Back to Users Management
         </Link>
         <div role="alert" className="rounded-2xl border border-amber-200 bg-amber-50 p-5 text-sm text-amber-800">
@@ -201,7 +201,7 @@ export default function UserDetails() {
 
   return (
     <section className="mx-auto max-w-7xl space-y-5 p-2">
-      <header className="flex flex-wrap items-center gap-4 rounded-2xl bg-gradient-to-r from-[#063f36] via-[#075348] to-[#0b6b5b] px-5 py-6 text-white shadow-lg sm:px-7">
+      <header className="flex flex-wrap items-center gap-4 rounded-2xl bg-gradient-to-r from-[var(--brand-primary-dark)] via-[var(--brand-primary-dark)] to-[var(--brand-primary)] px-5 py-6 text-white shadow-lg sm:px-7">
         <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-white/10 text-emerald-100">
           <UserRound size={28} aria-hidden="true" />
         </span>
@@ -261,8 +261,8 @@ export default function UserDetails() {
                 onClick={() => setActiveTab(tab.key)}
                 className={`flex shrink-0 items-center gap-3 rounded-xl px-3 py-3 text-left text-sm font-semibold transition lg:w-full ${
                   selected
-                    ? "bg-[#075348] text-white shadow-sm"
-                    : "text-slate-600 hover:bg-emerald-50 hover:text-[#075348]"
+                    ? "bg-[var(--brand-primary-dark)] text-white shadow-sm"
+                    : "text-slate-600 hover:bg-emerald-50 hover:text-[var(--brand-primary-dark)]"
                 }`}
               >
                 <Icon size={18} className="shrink-0" aria-hidden="true" />
@@ -311,24 +311,24 @@ function getLoanCustomerIds(customer) {
 function SummaryCard({ label, value, detail, icon: Icon, color }) {
   const colorStyles = {
     emerald: {
-      card: { backgroundColor: "#123B32", borderColor: "#2C6A55" },
-      icon: { backgroundColor: "#006D50", color: "#FFFFFF" },
-      accent: "#6EE7B7"
+      card: { backgroundColor: "var(--brand-primary-dark)", borderColor: "var(--brand-primary)" },
+      icon: { backgroundColor: "var(--brand-primary-dark)", color: "var(--brand-surface)" },
+      accent: "var(--brand-primary-light)"
     },
     amber: {
-      card: { backgroundColor: "#3D3019", borderColor: "#8B6D2E" },
-      icon: { background: "linear-gradient(145deg, #F7C84B, #B87500)", color: "#FFFFFF" },
-      accent: "#FCD36B"
+      card: { backgroundColor: "var(--brand-gold-dark)", borderColor: "var(--brand-gold-dark)" },
+      icon: { background: "linear-gradient(145deg, var(--brand-gold), var(--brand-gold-dark))", color: "var(--brand-surface)" },
+      accent: "var(--brand-gold-light)"
     },
     rose: {
-      card: { backgroundColor: "#482A24", borderColor: "#9A533D" },
-      icon: { backgroundColor: "#9A533D", color: "#FFFFFF" },
-      accent: "#FDBA9A"
+      card: { backgroundColor: "var(--brand-danger)", borderColor: "var(--brand-danger)" },
+      icon: { backgroundColor: "var(--brand-danger)", color: "var(--brand-surface)" },
+      accent: "var(--brand-muted)"
     },
     sky: {
-      card: { backgroundColor: "#14324A", borderColor: "#35719A" },
-      icon: { backgroundColor: "#006D50", color: "#FFFFFF" },
-      accent: "#7DD3FC"
+      card: { backgroundColor: "var(--brand-info)", borderColor: "var(--brand-info)" },
+      icon: { backgroundColor: "var(--brand-primary-dark)", color: "var(--brand-surface)" },
+      accent: "var(--brand-info)"
     }
   };
   const theme = colorStyles[color] || colorStyles.emerald;
@@ -362,7 +362,7 @@ function CustomerLoanHistory({ loans, loading, error }) {
     <div className="space-y-4">
       <header className="flex flex-wrap items-end justify-between gap-2">
         <div>
-          <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#087768]">Loan history</p>
+          <p className="text-xs font-bold uppercase tracking-[0.16em] text-[var(--brand-primary)]">Loan history</p>
           <h2 className="mt-1 text-xl font-black text-slate-900">Customer Loans</h2>
         </div>
         <p className="text-sm font-semibold text-slate-500">
@@ -383,7 +383,7 @@ function CustomerLoanHistory({ loans, loading, error }) {
       ) : !error && (
         <div className="overflow-x-auto rounded-xl border border-slate-200">
           <table className="w-full min-w-[920px] text-left text-sm">
-            <thead className="bg-gradient-to-r from-[#07564B] via-[#064A41] to-[#043D37] text-xs font-bold uppercase tracking-wide text-white">
+            <thead className="bg-gradient-to-r from-[var(--brand-primary-dark)] via-[var(--brand-primary-dark)] to-[var(--brand-primary-dark)] text-xs font-bold uppercase tracking-wide text-white">
               <tr>
                 <th className="px-4 py-3">Loan</th>
                 <th className="px-4 py-3 text-right">Principal</th>
@@ -416,7 +416,7 @@ function CustomerLoanHistory({ loans, loading, error }) {
                     {loan.id ? (
                       <Link
                         to={`/admin/loans/details/${encodeURIComponent(String(loan.id))}`}
-                        className="inline-flex items-center gap-1 rounded-lg px-2.5 py-2 text-xs font-bold text-[#087768] hover:bg-emerald-50"
+                        className="inline-flex items-center gap-1 rounded-lg px-2.5 py-2 text-xs font-bold text-[var(--brand-primary)] hover:bg-emerald-50"
                       >
                         <Eye size={15} aria-hidden="true" /> View
                       </Link>
@@ -437,7 +437,7 @@ function CustomerTakeOrderHistory({ orders }) {
     <div className="space-y-4">
       <header className="flex flex-wrap items-end justify-between gap-2">
         <div>
-          <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#087768]">Take order history</p>
+          <p className="text-xs font-bold uppercase tracking-[0.16em] text-[var(--brand-primary)]">Take order history</p>
           <h2 className="mt-1 text-xl font-black text-slate-900">Customer Take Orders</h2>
         </div>
         <p className="text-sm font-semibold text-slate-500">
@@ -452,7 +452,7 @@ function CustomerTakeOrderHistory({ orders }) {
       ) : (
         <div className="overflow-x-auto rounded-xl border border-slate-200">
           <table className="w-full min-w-[820px] text-left text-sm">
-            <thead className="bg-gradient-to-r from-[#07564B] via-[#064A41] to-[#043D37] text-xs font-bold uppercase tracking-wide text-white">
+            <thead className="bg-gradient-to-r from-[var(--brand-primary-dark)] via-[var(--brand-primary-dark)] to-[var(--brand-primary-dark)] text-xs font-bold uppercase tracking-wide text-white">
               <tr>
                 <th className="px-4 py-3">Order</th>
                 <th className="px-4 py-3">Date</th>
@@ -479,7 +479,7 @@ function CustomerTakeOrderHistory({ orders }) {
                   <td className="px-4 py-3 text-right">
                     <Link
                       to={order.to || "/admin/tackAllOrders"}
-                      className="inline-flex items-center gap-1 rounded-lg px-2.5 py-2 text-xs font-bold text-[#087768] hover:bg-emerald-50"
+                      className="inline-flex items-center gap-1 rounded-lg px-2.5 py-2 text-xs font-bold text-[var(--brand-primary)] hover:bg-emerald-50"
                     >
                       <Eye size={15} aria-hidden="true" /> View
                     </Link>
@@ -499,7 +499,7 @@ function CustomerBillingHistory({ bills }) {
     <div className="space-y-4">
       <header className="flex flex-wrap items-end justify-between gap-2">
         <div>
-          <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#087768]">Billing history</p>
+          <p className="text-xs font-bold uppercase tracking-[0.16em] text-[var(--brand-primary)]">Billing history</p>
           <h2 className="mt-1 text-xl font-black text-slate-900">Customer Bills</h2>
         </div>
         <p className="text-sm font-semibold text-slate-500">
@@ -514,7 +514,7 @@ function CustomerBillingHistory({ bills }) {
       ) : (
         <div className="overflow-x-auto rounded-xl border border-slate-200">
           <table className="w-full min-w-[900px] text-left text-sm">
-            <thead className="bg-gradient-to-r from-[#07564B] via-[#064A41] to-[#043D37] text-xs font-bold uppercase tracking-wide text-white">
+            <thead className="bg-gradient-to-r from-[var(--brand-primary-dark)] via-[var(--brand-primary-dark)] to-[var(--brand-primary-dark)] text-xs font-bold uppercase tracking-wide text-white">
               <tr>
                 <th className="px-4 py-3">Invoice</th>
                 <th className="px-4 py-3">Date</th>
@@ -543,7 +543,7 @@ function CustomerBillingHistory({ bills }) {
                   <td className="px-4 py-3 text-right">
                     <Link
                       to={bill.to || "/admin/billings"}
-                      className="inline-flex items-center gap-1 rounded-lg px-2.5 py-2 text-xs font-bold text-[#087768] hover:bg-emerald-50"
+                      className="inline-flex items-center gap-1 rounded-lg px-2.5 py-2 text-xs font-bold text-[var(--brand-primary)] hover:bg-emerald-50"
                     >
                       <Eye size={15} aria-hidden="true" /> View
                     </Link>
@@ -562,7 +562,7 @@ function Overview({ customer }) {
   return (
     <div className="space-y-6">
       <div>
-        <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#087768]">Customer overview</p>
+        <p className="text-xs font-bold uppercase tracking-[0.16em] text-[var(--brand-primary)]">Customer overview</p>
         <h2 className="mt-1 text-xl font-black text-slate-900">Contact information</h2>
         <p className="mt-1 text-sm text-slate-500">Latest activity: {formatDate(customer.date)}</p>
       </div>
@@ -571,14 +571,14 @@ function Overview({ customer }) {
         <article className="rounded-xl border border-slate-200 bg-slate-50 p-4">
           <p className="text-xs font-bold uppercase tracking-wide text-slate-500">Phone</p>
           <p className="mt-2 flex items-center gap-2 break-all text-sm font-semibold text-slate-800">
-            <Phone size={16} className="shrink-0 text-[#087768]" aria-hidden="true" />
+            <Phone size={16} className="shrink-0 text-[var(--brand-primary)]" aria-hidden="true" />
             {customer.phone || "Phone number not available"}
           </p>
         </article>
         <article className="rounded-xl border border-slate-200 bg-slate-50 p-4">
           <p className="text-xs font-bold uppercase tracking-wide text-slate-500">Email</p>
           <p className="mt-2 flex items-center gap-2 break-all text-sm font-semibold text-slate-800">
-            <Mail size={16} className="shrink-0 text-[#087768]" aria-hidden="true" />
+            <Mail size={16} className="shrink-0 text-[var(--brand-primary)]" aria-hidden="true" />
             {customer.email || "Email not available"}
           </p>
         </article>
@@ -611,7 +611,7 @@ function Overview({ customer }) {
         <h3 className="font-bold text-slate-800">Connected records</h3>
         <div className="mt-3 flex flex-wrap gap-2">
           {Object.entries(customer.sources || {}).map(([source, details]) => (
-            <span key={source} className="rounded-full bg-emerald-50 px-3 py-1.5 text-xs font-bold text-[#087768]">
+            <span key={source} className="rounded-full bg-emerald-50 px-3 py-1.5 text-xs font-bold text-[var(--brand-primary)]">
               {SOURCE_LABELS[source] || source} · {details.count}
             </span>
           ))}
@@ -629,7 +629,7 @@ function SourceDetails({ source, details }) {
   if (!details) {
     return (
       <div className="py-4">
-        <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#087768]">{sourceLabel}</p>
+        <p className="text-xs font-bold uppercase tracking-[0.16em] text-[var(--brand-primary)]">{sourceLabel}</p>
         <h2 className="mt-1 text-xl font-black text-slate-900">No linked records</h2>
         <p className="mt-2 text-sm text-slate-500">This customer has no records in this section.</p>
       </div>
@@ -640,14 +640,14 @@ function SourceDetails({ source, details }) {
     <div className="space-y-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#087768]">{sourceLabel}</p>
+          <p className="text-xs font-bold uppercase tracking-[0.16em] text-[var(--brand-primary)]">{sourceLabel}</p>
           <h2 className="mt-1 text-xl font-black text-slate-900">
             {details.count} record{details.count === 1 ? "" : "s"}
           </h2>
         </div>
         <Link
           to={details.to}
-          className="inline-flex items-center gap-1 rounded-lg px-3 py-2 text-xs font-bold text-[#087768] transition hover:bg-emerald-50"
+          className="inline-flex items-center gap-1 rounded-lg px-3 py-2 text-xs font-bold text-[var(--brand-primary)] transition hover:bg-emerald-50"
         >
           Open records <ArrowUpRight size={14} aria-hidden="true" />
         </Link>
