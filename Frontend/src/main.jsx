@@ -19,6 +19,7 @@ const Login = React.lazy(() => import("./Components/Auth/Login.jsx"));
 const Register = React.lazy(() => import("./Components/Auth/Register.jsx"));
 const Storefront = React.lazy(() => import("./App.jsx"));
 const Home = React.lazy(() => import("./Components/Home/Home.jsx"));
+const Shop = React.lazy(() => import("./Components/Shop/Shop.jsx"));
 
 // Lazy Load Admin Components
 const AdminPanel = React.lazy(() => import("./Admin/AdminPanel.jsx"));
@@ -52,6 +53,8 @@ const router = createHashRouter([
     errorElement: <ErrorPage />,
     children: [
       { index: true, element: <Home /> },
+      { path: "explore", element: <Shop /> },
+      { path: "shop", element: <Shop /> },
     ],
   },
   { path: "/login", element: <Login /> },

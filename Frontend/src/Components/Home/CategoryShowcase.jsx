@@ -1,140 +1,45 @@
-import React, { useRef } from "react";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import React, { useEffect, useRef, useState } from "react";
+import { ChevronLeft, ChevronRight, LoaderCircle } from "lucide-react";
 import { Link } from "react-router-dom";
+import api from "../../api";
 import PageContainer from "../CommenComponents/PageContainer";
-
-const categoryCollections = [
-  {
-    id: "women",
-    label: "Women",
-    name: "Women's Clothing",
-    categories: [
-      {
-        label: "Lehengas",
-        image: "photo-1529139574466-a303027c1d8b",
-      },
-      {
-        label: "Sarees",
-        image: "photo-1539109136881-3be0616acf4b",
-      },
-      {
-        label: "Dresses",
-        image: "photo-1515886657613-9f3515b0c78f",
-      },
-      {
-        label: "Gowns",
-        image: "photo-1509631179647-0177331693ae",
-      },
-      {
-        label: "Kurti Sets",
-        image: "photo-1490481651871-ab68de25d43d",
-      },
-      {
-        label: "Western Wear",
-        image: "photo-1483985988355-763728e1935b",
-      },
-      {
-        label: "Party Wear",
-        image: "photo-1551232864-3f0890e580d9",
-      },
-    ],
-  },
-  {
-    id: "men",
-    label: "Men",
-    name: "Men's Clothing",
-    categories: [
-      {
-        label: "Shirts",
-        image: "photo-1598033129183-c4f50c736f10",
-      },
-      {
-        label: "T-Shirts",
-        image: "photo-1523398002811-999ca8dec234",
-      },
-      {
-        label: "Jeans",
-        image: "photo-1516257984-b1b4d707412e",
-      },
-      {
-        label: "Trousers",
-        image: "photo-1488161628813-04466f872be2",
-      },
-      {
-        label: "Kurtas",
-        image: "photo-1617137968427-85924c800a22",
-      },
-      {
-        label: "Ethnic Wear",
-        image: "photo-1519085360753-af0119f7cbe7",
-      },
-      {
-        label: "Jackets",
-        image: "photo-1618354691373-d851c5c3a990",
-      },
-    ],
-  },
-  {
-    id: "kids",
-    label: "Kids",
-    name: "Kids Clothing",
-    categories: [
-      {
-        label: "Baby Wear",
-        image: "photo-1503919005314-30d93d07d823",
-      },
-      {
-        label: "Boys' Wear",
-        image: "photo-1519238263530-99bdd11df2ea",
-      },
-      {
-        label: "Girls' Wear",
-        image: "photo-1503454537195-1dcabb73ffb9",
-      },
-      {
-        label: "Dresses",
-        image: "photo-1516627145497-ae6968895b74",
-      },
-      {
-        label: "Ethnic Wear",
-        image: "photo-1471286174890-9c112ffca5b4",
-      },
-      {
-        label: "Party Wear",
-        image: "photo-1502082553048-f009c37129b9",
-      },
-      {
-        label: "Everyday Wear",
-        image: "photo-1519457431-44ccd64a579b",
-      },
-    ],
-  },
-];
-
-const getImageUrl = (image) =>
-  `https://images.unsplash.com/${image}?auto=format&fit=crop&w=420&h=360&q=80`;
-
-const allCategories = Array.from(
-  { length: Math.max(...categoryCollections.map((group) => group.categories.length)) },
-  (_, index) =>
-    categoryCollections.map((group) => ({
-      ...group.categories[index],
-      groupId: group.id,
-      groupLabel: group.label,
-      groupName: group.name,
-    }))
-).flat();
+import { resolveBackendImageUrl } from "./productDisplay";
 
 const getCategoryLink = (category) => {
-  const params = new URLSearchParams({
-    category: category.groupName,
-    subcategory: category.label,
-  });
+  const params = new URLSearchParams({ category: category.name });
   return `/explore?${params.toString()}`;
 };
 
 const CategoryShowcase = () => {
   const categoriesTrackRef = useRef(null);
+  const [categories, setCategories] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    const controller = new AbortController();
+
+    const loadCategories = async () => {
+      try {
+        const response = await api.get("/categories", {
+          signal: controller.signal,
+        });
+        if (!Array.isArray(response.data)) {
+          throw new TypeError("The categories response must be an array.");
+        }
+        setCategories(response.data.filter((category) => category.name));
+      } catch (requestError) {
+        if (controller.signal.aborted) return;
+        console.error("Could not load storefront categories:", requestError);
+        setError(requestError.response?.data?.message || "Could not load categories.");
+      } finally {
+        if (!controller.signal.aborted) setLoading(false);
+      }
+    };
+
+    void loadCategories();
+    return () => controller.abort();
+  }, []);
 
   const scrollCategories = (direction) => {
     const track = categoriesTrackRef.current;
@@ -189,29 +94,61 @@ const CategoryShowcase = () => {
           className="flex snap-x snap-mandatory gap-3 overflow-x-auto scroll-smooth pb-2 sm:gap-4"
           role="region"
         >
-          {allCategories.map((category) => (
-            <Link
-              key={`${category.groupId}-${category.label}`}
-              to={getCategoryLink(category)}
-              className="group min-w-[145px] flex-[1_0_145px] snap-start overflow-hidden rounded-[18px] border-[1.5px] border-[var(--brand-gold)] bg-[var(--brand-surface)] text-center shadow-[0_3px_10px_rgba(var(--brand-primary-rgb),0.06)] transition duration-300 hover:-translate-y-1 hover:border-[var(--brand-primary)] hover:shadow-[0_10px_22px_rgba(var(--brand-primary-rgb),0.14)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-primary)] focus-visible:ring-offset-2 xl:flex-[0_0_calc((100%-6rem)/7)]"
-            >
-              <span className="relative block h-32 overflow-hidden bg-[var(--brand-background)] sm:h-36 lg:h-32 xl:h-36">
-                <img
-                  src={getImageUrl(category.image)}
-                  alt=""
-                  loading="lazy"
-                  className="h-full w-full object-cover object-top transition duration-500 group-hover:scale-105"
-                />
-                <span className="absolute left-2 top-2 rounded-full bg-[var(--brand-surface)]/90 px-2 py-0.5 text-[9px] font-bold uppercase tracking-wide text-[var(--brand-primary-dark)]">
-                  {category.groupLabel}
+          {categories.map((category) => {
+            const image = resolveBackendImageUrl(
+              Array.isArray(category.images) ? category.images[0] : "",
+              "/Images/logo.png"
+            );
+            const firstSubcategory = Array.isArray(category.subcategories)
+              ? category.subcategories[0]
+              : "";
+            const subcategory = typeof firstSubcategory === "string"
+              ? firstSubcategory
+              : firstSubcategory?.name || "";
+
+            return (
+              <Link
+                key={category.id}
+                to={getCategoryLink(category)}
+                className="group min-w-[145px] flex-[1_0_145px] snap-start overflow-hidden rounded-[18px] border-[1.5px] border-[var(--brand-gold)] bg-[var(--brand-surface)] text-center shadow-[0_3px_10px_rgba(var(--brand-primary-rgb),0.06)] transition duration-300 hover:-translate-y-1 hover:border-[var(--brand-primary)] hover:shadow-[0_10px_22px_rgba(var(--brand-primary-rgb),0.14)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-primary)] focus-visible:ring-offset-2 xl:flex-[0_0_calc((100%-6rem)/7)]"
+              >
+                <span className="relative block h-32 overflow-hidden bg-[var(--brand-background)] sm:h-36 lg:h-32 xl:h-36">
+                  <img
+                    src={image}
+                    alt={category.name}
+                    loading="lazy"
+                    onError={(event) => {
+                      event.currentTarget.src = "/Images/logo.png";
+                    }}
+                    className="h-full w-full object-cover object-top transition duration-500 group-hover:scale-105"
+                  />
+                  <span className="absolute left-2 top-2 rounded-full bg-[var(--brand-surface)]/90 px-2 py-0.5 text-[9px] font-bold uppercase tracking-wide text-[var(--brand-primary-dark)]">
+                    {subcategory || "Collection"}
+                  </span>
                 </span>
-              </span>
-              <span className="flex min-h-11 items-center justify-center border-t border-[var(--brand-border)] px-2 py-2 text-sm font-bold text-[var(--brand-text)] transition group-hover:text-[var(--brand-primary)]">
-                {category.label}
-              </span>
-            </Link>
-          ))}
+                <span className="flex min-h-11 items-center justify-center border-t border-[var(--brand-border)] px-2 py-2 text-sm font-bold text-[var(--brand-text)] transition group-hover:text-[var(--brand-primary)]">
+                  {category.name}
+                </span>
+              </Link>
+            );
+          })}
+          {!loading && !error && categories.length === 0 && (
+            <p className="w-full py-8 text-center text-sm text-[var(--brand-muted)]">
+              No active categories are available yet.
+            </p>
+          )}
         </div>
+        {loading && (
+          <div className="flex items-center justify-center gap-2 py-5 text-sm text-[var(--brand-muted)]" role="status">
+            <LoaderCircle size={17} className="animate-spin" aria-hidden="true" />
+            Loading categories…
+          </div>
+        )}
+        {error && (
+          <p className="py-5 text-center text-sm text-[var(--brand-danger)]" role="alert">
+            {error}
+          </p>
+        )}
       </PageContainer>
     </section>
   );
