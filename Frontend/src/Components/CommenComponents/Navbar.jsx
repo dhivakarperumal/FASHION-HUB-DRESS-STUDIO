@@ -86,7 +86,20 @@ const Navbar = () => {
     selectedCategories.some((category) => category.toLowerCase() === name.toLowerCase());
   const hasCategoryFilter = selectedCategories.length > 0;
   const hasCollectionFilter = hasCategoryFilter;
-  const isInfoPageActive = INFO_PAGES.some((page) => page.to === location.pathname);
+  const isShopPageActive =
+    location.pathname === "/explore"
+    && !hasCollectionFilter
+    && currentParams.get("offer") !== "true"
+    && currentParams.get("tab") !== "reviews";
+  const isInfoPageActive = (page) => {
+    const [pathname, query = ""] = page.to.split("?");
+    if (location.pathname !== pathname) return false;
+    if (!query) return true;
+
+    return [...new URLSearchParams(query)].every(
+      ([key, value]) => currentParams.get(key) === value
+    );
+  };
 
   useEffect(() => {
     const controller = new AbortController();
@@ -218,7 +231,7 @@ const Navbar = () => {
                   to="/explore"
                   className={(navState) => navLinkClass({
                     ...navState,
-                    isActive: navState.isActive && !hasCollectionFilter,
+                    isActive: navState.isActive && isShopPageActive,
                   })}
                 >
                   Shop
@@ -328,7 +341,10 @@ const Navbar = () => {
                     key={page.to}
                     to={page.to}
                     onClick={closeMenus}
-                    className={navLinkClass}
+                    className={(navState) => navLinkClass({
+                      ...navState,
+                      isActive: isInfoPageActive(page),
+                    })}
                   >
                     {page.label}
                   </NavLink>
@@ -536,7 +552,7 @@ const Navbar = () => {
                 onClick={closeMenus}
                 className={({ isActive }) =>
                   `block rounded-xl px-4 py-3 text-sm font-semibold transition ${
-                    isActive && !hasCollectionFilter
+                  isActive && isShopPageActive
                       ? "bg-[var(--brand-surface)] text-primary ring-1 ring-[var(--brand-gold)]/45"
                       : "text-primary hover:bg-[var(--brand-surface)]"
                   }`
@@ -590,7 +606,7 @@ const Navbar = () => {
                   onClick={closeMenus}
                   className={({ isActive }) =>
                     `block rounded-xl px-4 py-3 text-sm font-semibold transition ${
-                      isActive
+                      isActive && isInfoPageActive(page)
                         ? "bg-[var(--brand-surface)] text-primary ring-1 ring-[var(--brand-gold)]/45"
                         : "text-primary hover:bg-[var(--brand-surface)]"
                     }`
