@@ -34,7 +34,7 @@ const PageHeader = ({ title, background, breadcrumbs = [], breadcrumbTitle = tit
             <span>{accentWord}</span>
           </h1>
           <p className="mt-3 text-[9px] font-semibold uppercase tracking-[0.2em] text-[#35483f] sm:mt-4 sm:text-xs md:text-sm md:tracking-[0.28em]">
-            {subtitles[title] || "SRI GOLDS  •  TIMELESS ELEGANCE"}
+            {subtitles[title] || "FASHION HUB  •  STYLE & ELEGANCE"}
           </p>
           <nav aria-label="Breadcrumb" className="mt-3 flex flex-wrap items-center justify-center gap-1.5 text-[10px] font-medium text-[#35483f] sm:mt-4 sm:text-xs">
             <Link to="/" className="transition hover:text-[#bd801c]">Home</Link>

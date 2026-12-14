@@ -782,7 +782,7 @@ export default function AddGoldShop({
                   <span className={`rounded-full px-3 py-1 text-xs font-bold tracking-wide ${registrationMode ? "bg-emerald-50 text-emerald-800" : "bg-amber-50 text-amber-800"}`}>AUTO-ID</span>
                 </div>
                 <div className="grid gap-2 sm:grid-cols-2">
-                  <Field label="Shop name" name="shopName" value={form.shopName} onChange={handleChange} onBlur={handleFieldBlur} error={fieldErrors.shopName} required maxLength={150} placeholder="e.g. Sri Golds" />
+                  <Field label="Shop name" name="shopName" value={form.shopName} onChange={handleChange} onBlur={handleFieldBlur} error={fieldErrors.shopName} required maxLength={150} placeholder="e.g. Fashion Hub" />
                   <Field label="GST number" name="gstNumber" value={form.gstNumber} onChange={handleChange} onBlur={handleFieldBlur} error={fieldErrors.gstNumber} maxLength={15} autoCapitalize="characters" placeholder="15-character GSTIN" />
                   <div className="grid gap-2 sm:col-span-2 lg:grid-cols-3">
                     <Field label="City" name="city" value={form.city} onChange={handleChange} onBlur={handleFieldBlur} error={fieldErrors.city} required maxLength={100} placeholder="City" />
@@ -946,7 +946,7 @@ export default function AddGoldShop({
                     Email ID
                     <input className={inputClass} type="email" value={form.email} readOnly aria-readonly="true" />
                   </label>
-                  <Field label="Username" name="loginUsername" value={form.loginUsername} onChange={handleChange} onBlur={handleFieldBlur} error={fieldErrors.loginUsername} required maxLength={150} placeholder="e.g. sri-golds-admin" />
+                  <Field label="Username" name="loginUsername" value={form.loginUsername} onChange={handleChange} onBlur={handleFieldBlur} error={fieldErrors.loginUsername} required maxLength={150} placeholder="e.g. fashion-hub-admin" />
                   <PasswordField label="Password" name="loginPassword" value={form.loginPassword} onChange={handleChange} onBlur={handleFieldBlur} error={fieldErrors.loginPassword} visible={showPassword} onToggle={() => setShowPassword((visible) => !visible)} placeholder="At least 8 characters" />
                   <PasswordField label="Confirm password" name="confirmPassword" value={form.confirmPassword} onChange={handleChange} onBlur={handleFieldBlur} error={fieldErrors.confirmPassword} visible={showConfirmPassword} onToggle={() => setShowConfirmPassword((visible) => !visible)} placeholder="Re-enter the password" />
                   <p className="text-xs text-stone-500 sm:col-span-2">

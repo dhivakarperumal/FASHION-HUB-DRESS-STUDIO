@@ -19,7 +19,7 @@ import { formatRateDate, getRateForPurity } from "../../PrivateRouter/goldRateUt
 import useGoldRates from "../../PrivateRouter/useGoldRates";
 import { formatCurrency } from "../../utils/currency";
 
-const GOLD_SHOP = "Sri Gold";
+const GOLD_SHOP = "Fashion Hub";
 
 function getPurityOptions(metalType, rateSet) {
   const type = String(metalType || "").toLowerCase();

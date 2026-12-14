@@ -34,7 +34,7 @@ export default function AuthLayout({
                 <Gem size={22} />
               </span>
               <div>
-                <p className="text-sm font-black tracking-[0.16em]">SRI GOLDS</p>
+                <p className="text-sm font-black tracking-[0.16em]">FASHION HUB</p>
                 <p className="mt-0.5 text-xs text-white/75">A legacy of fine jewellery</p>
               </div>
             </div>
@@ -59,7 +59,7 @@ export default function AuthLayout({
             </div>
 
             <div className="relative rounded-2xl border border-white/25 bg-white/10 p-4 shadow-lg shadow-emerald-950/10 backdrop-blur-md sm:p-5">
-              <h3 className="mb-5 text-center text-3xl font-black tracking-tight xl:text-4xl">Welcome to Sri Golds</h3>
+              <h3 className="mb-5 text-center text-3xl font-black tracking-tight xl:text-4xl">Welcome to Fashion Hub</h3>
               <div className="grid grid-cols-3 gap-3 text-center">
               {[
                 { label: "Secure access", icon: <ShieldCheck size={19} /> },
@@ -81,7 +81,7 @@ export default function AuthLayout({
                 <span className="grid h-9 w-9 place-items-center rounded-lg bg-[#063d2c] text-amber-300">
                   <Gem size={19} />
                 </span>
-                <span className="text-xs font-black tracking-[0.12em] text-[#063d2c]">SRI GOLDS</span>
+                <span className="text-xs font-black tracking-[0.12em] text-[#063d2c]">FASHION HUB</span>
               </div>
               <div className="ml-auto text-right text-xs text-stone-500 sm:text-sm">
                 <span>{alternatePrompt} </span>
@@ -92,7 +92,7 @@ export default function AuthLayout({
             </div>
 
             <div className={`flex justify-center ${wideFormPanel ? "mt-2 lg:mt-1" : "mt-4 lg:mt-2"}`}>
-              <img src="/Images/logo.png" alt="Sri Golds" className={wideFormPanel ? "h-14 w-36 object-contain sm:h-16 sm:w-40" : "h-20 w-48 object-contain sm:h-24 sm:w-56"} />
+              <img src="/Images/logo.png" alt="Fashion Hub" className={wideFormPanel ? "h-14 w-36 object-contain sm:h-16 sm:w-40" : "h-20 w-48 object-contain sm:h-24 sm:w-56"} />
             </div>
 
             {!hideHeader && (
@@ -128,7 +128,7 @@ export default function AuthLayout({
               <span className="grid h-10 w-10 place-items-center rounded-xl bg-[#063d2c] text-amber-300">
                 <Gem size={20} />
               </span>
-              <span className="text-xs font-black tracking-[0.14em] text-[#063d2c]">SRI GOLDS</span>
+              <span className="text-xs font-black tracking-[0.14em] text-[#063d2c]">FASHION HUB</span>
             </div>
             <div className="ml-auto text-right text-xs text-stone-500 sm:text-sm">
               <span>{alternatePrompt} </span>

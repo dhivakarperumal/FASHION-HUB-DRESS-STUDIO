@@ -189,7 +189,7 @@ export function printElement(elementId, title = 'Revenue Report') {
             <p>Generated on ${new Date().toLocaleString('en-IN')}</p>
           </div>
           <div style="text-align: right;">
-            <strong style="color: #07564B; font-size: 16px;">Sri Golds SaaS</strong>
+            <strong style="color: #07564B; font-size: 16px;">Fashion Hub SaaS</strong>
             <p>Super Admin Financial Intelligence</p>
           </div>
         </div>

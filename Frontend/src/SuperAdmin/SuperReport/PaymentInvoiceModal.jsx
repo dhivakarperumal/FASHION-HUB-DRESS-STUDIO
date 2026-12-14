@@ -102,9 +102,9 @@ export default function PaymentInvoiceModal({ paymentId, onClose }) {
                   <h1 className="text-2xl font-black text-[#07564B] tracking-tight">
                     TAX INVOICE / RECEIPT
                   </h1>
-                  <p className="text-xs text-slate-500 mt-1">Sri Golds SaaS Platform Subscription</p>
+                  <p className="text-xs text-slate-500 mt-1">Fashion Hub SaaS Platform Subscription</p>
                   <p className="text-xs text-slate-500 font-mono mt-0.5">
-                    GSTIN: 33AAECQ1234F1Z5 • Support: admin@srigolds.com
+                    GSTIN: 33AAECQ1234F1Z5 • Support: admin@fashionhub.com
                   </p>
                 </div>
                 <div className="text-right">
@@ -222,7 +222,7 @@ export default function PaymentInvoiceModal({ paymentId, onClose }) {
 
               {/* Footer Note */}
               <div className="text-center text-[11px] text-slate-400 border-t border-slate-100 pt-4">
-                This is a computer-generated invoice from Sri Golds Super Admin platform. No physical signature required.
+                This is a computer-generated invoice from Fashion Hub Super Admin platform. No physical signature required.
               </div>
             </div>
           )}

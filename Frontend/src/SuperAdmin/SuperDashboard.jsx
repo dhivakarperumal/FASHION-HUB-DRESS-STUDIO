@@ -467,7 +467,7 @@ export default function SuperDashboard() {
               id="dashboard-welcome-title"
               className="mt-0.5 font-serif text-2xl font-bold leading-tight text-[#FFD15C] sm:text-4xl lg:text-5xl"
             >
-              Sri Gold Superadmin
+              Fashion Hub Superadmin
             </h2>
             <p className="mt-2 max-w-md text-[10px] leading-relaxed text-white/90 sm:text-sm">
               Manage your gold retail platform from one place.

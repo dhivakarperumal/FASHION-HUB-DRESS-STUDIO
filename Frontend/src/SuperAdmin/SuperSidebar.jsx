@@ -125,13 +125,13 @@ const SuperSidebar = ({ isOpen, onClose, collapsed, onToggleCollapse }) => {
             <div className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-white shadow-lg shadow-black/15 ring-1 ring-white/30 transition-transform duration-200 hover:scale-[1.03]">
               <img
                 src="/Images/logo.png"
-                alt="Sri Golds"
+                alt="Fashion Hub"
                 className="h-12 w-12 object-contain"
               />
             </div>
             <div className={`min-w-0 overflow-hidden ${collapsed ? "lg:hidden" : ""}`}>
               <p className="mb-1 truncate font-serif text-xl font-bold leading-none tracking-wide text-[#F5C45E]">
-                Sri Golds
+                Fashion Hub
               </p>
               <p className="truncate text-sm font-medium tracking-wide text-emerald-50/75">
                 Super Admin Panel

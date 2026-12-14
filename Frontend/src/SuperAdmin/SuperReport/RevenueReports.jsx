@@ -316,7 +316,7 @@ export default function RevenueReports() {
       ? "payment-history-table-container"
       : "revenue-reports-main-content";
 
-    printElement(targetId, `Sri Golds Revenue Report - ${new Date().toLocaleDateString("en-IN")}`);
+    printElement(targetId, `Fashion Hub Revenue Report - ${new Date().toLocaleDateString("en-IN")}`);
   };
 
   // If user explicitly views the Coming Soon preview screen:

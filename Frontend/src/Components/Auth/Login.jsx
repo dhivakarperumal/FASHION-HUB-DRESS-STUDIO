@@ -54,7 +54,7 @@ function Login() {
       <div className="mx-auto mb-4 w-full max-w-md text-center">
         <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-emerald-800">Secure admin access</p>
         <h1 className="mt-2 text-3xl font-bold tracking-tight text-[#172a23]">Login</h1>
-        <p className="mt-1 text-sm text-stone-600">Sign in to your Sri Golds account to continue.</p>
+        <p className="mt-1 text-sm text-stone-600">Sign in to your Fashion Hub account to continue.</p>
       </div>
       <form onSubmit={handleSubmit} className="mx-auto w-full max-w-md space-y-5">
             {/* Email/Mobile */}

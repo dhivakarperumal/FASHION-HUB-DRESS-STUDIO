@@ -256,13 +256,13 @@ const Sidebar = ({ isOpen, onClose, collapsed, onToggleCollapse }) => {
             <div className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-gradient-to-br from-white to-amber-50 shadow-lg shadow-black/15 ring-1 ring-amber-200/70">
               <img
                 src="/Images/logo.png"
-                alt="Sri Golds"
+                alt="Fashion Hub"
                 className="w-11 h-11 object-contain"
               />
             </div>
             <div className={`min-w-0 overflow-hidden ${collapsed ? "lg:hidden" : ""}`}>
               <p className="mb-1 truncate font-serif text-lg font-bold leading-none tracking-wide text-[#F5C45E]">
-                Sri Golds
+                Fashion Hub
               </p>
               <span className="inline-flex items-center gap-1.5 text-[9px] font-bold uppercase tracking-[0.16em] text-emerald-50/70">
                 <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-[#F5C45E] shadow-[0_0_8px_rgba(245,196,94,0.7)]" />
