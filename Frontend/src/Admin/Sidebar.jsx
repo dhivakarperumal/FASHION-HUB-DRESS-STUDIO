@@ -249,7 +249,7 @@ const Sidebar = ({ isOpen, onClose, collapsed, onToggleCollapse }) => {
         {/* ========== NAVIGATION ========== */}
         <nav aria-label="Admin navigation" className={`hide-scrollbar relative z-10 flex-1 space-y-1.5 overflow-y-auto py-4 ${collapsed ? "px-3 lg:px-2" : "px-3"}`}>
           <div className={`mb-2 flex items-center px-3 pb-2 ${collapsed ? "lg:justify-center lg:px-0" : "justify-between"}`}>
-            <span className={`text-[9px] font-extrabold uppercase tracking-[0.2em] text-[var(--brand-primary)]/45 ${collapsed ? "lg:hidden" : ""}`}>
+            <span className={`text-[9px] font-extrabold uppercase tracking-[0.2em] text-[var(--brand-surface)]/55 ${collapsed ? "lg:hidden" : ""}`}>
               Main menu
             </span>
             <span aria-hidden="true" className={`ml-3 h-px flex-1 bg-[var(--brand-surface)]/10 ${collapsed ? "lg:hidden" : ""}`} />
@@ -283,20 +283,20 @@ const Sidebar = ({ isOpen, onClose, collapsed, onToggleCollapse }) => {
                         ? "border-[var(--brand-primary)]/20 bg-gradient-to-r from-[var(--brand-primary)] via-[var(--brand-primary)] to-[var(--brand-primary)] text-[var(--brand-surface)] shadow-[0_8px_20px_rgba(var(--brand-text-rgb), 0.24)]"
                         : isMenuOpen
                           ? "border-[var(--brand-surface)]/10 bg-[var(--brand-surface)]/[0.08] text-[var(--brand-surface)]"
-                          : "border-transparent text-[var(--brand-primary)]/75 hover:border-[var(--brand-surface)]/[0.08] hover:bg-[var(--brand-surface)]/[0.07] hover:text-[var(--brand-surface)]"
+                          : "border-transparent text-[var(--brand-surface)]/80 hover:border-[var(--brand-surface)]/[0.08] hover:bg-[var(--brand-surface)]/[0.07] hover:text-[var(--brand-surface)]"
                       }
                     `}
                   >
                     {isAnyChildActive && <span aria-hidden="true" className="absolute bottom-2 left-0 top-2 w-0.5 rounded-r-full bg-[var(--brand-gold-light)]" />}
                     <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border transition-all ${isAnyChildActive ? "border-[var(--brand-gold)]/25 bg-[var(--brand-gold)]/10 shadow-inner shadow-amber-100/10" : "border-[var(--brand-surface)]/[0.07] bg-[var(--brand-surface)]/[0.045] group-hover:border-[var(--brand-surface)]/15 group-hover:bg-[var(--brand-surface)]/[0.1]"}`}>
-                      <Icon className={`h-[18px] w-[18px] transition-colors ${isAnyChildActive ? "text-[var(--brand-gold-light)]" : "text-[var(--brand-primary)]/75 group-hover:text-[var(--brand-surface)]"}`} />
+                      <Icon className={`h-[18px] w-[18px] transition-colors ${isAnyChildActive ? "text-[var(--brand-gold-light)]" : "text-[var(--brand-surface)]/75 group-hover:text-[var(--brand-surface)]"}`} />
                     </span>
 
                     <span className={`flex-1 text-sm font-semibold tracking-wide ${collapsed ? "lg:hidden" : ""}`}>
                       {item.label}
                     </span>
                     <ChevronDown
-                      className={`h-4 w-4 shrink-0 text-[var(--brand-primary)]/60 transition-transform ${collapsed ? "lg:hidden" : ""} ${isMenuOpen ? "rotate-180 text-[var(--brand-surface)]" : ""}`}
+                      className={`h-4 w-4 shrink-0 text-[var(--brand-surface)]/70 transition-transform ${collapsed ? "lg:hidden" : ""} ${isMenuOpen ? "rotate-180 text-[var(--brand-surface)]" : ""}`}
                     />
                   </button>
 
@@ -319,11 +319,11 @@ const Sidebar = ({ isOpen, onClose, collapsed, onToggleCollapse }) => {
                             flex items-center gap-3 rounded-lg px-3 py-2.5 text-xs font-medium tracking-wide transition-all duration-200
                             ${isActive
                               ? "bg-[var(--brand-surface)]/[0.1] text-[var(--brand-surface)] shadow-sm ring-1 ring-inset ring-[var(--brand-surface)]/[0.08]"
-                              : "text-[var(--brand-primary)]/65 hover:bg-[var(--brand-surface)]/[0.06] hover:text-[var(--brand-surface)]"
+                              : "text-[var(--brand-surface)]/75 hover:bg-[var(--brand-surface)]/[0.06] hover:text-[var(--brand-surface)]"
                             }
                           `}
                         >
-                          <SubIcon className={`h-4 w-4 shrink-0 ${isActive ? "text-[var(--brand-gold-light)]" : "text-[var(--brand-primary)]/55"}`} />
+                          <SubIcon className={`h-4 w-4 shrink-0 ${isActive ? "text-[var(--brand-gold-light)]" : "text-[var(--brand-surface)]/70"}`} />
                           <span className="flex-1">{sub.label}</span>
                           {isActive && <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-[var(--brand-gold-light)]" />}
                         </NavLink>
@@ -353,13 +353,13 @@ const Sidebar = ({ isOpen, onClose, collapsed, onToggleCollapse }) => {
                   ${collapsed ? "lg:justify-center lg:px-0" : ""}
                   ${isActive
                     ? "border-[var(--brand-primary)]/20 bg-gradient-to-r from-[var(--brand-primary)] via-[var(--brand-primary)] to-[var(--brand-primary)] text-[var(--brand-surface)] shadow-[0_8px_20px_rgba(var(--brand-text-rgb), 0.24)]"
-                    : "border-transparent text-[var(--brand-primary)]/75 hover:translate-x-0.5 hover:border-[var(--brand-surface)]/[0.08] hover:bg-[var(--brand-surface)]/[0.07] hover:text-[var(--brand-surface)]"
+                    : "border-transparent text-[var(--brand-surface)]/80 hover:translate-x-0.5 hover:border-[var(--brand-surface)]/[0.08] hover:bg-[var(--brand-surface)]/[0.07] hover:text-[var(--brand-surface)]"
                   }
                 `}
               >
                 {isActive && <span aria-hidden="true" className="absolute bottom-2 left-0 top-2 w-0.5 rounded-r-full bg-[var(--brand-gold-light)]" />}
                 <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border transition-all ${isActive ? "border-[var(--brand-gold)]/25 bg-[var(--brand-gold)]/10 shadow-inner shadow-amber-100/10" : "border-[var(--brand-surface)]/[0.07] bg-[var(--brand-surface)]/[0.045] group-hover:border-[var(--brand-surface)]/15 group-hover:bg-[var(--brand-surface)]/[0.1]"}`}>
-                  <Icon className={`h-[18px] w-[18px] transition-colors ${isActive ? "text-[var(--brand-gold-light)]" : "text-[var(--brand-primary)]/75 group-hover:text-[var(--brand-surface)]"}`} />
+                  <Icon className={`h-[18px] w-[18px] transition-colors ${isActive ? "text-[var(--brand-gold-light)]" : "text-[var(--brand-surface)]/75 group-hover:text-[var(--brand-surface)]"}`} />
                 </span>
                 <span className={`text-sm font-semibold tracking-wide ${collapsed ? "lg:hidden" : ""}`}>{item.label}</span>
               </NavLink>
