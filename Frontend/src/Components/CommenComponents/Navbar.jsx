@@ -316,13 +316,13 @@ const Navbar = () => {
         }`}
       >
         <PageContainer>
-          <div className="relative flex min-h-[68px] items-center justify-between gap-3 py-1.5 lg:min-h-[76px] lg:gap-4">
+          <div className="relative flex min-h-[68px] flex-wrap items-center justify-between gap-3 py-1.5 lg:grid lg:min-h-[112px] lg:grid-cols-[minmax(220px,1fr)_minmax(280px,1.3fr)_auto] lg:grid-rows-[58px_44px] lg:gap-x-4 lg:gap-y-0 lg:py-1">
 
             {/* Logo */}
             <Link
               to="/"
               onClick={closeMenus}
-              className="flex shrink-0 items-center rounded-md bg-[#fffaf2] px-2 py-1 transition-transform duration-200 hover:scale-[1.02]"
+              className="flex shrink-0 items-center rounded-md bg-[#fffaf2] px-2 py-1 transition-transform duration-200 hover:scale-[1.02] lg:col-start-1 lg:row-span-2 lg:row-start-1 lg:justify-self-start"
               aria-label="Fashion Hub & Dress Studio home"
             >
               <img
@@ -333,7 +333,7 @@ const Navbar = () => {
             </Link>
 
             {/* Desktop navigation */}
-            <div className="hidden min-w-0 flex-1 items-center justify-center lg:flex">
+            <div className="hidden min-w-0 items-center justify-center lg:col-span-2 lg:col-start-2 lg:row-start-2 lg:flex">
               <div className="flex items-center gap-1 rounded-full border border-[var(--brand-gold-light)]/35 bg-white/5 p-1.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]">
 
                 <NavLink to="/" end className={navLinkClass}>
@@ -495,55 +495,39 @@ const Navbar = () => {
             </div>
 
             {/* Desktop search and actions */}
-            <div className="hidden shrink-0 items-center gap-3 lg:flex xl:gap-4">
+            <div className="hidden items-center gap-3 lg:col-span-2 lg:col-start-2 lg:row-start-1 lg:flex xl:gap-4">
 
-              <div className="relative" data-navbar-search>
-                <button
-                  type="button"
-                  onClick={() => {
-                    closeMenus();
-                    setSearchOpen((open) => !open);
-                  }}
-                  aria-label={searchOpen ? "Close search" : "Open search"}
-                  aria-expanded={searchOpen}
-                  className={`${iconButtonClass} ${
-                      searchOpen ? "border-[var(--brand-gold)] bg-white/15 text-[#f5c45e]" : ""
-                  }`}
+              <div className="relative min-w-0 flex-1" data-navbar-search>
+                <form
+                  onSubmit={handleSearch}
+                  className="flex items-center overflow-hidden rounded-full border border-[var(--brand-gold-light)]/70 bg-[#fffaf2] p-1 shadow-[0_4px_16px_rgba(0,0,0,0.12)] focus-within:border-[var(--brand-gold)] focus-within:ring-2 focus-within:ring-[var(--brand-gold)]/25"
                 >
-                  {searchOpen ? <X size={19} /> : <Search size={19} />}
-                </button>
-                {searchOpen && (
-                  <div className="absolute right-0 top-full z-[70] mt-3 w-[min(90vw,340px)]">
-                    <form
-                      onSubmit={handleSearch}
-                      className="flex items-center overflow-hidden rounded-full border border-[var(--brand-gold)] bg-[var(--brand-surface)]/95 p-1 shadow-[0_14px_34px_-10px_rgba(var(--brand-primary-rgb), 0.22)] backdrop-blur-xl focus-within:ring-2 focus-within:ring-[var(--brand-gold)]/25"
-                    >
-                      <input
-                        type="search"
-                        value={search}
-                        onChange={(event) => {
-                          setSearch(event.target.value);
-                          setSearchResults([]);
-                          setSearchError(false);
-                          setSearching(event.target.value.trim().length >= 2);
-                        }}
-                        placeholder="Search dresses and styles..."
-                        aria-label="Search clothing"
-                        aria-controls="desktop-product-search-results"
-                        aria-autocomplete="list"
-                        className="min-w-0 flex-1 bg-transparent px-3.5 py-2 text-sm text-[var(--brand-primary-dark)] outline-none placeholder:text-[var(--brand-muted)]"
-                      />
-                      <button
-                        type="submit"
-                        aria-label="Submit search"
-                        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary text-[var(--brand-gold-light)] transition hover:bg-secondary"
-                      >
-                        <Search size={18} />
-                      </button>
-                    </form>
-                    {renderSearchResults("desktop-product-search-results")}
-                  </div>
-                )}
+                  <input
+                    type="search"
+                    value={search}
+                    onFocus={() => setSearchOpen(true)}
+                    onChange={(event) => {
+                      setSearch(event.target.value);
+                      setSearchResults([]);
+                      setSearchError(false);
+                      setSearching(event.target.value.trim().length >= 2);
+                      setSearchOpen(true);
+                    }}
+                    placeholder="Search for dresses..."
+                    aria-label="Search clothing"
+                    aria-controls="desktop-product-search-results"
+                    aria-autocomplete="list"
+                    className="min-w-0 flex-1 bg-transparent px-4 py-2 text-sm text-[var(--brand-primary-dark)] outline-none placeholder:text-[var(--brand-muted)]"
+                  />
+                  <button
+                    type="submit"
+                    aria-label="Submit search"
+                    className="flex h-9 w-12 shrink-0 items-center justify-center rounded-full bg-gradient-to-r from-[#d29a2e] to-[#f5c45e] text-[#351027] transition hover:brightness-105"
+                  >
+                    <Search size={19} />
+                  </button>
+                </form>
+                {searchOpen && renderSearchResults("desktop-product-search-results")}
               </div>
 
               {/* Cart */}
@@ -561,7 +545,7 @@ const Navbar = () => {
                     {cartCount}
                   </span>
                 )}
-                <span className="text-[11px] font-semibold tracking-wide">Cart</span>
+                <span className="sr-only">Cart</span>
               </button>
 
               {/* Wishlist */}
@@ -579,7 +563,7 @@ const Navbar = () => {
                     {wishlistCount}
                   </span>
                 )}
-                <span className="text-[11px] font-semibold tracking-wide">Wishlist</span>
+                <span className="sr-only">Wishlist</span>
               </button>
 
               {/* Account */}
@@ -599,7 +583,7 @@ const Navbar = () => {
                       <UserRound size={19} />
                     )}
                   </span>
-                  <span className="max-w-20 truncate text-[11px] font-semibold tracking-wide">
+                  <span className="sr-only">
                     {user ? profileName : "Account"}
                   </span>
                 </button>
