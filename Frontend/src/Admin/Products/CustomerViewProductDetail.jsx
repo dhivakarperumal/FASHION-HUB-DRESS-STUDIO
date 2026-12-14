@@ -58,7 +58,7 @@ const DetailSection = ({ title, fields }) => {
     if (!visibleFields.length) return null;
 
     return (
-        <section className="overflow-hidden rounded-2xl border border-[var(--brand-gold-light)] bg-white shadow-sm">
+        <section className="overflow-hidden rounded-2xl border border-[var(--brand-gold-light)] bg-[var(--brand-surface)] shadow-sm">
             <h2 className="border-b border-[var(--brand-surface)] bg-[var(--brand-surface)] px-5 py-4 font-serif text-lg font-bold text-[var(--brand-primary-dark)]">
                 {title}
             </h2>
@@ -132,7 +132,7 @@ const CustomerViewProductDetail = () => {
 
     if (loading || loadedProductId !== id) {
         return (
-            <main className="rounded-2xl border border-[var(--brand-gold-light)] bg-white py-20 text-center text-sm font-semibold text-[var(--brand-gold)]" role="status">
+            <main className="rounded-2xl border border-[var(--brand-gold-light)] bg-[var(--brand-surface)] py-20 text-center text-sm font-semibold text-[var(--brand-gold)]" role="status">
                 Loading product details...
             </main>
         );
@@ -140,7 +140,7 @@ const CustomerViewProductDetail = () => {
 
     if (!product) {
         return (
-            <main className="mx-auto max-w-2xl rounded-2xl border border-[var(--brand-gold-light)] bg-white p-8 text-center shadow-sm">
+            <main className="mx-auto max-w-2xl rounded-2xl border border-[var(--brand-gold-light)] bg-[var(--brand-surface)] p-8 text-center shadow-sm">
                 <h1 className="font-serif text-2xl font-bold text-[var(--brand-primary-dark)]">Product details unavailable</h1>
                 <p className="mt-2 text-sm text-[var(--brand-gold)]" role="alert">{error || "This product could not be found."}</p>
                 <div className="mt-6 flex flex-wrap justify-center gap-3">
@@ -156,7 +156,7 @@ const CustomerViewProductDetail = () => {
                         <RefreshCw size={15} aria-hidden="true" />
                         Try again
                     </button>
-                    <Link to="/admin/customer-view-products" className="rounded-lg bg-[var(--brand-primary-dark)] px-4 py-2 text-sm font-semibold text-white hover:bg-[var(--brand-primary-dark)]">
+                    <Link to="/admin/customer-view-products" className="rounded-lg bg-[var(--brand-primary-dark)] px-4 py-2 text-sm font-semibold text-[var(--brand-surface)] hover:bg-[var(--brand-primary-dark)]">
                         Back to products
                     </Link>
                 </div>
@@ -253,7 +253,7 @@ const CustomerViewProductDetail = () => {
                 </div>
                 <Link
                     to="/admin/customer-view-products"
-                    className="inline-flex items-center gap-2 rounded-full border border-[var(--brand-gold-light)] bg-white px-4 py-2 text-xs font-semibold text-[var(--brand-primary-dark)] shadow-sm transition hover:border-[var(--brand-gold)] hover:bg-[var(--brand-surface)]"
+                    className="inline-flex items-center gap-2 rounded-full border border-[var(--brand-gold-light)] bg-[var(--brand-surface)] px-4 py-2 text-xs font-semibold text-[var(--brand-primary-dark)] shadow-sm transition hover:border-[var(--brand-gold)] hover:bg-[var(--brand-surface)]"
                 >
                     <ArrowLeft size={15} aria-hidden="true" />
                     Back to Customer View Product
@@ -261,7 +261,7 @@ const CustomerViewProductDetail = () => {
             </div>
 
             <section className="grid items-start gap-5 xl:grid-cols-2 xl:items-stretch">
-                <div className="rounded-2xl border border-[var(--brand-gold-light)] bg-white p-3 shadow-sm">
+                <div className="rounded-2xl border border-[var(--brand-gold-light)] bg-[var(--brand-surface)] p-3 shadow-sm">
                     <div className="relative flex aspect-square items-center justify-center overflow-hidden rounded-xl bg-[var(--brand-surface)]">
                         {selectedImage ? (
                             <img src={selectedImage} alt={product.name || "Product"} className="h-full w-full object-contain" />
@@ -277,7 +277,7 @@ const CustomerViewProductDetail = () => {
                                     type="button"
                                     aria-label="Previous product image"
                                     onClick={() => setActiveImage((activeImage + images.length - 1) % images.length)}
-                                    className="absolute left-3 top-1/2 grid h-10 w-10 -translate-y-1/2 place-items-center rounded-full bg-white/95 text-[var(--brand-primary-dark)] shadow hover:bg-white"
+                                    className="absolute left-3 top-1/2 grid h-10 w-10 -translate-y-1/2 place-items-center rounded-full bg-[var(--brand-surface)]/95 text-[var(--brand-primary-dark)] shadow hover:bg-[var(--brand-surface)]"
                                 >
                                     <ChevronLeft size={20} aria-hidden="true" />
                                 </button>
@@ -285,11 +285,11 @@ const CustomerViewProductDetail = () => {
                                     type="button"
                                     aria-label="Next product image"
                                     onClick={() => setActiveImage((activeImage + 1) % images.length)}
-                                    className="absolute right-3 top-1/2 grid h-10 w-10 -translate-y-1/2 place-items-center rounded-full bg-white/95 text-[var(--brand-primary-dark)] shadow hover:bg-white"
+                                    className="absolute right-3 top-1/2 grid h-10 w-10 -translate-y-1/2 place-items-center rounded-full bg-[var(--brand-surface)]/95 text-[var(--brand-primary-dark)] shadow hover:bg-[var(--brand-surface)]"
                                 >
                                     <ChevronRight size={20} aria-hidden="true" />
                                 </button>
-                                <span className="absolute bottom-3 right-3 rounded-full bg-white/90 px-3 py-1 text-xs font-semibold text-[var(--brand-gold-dark)]">
+                                <span className="absolute bottom-3 right-3 rounded-full bg-[var(--brand-surface)]/90 px-3 py-1 text-xs font-semibold text-[var(--brand-gold-dark)]">
                                     {activeImage + 1} / {images.length}
                                 </span>
                             </>
@@ -304,7 +304,7 @@ const CustomerViewProductDetail = () => {
                                     onClick={() => setActiveImage(index)}
                                     aria-label={`Show product image ${index + 1}`}
                                     aria-pressed={activeImage === index}
-                                    className={`h-16 w-16 shrink-0 overflow-hidden rounded-lg border-2 bg-white ${activeImage === index ? "border-[var(--brand-gold)]" : "border-transparent hover:border-[var(--brand-gold-light)]"}`}
+                                    className={`h-16 w-16 shrink-0 overflow-hidden rounded-lg border-2 bg-[var(--brand-surface)] ${activeImage === index ? "border-[var(--brand-gold)]" : "border-transparent hover:border-[var(--brand-gold-light)]"}`}
                                 >
                                     <img src={image} alt="" className="h-full w-full object-cover" loading="lazy" />
                                 </button>
@@ -314,14 +314,14 @@ const CustomerViewProductDetail = () => {
                 </div>
 
                 <div className="flex min-w-0 flex-col gap-5 xl:h-full xl:min-h-0 xl:gap-4 xl:overflow-hidden">
-                    <div className="rounded-2xl border border-[var(--brand-gold-light)] bg-gradient-to-br from-[var(--brand-surface)] via-white to-[var(--brand-surface)] p-5 shadow-sm sm:p-7 xl:min-h-0 xl:flex-1 xl:overflow-y-auto">
+                    <div className="rounded-2xl border border-[var(--brand-gold-light)] bg-gradient-to-br from-[var(--brand-surface)] via-[var(--brand-surface)] to-[var(--brand-surface)] p-5 shadow-sm sm:p-7 xl:min-h-0 xl:flex-1 xl:overflow-y-auto">
                         <div className="flex flex-wrap items-center gap-2">
                             {product.category && (
                                 <span className="rounded-full bg-[var(--brand-surface)] px-3 py-1 text-[11px] font-semibold uppercase tracking-wide text-[var(--brand-gold-dark)]">
                                     {product.category}
                                 </span>
                             )}
-                            <span className={`rounded-full px-3 py-1 text-[11px] font-bold ${stock > 0 ? "bg-emerald-100 text-emerald-800" : "bg-rose-100 text-rose-700"}`}>
+                            <span className={`rounded-full px-3 py-1 text-[11px] font-bold ${stock > 0 ? "bg-[var(--brand-primary)] text-[var(--brand-primary)]" : "bg-[var(--brand-danger)] text-[var(--brand-danger)]"}`}>
                                 {stockStatus}
                             </span>
                         </div>
@@ -359,7 +359,7 @@ const CustomerViewProductDetail = () => {
                     </div>
 
                     {variants.length > 0 && (
-                        <section className="rounded-2xl border border-[var(--brand-gold-light)] bg-white p-5 shadow-sm xl:min-h-0 xl:flex-1 xl:overflow-y-auto">
+                        <section className="rounded-2xl border border-[var(--brand-gold-light)] bg-[var(--brand-surface)] p-5 shadow-sm xl:min-h-0 xl:flex-1 xl:overflow-y-auto">
                             <h2 className="font-serif text-lg font-bold text-[var(--brand-primary-dark)]">Available variants</h2>
                             <div className="mt-4 grid gap-3 2xl:grid-cols-2">
                                 {variants.map((variant, index) => (
@@ -382,7 +382,7 @@ const CustomerViewProductDetail = () => {
             </section>
 
             {highlights.length > 0 && (
-                <section className="rounded-2xl border border-[var(--brand-gold-light)] bg-white p-5 shadow-sm">
+                <section className="rounded-2xl border border-[var(--brand-gold-light)] bg-[var(--brand-surface)] p-5 shadow-sm">
                     <h2 className="font-serif text-lg font-bold text-[var(--brand-primary-dark)]">Product highlights</h2>
                     <ul className="mt-3 grid gap-2 sm:grid-cols-2">
                         {highlights.map((highlight, index) => (
@@ -406,7 +406,7 @@ const CustomerViewProductDetail = () => {
             </div>
 
             {(documents.length > 0 || product.video) && (
-                <section className="rounded-2xl border border-[var(--brand-gold-light)] bg-white p-5 shadow-sm">
+                <section className="rounded-2xl border border-[var(--brand-gold-light)] bg-[var(--brand-surface)] p-5 shadow-sm">
                     <h2 className="font-serif text-lg font-bold text-[var(--brand-primary-dark)]">Product files</h2>
                     <div className="mt-3 flex flex-wrap gap-3">
                         {documents.map(([label, path]) => (
@@ -426,7 +426,7 @@ const CustomerViewProductDetail = () => {
                             src={resolveBackendImageUrl(product.video)}
                             controls
                             preload="metadata"
-                            className="mt-4 max-h-96 w-full rounded-xl bg-black"
+                            className="mt-4 max-h-96 w-full rounded-xl bg-[var(--brand-text)]"
                         />
                     )}
                 </section>

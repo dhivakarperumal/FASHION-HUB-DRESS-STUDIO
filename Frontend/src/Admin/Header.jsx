@@ -490,9 +490,9 @@ const Header = ({
 
   return (
     <header className="sticky top-0 z-30 
-      bg-white
-      border-b border-slate-200/60
-      shadow-[0_4px_30px_rgba(0,0,0,0.04)]">
+      bg-[var(--brand-surface)]
+      border-b border-[var(--brand-border)]/60
+      shadow-[0_4px_30px_rgba(var(--brand-text-rgb), 0.04)]">
 
       <div className="flex items-center justify-between px-4 py-3 sm:px-6">
 
@@ -502,18 +502,18 @@ const Header = ({
             <button
               onClick={onMenuClick}
               className="lg:hidden p-2 rounded-xl
-              bg-white hover:bg-slate-50
-              text-slate-600 border border-slate-200 shadow-sm transition-all active:scale-95"
+              bg-[var(--brand-surface)] hover:bg-[var(--brand-surface)]
+              text-[var(--brand-text)] border border-[var(--brand-border)] shadow-sm transition-all active:scale-95"
             >
               <Menu className="w-6 h-6" />
             </button>
           )}
           <div className="hidden sm:flex flex-col">
             <h1 className="text-xl sm:text-2xl font-black 
-              text-slate-800 tracking-tight truncate leading-none">
+              text-[var(--brand-text)] tracking-tight truncate leading-none">
               {getPageTitle()}
             </h1>
-            <p className="hidden sm:block text-[10px] text-blue-600 font-bold uppercase tracking-[0.2em] mt-1 opacity-70">
+            <p className="hidden sm:block text-[10px] text-[var(--brand-info)] font-bold uppercase tracking-[0.2em] mt-1 opacity-70">
               Hi Welcome, {userName} ({userRole})
             </p>
           </div>
@@ -525,14 +525,14 @@ const Header = ({
           {/* SEARCH */}
           {productSearch !== undefined && (
             <div className="relative w-36 sm:w-56 lg:w-72">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[var(--brand-muted)]" />
               <input
                 type="search"
                 value={productSearch}
                 onChange={(event) => onProductSearchChange(event.target.value)}
                 placeholder="Search products..."
                 aria-label="Search products"
-                className="w-full rounded-xl border border-slate-200 bg-white py-2.5 pl-9 pr-3 text-sm text-slate-700 outline-none transition focus:border-[var(--brand-primary)] focus:ring-2 focus:ring-[var(--brand-primary)]/20"
+                className="w-full rounded-xl border border-[var(--brand-border)] bg-[var(--brand-surface)] py-2.5 pl-9 pr-3 text-sm text-[var(--brand-text)] outline-none transition focus:border-[var(--brand-primary)] focus:ring-2 focus:ring-[var(--brand-primary)]/20"
               />
             </div>
           )}
@@ -540,7 +540,7 @@ const Header = ({
           <div className="relative flex items-center" ref={searchWrapperRef}>
             <div className={`flex items-center transition-all duration-300 overflow-visible ${showSearch ? 'w-56 sm:w-72 opacity-100 mr-2' : 'w-0 opacity-0 pointer-events-none'}`}>
               <div className="relative w-full">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[var(--brand-muted)]" />
                 <input
                   ref={searchInputRef}
                   type="text"
@@ -548,42 +548,42 @@ const Header = ({
                   onChange={handleSearchInput}
                   onFocus={() => searchQuery && setShowSearchResults(true)}
                   placeholder="Search products, loans, customers..."
-                  className="w-full bg-white border border-slate-200 rounded-xl pl-9 pr-8 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--brand-primary)]/20 focus:border-[var(--brand-primary)] text-slate-700 transition-all"
+                  className="w-full bg-[var(--brand-surface)] border border-[var(--brand-border)] rounded-xl pl-9 pr-8 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--brand-primary)]/20 focus:border-[var(--brand-primary)] text-[var(--brand-text)] transition-all"
                 />
                 {searchQuery && (
-                  <button onClick={clearSearch} className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700">
+                  <button onClick={clearSearch} className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[var(--brand-muted)] hover:text-[var(--brand-text)]">
                     <X className="w-3.5 h-3.5" />
                   </button>
                 )}
 
                 {/* Search Results Dropdown */}
                 {showSearchResults && (
-                  <div className="absolute top-full left-0 right-0 mt-2 bg-white border border-slate-100 rounded-2xl shadow-2xl z-[200] overflow-hidden">
+                  <div className="absolute top-full left-0 right-0 mt-2 bg-[var(--brand-surface)] border border-[var(--brand-surface)] rounded-2xl shadow-2xl z-[200] overflow-hidden">
                     {searchLoading ? (
-                      <div className="px-4 py-3 text-xs text-slate-400 font-bold">Searching...</div>
+                      <div className="px-4 py-3 text-xs text-[var(--brand-muted)] font-bold">Searching...</div>
                     ) : searchResults.length > 0 ? (
-                      <div className="divide-y divide-slate-50 max-h-[320px] overflow-y-auto">
-                        <div className="px-4 py-2 bg-slate-50">
-                          <p className="text-[9px] font-black text-slate-400 uppercase tracking-widest">{searchResults.length} Result{searchResults.length > 1 ? 's' : ''} found</p>
+                      <div className="divide-y divide-[var(--brand-surface)] max-h-[320px] overflow-y-auto">
+                        <div className="px-4 py-2 bg-[var(--brand-surface)]">
+                          <p className="text-[9px] font-black text-[var(--brand-muted)] uppercase tracking-widest">{searchResults.length} Result{searchResults.length > 1 ? 's' : ''} found</p>
                         </div>
                         {searchResults.map(item => (
                           <button
                             key={`${item.type}-${item.id}`}
                             onClick={() => handleSearchResultClick(item)}
-                            className="w-full px-4 py-3 flex items-center gap-3 hover:bg-emerald-50/50 transition-all text-left group"
+                            className="w-full px-4 py-3 flex items-center gap-3 hover:bg-[var(--brand-primary)]/50 transition-all text-left group"
                           >
-                            <div className={`w-9 h-9 rounded-xl ${item.type === 'product' ? 'bg-amber-100 text-amber-700' : 'bg-emerald-100 text-emerald-700'} flex items-center justify-center text-xs font-black shrink-0 shadow-sm`}>
+                            <div className={`w-9 h-9 rounded-xl ${item.type === 'product' ? 'bg-[var(--brand-gold)] text-[var(--brand-gold)]' : 'bg-[var(--brand-primary)] text-[var(--brand-primary)]'} flex items-center justify-center text-xs font-black shrink-0 shadow-sm`}>
                               {item.type === 'product' ? 'PR' : 'LN'}
                             </div>
                             <div className="flex-1 min-w-0">
                               <div className="flex items-center justify-between gap-2">
-                                <p className="text-xs font-black text-slate-800 truncate">{item.title}</p>
-                                <span className="text-[9px] font-black text-[var(--brand-primary)] bg-emerald-50 px-1.5 py-0.5 rounded shrink-0 uppercase">{item.type}</span>
+                                <p className="text-xs font-black text-[var(--brand-text)] truncate">{item.title}</p>
+                                <span className="text-[9px] font-black text-[var(--brand-primary)] bg-[var(--brand-primary)] px-1.5 py-0.5 rounded shrink-0 uppercase">{item.type}</span>
                               </div>
                               <div className="flex items-center gap-2 mt-0.5">
-                                <span className="text-[10px] text-slate-400 font-bold truncate">{item.subtitle}</span>
-                                <span className="text-[9px] text-slate-300">•</span>
-                                <span className="text-[10px] font-black text-emerald-600">{item.meta}</span>
+                                <span className="text-[10px] text-[var(--brand-muted)] font-bold truncate">{item.subtitle}</span>
+                                <span className="text-[9px] text-[var(--brand-border)]">•</span>
+                                <span className="text-[10px] font-black text-[var(--brand-primary)]">{item.meta}</span>
                               </div>
                             </div>
                           </button>
@@ -591,9 +591,9 @@ const Header = ({
                       </div>
                     ) : (
                       <div className="px-4 py-6 text-center">
-                        <Search className="w-6 h-6 text-slate-200 mx-auto mb-2" />
-                        <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">No results found</p>
-                        <p className="text-[9px] text-slate-300 mt-1">Try product name or loan number</p>
+                        <Search className="w-6 h-6 text-[var(--brand-border)] mx-auto mb-2" />
+                        <p className="text-[10px] font-black text-[var(--brand-muted)] uppercase tracking-widest">No results found</p>
+                        <p className="text-[9px] text-[var(--brand-border)] mt-1">Try product name or loan number</p>
                       </div>
                     )}
                   </div>
@@ -604,8 +604,8 @@ const Header = ({
               onClick={() => { setShowSearch(p => !p); if (showSearch) clearSearch(); }}
               className={`p-2.5 rounded-xl transition-all active:scale-95
               ${showSearch
-                ? 'bg-gradient-to-br from-[var(--brand-primary-dark)] to-[var(--brand-primary)] text-white shadow-lg shadow-emerald-900/20'
-                : 'bg-gradient-to-br from-[var(--brand-primary-dark)] to-[var(--brand-primary)] text-white shadow-md shadow-emerald-900/20 hover:shadow-lg hover:scale-105'}`}
+                ? 'bg-gradient-to-br from-[var(--brand-primary-dark)] to-[var(--brand-primary)] text-[var(--brand-surface)] shadow-lg shadow-emerald-900/20'
+                : 'bg-gradient-to-br from-[var(--brand-primary-dark)] to-[var(--brand-primary)] text-[var(--brand-surface)] shadow-md shadow-emerald-900/20 hover:shadow-lg hover:scale-105'}`}
             >
               <Search className="w-[18px] h-[18px]" />
             </button>
@@ -618,48 +618,48 @@ const Header = ({
               onClick={() => { setShowLowStock(p => !p); setShowNotifications(false); }}
               className={`relative p-2.5 rounded-xl transition-all active:scale-95
               ${showLowStock
-                ? 'bg-gradient-to-br from-amber-400 to-orange-500 text-white shadow-lg shadow-orange-500/30'
-                : 'bg-gradient-to-br from-amber-400 to-orange-500 text-white shadow-md shadow-orange-500/20 hover:shadow-lg hover:scale-105'}`}
+                ? 'bg-gradient-to-br from-[var(--brand-gold)] to-[var(--brand-gold)] text-[var(--brand-surface)] shadow-lg shadow-orange-500/30'
+                : 'bg-gradient-to-br from-[var(--brand-gold)] to-[var(--brand-gold)] text-[var(--brand-surface)] shadow-md shadow-orange-500/20 hover:shadow-lg hover:scale-105'}`}
               title="Low Stock Alerts"
             >
               <AlertTriangle className="w-[18px] h-[18px]" />
               {lowStockItems.length > 0 && (
-                <span className="absolute -top-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full bg-white text-[9px] font-black text-orange-500 ring-2 ring-orange-400">
+                <span className="absolute -top-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full bg-[var(--brand-surface)] text-[9px] font-black text-[var(--brand-gold)] ring-2 ring-[var(--brand-gold)]">
                   {lowStockItems.length > 9 ? '9+' : lowStockItems.length}
                 </span>
               )}
             </button>
 
             {showLowStock && (
-              <div className="fixed bottom-4 right-4 w-[calc(100vw-2rem)] max-w-80 bg-white border border-slate-100 rounded-2xl shadow-2xl z-[70] overflow-hidden">
+              <div className="fixed bottom-4 right-4 w-[calc(100vw-2rem)] max-w-80 bg-[var(--brand-surface)] border border-[var(--brand-surface)] rounded-2xl shadow-2xl z-[70] overflow-hidden">
 
                   {/* Header */}
-                  <div className="px-5 py-4 border-b border-slate-50 flex items-center justify-between bg-amber-50">
+                  <div className="px-5 py-4 border-b border-[var(--brand-surface)] flex items-center justify-between bg-[var(--brand-gold)]">
                     <div className="flex items-center gap-2">
-                      <AlertTriangle className="w-4 h-4 text-amber-500" />
-                      <h3 className="text-sm font-black text-slate-800 uppercase tracking-tight">Low Stock</h3>
+                      <AlertTriangle className="w-4 h-4 text-[var(--brand-gold)]" />
+                      <h3 className="text-sm font-black text-[var(--brand-text)] uppercase tracking-tight">Low Stock</h3>
                     </div>
-                    <span className="text-[10px] font-black bg-amber-100 text-amber-700 px-2.5 py-1 rounded-lg uppercase">
+                    <span className="text-[10px] font-black bg-[var(--brand-gold)] text-[var(--brand-gold)] px-2.5 py-1 rounded-lg uppercase">
                       {lowStockItems.length} Alert{lowStockItems.length !== 1 ? 's' : ''}
                     </span>
                   </div>
 
                   {desktopNotificationPermission !== "granted" && (
-                    <div className="border-b border-amber-100 bg-amber-50/60 px-5 py-3">
+                    <div className="border-b border-[var(--brand-gold)] bg-[var(--brand-gold)]/60 px-5 py-3">
                       {desktopNotificationPermission === "default"
-                        ? <button type="button" onClick={() => void requestDesktopNotificationPermission()} className="text-xs font-bold text-amber-700 hover:underline">Enable desktop low-stock alerts</button>
-                        : <p className="text-xs leading-5 text-slate-600">
+                        ? <button type="button" onClick={() => void requestDesktopNotificationPermission()} className="text-xs font-bold text-[var(--brand-gold)] hover:underline">Enable desktop low-stock alerts</button>
+                        : <p className="text-xs leading-5 text-[var(--brand-text)]">
                           {desktopNotificationPermission === "denied"
                             ? "Desktop alerts are blocked. Allow notifications in your browser's site settings."
                             : desktopNotificationPermission === "insecure"
                               ? "Desktop alerts require HTTPS (or localhost)."
                               : "This browser does not support desktop notifications."}
                         </p>}
-                      {desktopNotificationError && <p role="alert" className="mt-1 text-xs text-rose-700">{desktopNotificationError}</p>}
+                      {desktopNotificationError && <p role="alert" className="mt-1 text-xs text-[var(--brand-danger)]">{desktopNotificationError}</p>}
                     </div>
                   )}
 
-                  <div className="max-h-[400px] overflow-y-auto divide-y divide-slate-50">
+                  <div className="max-h-[400px] overflow-y-auto divide-y divide-[var(--brand-surface)]">
                     {lowStockItems.length > 0 ? lowStockItems.map(product => {
                       const stock = parseInt(product.total_stock ?? product.stock ?? 0);
                       const isOut = stock <= 0;
@@ -668,10 +668,10 @@ const Header = ({
                         <button
                           key={product.id}
                           onClick={() => { navigate('/admin/products/stock'); setShowLowStock(false); }}
-                          className="w-full px-4 py-3 flex items-center gap-3 hover:bg-amber-50/40 transition-all text-left group"
+                          className="w-full px-4 py-3 flex items-center gap-3 hover:bg-[var(--brand-gold)]/40 transition-all text-left group"
                         >
                           {/* Product image */}
-                          <div className="w-10 h-10 rounded-xl overflow-hidden bg-gray-100 border border-gray-100 shrink-0">
+                          <div className="w-10 h-10 rounded-xl overflow-hidden bg-[var(--brand-surface)] border border-[var(--brand-surface)] shrink-0">
                             <img
                               src={img}
                               alt={product.name}
@@ -683,14 +683,14 @@ const Header = ({
                             />
                           </div>
                           <div className="flex-1 min-w-0">
-                            <p className="text-xs font-black text-slate-800 truncate">{product.name}</p>
-                            <p className="text-[10px] text-slate-400 font-bold uppercase tracking-wider truncate mt-0.5">{product.category || product.product_code || '—'}</p>
+                            <p className="text-xs font-black text-[var(--brand-text)] truncate">{product.name}</p>
+                            <p className="text-[10px] text-[var(--brand-muted)] font-bold uppercase tracking-wider truncate mt-0.5">{product.category || product.product_code || '—'}</p>
                           </div>
                           <div className="text-right shrink-0">
-                            <p className={`text-sm font-black ${isOut ? 'text-red-600' : 'text-amber-600'}`}>
+                            <p className={`text-sm font-black ${isOut ? 'text-[var(--brand-danger)]' : 'text-[var(--brand-gold)]'}`}>
                               {stock}
                             </p>
-                            <span className={`text-[8px] font-black uppercase tracking-widest px-1.5 py-0.5 rounded ${isOut ? 'bg-red-100 text-red-600' : 'bg-amber-100 text-amber-600'
+                            <span className={`text-[8px] font-black uppercase tracking-widest px-1.5 py-0.5 rounded ${isOut ? 'bg-[var(--brand-danger)] text-[var(--brand-danger)]' : 'bg-[var(--brand-gold)] text-[var(--brand-gold)]'
                               }`}>
                               {isOut ? 'Out' : 'Low'}
                             </span>
@@ -700,7 +700,7 @@ const Header = ({
                     }) : (
                       <div className="px-6 py-10 text-center">
                         <Package className="mx-auto w-10 h-10 opacity-10 mb-3" />
-                        <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">All stock healthy</p>
+                        <p className="text-[10px] font-black text-[var(--brand-muted)] uppercase tracking-widest">All stock healthy</p>
                       </div>
                     )}
                   </div>
@@ -708,7 +708,7 @@ const Header = ({
                   <Link
                     to="/admin/products/stock"
                     onClick={() => setShowLowStock(false)}
-                    className="block w-full py-3.5 text-center text-[10px] font-black text-amber-600 uppercase tracking-[0.2em] bg-amber-50/60 hover:bg-amber-50 transition-colors border-t border-slate-50"
+                    className="block w-full py-3.5 text-center text-[10px] font-black text-[var(--brand-gold)] uppercase tracking-[0.2em] bg-[var(--brand-gold)]/60 hover:bg-[var(--brand-gold)] transition-colors border-t border-[var(--brand-surface)]"
                   >
                     View Full Stock Report →
                   </Link>
@@ -722,12 +722,12 @@ const Header = ({
               onClick={() => setShowNotifications(p => !p)}
               className={`relative p-2.5 rounded-xl transition-all active:scale-95
               ${showNotifications
-                ? 'bg-gradient-to-br from-[var(--brand-primary-dark)] to-[var(--brand-primary)] text-white shadow-lg shadow-emerald-900/20'
-                : 'bg-gradient-to-br from-[var(--brand-primary-dark)] to-[var(--brand-primary)] text-white shadow-md shadow-emerald-900/20 hover:shadow-lg hover:scale-105'}`}
+                ? 'bg-gradient-to-br from-[var(--brand-primary-dark)] to-[var(--brand-primary)] text-[var(--brand-surface)] shadow-lg shadow-emerald-900/20'
+                : 'bg-gradient-to-br from-[var(--brand-primary-dark)] to-[var(--brand-primary)] text-[var(--brand-surface)] shadow-md shadow-emerald-900/20 hover:shadow-lg hover:scale-105'}`}
             >
               <Bell className="w-[18px] h-[18px]" />
               {unreadCount > 0 && (
-                <span className="absolute -top-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full bg-white text-[9px] font-black text-[var(--brand-primary-dark)] ring-2 ring-[var(--brand-primary)]">
+                <span className="absolute -top-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full bg-[var(--brand-surface)] text-[9px] font-black text-[var(--brand-primary-dark)] ring-2 ring-[var(--brand-primary)]">
                   {unreadCount}
                 </span>
               )}
@@ -735,47 +735,47 @@ const Header = ({
 
             {showNotifications && (
               <div className="absolute right-0 mt-4 w-80 
-              bg-white 
-              border border-slate-100
+              bg-[var(--brand-surface)] 
+              border border-[var(--brand-surface)]
               rounded-2xl shadow-2xl z-50 overflow-hidden">
 
-                  <div className="px-5 py-4 border-b border-slate-50 flex items-center justify-between bg-white sticky top-0">
-                    <h3 className="text-sm font-black text-slate-800 uppercase tracking-tight">
+                  <div className="px-5 py-4 border-b border-[var(--brand-surface)] flex items-center justify-between bg-[var(--brand-surface)] sticky top-0">
+                    <h3 className="text-sm font-black text-[var(--brand-text)] uppercase tracking-tight">
                       Recent Activity
                     </h3>
-                    <span className="text-[10px] font-black bg-emerald-50 text-[var(--brand-primary)] px-2.5 py-1 rounded-lg uppercase">
+                    <span className="text-[10px] font-black bg-[var(--brand-primary)] text-[var(--brand-primary)] px-2.5 py-1 rounded-lg uppercase">
                       {(notifications.today?.length || 0) + (notifications.earlier?.length || 0)} Active
                     </span>
                   </div>
 
                   <div className="max-h-[450px] overflow-y-auto custom-scrollbar">
                     {notifications.today?.length > 0 || notifications.earlier?.length > 0 ? (
-                      <div className="divide-y divide-slate-50">
+                      <div className="divide-y divide-[var(--brand-surface)]">
                         {/* Today Section */}
                         {notifications.today?.length > 0 && (
                           <>
-                            <div className="px-5 py-2 bg-slate-50/50 sticky top-0 z-10 backdrop-blur-sm">
+                            <div className="px-5 py-2 bg-[var(--brand-surface)]/50 sticky top-0 z-10 backdrop-blur-sm">
                               <p className="text-[9px] font-black text-[var(--brand-primary)] uppercase tracking-[0.2em]">Today's Loans</p>
                             </div>
                             {notifications.today.map((loan) => (
                               <button
                                 key={loan.id}
                                 onClick={() => { navigate(`/admin/loans/details/${loan.id}`); setShowNotifications(false); }}
-                                className="w-full px-5 py-4 flex items-start gap-4 hover:bg-emerald-50/30 transition-all text-left group"
+                                className="w-full px-5 py-4 flex items-start gap-4 hover:bg-[var(--brand-primary)]/30 transition-all text-left group"
                               >
-                                <div className="w-10 h-10 rounded-xl bg-amber-100/60 flex items-center justify-center text-amber-700 shrink-0 group-hover:scale-110 transition-transform shadow-sm">
+                                <div className="w-10 h-10 rounded-xl bg-[var(--brand-gold)]/60 flex items-center justify-center text-[var(--brand-gold)] shrink-0 group-hover:scale-110 transition-transform shadow-sm">
                                   <Package className="w-5 h-5" />
                                 </div>
                                 <div className="flex-1 min-w-0">
                                   <div className="flex items-center justify-between mb-0.5">
-                                    <p className="text-sm font-black text-slate-800 tracking-tight">{loan.loan_number || `#GL-${loan.id}`}</p>
+                                    <p className="text-sm font-black text-[var(--brand-text)] tracking-tight">{loan.loan_number || `#GL-${loan.id}`}</p>
                                     <p className="text-[12px] text-[var(--brand-primary)] font-black">{formatCurrency(loan.principal_amount || 0)}</p>
                                   </div>
                                   <div className="flex items-center justify-between">
-                                    <p className="text-[10px] text-slate-500 font-bold truncate">
+                                    <p className="text-[10px] text-[var(--brand-muted)] font-bold truncate">
                                       {loan.jewellery_type || "Gold Loan"}
                                     </p>
-                                    <span className="text-[9px] bg-emerald-50 text-emerald-700 font-black px-1.5 py-0.5 rounded uppercase">
+                                    <span className="text-[9px] bg-[var(--brand-primary)] text-[var(--brand-primary)] font-black px-1.5 py-0.5 rounded uppercase">
                                       {loan.loan_status || "Active"}
                                     </span>
                                   </div>
@@ -788,28 +788,28 @@ const Header = ({
                         {/* Earlier Section */}
                         {notifications.earlier?.length > 0 && (
                           <>
-                            <div className="px-5 py-2 bg-slate-50/50 sticky top-0 z-10 backdrop-blur-sm">
-                              <p className="text-[9px] font-black text-slate-400 uppercase tracking-[0.2em]">Active Records</p>
+                            <div className="px-5 py-2 bg-[var(--brand-surface)]/50 sticky top-0 z-10 backdrop-blur-sm">
+                              <p className="text-[9px] font-black text-[var(--brand-muted)] uppercase tracking-[0.2em]">Active Records</p>
                             </div>
                             {notifications.earlier.map((loan) => (
                               <button
                                 key={loan.id}
                                 onClick={() => { navigate(`/admin/loans/details/${loan.id}`); setShowNotifications(false); }}
-                                className="w-full px-5 py-4 flex items-start gap-4 hover:bg-slate-50 transition-all text-left group opacity-80 hover:opacity-100"
+                                className="w-full px-5 py-4 flex items-start gap-4 hover:bg-[var(--brand-surface)] transition-all text-left group opacity-80 hover:opacity-100"
                               >
-                                <div className="w-10 h-10 rounded-xl bg-slate-100 flex items-center justify-center text-slate-400 shrink-0 group-hover:scale-110 transition-transform">
+                                <div className="w-10 h-10 rounded-xl bg-[var(--brand-surface)] flex items-center justify-center text-[var(--brand-muted)] shrink-0 group-hover:scale-110 transition-transform">
                                   <Package className="w-5 h-5" />
                                 </div>
                                 <div className="flex-1 min-w-0">
                                   <div className="flex items-center justify-between mb-0.5">
-                                    <p className="text-sm font-black text-slate-800 tracking-tight">{loan.loan_number || `#GL-${loan.id}`}</p>
-                                    <p className="text-[12px] text-slate-600 font-black">{formatCurrency(loan.principal_amount || 0)}</p>
+                                    <p className="text-sm font-black text-[var(--brand-text)] tracking-tight">{loan.loan_number || `#GL-${loan.id}`}</p>
+                                    <p className="text-[12px] text-[var(--brand-text)] font-black">{formatCurrency(loan.principal_amount || 0)}</p>
                                   </div>
                                   <div className="flex items-center justify-between">
-                                    <p className="text-[10px] text-slate-400 font-bold truncate">
+                                    <p className="text-[10px] text-[var(--brand-muted)] font-bold truncate">
                                       {loan.jewellery_type || "Gold Loan"}
                                     </p>
-                                    <span className="text-[9px] bg-slate-100 text-slate-500 font-black px-1.5 py-0.5 rounded uppercase">
+                                    <span className="text-[9px] bg-[var(--brand-surface)] text-[var(--brand-muted)] font-black px-1.5 py-0.5 rounded uppercase">
                                       {loan.loan_status || "Active"}
                                     </span>
                                   </div>
@@ -820,7 +820,7 @@ const Header = ({
                         )}
                       </div>
                     ) : (
-                      <div className="px-6 py-12 text-center text-slate-400">
+                      <div className="px-6 py-12 text-center text-[var(--brand-muted)]">
                         <Package className="mx-auto w-12 h-12 opacity-10 mb-3" />
                         <p className="text-[10px] font-black uppercase tracking-[0.2em] opacity-50">
                           No pending notifications
@@ -832,7 +832,7 @@ const Header = ({
                   <Link
                     to="/admin/loans/allloans"
                     onClick={() => setShowNotifications(false)}
-                    className="block w-full py-3.5 text-center text-[10px] font-black text-[var(--brand-primary-dark)] uppercase tracking-[0.2em] bg-emerald-50/60 hover:bg-emerald-50 transition-colors border-t border-slate-50"
+                    className="block w-full py-3.5 text-center text-[10px] font-black text-[var(--brand-primary-dark)] uppercase tracking-[0.2em] bg-[var(--brand-primary)]/60 hover:bg-[var(--brand-primary)] transition-colors border-t border-[var(--brand-surface)]"
                   >
                     View All Loans →
                   </Link>
@@ -849,7 +849,7 @@ const Header = ({
                 document.exitFullscreen().catch(() => {});
               }
             }}
-            className="hidden sm:flex p-2.5 rounded-xl border border-slate-200 text-slate-500 hover:bg-slate-50 hover:text-slate-800 transition-all active:scale-95 items-center justify-center shadow-sm"
+            className="hidden sm:flex p-2.5 rounded-xl border border-[var(--brand-border)] text-[var(--brand-muted)] hover:bg-[var(--brand-surface)] hover:text-[var(--brand-text)] transition-all active:scale-95 items-center justify-center shadow-sm"
             title="Toggle Fullscreen"
           >
             <Maximize className="w-[18px] h-[18px]" />
@@ -861,15 +861,15 @@ const Header = ({
               onClick={() => setShowDropdown(p => !p)}
               className={`flex items-center gap-2.5 px-2.5 py-2 rounded-2xl transition-all active:scale-95
               ${showDropdown
-                ? 'bg-emerald-50 border border-emerald-200 shadow-md'
-                : 'bg-slate-50 border border-slate-200 hover:bg-emerald-50 hover:border-emerald-200'}`}
+                ? 'bg-[var(--brand-primary)] border border-[var(--brand-primary)] shadow-md'
+                : 'bg-[var(--brand-surface)] border border-[var(--brand-border)] hover:bg-[var(--brand-primary)] hover:border-[var(--brand-primary)]'}`}
             >
-              <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-[var(--brand-primary-dark)] to-[var(--brand-primary)] flex items-center justify-center text-white text-xs font-black shadow-md shadow-emerald-900/20">
+              <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-[var(--brand-primary-dark)] to-[var(--brand-primary)] flex items-center justify-center text-[var(--brand-surface)] text-xs font-black shadow-md shadow-emerald-900/20">
                 {userName.charAt(0).toUpperCase()}
               </div>
 
               <div className="hidden md:block text-left leading-tight">
-                <p className="text-xs font-black text-slate-800">
+                <p className="text-xs font-black text-[var(--brand-text)]">
                   {userName}
                 </p>
                 <p className="text-[9px] text-[var(--brand-primary)] font-bold uppercase tracking-widest opacity-90">
@@ -878,22 +878,22 @@ const Header = ({
               </div>
 
               <ChevronDown
-                className={`hidden sm:block w-3.5 h-3.5 text-slate-400 transition-transform duration-300
+                className={`hidden sm:block w-3.5 h-3.5 text-[var(--brand-muted)] transition-transform duration-300
                 ${showDropdown ? "rotate-180" : ""}`}
               />
             </button>
 
             {showDropdown && (
               <div className="absolute right-0 mt-4 w-52
-                  bg-white 
-                  border border-slate-100
+                  bg-[var(--brand-surface)] 
+                  border border-[var(--brand-surface)]
                   rounded-2xl shadow-2xl z-50 p-2 overflow-hidden">
 
-                  <div className="px-3 py-2 border-b border-slate-50 mb-1">
-                    <p className="text-sm font-semibold text-black">
+                  <div className="px-3 py-2 border-b border-[var(--brand-surface)] mb-1">
+                    <p className="text-sm font-semibold text-[var(--brand-text)]">
                       {userName}
                     </p>
-                    <p className="text-xs text-black/60">
+                    <p className="text-xs text-[var(--brand-text)]/60">
                       {email}
                     </p>
                   </div>
@@ -901,8 +901,8 @@ const Header = ({
                   <Link
                     to="/admin/profile"
                     className="flex items-center gap-3 px-3 py-2.5 
-                    rounded-xl hover:bg-emerald-50 hover:text-[var(--brand-primary-dark)]
-                    text-sm text-slate-600 transition font-bold"
+                    rounded-xl hover:bg-[var(--brand-primary)] hover:text-[var(--brand-primary-dark)]
+                    text-sm text-[var(--brand-text)] transition font-bold"
                   >
                     <User className="w-4 h-4 opacity-50" /> Profile
                   </Link>
@@ -911,8 +911,8 @@ const Header = ({
                     to="/admin/settings"
                     onClick={() => setShowDropdown(false)}
                     className="flex items-center gap-3 px-3 py-2.5 
-                    rounded-xl hover:bg-emerald-50 hover:text-[var(--brand-primary-dark)]
-                    text-sm text-slate-600 transition font-bold"
+                    rounded-xl hover:bg-[var(--brand-primary)] hover:text-[var(--brand-primary-dark)]
+                    text-sm text-[var(--brand-text)] transition font-bold"
                   >
                     <Settings className="w-4 h-4 opacity-50" /> All Settings
                   </Link>
@@ -920,8 +920,8 @@ const Header = ({
                   <button
                     onClick={handleLogout}
                     className="flex items-center gap-3 px-3 py-2 
-                    rounded-xl hover:bg-red-500/20 
-                    text-sm text-red-400 w-full transition"
+                    rounded-xl hover:bg-[var(--brand-danger)]/20 
+                    text-sm text-[var(--brand-danger)] w-full transition"
                   >
                     <LogOut className="w-4 h-4" /> Logout
                   </button>

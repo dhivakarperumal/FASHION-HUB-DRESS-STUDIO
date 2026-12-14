@@ -327,21 +327,21 @@ export default function RevenueReports() {
   return (
     <div className="space-y-6 pb-12 font-sans" id="revenue-reports-main-content">
       {/* ── TOP HEADER & ACTIONS ─────────────────────────────────────────── */}
-      <div className="relative isolate rounded-3xl border border-emerald-900/10 bg-gradient-to-br from-[var(--brand-primary-dark)] via-[var(--brand-primary-dark)] to-[var(--brand-primary)] px-5 py-5 text-white shadow-lg shadow-emerald-950/10 sm:px-7 sm:py-6">
-        <span aria-hidden="true" className="pointer-events-none absolute -right-6 -top-14 h-48 w-48 rounded-full bg-white/10 blur-3xl" />
-        <span aria-hidden="true" className="pointer-events-none absolute bottom-[-4rem] right-1/3 h-36 w-36 rounded-full bg-amber-300/10 blur-3xl" />
+      <div className="relative isolate rounded-3xl border border-[var(--brand-primary)]/10 bg-gradient-to-br from-[var(--brand-primary-dark)] via-[var(--brand-primary-dark)] to-[var(--brand-primary)] px-5 py-5 text-[var(--brand-surface)] shadow-lg shadow-emerald-950/10 sm:px-7 sm:py-6">
+        <span aria-hidden="true" className="pointer-events-none absolute -right-6 -top-14 h-48 w-48 rounded-full bg-[var(--brand-surface)]/10 blur-3xl" />
+        <span aria-hidden="true" className="pointer-events-none absolute bottom-[-4rem] right-1/3 h-36 w-36 rounded-full bg-[var(--brand-gold)]/10 blur-3xl" />
         <div className="relative flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
         <div>
           <div className="flex items-center gap-2">
-            <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-white/15 bg-white/10 text-amber-200 shadow-inner">
+            <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-[var(--brand-surface)]/15 bg-[var(--brand-surface)]/10 text-[var(--brand-gold)] shadow-inner">
               <BarChart3 className="h-5 w-5" />
             </span>
             <div>
-              <p className="text-[9px] font-extrabold uppercase tracking-[0.2em] text-emerald-100/80">Super Admin | Finance</p>
-              <h1 className="mt-1 text-xl font-black tracking-tight text-white sm:text-2xl">
+              <p className="text-[9px] font-extrabold uppercase tracking-[0.2em] text-[var(--brand-primary)]/80">Super Admin | Finance</p>
+              <h1 className="mt-1 text-xl font-black tracking-tight text-[var(--brand-surface)] sm:text-2xl">
                 Revenue Reports
               </h1>
-              <p className="mt-1 max-w-2xl text-xs font-medium leading-5 text-emerald-50/80 sm:text-sm">
+              <p className="mt-1 max-w-2xl text-xs font-medium leading-5 text-[var(--brand-primary)]/80 sm:text-sm">
                 Super Admin financial analytics, subscription income, and verified transaction ledgers
               </p>
             </div>
@@ -359,10 +359,10 @@ export default function RevenueReports() {
               loadPaymentData();
               toast.success("Revenue data refreshed");
             }}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-white/20 bg-white/10 px-3.5 py-2.5 text-xs font-bold text-white shadow-sm transition hover:bg-white/20 active:scale-95"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--brand-surface)]/20 bg-[var(--brand-surface)]/10 px-3.5 py-2.5 text-xs font-bold text-[var(--brand-surface)] shadow-sm transition hover:bg-[var(--brand-surface)]/20 active:scale-95"
             title="Refresh All Revenue Data"
           >
-            <RefreshCw className="h-3.5 w-3.5 text-amber-200" />
+            <RefreshCw className="h-3.5 w-3.5 text-[var(--brand-gold)]" />
             <span className="hidden sm:inline">Refresh</span>
           </button>
 
@@ -371,7 +371,7 @@ export default function RevenueReports() {
             <button
               type="button"
               onClick={() => setExportOpen(!exportOpen)}
-              className="inline-flex items-center gap-2 rounded-xl border border-amber-200/70 bg-amber-300 px-4 py-2.5 text-xs font-extrabold text-emerald-950 shadow-md shadow-emerald-950/15 transition hover:bg-amber-200 active:scale-95"
+              className="inline-flex items-center gap-2 rounded-xl border border-[var(--brand-gold)]/70 bg-[var(--brand-gold)] px-4 py-2.5 text-xs font-extrabold text-[var(--brand-primary)] shadow-md shadow-emerald-950/15 transition hover:bg-[var(--brand-gold)] active:scale-95"
             >
               <Download className="h-3.5 w-3.5" />
               <span>Export Reports</span>
@@ -379,30 +379,30 @@ export default function RevenueReports() {
             </button>
 
             {exportOpen && (
-              <div className="absolute right-0 z-50 mt-2 w-52 origin-top-right rounded-2xl border border-slate-100 bg-white p-1.5 text-slate-800 shadow-xl ring-1 ring-black/5">
+              <div className="absolute right-0 z-50 mt-2 w-52 origin-top-right rounded-2xl border border-[var(--brand-surface)] bg-[var(--brand-surface)] p-1.5 text-[var(--brand-text)] shadow-xl ring-1 ring-[var(--brand-text)]/5">
                 <button
                   type="button"
                   onClick={handleExportExcel}
-                  className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-emerald-50 hover:text-emerald-800 transition"
+                  className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-semibold text-[var(--brand-text)] hover:bg-[var(--brand-primary)] hover:text-[var(--brand-primary)] transition"
                 >
-                  <FileSpreadsheet className="h-4 w-4 text-emerald-600" />
+                  <FileSpreadsheet className="h-4 w-4 text-[var(--brand-primary)]" />
                   <span>Export to Excel (.xls)</span>
                 </button>
                 <button
                   type="button"
                   onClick={handleExportCsv}
-                  className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-emerald-50 hover:text-emerald-800 transition"
+                  className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-semibold text-[var(--brand-text)] hover:bg-[var(--brand-primary)] hover:text-[var(--brand-primary)] transition"
                 >
-                  <FileText className="h-4 w-4 text-teal-600" />
+                  <FileText className="h-4 w-4 text-[var(--brand-primary)]" />
                   <span>Export to CSV (.csv)</span>
                 </button>
-                <div className="my-1 border-t border-slate-100" />
+                <div className="my-1 border-t border-[var(--brand-surface)]" />
                 <button
                   type="button"
                   onClick={handlePrint}
-                  className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition"
+                  className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-semibold text-[var(--brand-text)] hover:bg-[var(--brand-surface)] transition"
                 >
-                  <Printer className="h-4 w-4 text-slate-500" />
+                  <Printer className="h-4 w-4 text-[var(--brand-muted)]" />
                   <span>Print / Download PDF</span>
                 </button>
               </div>
@@ -413,7 +413,7 @@ export default function RevenueReports() {
           <button
             type="button"
             onClick={() => setShowComingSoon(true)}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-white/25 bg-white/10 px-3 py-2.5 text-xs font-bold text-white transition hover:bg-white/20"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--brand-surface)]/25 bg-[var(--brand-surface)]/10 px-3 py-2.5 text-xs font-bold text-[var(--brand-surface)] transition hover:bg-[var(--brand-surface)]/20"
             title="Preview Coming Soon Screen"
           >
             <Sparkles className="h-3.5 w-3.5" />
@@ -424,21 +424,21 @@ export default function RevenueReports() {
       </div>
 
       {/* ── SECTION 6: FILTERS & SEARCH TOOLBAR ──────────────────────────── */}
-      <div className="rounded-2xl border border-slate-200/80 bg-white p-4 shadow-sm sm:p-5">
-        <div className="mb-3 flex items-center gap-2 text-[10px] font-extrabold uppercase tracking-[0.14em] text-slate-500">
-          <Filter className="h-3.5 w-3.5 text-emerald-700" />
+      <div className="rounded-2xl border border-[var(--brand-border)]/80 bg-[var(--brand-surface)] p-4 shadow-sm sm:p-5">
+        <div className="mb-3 flex items-center gap-2 text-[10px] font-extrabold uppercase tracking-[0.14em] text-[var(--brand-muted)]">
+          <Filter className="h-3.5 w-3.5 text-[var(--brand-primary)]" />
           <span>Report filters</span>
         </div>
         <div className="flex flex-col gap-3 xl:flex-row xl:items-center xl:justify-between">
           <div className="relative w-full xl:w-72 xl:flex-none">
-            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--brand-muted)]" />
             <input
               type="search"
               value={searchQuery}
               onChange={(e) => handleSearchChange(e.target.value)}
               placeholder="Search shops, transactions, invoices..."
               aria-label="Search revenue reports"
-              className="w-full rounded-xl border border-slate-200 bg-slate-50/70 py-2.5 pl-9 pr-3 text-sm font-medium text-slate-800 transition focus:border-emerald-700 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-700/10"
+              className="w-full rounded-xl border border-[var(--brand-border)] bg-[var(--brand-surface)]/70 py-2.5 pl-9 pr-3 text-sm font-medium text-[var(--brand-text)] transition focus:border-[var(--brand-primary)] focus:bg-[var(--brand-surface)] focus:outline-none focus:ring-2 focus:ring-[var(--brand-primary)]/10"
             />
           </div>
 
@@ -448,7 +448,7 @@ export default function RevenueReports() {
                 value={datePreset}
                 onChange={(e) => setDatePreset(e.target.value)}
                 aria-label="Filter revenue reports by period"
-                className="w-full cursor-pointer rounded-xl border border-slate-200 bg-slate-50/70 px-3 py-2.5 text-sm font-semibold text-slate-700 shadow-sm transition focus:border-emerald-700 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-700/10 xl:w-[150px]"
+                className="w-full cursor-pointer rounded-xl border border-[var(--brand-border)] bg-[var(--brand-surface)]/70 px-3 py-2.5 text-sm font-semibold text-[var(--brand-text)] shadow-sm transition focus:border-[var(--brand-primary)] focus:bg-[var(--brand-surface)] focus:outline-none focus:ring-2 focus:ring-[var(--brand-primary)]/10 xl:w-[150px]"
               >
                 {[
                   { id: "all", label: "All Time" },
@@ -472,7 +472,7 @@ export default function RevenueReports() {
               value={selectedPlan}
               onChange={(e) => setSelectedPlan(e.target.value)}
               aria-label="Filter revenue reports by subscription plan"
-              className="w-full cursor-pointer rounded-xl border border-slate-200 bg-slate-50/70 px-3 py-2.5 text-sm font-semibold text-slate-700 shadow-sm transition focus:border-emerald-700 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-700/10 xl:w-[190px]"
+              className="w-full cursor-pointer rounded-xl border border-[var(--brand-border)] bg-[var(--brand-surface)]/70 px-3 py-2.5 text-sm font-semibold text-[var(--brand-text)] shadow-sm transition focus:border-[var(--brand-primary)] focus:bg-[var(--brand-surface)] focus:outline-none focus:ring-2 focus:ring-[var(--brand-primary)]/10 xl:w-[190px]"
             >
               <option value="all">All Subscription Plans</option>
               {plansList.map((plan) => (
@@ -486,7 +486,7 @@ export default function RevenueReports() {
               value={selectedStatus}
               onChange={(e) => setSelectedStatus(e.target.value)}
               aria-label="Filter revenue reports by payment status"
-              className="w-full cursor-pointer rounded-xl border border-slate-200 bg-slate-50/70 px-3 py-2.5 text-sm font-semibold text-slate-700 shadow-sm transition focus:border-emerald-700 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-700/10 xl:w-[190px]"
+              className="w-full cursor-pointer rounded-xl border border-[var(--brand-border)] bg-[var(--brand-surface)]/70 px-3 py-2.5 text-sm font-semibold text-[var(--brand-text)] shadow-sm transition focus:border-[var(--brand-primary)] focus:bg-[var(--brand-surface)] focus:outline-none focus:ring-2 focus:ring-[var(--brand-primary)]/10 xl:w-[190px]"
             >
               <option value="all">All Payment Statuses</option>
               <option value="paid">Paid Only</option>
@@ -499,26 +499,26 @@ export default function RevenueReports() {
 
         {/* Custom Date Range Picker when preset === 'custom' */}
         {datePreset === "custom" && (
-          <div className="mt-4 flex flex-wrap items-center gap-3 border-t border-slate-100 pt-4 text-xs">
+          <div className="mt-4 flex flex-wrap items-center gap-3 border-t border-[var(--brand-surface)] pt-4 text-xs">
             <div className="flex items-center gap-1.5">
-              <label htmlFor={customStartDateId} className="font-semibold text-slate-600">Start Date:</label>
+              <label htmlFor={customStartDateId} className="font-semibold text-[var(--brand-text)]">Start Date:</label>
               <input
                 id={customStartDateId}
                 type="date"
                 value={customStart}
                 onChange={(e) => setCustomStart(e.target.value)}
-                className="rounded-lg border border-slate-200 bg-slate-50/70 px-2.5 py-1.5 text-slate-700 focus:border-emerald-700 focus:bg-white focus:outline-none"
+                className="rounded-lg border border-[var(--brand-border)] bg-[var(--brand-surface)]/70 px-2.5 py-1.5 text-[var(--brand-text)] focus:border-[var(--brand-primary)] focus:bg-[var(--brand-surface)] focus:outline-none"
               />
             </div>
             <div className="flex items-center gap-1.5">
-              <label htmlFor={customEndDateId} className="font-semibold text-slate-600">End Date:</label>
+              <label htmlFor={customEndDateId} className="font-semibold text-[var(--brand-text)]">End Date:</label>
               <input
                 id={customEndDateId}
                 type="date"
                 value={customEnd}
                 min={customStart || undefined}
                 onChange={(e) => setCustomEnd(e.target.value)}
-                className="rounded-lg border border-slate-200 bg-slate-50/70 px-2.5 py-1.5 text-slate-700 focus:border-emerald-700 focus:bg-white focus:outline-none"
+                className="rounded-lg border border-[var(--brand-border)] bg-[var(--brand-surface)]/70 px-2.5 py-1.5 text-[var(--brand-text)] focus:border-[var(--brand-primary)] focus:bg-[var(--brand-surface)] focus:outline-none"
               />
             </div>
             <button
@@ -528,7 +528,7 @@ export default function RevenueReports() {
                 loadShopData();
                 loadPaymentData();
               }}
-              className="rounded-lg bg-emerald-800 px-3.5 py-2 font-bold text-white shadow-sm transition hover:bg-emerald-900"
+              className="rounded-lg bg-[var(--brand-primary)] px-3.5 py-2 font-bold text-[var(--brand-surface)] shadow-sm transition hover:bg-[var(--brand-primary)]"
             >
               Apply Filter
             </button>
@@ -538,18 +538,18 @@ export default function RevenueReports() {
 
       {/* Filter Notice Banner if custom or specific filter is active */}
       {overview.filteredSummary && (
-        <div className="flex flex-col gap-2 rounded-2xl border border-emerald-200 bg-gradient-to-r from-emerald-50 to-white p-4 text-xs text-emerald-900 shadow-sm sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-col gap-2 rounded-2xl border border-[var(--brand-primary)] bg-gradient-to-r from-[var(--brand-primary)] to-[var(--brand-surface)] p-4 text-xs text-[var(--brand-primary)] shadow-sm sm:flex-row sm:items-center sm:justify-between">
           <div className="flex flex-wrap items-center gap-2">
             <span className="font-extrabold">Filtered Period Revenue:</span>
             <span className="font-black text-sm font-sans" title={formatCurrency(overview.filteredSummary.filteredRevenue)}>
               {formatCompactCurrency(overview.filteredSummary.filteredRevenue)}
             </span>
-            <span className="text-emerald-700">
+            <span className="text-[var(--brand-primary)]">
               ({overview.filteredSummary.filteredPaidCount} Paid / {overview.filteredSummary.filteredTransactions} Total Invoices)
             </span>
           </div>
           {overview.filteredSummary.filteredPending > 0 && (
-            <div className="font-semibold text-amber-800" title={formatCurrency(overview.filteredSummary.filteredPending)}>
+            <div className="font-semibold text-[var(--brand-gold)]" title={formatCurrency(overview.filteredSummary.filteredPending)}>
               Filtered Pending: {formatCompactCurrency(overview.filteredSummary.filteredPending)}
             </div>
           )}
@@ -560,7 +560,7 @@ export default function RevenueReports() {
       <RevenueSummaryCards data={overview} loading={loading} />
 
       {/* ── NAVIGATION TABS (All / Analytics / Shop-wise / Subscription / Payments) ── */}
-      <div className="flex flex-wrap gap-2 rounded-2xl border border-slate-200/80 bg-white p-2 shadow-sm">
+      <div className="flex flex-wrap gap-2 rounded-2xl border border-[var(--brand-border)]/80 bg-[var(--brand-surface)] p-2 shadow-sm">
         {[
           { id: "all", label: "Executive Overview", icon: BarChart3 },
           { id: "analytics", label: "Analytics Charts", icon: TrendingUp },
@@ -577,8 +577,8 @@ export default function RevenueReports() {
               onClick={() => setActiveView(tab.id)}
               className={`flex items-center gap-2 rounded-xl border px-3.5 py-2.5 text-xs font-bold transition-all ${
                 isActive
-                  ? "border-emerald-800 bg-emerald-800 text-white shadow-sm"
-                  : "border-transparent text-slate-500 hover:border-emerald-100 hover:bg-emerald-50 hover:text-emerald-900"
+                  ? "border-[var(--brand-primary)] bg-[var(--brand-primary)] text-[var(--brand-surface)] shadow-sm"
+                  : "border-transparent text-[var(--brand-muted)] hover:border-[var(--brand-primary)] hover:bg-[var(--brand-primary)] hover:text-[var(--brand-primary)]"
               }`}
             >
               <Icon className="h-4 w-4" />

@@ -18,7 +18,7 @@ const PrivateRoute = ({ children, allowedRoles = [] }) => {
   // Role check
   if (allowedRoles.length && !allowedRoles.includes(user.role)) {
     return (
-      <div className="p-6 text-center text-red-600">
+      <div className="p-6 text-center text-[var(--brand-danger)]">
         You are not authorized to view this page
       </div>
     );

@@ -123,45 +123,45 @@ const ReceiptSettings = () => {
 
   return (
     <main className="mx-auto max-w-7xl space-y-6">
-      <header className="rounded-2xl bg-gradient-to-r from-[var(--brand-primary-dark)] via-[var(--brand-primary-dark)] to-[var(--brand-primary)] px-5 py-6 text-white shadow-lg sm:px-7">
-        <Link to="/admin/settings" className="inline-flex items-center gap-2 text-sm font-semibold text-white/80 transition hover:text-white">
+      <header className="rounded-2xl bg-gradient-to-r from-[var(--brand-primary-dark)] via-[var(--brand-primary-dark)] to-[var(--brand-primary)] px-5 py-6 text-[var(--brand-surface)] shadow-lg sm:px-7">
+        <Link to="/admin/settings" className="inline-flex items-center gap-2 text-sm font-semibold text-[var(--brand-surface)]/80 transition hover:text-[var(--brand-surface)]">
           <FiArrowLeft /> All Settings
         </Link>
-        <p className="mt-4 text-xs font-bold uppercase tracking-[0.18em] text-emerald-200">Print preferences</p>
+        <p className="mt-4 text-xs font-bold uppercase tracking-[0.18em] text-[var(--brand-primary)]">Print preferences</p>
         <h1 className="mt-1 text-2xl font-black sm:text-3xl">Receipt Settings</h1>
-        <p className="mt-2 max-w-2xl text-sm text-white/75">Set the shop logo, name, contact details, address, and footer shown on printed bills.</p>
+        <p className="mt-2 max-w-2xl text-sm text-[var(--brand-surface)]/75">Set the shop logo, name, contact details, address, and footer shown on printed bills.</p>
       </header>
 
       <div className="grid items-start gap-6 xl:grid-cols-2">
-        <form onSubmit={saveSettings} className="space-y-6 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7">
+        <form onSubmit={saveSettings} className="space-y-6 rounded-2xl border border-[var(--brand-border)] bg-[var(--brand-surface)] p-5 shadow-sm sm:p-7">
         <section className="space-y-5">
           <div className="space-y-3">
-            <label className="block text-sm font-semibold text-slate-700" htmlFor="receipt-logo-upload">Shop Logo</label>
-            <div className="flex flex-wrap items-center gap-4 rounded-xl border border-dashed border-slate-300 bg-slate-50 p-4">
+            <label className="block text-sm font-semibold text-[var(--brand-text)]" htmlFor="receipt-logo-upload">Shop Logo</label>
+            <div className="flex flex-wrap items-center gap-4 rounded-xl border border-dashed border-[var(--brand-border)] bg-[var(--brand-surface)] p-4">
               {settings.logoUrl ? (
-                <img src={settings.logoUrl} alt="Receipt logo preview" className="h-20 w-28 rounded-lg border border-slate-200 bg-white object-contain p-2" />
+                <img src={settings.logoUrl} alt="Receipt logo preview" className="h-20 w-28 rounded-lg border border-[var(--brand-border)] bg-[var(--brand-surface)] object-contain p-2" />
               ) : (
-                <span className="flex h-20 w-28 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-300">
+                <span className="flex h-20 w-28 items-center justify-center rounded-lg border border-[var(--brand-border)] bg-[var(--brand-surface)] text-[var(--brand-border)]">
                   <FiImage size={28} />
                 </span>
               )}
               <div className="flex flex-wrap items-center gap-2">
-                <label htmlFor="receipt-logo-upload" className="inline-flex cursor-pointer items-center gap-2 rounded-lg bg-[var(--brand-primary-dark)] px-4 py-2.5 text-sm font-bold text-white transition hover:bg-[var(--brand-primary)]">
+                <label htmlFor="receipt-logo-upload" className="inline-flex cursor-pointer items-center gap-2 rounded-lg bg-[var(--brand-primary-dark)] px-4 py-2.5 text-sm font-bold text-[var(--brand-surface)] transition hover:bg-[var(--brand-primary)]">
                   <FiUpload /> Upload Logo
                 </label>
                 <input id="receipt-logo-upload" type="file" accept="image/png,image/jpeg,image/webp" onChange={uploadLogo} disabled={loading || saving} className="sr-only" />
                 {settings.logoUrl && (
-                  <button type="button" onClick={removeLogo} disabled={loading || saving} className="inline-flex items-center gap-1.5 rounded-lg border border-rose-200 px-3 py-2.5 text-sm font-semibold text-rose-700 hover:bg-rose-50 disabled:opacity-50">
+                  <button type="button" onClick={removeLogo} disabled={loading || saving} className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--brand-danger)] px-3 py-2.5 text-sm font-semibold text-[var(--brand-danger)] hover:bg-[var(--brand-danger)] disabled:opacity-50">
                     <FiX /> Remove
                   </button>
                 )}
-                <p className="basis-full text-xs text-slate-500">PNG, JPG, or WebP · maximum 1 MB. Uploading a file replaces the current logo path.</p>
+                <p className="basis-full text-xs text-[var(--brand-muted)]">PNG, JPG, or WebP · maximum 1 MB. Uploading a file replaces the current logo path.</p>
               </div>
             </div>
           </div>
           {fields.map((field) => (
-            <label key={field.key} className="block text-sm font-semibold text-slate-700">
-              {field.label}{field.required && <span className="ml-1 text-rose-500">*</span>}
+            <label key={field.key} className="block text-sm font-semibold text-[var(--brand-text)]">
+              {field.label}{field.required && <span className="ml-1 text-[var(--brand-danger)]">*</span>}
               {field.multiline ? (
                 <textarea
                   value={settings[field.key]}
@@ -169,7 +169,7 @@ const ReceiptSettings = () => {
                   placeholder={field.placeholder}
                   rows={3}
                   disabled={loading || saving}
-                  className="mt-2 block w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm font-normal text-slate-800 outline-none transition focus:border-[var(--brand-primary)] focus:bg-white focus:ring-2 focus:ring-emerald-100"
+                  className="mt-2 block w-full rounded-xl border border-[var(--brand-border)] bg-[var(--brand-surface)] px-4 py-3 text-sm font-normal text-[var(--brand-text)] outline-none transition focus:border-[var(--brand-primary)] focus:bg-[var(--brand-surface)] focus:ring-2 focus:ring-[var(--brand-primary)]"
                 />
               ) : (
                 <input
@@ -180,18 +180,18 @@ const ReceiptSettings = () => {
                   required={field.required}
                   maxLength={field.key === "shopName" ? 120 : 500}
                   disabled={loading || saving}
-                  className="mt-2 block w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm font-normal text-slate-800 outline-none transition focus:border-[var(--brand-primary)] focus:bg-white focus:ring-2 focus:ring-emerald-100"
+                  className="mt-2 block w-full rounded-xl border border-[var(--brand-border)] bg-[var(--brand-surface)] px-4 py-3 text-sm font-normal text-[var(--brand-text)] outline-none transition focus:border-[var(--brand-primary)] focus:bg-[var(--brand-surface)] focus:ring-2 focus:ring-[var(--brand-primary)]"
                 />
               )}
             </label>
           ))}
         </section>
 
-        <div className="flex flex-wrap justify-end gap-3 border-t border-slate-100 pt-5">
-          <button type="button" onClick={resetSettings} disabled={saving || loading} className="inline-flex items-center gap-2 rounded-xl border border-slate-200 px-4 py-3 text-sm font-bold text-slate-600 transition hover:bg-slate-50 disabled:opacity-50">
+        <div className="flex flex-wrap justify-end gap-3 border-t border-[var(--brand-surface)] pt-5">
+          <button type="button" onClick={resetSettings} disabled={saving || loading} className="inline-flex items-center gap-2 rounded-xl border border-[var(--brand-border)] px-4 py-3 text-sm font-bold text-[var(--brand-text)] transition hover:bg-[var(--brand-surface)] disabled:opacity-50">
             <FiRotateCcw /> Restore Defaults
           </button>
-          <button type="submit" disabled={saving || loading} className="inline-flex items-center gap-2 rounded-xl bg-[var(--brand-primary-dark)] px-5 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-[var(--brand-primary)] disabled:opacity-50">
+          <button type="submit" disabled={saving || loading} className="inline-flex items-center gap-2 rounded-xl bg-[var(--brand-primary-dark)] px-5 py-3 text-sm font-bold text-[var(--brand-surface)] shadow-sm transition hover:bg-[var(--brand-primary)] disabled:opacity-50">
             <FiSave /> {loading ? "Loading..." : saving ? "Saving..." : "Save Receipt Settings"}
           </button>
         </div>
@@ -199,26 +199,26 @@ const ReceiptSettings = () => {
 
         <aside className="space-y-3 xl:sticky xl:top-6">
           <div>
-            <h2 className="text-lg font-extrabold text-slate-900">Receipt Preview</h2>
-            <p className="mt-1 text-xs text-slate-500">Preview updates as you edit. Example customer, items, and amounts are for illustration.</p>
+            <h2 className="text-lg font-extrabold text-[var(--brand-text)]">Receipt Preview</h2>
+            <p className="mt-1 text-xs text-[var(--brand-muted)]">Preview updates as you edit. Example customer, items, and amounts are for illustration.</p>
           </div>
-          <section aria-label="Live receipt preview" className="overflow-hidden rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7">
+          <section aria-label="Live receipt preview" className="overflow-hidden rounded-2xl border border-[var(--brand-border)] bg-[var(--brand-surface)] p-5 shadow-sm sm:p-7">
             <header className="flex flex-col items-center gap-2 text-center">
               {settings.logoUrl ? (
                 <img src={settings.logoUrl} alt="" className="h-[76px] w-24 object-contain" />
               ) : (
-                <span className="flex h-[76px] w-24 items-center justify-center text-slate-300"><FiImage size={30} /></span>
+                <span className="flex h-[76px] w-24 items-center justify-center text-[var(--brand-border)]"><FiImage size={30} /></span>
               )}
               <h3 className="text-2xl font-black text-[var(--brand-primary-dark)]">{settings.shopName || "Shop Name"}</h3>
-              {settings.address && <p className="max-w-lg whitespace-pre-line text-xs leading-relaxed text-slate-600">{settings.address}</p>}
-              {settings.gstNumber && <p className="text-xs text-slate-600"><strong>GSTIN:</strong> {settings.gstNumber}</p>}
-              <div className="flex flex-wrap justify-center gap-x-4 gap-y-1 text-xs text-slate-600">
+              {settings.address && <p className="max-w-lg whitespace-pre-line text-xs leading-relaxed text-[var(--brand-text)]">{settings.address}</p>}
+              {settings.gstNumber && <p className="text-xs text-[var(--brand-text)]"><strong>GSTIN:</strong> {settings.gstNumber}</p>}
+              <div className="flex flex-wrap justify-center gap-x-4 gap-y-1 text-xs text-[var(--brand-text)]">
                 {settings.phone && <span>Phone: {settings.phone}</span>}
                 {settings.email && <span>Email: {settings.email}</span>}
               </div>
             </header>
-            <div className="mt-4 flex flex-wrap items-start justify-between gap-3 border-y border-slate-200 py-3 text-xs text-slate-600">
-              <p>Invoice No: <strong className="text-slate-800">{previewInvoiceNumber}</strong></p>
+            <div className="mt-4 flex flex-wrap items-start justify-between gap-3 border-y border-[var(--brand-border)] py-3 text-xs text-[var(--brand-text)]">
+              <p>Invoice No: <strong className="text-[var(--brand-text)]">{previewInvoiceNumber}</strong></p>
               <div className="text-left sm:text-right">
                 <p>Date: {previewDate}</p>
                 <p className="mt-1">Payment: Full Payment</p>
@@ -226,14 +226,14 @@ const ReceiptSettings = () => {
             </div>
 
             <div className="py-4">
-              <h4 className="mb-2 text-sm font-bold text-slate-800">Customer</h4>
-              <p className="text-sm font-semibold text-slate-800">Sample Customer</p>
-              <p className="text-xs text-slate-500">Customer contact details appear here</p>
+              <h4 className="mb-2 text-sm font-bold text-[var(--brand-text)]">Customer</h4>
+              <p className="text-sm font-semibold text-[var(--brand-text)]">Sample Customer</p>
+              <p className="text-xs text-[var(--brand-muted)]">Customer contact details appear here</p>
             </div>
 
-            <div className="overflow-x-auto rounded-lg border border-slate-200">
+            <div className="overflow-x-auto rounded-lg border border-[var(--brand-border)]">
               <table className="w-full min-w-[740px] text-left text-xs">
-                <thead className="bg-slate-50 uppercase text-slate-500">
+                <thead className="bg-[var(--brand-surface)] uppercase text-[var(--brand-muted)]">
                   <tr>
                     <th className="px-2 py-2">S.No.</th>
                     <th className="px-2 py-2">Item</th>
@@ -245,7 +245,7 @@ const ReceiptSettings = () => {
                   </tr>
                 </thead>
                 <tbody>
-                  <tr className="border-t border-slate-100">
+                  <tr className="border-t border-[var(--brand-surface)]">
                     <td className="px-2 py-2">1</td>
                     <td className="px-2 py-2">Gold Necklace</td>
                     <td className="px-2 py-2">Necklace · 22K</td>
@@ -254,7 +254,7 @@ const ReceiptSettings = () => {
                     <td className="px-2 py-2 text-right">₹8,250.00 / g</td>
                     <td className="px-2 py-2 text-right">₹85,000.00</td>
                   </tr>
-                  <tr className="border-t border-slate-100 text-rose-700">
+                  <tr className="border-t border-[var(--brand-surface)] text-[var(--brand-danger)]">
                     <td className="px-2 py-2">2</td>
                     <td className="px-2 py-2">Exchange Gold</td>
                     <td className="px-2 py-2">Gold · 22K · 10 g</td>
@@ -268,14 +268,14 @@ const ReceiptSettings = () => {
             </div>
 
             <div className="ml-auto mt-4 max-w-xs space-y-2 text-sm">
-              <div className="flex justify-between text-slate-600"><span>Sub-Total</span><span>₹85,000.00</span></div>
-              <div className="flex justify-between text-rose-700"><span>Exchange Amount</span><span>−₹20,000.00</span></div>
-              <div className="flex justify-between text-slate-600"><span>GST</span><span>₹1,950.00</span></div>
-              <div className="flex justify-between border-t border-slate-200 pt-2 text-base font-extrabold text-slate-900"><span>Total</span><span>₹66,950.00</span></div>
+              <div className="flex justify-between text-[var(--brand-text)]"><span>Sub-Total</span><span>₹85,000.00</span></div>
+              <div className="flex justify-between text-[var(--brand-danger)]"><span>Exchange Amount</span><span>−₹20,000.00</span></div>
+              <div className="flex justify-between text-[var(--brand-text)]"><span>GST</span><span>₹1,950.00</span></div>
+              <div className="flex justify-between border-t border-[var(--brand-border)] pt-2 text-base font-extrabold text-[var(--brand-text)]"><span>Total</span><span>₹66,950.00</span></div>
             </div>
 
-            <footer className="mt-6 border-t border-slate-200 pt-4 text-center text-xs leading-relaxed text-slate-600">
-              {settings.footerMessage && <p className="font-semibold text-slate-800">{settings.footerMessage}</p>}
+            <footer className="mt-6 border-t border-[var(--brand-border)] pt-4 text-center text-xs leading-relaxed text-[var(--brand-text)]">
+              {settings.footerMessage && <p className="font-semibold text-[var(--brand-text)]">{settings.footerMessage}</p>}
             </footer>
           </section>
         </aside>

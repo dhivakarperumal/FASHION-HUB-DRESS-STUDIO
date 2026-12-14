@@ -30,34 +30,34 @@ const EMPTY_LISTS = { users: [], loans: [], orders: [], bills: [] };
 const PAGE_SIZE = 8;
 const CATEGORY_CARD_THEMES = {
   all: {
-    card: "border-teal-100 border-t-teal-500 from-teal-50/80",
-    icon: "bg-teal-600 shadow-teal-600/20",
-    note: "text-teal-700",
-    dot: "bg-teal-600"
+    card: "border-[var(--brand-primary)] border-t-teal-500 from-[var(--brand-primary)]/80",
+    icon: "bg-[var(--brand-primary)] shadow-teal-600/20",
+    note: "text-[var(--brand-primary)]",
+    dot: "bg-[var(--brand-primary)]"
   },
   users: {
-    card: "border-emerald-100 border-t-emerald-500 from-emerald-50/80",
-    icon: "bg-emerald-600 shadow-emerald-600/20",
-    note: "text-emerald-700",
-    dot: "bg-emerald-600"
+    card: "border-[var(--brand-primary)] border-t-emerald-500 from-[var(--brand-primary)]/80",
+    icon: "bg-[var(--brand-primary)] shadow-emerald-600/20",
+    note: "text-[var(--brand-primary)]",
+    dot: "bg-[var(--brand-primary)]"
   },
   loans: {
-    card: "border-sky-100 border-t-sky-500 from-sky-50/80",
-    icon: "bg-sky-600 shadow-sky-600/20",
-    note: "text-sky-700",
-    dot: "bg-sky-600"
+    card: "border-[var(--brand-primary)] border-t-sky-500 from-[var(--brand-primary)]/80",
+    icon: "bg-[var(--brand-primary)] shadow-sky-600/20",
+    note: "text-[var(--brand-primary)]",
+    dot: "bg-[var(--brand-primary)]"
   },
   orders: {
-    card: "border-cyan-100 border-t-cyan-500 from-cyan-50/80",
-    icon: "bg-cyan-600 shadow-cyan-600/20",
-    note: "text-cyan-700",
-    dot: "bg-cyan-600"
+    card: "border-[var(--brand-primary)] border-t-cyan-500 from-[var(--brand-primary)]/80",
+    icon: "bg-[var(--brand-primary)] shadow-cyan-600/20",
+    note: "text-[var(--brand-primary)]",
+    dot: "bg-[var(--brand-primary)]"
   },
   bills: {
-    card: "border-amber-100 border-t-amber-500 from-amber-50/80",
-    icon: "bg-amber-500 shadow-amber-500/20",
-    note: "text-amber-700",
-    dot: "bg-amber-600"
+    card: "border-[var(--brand-gold)] border-t-amber-500 from-[var(--brand-gold)]/80",
+    icon: "bg-[var(--brand-gold)] shadow-amber-500/20",
+    note: "text-[var(--brand-gold)]",
+    dot: "bg-[var(--brand-gold)]"
   }
 };
 
@@ -406,18 +406,18 @@ export default function UserManagement() {
   const customerCount = (key) => uniqueCustomers.filter((customer) => belongsToCategory(customer, key)).length;
 
   return (
-    <section className="min-h-full space-y-5 bg-slate-50/70 p-3 sm:p-5">
-      <header className="flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-gradient-to-r from-[var(--brand-primary-dark)] via-[var(--brand-primary-dark)] to-[var(--brand-primary)] px-5 py-6 text-white shadow-lg sm:px-7">
+    <section className="min-h-full space-y-5 bg-[var(--brand-surface)]/70 p-3 sm:p-5">
+      <header className="flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-gradient-to-r from-[var(--brand-primary-dark)] via-[var(--brand-primary-dark)] to-[var(--brand-primary)] px-5 py-6 text-[var(--brand-surface)] shadow-lg sm:px-7">
         <div>
-          <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-emerald-200">Customer directory</p>
+          <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-[var(--brand-primary)]">Customer directory</p>
           <h1 className="mt-1 text-2xl font-black sm:text-3xl">Users Management</h1>
-          <p className="mt-2 text-sm text-white/75">View registered users and customers from loans, take orders, and billing.</p>
+          <p className="mt-2 text-sm text-[var(--brand-surface)]/75">View registered users and customers from loans, take orders, and billing.</p>
         </div>
         <button
           type="button"
           onClick={refreshCustomers}
           disabled={refreshing}
-          className="inline-flex h-11 items-center gap-2 rounded-xl bg-white px-4 text-sm font-bold text-[var(--brand-primary-dark)] transition hover:bg-emerald-50 disabled:cursor-wait disabled:opacity-70"
+          className="inline-flex h-11 items-center gap-2 rounded-xl bg-[var(--brand-surface)] px-4 text-sm font-bold text-[var(--brand-primary-dark)] transition hover:bg-[var(--brand-primary)] disabled:cursor-wait disabled:opacity-70"
         >
           <RefreshCw size={17} className={refreshing ? "animate-spin" : ""} aria-hidden="true" />
           {refreshing ? "Refreshing..." : "Refresh"}
@@ -444,19 +444,19 @@ export default function UserManagement() {
                 setCurrentPage(1);
               }}
               aria-pressed={activeCategory === category.key}
-              className={`relative flex min-h-[142px] min-w-0 items-center justify-between overflow-hidden rounded-2xl border border-t-4 bg-gradient-to-br to-white px-5 py-5 text-left shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300 focus-visible:ring-offset-2 ${theme.card} ${
-                activeCategory === category.key ? "ring-2 ring-emerald-200" : ""
+              className={`relative flex min-h-[142px] min-w-0 items-center justify-between overflow-hidden rounded-2xl border border-t-4 bg-gradient-to-br to-[var(--brand-surface)] px-5 py-5 text-left shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-primary)] focus-visible:ring-offset-2 ${theme.card} ${
+                activeCategory === category.key ? "ring-2 ring-[var(--brand-primary)]" : ""
               }`}
             >
               <span className="min-w-0">
-                <span className="block truncate text-xs font-black uppercase tracking-[0.12em] text-slate-500">{category.label}</span>
-                <span className="mt-2 block text-3xl font-black tracking-tight text-slate-950">{count}</span>
+                <span className="block truncate text-xs font-black uppercase tracking-[0.12em] text-[var(--brand-muted)]">{category.label}</span>
+                <span className="mt-2 block text-3xl font-black tracking-tight text-[var(--brand-text)]">{count}</span>
                 <span className={`mt-3 inline-flex items-center gap-2 text-[11px] font-bold leading-snug ${theme.note}`}>
                   <span className={`h-2 w-2 shrink-0 rounded-full ${theme.dot}`} />
                   {note}
                 </span>
               </span>
-              <span className={`ml-3 flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl text-white shadow-lg ${theme.icon}`}>
+              <span className={`ml-3 flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl text-[var(--brand-surface)] shadow-lg ${theme.icon}`}>
                 <Icon size={22} aria-hidden="true" />
               </span>
             </button>
@@ -464,9 +464,9 @@ export default function UserManagement() {
         })}
       </div>
 
-      <div className="flex flex-col gap-3 rounded-2xl border border-slate-200 bg-white p-3 shadow-sm xl:flex-row xl:flex-nowrap xl:items-end">
+      <div className="flex flex-col gap-3 rounded-2xl border border-[var(--brand-border)] bg-[var(--brand-surface)] p-3 shadow-sm xl:flex-row xl:flex-nowrap xl:items-end">
         <label className="relative min-w-[220px] flex-1">
-          <Search size={17} aria-hidden="true" className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
+          <Search size={17} aria-hidden="true" className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--brand-muted)]" />
           <input
             type="search"
             value={search}
@@ -476,7 +476,7 @@ export default function UserManagement() {
             }}
             placeholder={`Search ${currentCategory.label.toLowerCase()}...`}
             aria-label={`Search ${currentCategory.label.toLowerCase()}`}
-            className="h-11 w-full rounded-xl border border-slate-200 bg-slate-50 pl-10 pr-3 text-sm outline-none focus:border-[var(--brand-primary)] focus:ring-2 focus:ring-emerald-100"
+            className="h-11 w-full rounded-xl border border-[var(--brand-border)] bg-[var(--brand-surface)] pl-10 pr-3 text-sm outline-none focus:border-[var(--brand-primary)] focus:ring-2 focus:ring-[var(--brand-primary)]"
           />
         </label>
         <div className="grid gap-2 sm:grid-cols-2 xl:flex xl:flex-nowrap">
@@ -489,7 +489,7 @@ export default function UserManagement() {
                 setCurrentPage(1);
               }}
               aria-label="Filter by source"
-              className="min-h-12 w-full min-w-[165px] px-4 py-3 text-sm font-semibold text-slate-600 shadow-sm"
+              className="min-h-12 w-full min-w-[165px] px-4 py-3 text-sm font-semibold text-[var(--brand-text)] shadow-sm"
             >
               <option value="all">All Sources</option>
               {CATEGORIES.map((category) => <option key={category.key} value={category.key}>{category.label}</option>)}
@@ -504,7 +504,7 @@ export default function UserManagement() {
                 setCurrentPage(1);
               }}
               aria-label="Filter by status"
-              className="min-h-12 w-full min-w-[165px] px-4 py-3 text-sm font-semibold text-slate-600 shadow-sm"
+              className="min-h-12 w-full min-w-[165px] px-4 py-3 text-sm font-semibold text-[var(--brand-text)] shadow-sm"
             >
               <option value="all">All Statuses</option>
               {statusOptions.map((status) => <option key={status} value={status}>{status}</option>)}
@@ -521,14 +521,14 @@ export default function UserManagement() {
           />
         </div>
         <div className="flex items-center justify-between gap-2 xl:justify-end">
-          <div className="flex h-11 shrink-0 items-center rounded-xl border border-slate-200 bg-slate-50 p-1" role="group" aria-label="Customer view options">
+          <div className="flex h-11 shrink-0 items-center rounded-xl border border-[var(--brand-border)] bg-[var(--brand-surface)] p-1" role="group" aria-label="Customer view options">
             <button
               type="button"
               onClick={() => setViewMode("table")}
               aria-label="Show customers in table view"
               aria-pressed={viewMode === "table"}
               title="Table view"
-              className={`flex h-9 w-9 items-center justify-center rounded-lg transition ${viewMode === "table" ? "bg-[var(--brand-primary-dark)] text-white shadow-sm" : "text-slate-500 hover:bg-white"}`}
+              className={`flex h-9 w-9 items-center justify-center rounded-lg transition ${viewMode === "table" ? "bg-[var(--brand-primary-dark)] text-[var(--brand-surface)] shadow-sm" : "text-[var(--brand-muted)] hover:bg-[var(--brand-surface)]"}`}
             >
               <List size={18} aria-hidden="true" />
             </button>
@@ -538,7 +538,7 @@ export default function UserManagement() {
               aria-label="Show customers in card view"
               aria-pressed={viewMode === "cards"}
               title="Card view"
-              className={`flex h-9 w-9 items-center justify-center rounded-lg transition ${viewMode === "cards" ? "bg-[var(--brand-primary-dark)] text-white shadow-sm" : "text-slate-500 hover:bg-white"}`}
+              className={`flex h-9 w-9 items-center justify-center rounded-lg transition ${viewMode === "cards" ? "bg-[var(--brand-primary-dark)] text-[var(--brand-surface)] shadow-sm" : "text-[var(--brand-muted)] hover:bg-[var(--brand-surface)]"}`}
             >
               <LayoutGrid size={17} aria-hidden="true" />
             </button>
@@ -546,9 +546,9 @@ export default function UserManagement() {
         </div>
       </div>
 
-      <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+      <section className="overflow-hidden rounded-2xl border border-[var(--brand-border)] bg-[var(--brand-surface)] shadow-sm">
         {errors[activeCategory] && (
-          <div role="alert" className="m-4 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">
+          <div role="alert" className="m-4 rounded-xl border border-[var(--brand-danger)] bg-[var(--brand-danger)] px-4 py-3 text-sm text-[var(--brand-danger)]">
             Could not load {currentCategory.label.toLowerCase()}: {errors[activeCategory]}
           </div>
         )}
@@ -556,7 +556,7 @@ export default function UserManagement() {
         {viewMode === "table" ? (
           <div className="overflow-x-auto">
             <table className="w-full min-w-[800px] text-left text-sm">
-              <thead className="bg-gradient-to-r from-[var(--brand-primary-dark)] to-[var(--brand-primary)] text-[10px] font-bold uppercase tracking-wide text-white">
+              <thead className="bg-gradient-to-r from-[var(--brand-primary-dark)] to-[var(--brand-primary)] text-[10px] font-bold uppercase tracking-wide text-[var(--brand-surface)]">
                 <tr>
                   <th className="rounded-tl-xl px-4 py-4">S No</th>
                   <th className="px-4 py-4">Customer</th>
@@ -566,25 +566,25 @@ export default function UserManagement() {
                   <th className="rounded-tr-xl px-4 py-4 text-right">Open</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-[var(--brand-surface)]">
                 {visibleCustomers.map((customer, index) => (
-                  <tr key={customer.id} className="transition hover:bg-emerald-50/30">
-                    <td className="px-5 py-4 font-semibold text-slate-500">{(safePage - 1) * PAGE_SIZE + index + 1}</td>
+                  <tr key={customer.id} className="transition hover:bg-[var(--brand-primary)]/30">
+                    <td className="px-5 py-4 font-semibold text-[var(--brand-muted)]">{(safePage - 1) * PAGE_SIZE + index + 1}</td>
                     <td className="px-5 py-4">
-                      <p className="font-bold text-slate-800">{customer.name}</p>
-                      {customer.email && <p className="mt-0.5 text-xs text-slate-500">{customer.email}</p>}
+                      <p className="font-bold text-[var(--brand-text)]">{customer.name}</p>
+                      {customer.email && <p className="mt-0.5 text-xs text-[var(--brand-muted)]">{customer.email}</p>}
                     </td>
-                    <td className="px-5 py-4 text-slate-600">{customer.phone || "—"}</td>
+                    <td className="px-5 py-4 text-[var(--brand-text)]">{customer.phone || "—"}</td>
                     <td className="px-5 py-4">
                       <div className="flex flex-wrap gap-1.5">
                         {CATEGORIES.filter((category) => customer.sources[category.key]).map((category) => (
-                          <span key={category.key} className="inline-flex rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-[var(--brand-primary)]">
+                          <span key={category.key} className="inline-flex rounded-full bg-[var(--brand-primary)] px-2.5 py-1 text-xs font-semibold text-[var(--brand-primary)]">
                             {category.label.replace(/s$/, "")}
                           </span>
                         ))}
                       </div>
                     </td>
-                    <td className="px-5 py-4 text-slate-600">{formatDate(customer.date)}</td>
+                    <td className="px-5 py-4 text-[var(--brand-text)]">{formatDate(customer.date)}</td>
                     <td className="px-5 py-4 text-right">
                       <CustomerLinks customer={customer} />
                     </td>
@@ -603,29 +603,29 @@ export default function UserManagement() {
         ) : (
           <div className="grid gap-3 p-4 sm:grid-cols-2 xl:grid-cols-3">
             {visibleCustomers.map((customer) => (
-              <article key={customer.id} className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm transition hover:border-emerald-200 hover:shadow-md">
+              <article key={customer.id} className="rounded-xl border border-[var(--brand-border)] bg-[var(--brand-surface)] p-4 shadow-sm transition hover:border-[var(--brand-primary)] hover:shadow-md">
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
-                    <h3 className="truncate font-bold text-slate-800">{customer.name}</h3>
-                    <p className="mt-1 break-all text-xs text-slate-500">{customer.email || customer.phone || "No contact details"}</p>
+                    <h3 className="truncate font-bold text-[var(--brand-text)]">{customer.name}</h3>
+                    <p className="mt-1 break-all text-xs text-[var(--brand-muted)]">{customer.email || customer.phone || "No contact details"}</p>
                   </div>
-                  <span className="shrink-0 rounded-lg bg-emerald-50 px-2 py-1 text-xs font-semibold text-[var(--brand-primary)]">
+                  <span className="shrink-0 rounded-lg bg-[var(--brand-primary)] px-2 py-1 text-xs font-semibold text-[var(--brand-primary)]">
                     {formatDate(customer.date)}
                   </span>
                 </div>
                 {customer.phone && customer.email && (
-                  <p className="mt-1 text-xs text-slate-500">{customer.phone}</p>
+                  <p className="mt-1 text-xs text-[var(--brand-muted)]">{customer.phone}</p>
                 )}
                 <div className="mt-3 flex flex-wrap gap-1.5">
                   {Object.entries(customer.sources).flatMap(([source, details]) => (
                     details.status.map((status) => (
-                      <span key={`${source}-${status}`} className="rounded-full bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-700">
+                      <span key={`${source}-${status}`} className="rounded-full bg-[var(--brand-surface)] px-2.5 py-1 text-xs font-semibold text-[var(--brand-text)]">
                         {status}
                       </span>
                     ))
                   ))}
                 </div>
-                <div className="mt-4 flex justify-end border-t border-slate-100 pt-2">
+                <div className="mt-4 flex justify-end border-t border-[var(--brand-surface)] pt-2">
                   <CustomerLinks customer={customer} />
                 </div>
               </article>
@@ -637,8 +637,8 @@ export default function UserManagement() {
             )}
           </div>
         )}
-        <div className="flex flex-col gap-3 border-t border-slate-100 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
-          <p className="text-xs text-slate-500">
+        <div className="flex flex-col gap-3 border-t border-[var(--brand-surface)] px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+          <p className="text-xs text-[var(--brand-muted)]">
             Showing {filteredCustomers.length ? (safePage - 1) * PAGE_SIZE + 1 : 0} to {Math.min(safePage * PAGE_SIZE, filteredCustomers.length)} of {filteredCustomers.length} customers
           </p>
           <div className="flex items-center justify-end gap-1">
@@ -647,18 +647,18 @@ export default function UserManagement() {
               onClick={() => setCurrentPage(Math.max(1, safePage - 1))}
               disabled={safePage <= 1 || loading}
               aria-label="Previous page"
-              className="rounded-md border border-slate-200 p-2 text-slate-500 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
+              className="rounded-md border border-[var(--brand-border)] p-2 text-[var(--brand-muted)] transition hover:bg-[var(--brand-surface)] disabled:cursor-not-allowed disabled:opacity-40"
             >
               <ChevronLeft size={16} aria-hidden="true" />
             </button>
-            <span className="min-w-9 rounded-md bg-[var(--brand-primary)] px-2.5 py-2 text-center text-xs font-bold text-white">{safePage}</span>
-            <span className="px-1 text-xs text-slate-400">of {Math.max(totalPages, 1)}</span>
+            <span className="min-w-9 rounded-md bg-[var(--brand-primary)] px-2.5 py-2 text-center text-xs font-bold text-[var(--brand-surface)]">{safePage}</span>
+            <span className="px-1 text-xs text-[var(--brand-muted)]">of {Math.max(totalPages, 1)}</span>
             <button
               type="button"
               onClick={() => setCurrentPage(Math.min(Math.max(totalPages, 1), safePage + 1))}
               disabled={safePage >= totalPages || loading}
               aria-label="Next page"
-              className="rounded-md border border-slate-200 p-2 text-slate-500 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
+              className="rounded-md border border-[var(--brand-border)] p-2 text-[var(--brand-muted)] transition hover:bg-[var(--brand-surface)] disabled:cursor-not-allowed disabled:opacity-40"
             >
               <ChevronRight size={16} aria-hidden="true" />
             </button>
@@ -677,7 +677,7 @@ function CustomerLinks({ customer }) {
         state={{ customer }}
         aria-label={`View details for ${customer.name}`}
         title="View customer details"
-        className="inline-flex items-center gap-1 rounded-lg px-2 py-2 text-xs font-bold text-[var(--brand-primary)] transition hover:bg-emerald-50"
+        className="inline-flex items-center gap-1 rounded-lg px-2 py-2 text-xs font-bold text-[var(--brand-primary)] transition hover:bg-[var(--brand-primary)]"
       >
         <Eye size={16} aria-hidden="true" />
         View
@@ -689,8 +689,8 @@ function CustomerLinks({ customer }) {
 function EmptyState({ category, search }) {
   return (
     <>
-      <p className="font-semibold text-slate-700">No {category.toLowerCase()} found</p>
-      <p className="mt-1 text-xs text-slate-500">
+      <p className="font-semibold text-[var(--brand-text)]">No {category.toLowerCase()} found</p>
+      <p className="mt-1 text-xs text-[var(--brand-muted)]">
         {search ? "Try another search term." : "Records will appear here when they are available."}
       </p>
     </>

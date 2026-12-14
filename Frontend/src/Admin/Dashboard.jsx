@@ -340,18 +340,18 @@ const Dashboard = () => {
     switch (status) {
       case "Active":
       case "Delivered":
-        return "bg-emerald-50 text-emerald-600 font-semibold";
+        return "bg-[var(--brand-primary)] text-[var(--brand-primary)] font-semibold";
       case "Completed":
-        return "bg-teal-50 text-teal-700 font-semibold";
+        return "bg-[var(--brand-primary)] text-[var(--brand-primary)] font-semibold";
       case "Processing":
-        return "bg-amber-50 text-amber-600 font-semibold";
+        return "bg-[var(--brand-gold)] text-[var(--brand-gold)] font-semibold";
       case "Pending":
-        return "bg-sky-50 text-sky-600 font-semibold";
+        return "bg-[var(--brand-primary)] text-[var(--brand-primary)] font-semibold";
       case "Overdue":
       case "Cancelled":
-        return "bg-rose-50 text-rose-600 font-semibold";
+        return "bg-[var(--brand-danger)] text-[var(--brand-danger)] font-semibold";
       default:
-        return "bg-slate-50 text-slate-600 font-semibold";
+        return "bg-[var(--brand-surface)] text-[var(--brand-text)] font-semibold";
     }
   };
 
@@ -468,30 +468,30 @@ const Dashboard = () => {
   }));
 
   return (
-    <div className="min-h-screen space-y-6 bg-gradient-to-br from-slate-50 via-[var(--brand-surface)] to-emerald-50/40 pb-12">
+    <div className="min-h-screen space-y-6 bg-gradient-to-br from-[var(--brand-surface)] via-[var(--brand-surface)] to-[var(--brand-primary)]/40 pb-12">
       <Toaster position="top-right" />
 
-      <section aria-label="Dashboard overview" className="flex flex-col gap-3 rounded-2xl border border-slate-200/70 bg-white/85 p-3.5 shadow-sm backdrop-blur-sm sm:flex-row sm:items-center sm:justify-between sm:px-4">
+      <section aria-label="Dashboard overview" className="flex flex-col gap-3 rounded-2xl border border-[var(--brand-border)]/70 bg-[var(--brand-surface)]/85 p-3.5 shadow-sm backdrop-blur-sm sm:flex-row sm:items-center sm:justify-between sm:px-4">
         <div className="flex min-w-0 items-center gap-3">
-          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[var(--brand-primary-dark)] to-[var(--brand-primary)] text-white shadow-md shadow-emerald-900/15">
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[var(--brand-primary-dark)] to-[var(--brand-primary)] text-[var(--brand-surface)] shadow-md shadow-emerald-900/15">
             <FiActivity size={18} />
           </span>
           <div className="min-w-0">
             <p className="text-[10px] font-extrabold uppercase tracking-[0.16em] text-[var(--brand-primary)]">Store pulse</p>
-            <p className="truncate text-xs font-medium text-slate-500">A live snapshot of your business at a glance</p>
+            <p className="truncate text-xs font-medium text-[var(--brand-muted)]">A live snapshot of your business at a glance</p>
           </div>
         </div>
         <div className="flex flex-wrap items-center gap-2 sm:justify-end">
           <span
             role="status"
             aria-live="polite"
-            className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-2 text-[10px] font-bold ${metricsError ? "border-rose-100 bg-rose-50 text-rose-700" : "border-emerald-100 bg-emerald-50 text-emerald-800"}`}
+            className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-2 text-[10px] font-bold ${metricsError ? "border-[var(--brand-danger)] bg-[var(--brand-danger)] text-[var(--brand-danger)]" : "border-[var(--brand-primary)] bg-[var(--brand-primary)] text-[var(--brand-primary)]"}`}
           >
-            <span className={`h-1.5 w-1.5 rounded-full ${metricsError ? "bg-rose-500" : "animate-pulse bg-emerald-500"}`} />
+            <span className={`h-1.5 w-1.5 rounded-full ${metricsError ? "bg-[var(--brand-danger)]" : "animate-pulse bg-[var(--brand-primary)]"}`} />
             {metricsError ? "Connection issue" : "Auto-refresh · 30s"}
           </span>
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-100 bg-white px-3 py-2 text-[10px] font-semibold text-slate-600">
-            <FiCalendar className="text-slate-400" />
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--brand-surface)] bg-[var(--brand-surface)] px-3 py-2 text-[10px] font-semibold text-[var(--brand-text)]">
+            <FiCalendar className="text-[var(--brand-muted)]" />
             {dashboardDateLabel}
           </span>
           <button
@@ -499,7 +499,7 @@ const Dashboard = () => {
             onClick={refreshDashboardNow}
             disabled={manualRefreshing}
             aria-label="Refresh dashboard data"
-            className="inline-flex items-center justify-center gap-2 rounded-xl bg-[var(--brand-primary-dark)] px-3.5 py-2 text-[10px] font-extrabold text-white shadow-sm transition hover:bg-[var(--brand-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-2 disabled:cursor-wait disabled:opacity-70"
+            className="inline-flex items-center justify-center gap-2 rounded-xl bg-[var(--brand-primary-dark)] px-3.5 py-2 text-[10px] font-extrabold text-[var(--brand-surface)] shadow-sm transition hover:bg-[var(--brand-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-primary)] focus-visible:ring-offset-2 disabled:cursor-wait disabled:opacity-70"
           >
             <FiRefreshCw className={manualRefreshing ? "animate-spin" : ""} />
             {manualRefreshing ? "Refreshing" : "Refresh"}
@@ -507,37 +507,37 @@ const Dashboard = () => {
         </div>
       </section>
 
-      <section className="group relative flex min-h-[178px] items-center overflow-hidden rounded-2xl border border-amber-200/70 bg-[var(--brand-primary-dark)] shadow-lg shadow-emerald-950/10 sm:min-h-[196px]">
+      <section className="group relative flex min-h-[178px] items-center overflow-hidden rounded-2xl border border-[var(--brand-gold)]/70 bg-[var(--brand-primary-dark)] shadow-lg shadow-emerald-950/10 sm:min-h-[196px]">
         <img
           src="/images/Hero/hero4.png"
           alt=""
           className="absolute inset-0 h-full w-full object-cover object-center transition-transform duration-700 group-hover:scale-[1.02]"
         />
         <div className="absolute inset-0 bg-gradient-to-r from-[var(--brand-primary-dark)]/95 via-[var(--brand-primary-dark)]/80 to-[var(--brand-primary-dark)]/15" />
-        <div className="absolute inset-0 bg-gradient-to-t from-[var(--brand-primary-dark)]/35 via-transparent to-white/[0.04]" />
+        <div className="absolute inset-0 bg-gradient-to-t from-[var(--brand-primary-dark)]/35 via-transparent to-[var(--brand-surface)]/[0.04]" />
         <div className="relative z-10 flex h-full w-full items-center px-5 sm:px-9">
           <div className="max-w-[58%] sm:max-w-[52%]">
-            <span className="mb-2 inline-flex items-center gap-1.5 rounded-full border border-amber-200/30 bg-black/20 px-2.5 py-1 text-[8px] font-extrabold uppercase tracking-[0.18em] text-amber-100 backdrop-blur-sm sm:text-[9px]">
+            <span className="mb-2 inline-flex items-center gap-1.5 rounded-full border border-[var(--brand-gold)]/30 bg-[var(--brand-text)]/20 px-2.5 py-1 text-[8px] font-extrabold uppercase tracking-[0.18em] text-[var(--brand-gold)] backdrop-blur-sm sm:text-[9px]">
               <FaGem className="text-[var(--brand-gold-light)]" />
               Admin dashboard
             </span>
-            <p className="text-xs font-semibold tracking-wide text-[var(--brand-gold-light)] sm:text-base" style={{ color: "var(--brand-gold-light)", textShadow: "0 1px 4px rgba(0,0,0,0.8)" }}>Welcome to</p>
+            <p className="text-xs font-semibold tracking-wide text-[var(--brand-gold-light)] sm:text-base" style={{ color: "var(--brand-gold-light)", textShadow: "0 1px 4px rgba(var(--brand-text-rgb), 0.8)" }}>Welcome to</p>
             <h1
               className="mt-0.5 font-serif text-3xl font-bold leading-none sm:text-5xl"
-              style={{ color: "var(--brand-gold-light)", textShadow: "0 2px 8px rgba(0,0,0,0.9)" }}
+              style={{ color: "var(--brand-gold-light)", textShadow: "0 2px 8px rgba(var(--brand-text-rgb), 0.9)" }}
             >
               Fashion Hub
             </h1>
-            <p className="mt-2 max-w-md text-[10px] leading-relaxed text-white/90 sm:text-sm" style={{ color: "var(--brand-surface)", textShadow: "0 1px 4px rgba(0,0,0,0.85)" }}>
+            <p className="mt-2 max-w-md text-[10px] leading-relaxed text-[var(--brand-surface)]/90 sm:text-sm" style={{ color: "var(--brand-surface)", textShadow: "0 1px 4px rgba(var(--brand-text-rgb), 0.85)" }}>
               Your trusted jewellery &amp; gold loan management partner
             </p>
-            <div className="mt-3 hidden items-center gap-2 text-[9px] font-bold uppercase tracking-[0.2em] text-[var(--brand-gold-light)] sm:flex" style={{ color: "var(--brand-gold-light)", textShadow: "0 1px 4px rgba(0,0,0,0.85)" }}>
-              <span>Purity</span><span className="text-white/50">|</span>
-              <span>Trust</span><span className="text-white/50">|</span>
+            <div className="mt-3 hidden items-center gap-2 text-[9px] font-bold uppercase tracking-[0.2em] text-[var(--brand-gold-light)] sm:flex" style={{ color: "var(--brand-gold-light)", textShadow: "0 1px 4px rgba(var(--brand-text-rgb), 0.85)" }}>
+              <span>Purity</span><span className="text-[var(--brand-surface)]/50">|</span>
+              <span>Trust</span><span className="text-[var(--brand-surface)]/50">|</span>
               <span>Prosperity</span>
             </div>
           </div>
-          <div className="ml-auto hidden max-w-[180px] space-y-3 pr-3 text-[var(--brand-gold-light)] lg:block" style={{ color: "var(--brand-gold-light)", textShadow: "0 1px 4px rgba(0,0,0,0.85)" }}>
+          <div className="ml-auto hidden max-w-[180px] space-y-3 pr-3 text-[var(--brand-gold-light)] lg:block" style={{ color: "var(--brand-gold-light)", textShadow: "0 1px 4px rgba(var(--brand-text-rgb), 0.85)" }}>
             <div className="flex items-center gap-2">
               <FaGem className="shrink-0 text-lg" />
               <span className="text-[9px] font-bold uppercase leading-tight tracking-wide">Traditional Values</span>
@@ -555,21 +555,21 @@ const Dashboard = () => {
       </section>
 
       {accountPlan && (
-        <section aria-label="Account plan" className="relative overflow-hidden rounded-2xl border border-amber-200/80 bg-gradient-to-br from-white via-white to-amber-50/70 p-4 shadow-sm shadow-amber-900/[0.04] sm:p-5">
-          <div aria-hidden="true" className="pointer-events-none absolute -right-10 -top-14 h-40 w-40 rounded-full bg-amber-200/30 blur-3xl" />
+        <section aria-label="Account plan" className="relative overflow-hidden rounded-2xl border border-[var(--brand-gold)]/80 bg-gradient-to-br from-[var(--brand-surface)] via-[var(--brand-surface)] to-[var(--brand-gold)]/70 p-4 shadow-sm shadow-amber-900/[0.04] sm:p-5">
+          <div aria-hidden="true" className="pointer-events-none absolute -right-10 -top-14 h-40 w-40 rounded-full bg-[var(--brand-gold)]/30 blur-3xl" />
           <div className="relative flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex min-w-0 items-center gap-3">
-              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-amber-200/70 bg-white text-amber-700 shadow-sm">
+              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-[var(--brand-gold)]/70 bg-[var(--brand-surface)] text-[var(--brand-gold)] shadow-sm">
                 <FaShieldAlt />
               </span>
               <div className="min-w-0">
-                <p className="text-[10px] font-extrabold uppercase tracking-[0.18em] text-slate-500">Account plan</p>
-                <h2 className="mt-1 truncate text-lg font-black text-slate-900">
+                <p className="text-[10px] font-extrabold uppercase tracking-[0.18em] text-[var(--brand-muted)]">Account plan</p>
+                <h2 className="mt-1 truncate text-lg font-black text-[var(--brand-text)]">
                   <span className="capitalize">{accountPlan.account_plan_type || "—"}</span>
                   {accountPlan.plan_name ? ` · ${accountPlan.plan_name}` : ""}
                 </h2>
                 {(accountPlan.is_lifetime || accountPlan.duration === "lifetime") && (
-                  <span className="mt-1 inline-flex rounded-full bg-violet-100 px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-wide text-violet-800">
+                  <span className="mt-1 inline-flex rounded-full bg-[var(--brand-accent)] px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-wide text-[var(--brand-accent)]">
                     Lifetime · One-time payment
                   </span>
                 )}
@@ -577,12 +577,12 @@ const Dashboard = () => {
             </div>
             <div className="flex flex-wrap items-center gap-2 sm:gap-3">
               {(accountPlan.is_lifetime || accountPlan.duration === "lifetime") && (
-                <span className="text-xs font-semibold text-violet-800">Auto-renewal disabled</span>
+                <span className="text-xs font-semibold text-[var(--brand-accent)]">Auto-renewal disabled</span>
               )}
               {!(accountPlan.is_lifetime || accountPlan.duration === "lifetime")
                 && (recurringSetupExists || ["cancelled", "completed"].includes(recurringStatus)) && (
                 <div className="flex flex-col items-start gap-1">
-                  <span className="text-xs font-semibold text-emerald-800">
+                  <span className="text-xs font-semibold text-[var(--brand-primary)]">
                     {renewalCancellationScheduled
                       ? "Auto-renewal cancellation scheduled"
                       : ["cancelled", "completed"].includes(recurringStatus)
@@ -596,7 +596,7 @@ const Dashboard = () => {
                       type="button"
                       disabled={cancelingRenewal}
                       onClick={cancelAutomaticRenewal}
-                      className="text-xs font-bold text-rose-700 underline decoration-rose-300 underline-offset-2 hover:text-rose-800 disabled:opacity-50"
+                      className="text-xs font-bold text-[var(--brand-danger)] underline decoration-rose-300 underline-offset-2 hover:text-[var(--brand-danger)] disabled:opacity-50"
                     >
                       {cancelingRenewal ? "Cancelling…" : "Cancel auto-renew"}
                     </button>
@@ -604,13 +604,13 @@ const Dashboard = () => {
                 </div>
               )}
               <dl className="grid gap-2 text-sm sm:grid-cols-2 sm:gap-3">
-                <div className="rounded-xl border border-slate-100 bg-white/85 px-3.5 py-2.5 shadow-sm">
-                  <dt className="text-[10px] font-bold uppercase tracking-[0.12em] text-slate-400">Starts</dt>
-                  <dd className="mt-1 font-bold text-slate-800">{formatAccountDate(accountPlan.account_start_date)}</dd>
+                <div className="rounded-xl border border-[var(--brand-surface)] bg-[var(--brand-surface)]/85 px-3.5 py-2.5 shadow-sm">
+                  <dt className="text-[10px] font-bold uppercase tracking-[0.12em] text-[var(--brand-muted)]">Starts</dt>
+                  <dd className="mt-1 font-bold text-[var(--brand-text)]">{formatAccountDate(accountPlan.account_start_date)}</dd>
                 </div>
-                <div className="rounded-xl border border-slate-100 bg-white/85 px-3.5 py-2.5 shadow-sm">
-                  <dt className="text-[10px] font-bold uppercase tracking-[0.12em] text-slate-400">Ends</dt>
-                  <dd className="mt-1 font-bold text-slate-800">
+                <div className="rounded-xl border border-[var(--brand-surface)] bg-[var(--brand-surface)]/85 px-3.5 py-2.5 shadow-sm">
+                  <dt className="text-[10px] font-bold uppercase tracking-[0.12em] text-[var(--brand-muted)]">Ends</dt>
+                  <dd className="mt-1 font-bold text-[var(--brand-text)]">
                     {accountPlan.is_lifetime || accountPlan.duration === "lifetime"
                       ? "Lifetime / No Expiry"
                       : formatAccountDate(accountPlan.account_end_date)}
@@ -623,26 +623,26 @@ const Dashboard = () => {
       )}
 
       {showTrialWarning && (
-        <div className="fixed inset-0 z-[145] flex h-screen w-screen items-center justify-center bg-slate-950/60 p-4 backdrop-blur-sm [height:100dvh]">
-          <section role="alertdialog" aria-modal="true" aria-labelledby="trial-expiry-title" className="w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl">
+        <div className="fixed inset-0 z-[145] flex h-screen w-screen items-center justify-center bg-[var(--brand-text)]/60 p-4 backdrop-blur-sm [height:100dvh]">
+          <section role="alertdialog" aria-modal="true" aria-labelledby="trial-expiry-title" className="w-full max-w-md rounded-2xl bg-[var(--brand-surface)] p-6 shadow-2xl">
             <div className="flex items-start gap-3">
-              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-amber-100 text-amber-800"><FiAlertTriangle /></span>
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[var(--brand-gold)] text-[var(--brand-gold)]"><FiAlertTriangle /></span>
               <div>
-                <p className="text-xs font-bold uppercase tracking-[0.16em] text-amber-700">Trial ending soon</p>
-                <h2 id="trial-expiry-title" className="mt-1 text-xl font-black text-slate-900">
+                <p className="text-xs font-bold uppercase tracking-[0.16em] text-[var(--brand-gold)]">Trial ending soon</p>
+                <h2 id="trial-expiry-title" className="mt-1 text-xl font-black text-[var(--brand-text)]">
                   {accountPlan.trial_days_remaining} {Number(accountPlan.trial_days_remaining) === 1 ? "day" : "days"} remaining
                 </h2>
-                <p className="mt-2 text-sm leading-relaxed text-slate-600">
+                <p className="mt-2 text-sm leading-relaxed text-[var(--brand-text)]">
                   Your {accountPlan.plan_name} trial ends {formatAccountDate(accountPlan.trial_end_date)}. Contact the Super Admin before then to keep using your shop account.
                 </p>
               </div>
             </div>
             <div className="mt-5">
-              <button type="button" disabled={assistanceSubmitting} onClick={askSuperAdminForSubscription} className="rounded-xl border border-slate-200 px-4 py-3 text-sm font-bold text-slate-700 disabled:opacity-50">
+              <button type="button" disabled={assistanceSubmitting} onClick={askSuperAdminForSubscription} className="rounded-xl border border-[var(--brand-border)] px-4 py-3 text-sm font-bold text-[var(--brand-text)] disabled:opacity-50">
                 {assistanceSubmitting ? "Sending…" : assistanceRequested ? "View Super Admin contact" : "Ask Super Admin"}
               </button>
             </div>
-            <button type="button" onClick={() => setDismissedTrialEndDate(accountPlan.trial_end_date)} className="mt-3 w-full rounded-xl px-4 py-2 text-xs font-semibold text-slate-500 hover:bg-slate-50">
+            <button type="button" onClick={() => setDismissedTrialEndDate(accountPlan.trial_end_date)} className="mt-3 w-full rounded-xl px-4 py-2 text-xs font-semibold text-[var(--brand-muted)] hover:bg-[var(--brand-surface)]">
               Remind me later
             </button>
           </section>
@@ -650,86 +650,86 @@ const Dashboard = () => {
       )}
 
       {superAdminContactOpen && (
-        <div className="fixed inset-0 z-[160] flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-sm">
-          <section role="dialog" aria-modal="true" aria-labelledby="super-admin-contact-title" className="w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl">
+        <div className="fixed inset-0 z-[160] flex items-center justify-center bg-[var(--brand-text)]/60 p-4 backdrop-blur-sm">
+          <section role="dialog" aria-modal="true" aria-labelledby="super-admin-contact-title" className="w-full max-w-md rounded-2xl bg-[var(--brand-surface)] p-6 shadow-2xl">
             <div className="flex items-start justify-between gap-4">
               <div>
-                <p className="text-xs font-bold uppercase tracking-[0.16em] text-emerald-700">Subscription assistance</p>
-                <h2 id="super-admin-contact-title" className="mt-1 text-xl font-black text-slate-900">Contact Super Admin</h2>
-                <p className="mt-2 text-sm leading-relaxed text-slate-600">
+                <p className="text-xs font-bold uppercase tracking-[0.16em] text-[var(--brand-primary)]">Subscription assistance</p>
+                <h2 id="super-admin-contact-title" className="mt-1 text-xl font-black text-[var(--brand-text)]">Contact Super Admin</h2>
+                <p className="mt-2 text-sm leading-relaxed text-[var(--brand-text)]">
                   {assistanceRequested
                     ? "Your request was sent. You can also contact the Super Admin directly."
                     : "Super Admin contact details"}
                 </p>
               </div>
-              <button type="button" onClick={() => setSuperAdminContactOpen(false)} aria-label="Close contact details" className="rounded-lg px-2 py-1 text-slate-500 hover:bg-slate-100">✕</button>
+              <button type="button" onClick={() => setSuperAdminContactOpen(false)} aria-label="Close contact details" className="rounded-lg px-2 py-1 text-[var(--brand-muted)] hover:bg-[var(--brand-surface)]">✕</button>
             </div>
             <dl className="mt-5 space-y-3">
-              <div className="rounded-xl border border-slate-200 bg-slate-50 p-4">
-                <dt className="text-xs font-bold uppercase tracking-wide text-slate-500">Super Admin email</dt>
-                <dd className="mt-1 break-all text-sm font-semibold text-slate-900">
+              <div className="rounded-xl border border-[var(--brand-border)] bg-[var(--brand-surface)] p-4">
+                <dt className="text-xs font-bold uppercase tracking-wide text-[var(--brand-muted)]">Super Admin email</dt>
+                <dd className="mt-1 break-all text-sm font-semibold text-[var(--brand-text)]">
                   {superAdminContact?.email
-                    ? <a className="text-emerald-800 underline" href={`mailto:${superAdminContact.email}`}>{superAdminContact.email}</a>
+                    ? <a className="text-[var(--brand-primary)] underline" href={`mailto:${superAdminContact.email}`}>{superAdminContact.email}</a>
                     : "Not provided"}
                 </dd>
               </div>
-              <div className="rounded-xl border border-slate-200 bg-slate-50 p-4">
-                <dt className="text-xs font-bold uppercase tracking-wide text-slate-500">Mobile number</dt>
-                <dd className="mt-1 text-sm font-semibold text-slate-900">
+              <div className="rounded-xl border border-[var(--brand-border)] bg-[var(--brand-surface)] p-4">
+                <dt className="text-xs font-bold uppercase tracking-wide text-[var(--brand-muted)]">Mobile number</dt>
+                <dd className="mt-1 text-sm font-semibold text-[var(--brand-text)]">
                   {superAdminContact?.phone
-                    ? <a className="text-emerald-800 underline" href={`tel:${superAdminContact.phone}`}>{superAdminContact.phone}</a>
+                    ? <a className="text-[var(--brand-primary)] underline" href={`tel:${superAdminContact.phone}`}>{superAdminContact.phone}</a>
                     : "Not provided"}
                 </dd>
               </div>
             </dl>
             {!superAdminContact?.email && !superAdminContact?.phone && (
-              <p role="status" className="mt-3 text-xs text-amber-700">Contact details are not configured. Your request was still sent to the Super Admin.</p>
+              <p role="status" className="mt-3 text-xs text-[var(--brand-gold)]">Contact details are not configured. Your request was still sent to the Super Admin.</p>
             )}
-            <button type="button" onClick={() => setSuperAdminContactOpen(false)} className="mt-5 w-full rounded-xl bg-[var(--brand-primary)] px-4 py-3 text-sm font-bold text-white hover:bg-[var(--brand-primary-dark)]">Close</button>
+            <button type="button" onClick={() => setSuperAdminContactOpen(false)} className="mt-5 w-full rounded-xl bg-[var(--brand-primary)] px-4 py-3 text-sm font-bold text-[var(--brand-surface)] hover:bg-[var(--brand-primary-dark)]">Close</button>
           </section>
         </div>
       )}
 
-      <section aria-label="Business overview" className="relative isolate space-y-4 overflow-hidden rounded-[28px] border border-amber-200/60 bg-gradient-to-br from-white via-white to-emerald-50/60 p-4 shadow-[0_16px_40px_rgba(15,23,42,0.06)] sm:p-6">
-        <div aria-hidden="true" className="pointer-events-none absolute -right-20 -top-24 -z-10 h-64 w-64 rounded-full bg-amber-200/30 blur-3xl" />
+      <section aria-label="Business overview" className="relative isolate space-y-4 overflow-hidden rounded-[28px] border border-[var(--brand-gold)]/60 bg-gradient-to-br from-[var(--brand-surface)] via-[var(--brand-surface)] to-[var(--brand-primary)]/60 p-4 shadow-[0_16px_40px_rgba(var(--brand-text-rgb), 0.06)] sm:p-6">
+        <div aria-hidden="true" className="pointer-events-none absolute -right-20 -top-24 -z-10 h-64 w-64 rounded-full bg-[var(--brand-gold)]/30 blur-3xl" />
         <div className="flex flex-wrap items-center justify-between gap-3 px-1">
           <div className="flex min-w-0 items-center gap-3">
-            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-emerald-100 bg-white text-emerald-700 shadow-sm">
+            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-[var(--brand-primary)] bg-[var(--brand-surface)] text-[var(--brand-primary)] shadow-sm">
               <FiActivity size={19} />
             </span>
             <div className="min-w-0">
-              <p className="text-[10px] font-black uppercase tracking-[0.2em] text-emerald-700">Live store overview</p>
-              <h2 className="mt-0.5 text-base font-extrabold text-slate-900">Business at a glance</h2>
+              <p className="text-[10px] font-black uppercase tracking-[0.2em] text-[var(--brand-primary)]">Live store overview</p>
+              <h2 className="mt-0.5 text-base font-extrabold text-[var(--brand-text)]">Business at a glance</h2>
             </div>
           </div>
-          <span className="inline-flex items-center gap-2 rounded-2xl border border-amber-200/70 bg-white/85 px-3 py-2 shadow-sm">
-            <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-gradient-to-br from-amber-300 to-amber-500 text-[11px] font-black text-amber-950">08</span>
-            <span className="text-[10px] font-bold text-slate-600">Key metrics</span>
+          <span className="inline-flex items-center gap-2 rounded-2xl border border-[var(--brand-gold)]/70 bg-[var(--brand-surface)]/85 px-3 py-2 shadow-sm">
+            <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-gradient-to-br from-[var(--brand-gold)] to-[var(--brand-gold)] text-[11px] font-black text-[var(--brand-gold)]">08</span>
+            <span className="text-[10px] font-bold text-[var(--brand-text)]">Key metrics</span>
           </span>
         </div>
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
           {summaryCards.map((card) => (
             <article
               key={card.id}
-              style={{ background: card.gradient, borderColor: "rgba(255,255,255,0.2)" }}
-              className="group relative flex min-h-[198px] min-w-0 flex-col overflow-hidden rounded-[24px] border p-4 text-white shadow-[0_12px_28px_rgba(15,23,42,0.14)] transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_22px_42px_rgba(15,23,42,0.22)] sm:p-5"
+              style={{ background: card.gradient, borderColor: "rgba(var(--brand-surface-rgb), 0.2)" }}
+              className="group relative flex min-h-[198px] min-w-0 flex-col overflow-hidden rounded-[24px] border p-4 text-[var(--brand-surface)] shadow-[0_12px_28px_rgba(var(--brand-text-rgb), 0.14)] transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_22px_42px_rgba(var(--brand-text-rgb), 0.22)] sm:p-5"
             >
-              <div aria-hidden="true" className="pointer-events-none absolute inset-x-5 top-0 h-px bg-gradient-to-r from-transparent via-white/70 to-transparent" />
+              <div aria-hidden="true" className="pointer-events-none absolute inset-x-5 top-0 h-px bg-gradient-to-r from-transparent via-[var(--brand-surface)]/70 to-transparent" />
               <div
                 aria-hidden="true"
                 style={{ background: `radial-gradient(circle, ${card.glowColor} 0%, transparent 72%)` }}
                 className="pointer-events-none absolute -right-8 -top-10 h-36 w-36 opacity-40 blur-xl transition-all duration-500 group-hover:scale-125 group-hover:opacity-60"
               />
-              <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-gradient-to-br from-white/[0.14] via-transparent to-black/[0.18]" />
-              <div aria-hidden="true" className="pointer-events-none absolute -bottom-12 right-12 h-28 w-28 rounded-full border border-white/[0.08] transition-transform duration-500 group-hover:scale-110" />
+              <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-gradient-to-br from-[var(--brand-surface)]/[0.14] via-transparent to-[var(--brand-text)]/[0.18]" />
+              <div aria-hidden="true" className="pointer-events-none absolute -bottom-12 right-12 h-28 w-28 rounded-full border border-[var(--brand-surface)]/[0.08] transition-transform duration-500 group-hover:scale-110" />
               <div className="relative z-10 flex min-w-0 items-center justify-between gap-3">
                 <div className="flex min-w-0 items-center gap-3">
                   <span
-                    className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-white/20 bg-white/[0.16] text-lg text-white shadow-inner shadow-white/10 backdrop-blur-sm transition-transform duration-300 group-hover:scale-105"
+                    className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-[var(--brand-surface)]/20 bg-[var(--brand-surface)]/[0.16] text-lg text-[var(--brand-surface)] shadow-inner shadow-white/10 backdrop-blur-sm transition-transform duration-300 group-hover:scale-105"
                   >
                     {card.icon}
                   </span>
-                  <p className="truncate text-[10px] font-extrabold uppercase tracking-[0.12em] text-white/85">{card.label}</p>
+                  <p className="truncate text-[10px] font-extrabold uppercase tracking-[0.12em] text-[var(--brand-surface)]/85">{card.label}</p>
                 </div>
                 <button
                   type="button"
@@ -742,15 +742,15 @@ const Dashboard = () => {
                     completed_loans: "/admin/loans/allloans",
                     low_stock_products: "/admin/products/stock"
                   }[card.id] || "/admin/loans/allloans")}
-                  className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-white/25 bg-white/[0.14] text-white shadow-sm backdrop-blur-sm transition hover:scale-105 hover:bg-white/25 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                  className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[var(--brand-surface)]/25 bg-[var(--brand-surface)]/[0.14] text-[var(--brand-surface)] shadow-sm backdrop-blur-sm transition hover:scale-105 hover:bg-[var(--brand-surface)]/25 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-surface)]"
                 >
                   <FiChevronRight />
                 </button>
               </div>
-              <div className="relative z-10 mt-4 min-w-0 rounded-2xl border border-white/[0.12] bg-black/[0.11] px-4 py-3 shadow-inner shadow-white/[0.04] backdrop-blur-sm">
-                <p className="truncate text-[32px] font-black leading-none tracking-tight text-white tabular-nums drop-shadow-sm">{card.value}</p>
+              <div className="relative z-10 mt-4 min-w-0 rounded-2xl border border-[var(--brand-surface)]/[0.12] bg-[var(--brand-text)]/[0.11] px-4 py-3 shadow-inner shadow-white/[0.04] backdrop-blur-sm">
+                <p className="truncate text-[32px] font-black leading-none tracking-tight text-[var(--brand-surface)] tabular-nums drop-shadow-sm">{card.value}</p>
                 <div
-                  className="mt-3 inline-flex max-w-full items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.13] px-2.5 py-1 text-[10px] font-bold text-white shadow-sm backdrop-blur-sm"
+                  className="mt-3 inline-flex max-w-full items-center gap-1.5 rounded-full border border-[var(--brand-surface)]/15 bg-[var(--brand-surface)]/[0.13] px-2.5 py-1 text-[10px] font-bold text-[var(--brand-surface)] shadow-sm backdrop-blur-sm"
                 >
                   <span
                     style={{ backgroundColor: card.id === "today_collection" ? "var(--brand-gold-light)" : metricsError ? "var(--brand-danger)" : "var(--brand-primary-light)" }}
@@ -759,7 +759,7 @@ const Dashboard = () => {
                   <span className="truncate">{card.trend}</span>
                 </div>
               </div>
-              <p className="relative z-10 mt-auto flex items-center gap-1.5 pt-3 text-[10px] font-medium text-white/75">
+              <p className="relative z-10 mt-auto flex items-center gap-1.5 pt-3 text-[10px] font-medium text-[var(--brand-surface)]/75">
                 <FiRefreshCw size={10} className={metricsLoading ? "animate-spin" : ""} />
                 {metricsError && dashboardData?.stats
                   ? "Refresh failed · showing last data"
@@ -772,20 +772,20 @@ const Dashboard = () => {
         </div>
       </section>
 
-      <div className="rounded-2xl border border-slate-200/70 bg-gradient-to-br from-white via-white to-emerald-50/40 p-4 shadow-sm sm:p-5">
+      <div className="rounded-2xl border border-[var(--brand-border)]/70 bg-gradient-to-br from-[var(--brand-surface)] via-[var(--brand-surface)] to-[var(--brand-primary)]/40 p-4 shadow-sm sm:p-5">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2.5">
-            <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-emerald-50 text-[var(--brand-primary)]">
+            <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-[var(--brand-primary)] text-[var(--brand-primary)]">
               <FiArrowRight size={15} />
             </span>
             <div>
-              <h3 className="text-xs font-black uppercase tracking-[0.14em] text-slate-700">
+              <h3 className="text-xs font-black uppercase tracking-[0.14em] text-[var(--brand-text)]">
                 Quick Actions & Shortcuts
               </h3>
-              <p className="mt-0.5 text-[10px] text-slate-400">Jump straight into common tasks</p>
+              <p className="mt-0.5 text-[10px] text-[var(--brand-muted)]">Jump straight into common tasks</p>
             </div>
           </div>
-          <span className="rounded-full border border-slate-100 bg-white px-2.5 py-1 text-[10px] font-semibold text-slate-500 shadow-sm">One-click management</span>
+          <span className="rounded-full border border-[var(--brand-surface)] bg-[var(--brand-surface)] px-2.5 py-1 text-[10px] font-semibold text-[var(--brand-muted)] shadow-sm">One-click management</span>
         </div>
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-8">
           {[
@@ -802,12 +802,12 @@ const Dashboard = () => {
               key={action.label}
               type="button"
               onClick={() => navigate(action.path)}
-              className="group flex min-h-[104px] flex-col items-center justify-center gap-2.5 rounded-2xl border border-slate-100 bg-white/80 p-3.5 shadow-sm transition-all duration-200 hover:-translate-y-1 hover:border-emerald-200 hover:bg-white hover:shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
+              className="group flex min-h-[104px] flex-col items-center justify-center gap-2.5 rounded-2xl border border-[var(--brand-surface)] bg-[var(--brand-surface)]/80 p-3.5 shadow-sm transition-all duration-200 hover:-translate-y-1 hover:border-[var(--brand-primary)] hover:bg-[var(--brand-surface)] hover:shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-primary)]"
             >
-              <span className={`flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br ${action.color} text-white shadow-md ring-1 ring-white/70 transition-transform duration-200 group-hover:scale-110`}>
+              <span className={`flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br ${action.color} text-[var(--brand-surface)] shadow-md ring-1 ring-[var(--brand-surface)]/70 transition-transform duration-200 group-hover:scale-110`}>
                 {action.icon}
               </span>
-              <span className="text-center text-[11px] font-extrabold leading-tight text-slate-700 transition-colors group-hover:text-[var(--brand-primary)]">{action.label}</span>
+              <span className="text-center text-[11px] font-extrabold leading-tight text-[var(--brand-text)] transition-colors group-hover:text-[var(--brand-primary)]">{action.label}</span>
             </button>
           ))}
         </div>
@@ -816,40 +816,40 @@ const Dashboard = () => {
       {/* ── Middle Section: Charts (Sales Overview & Loan Status) ──── */}
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
         {/* Left: Sales Overview (65% width) */}
-        <div className="flex flex-col rounded-2xl border border-slate-200/70 bg-gradient-to-br from-white via-white to-slate-50/80 p-5 shadow-sm transition-shadow hover:shadow-md sm:p-6 lg:col-span-8">
+        <div className="flex flex-col rounded-2xl border border-[var(--brand-border)]/70 bg-gradient-to-br from-[var(--brand-surface)] via-[var(--brand-surface)] to-[var(--brand-surface)]/80 p-5 shadow-sm transition-shadow hover:shadow-md sm:p-6 lg:col-span-8">
           <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-3">
-              <span className="flex h-10 w-10 items-center justify-center rounded-xl border border-emerald-100 bg-emerald-50 text-[var(--brand-primary)]">
+              <span className="flex h-10 w-10 items-center justify-center rounded-xl border border-[var(--brand-primary)] bg-[var(--brand-primary)] text-[var(--brand-primary)]">
                 <FiFileText size={17} />
               </span>
               <div>
-                <h3 className="text-base font-extrabold text-slate-800 sm:text-lg">Sales Overview</h3>
-                <p className="mt-0.5 text-[10px] font-medium text-slate-400">Live billing data · refreshes every 30 seconds</p>
+                <h3 className="text-base font-extrabold text-[var(--brand-text)] sm:text-lg">Sales Overview</h3>
+                <p className="mt-0.5 text-[10px] font-medium text-[var(--brand-muted)]">Live billing data · refreshes every 30 seconds</p>
               </div>
             </div>
             <DateRangeFilter onApply={setDateRange} className="max-w-full sm:max-w-[360px]" />
           </div>
-          <div className="relative h-[260px] w-full rounded-xl border border-slate-100/80 bg-gradient-to-b from-slate-50/70 to-white p-2 pt-4 sm:h-[280px]">
+          <div className="relative h-[260px] w-full rounded-xl border border-[var(--brand-surface)]/80 bg-gradient-to-b from-[var(--brand-surface)]/70 to-[var(--brand-surface)] p-2 pt-4 sm:h-[280px]">
             {metricsLoading
-              ? <div className="flex h-full items-center justify-center text-sm font-medium text-slate-400">Loading sales data…</div>
+              ? <div className="flex h-full items-center justify-center text-sm font-medium text-[var(--brand-muted)]">Loading sales data…</div>
               : metricsError && !dashboardData
-                ? <div className="flex h-full items-center justify-center text-sm font-medium text-rose-500">Sales data is unavailable.</div>
+                ? <div className="flex h-full items-center justify-center text-sm font-medium text-[var(--brand-danger)]">Sales data is unavailable.</div>
                 : revenueTrends.length > 0
                   ? <Bar data={barChartData} options={barChartOptions} />
-                  : <div className="flex h-full items-center justify-center text-sm font-medium text-slate-400">No sales recorded for this period.</div>}
+                  : <div className="flex h-full items-center justify-center text-sm font-medium text-[var(--brand-muted)]">No sales recorded for this period.</div>}
           </div>
         </div>
 
         {/* Right: Loan Status Donut Chart (35% width, Replacing Order Status) */}
-        <div className="flex min-w-0 flex-col justify-between rounded-2xl border border-slate-200/70 bg-gradient-to-br from-white via-white to-emerald-50/40 p-5 shadow-sm transition-shadow hover:shadow-md sm:p-6 lg:col-span-4">
+        <div className="flex min-w-0 flex-col justify-between rounded-2xl border border-[var(--brand-border)]/70 bg-gradient-to-br from-[var(--brand-surface)] via-[var(--brand-surface)] to-[var(--brand-primary)]/40 p-5 shadow-sm transition-shadow hover:shadow-md sm:p-6 lg:col-span-4">
           <div className="mb-2 flex items-center justify-between gap-3">
             <div className="flex items-center gap-3">
-              <span className="flex h-10 w-10 items-center justify-center rounded-xl border border-amber-100 bg-amber-50 text-amber-700">
+              <span className="flex h-10 w-10 items-center justify-center rounded-xl border border-[var(--brand-gold)] bg-[var(--brand-gold)] text-[var(--brand-gold)]">
                 <FaCoins size={17} />
               </span>
               <div>
-                <h3 className="text-base font-extrabold text-slate-800 sm:text-lg">Loan Status</h3>
-                <p className="text-[10px] font-medium text-slate-400">Portfolio breakdown</p>
+                <h3 className="text-base font-extrabold text-[var(--brand-text)] sm:text-lg">Loan Status</h3>
+                <p className="text-[10px] font-medium text-[var(--brand-muted)]">Portfolio breakdown</p>
               </div>
             </div>
           </div>
@@ -858,10 +858,10 @@ const Dashboard = () => {
             <div className="relative flex h-40 w-40 shrink-0 items-center justify-center">
               <Doughnut data={doughnutData} options={doughnutOptions} />
               <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
-                <span className="text-2xl font-black text-slate-800 leading-none">
+                <span className="text-2xl font-black text-[var(--brand-text)] leading-none">
                   {totalLoansCount}
                 </span>
-                <span className="text-[11px] font-bold text-slate-400 mt-1 uppercase tracking-wider">
+                <span className="text-[11px] font-bold text-[var(--brand-muted)] mt-1 uppercase tracking-wider">
                   Loans
                 </span>
               </div>
@@ -870,8 +870,8 @@ const Dashboard = () => {
             {/* Legend breakdown list matching the screenshot */}
             <div className="w-full min-w-0 flex-1 space-y-1.5">
               {loanStatusLegend.map((item) => (
-                <div key={item.label} className="flex min-w-0 items-center justify-between gap-2 rounded-lg border border-slate-100/80 bg-white/80 px-2.5 py-2 text-xs">
-                  <div className="flex min-w-0 items-center gap-2 text-slate-600 font-medium">
+                <div key={item.label} className="flex min-w-0 items-center justify-between gap-2 rounded-lg border border-[var(--brand-surface)]/80 bg-[var(--brand-surface)]/80 px-2.5 py-2 text-xs">
+                  <div className="flex min-w-0 items-center gap-2 text-[var(--brand-text)] font-medium">
                     <span
                       className="w-2.5 h-2.5 rounded-full shrink-0"
                       style={{ backgroundColor: item.color }}
@@ -879,8 +879,8 @@ const Dashboard = () => {
                     <span className="min-w-0 truncate">{item.label}</span>
                   </div>
                   <div className="flex shrink-0 items-center gap-2 tabular-nums">
-                    <span className="font-bold text-slate-800">{item.count}</span>
-                    <span className="w-8 shrink-0 text-right font-semibold text-slate-400">{item.pct}</span>
+                    <span className="font-bold text-[var(--brand-text)]">{item.count}</span>
+                    <span className="w-8 shrink-0 text-right font-semibold text-[var(--brand-muted)]">{item.pct}</span>
                   </div>
                 </div>
               ))}
@@ -892,29 +892,29 @@ const Dashboard = () => {
       {/* ── Bottom Section: Recent Loans & Top Selling Products ───── */}
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
         {/* Left: Recent Loans (65% width, replacing Recent Orders properly) */}
-        <div className="flex flex-col rounded-2xl border border-slate-200/70 bg-gradient-to-br from-white via-white to-slate-50/80 p-5 shadow-sm transition-shadow hover:shadow-md sm:p-6 lg:col-span-8">
+        <div className="flex flex-col rounded-2xl border border-[var(--brand-border)]/70 bg-gradient-to-br from-[var(--brand-surface)] via-[var(--brand-surface)] to-[var(--brand-surface)]/80 p-5 shadow-sm transition-shadow hover:shadow-md sm:p-6 lg:col-span-8">
           <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-3">
-              <span className="flex h-10 w-10 items-center justify-center rounded-xl border border-emerald-100 bg-emerald-50 text-[var(--brand-primary)]">
+              <span className="flex h-10 w-10 items-center justify-center rounded-xl border border-[var(--brand-primary)] bg-[var(--brand-primary)] text-[var(--brand-primary)]">
                 <FaHandHoldingUsd size={17} />
               </span>
               <div>
-                <h3 className="text-base font-extrabold text-slate-800 sm:text-lg">Recent Loans</h3>
-                <p className="text-[10px] font-medium text-slate-400">Latest customer loan activity</p>
+                <h3 className="text-base font-extrabold text-[var(--brand-text)] sm:text-lg">Recent Loans</h3>
+                <p className="text-[10px] font-medium text-[var(--brand-muted)]">Latest customer loan activity</p>
               </div>
             </div>
             <button
               onClick={() => navigate('/admin/loans/allloans')}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-100 bg-white px-3 py-2 text-[11px] font-extrabold text-[var(--brand-primary)] shadow-sm transition hover:border-emerald-200 hover:bg-emerald-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--brand-primary)] bg-[var(--brand-surface)] px-3 py-2 text-[11px] font-extrabold text-[var(--brand-primary)] shadow-sm transition hover:border-[var(--brand-primary)] hover:bg-[var(--brand-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-primary)]"
             >
               View All <FiArrowRight className="text-xs" />
             </button>
           </div>
 
-          <div className="overflow-x-auto rounded-xl border border-slate-100 shadow-sm">
+          <div className="overflow-x-auto rounded-xl border border-[var(--brand-surface)] shadow-sm">
             <table className="w-full min-w-[760px] border-separate border-spacing-0 text-left text-xs">
               <thead>
-                <tr className="bg-gradient-to-r from-[var(--brand-primary-dark)] via-[var(--brand-primary)] to-[var(--brand-primary)] text-[10px] font-extrabold uppercase tracking-[0.12em] text-white">
+                <tr className="bg-gradient-to-r from-[var(--brand-primary-dark)] via-[var(--brand-primary)] to-[var(--brand-primary)] text-[10px] font-extrabold uppercase tracking-[0.12em] text-[var(--brand-surface)]">
                   <th className="rounded-tl-xl px-4 py-3.5">S No</th>
                   <th className="px-4 py-3.5">Loan ID</th>
                   <th className="px-4 py-3.5">Customer</th>
@@ -925,52 +925,52 @@ const Dashboard = () => {
                   <th className="rounded-tr-xl px-4 py-3.5 text-center">Action</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-[var(--brand-surface)]">
                 {recentLoans.length === 0 ? (
                   <tr>
                     <td colSpan={8} className="px-4 py-10 text-center">
-                      <span className="mx-auto mb-2 flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-50 text-emerald-700">
+                      <span className="mx-auto mb-2 flex h-10 w-10 items-center justify-center rounded-xl bg-[var(--brand-primary)] text-[var(--brand-primary)]">
                         <FaHandHoldingUsd size={17} />
                       </span>
-                      <span className="block text-xs font-bold text-slate-700">No recent loans yet</span>
-                      <span className="mt-1 block text-[10px] text-slate-400">New loan activity will appear here.</span>
+                      <span className="block text-xs font-bold text-[var(--brand-text)]">No recent loans yet</span>
+                      <span className="mt-1 block text-[10px] text-[var(--brand-muted)]">New loan activity will appear here.</span>
                     </td>
                   </tr>
                 ) : recentLoans.map((loan, idx) => (
-                  <tr key={idx} className="group bg-white text-slate-700 transition-colors odd:bg-white even:bg-slate-50/45 hover:bg-emerald-50/55">
-                    <td className="whitespace-nowrap px-4 py-3.5 font-bold text-slate-500">{idx + 1}</td>
+                  <tr key={idx} className="group bg-[var(--brand-surface)] text-[var(--brand-text)] transition-colors odd:bg-[var(--brand-surface)] even:bg-[var(--brand-surface)]/45 hover:bg-[var(--brand-primary)]/55">
+                    <td className="whitespace-nowrap px-4 py-3.5 font-bold text-[var(--brand-muted)]">{idx + 1}</td>
                     <td className="whitespace-nowrap px-4 py-3.5">
-                      <span className="rounded-lg border border-slate-200 bg-slate-50 px-2 py-1 font-mono text-[10px] font-bold text-slate-700">{loan.id}</span>
+                      <span className="rounded-lg border border-[var(--brand-border)] bg-[var(--brand-surface)] px-2 py-1 font-mono text-[10px] font-bold text-[var(--brand-text)]">{loan.id}</span>
                     </td>
-                    <td className="whitespace-nowrap px-4 py-3.5 font-extrabold text-slate-900">{loan.customer}</td>
+                    <td className="whitespace-nowrap px-4 py-3.5 font-extrabold text-[var(--brand-text)]">{loan.customer}</td>
                     <td className="px-4 py-3.5">
                       <div className="flex items-center gap-2">
                         <img
                           src={getDashboardImageUrl(loan.img)}
                           alt={loan.jewellery}
-                          className="h-9 w-9 shrink-0 rounded-xl border border-amber-100 bg-gradient-to-br from-amber-50 to-white p-1 object-contain shadow-sm"
+                          className="h-9 w-9 shrink-0 rounded-xl border border-[var(--brand-gold)] bg-gradient-to-br from-[var(--brand-gold)] to-[var(--brand-surface)] p-1 object-contain shadow-sm"
                           onError={(e) => {
                             e.currentTarget.onerror = null;
                             e.currentTarget.src = "/images/categories/necklacecat.png";
                           }}
                         />
-                        <span className="max-w-[120px] truncate font-semibold text-slate-700 sm:max-w-none">
+                        <span className="max-w-[120px] truncate font-semibold text-[var(--brand-text)] sm:max-w-none">
                           {loan.jewellery}
                         </span>
                       </div>
                     </td>
-                    <td className="whitespace-nowrap px-4 py-3.5 font-extrabold text-slate-800">{formatCurrency(loan.amount)}</td>
+                    <td className="whitespace-nowrap px-4 py-3.5 font-extrabold text-[var(--brand-text)]">{formatCurrency(loan.amount)}</td>
                     <td className="px-4 py-3.5">
                       <span className={`inline-flex rounded-full border border-current/10 px-2.5 py-1 text-[10px] ${getStatusBadge(loan.status)}`}>
                         {loan.status}
                       </span>
                     </td>
-                    <td className="whitespace-nowrap px-4 py-3.5 font-medium text-slate-500">{loan.date}</td>
+                    <td className="whitespace-nowrap px-4 py-3.5 font-medium text-[var(--brand-muted)]">{loan.date}</td>
                     <td className="px-4 py-3.5 text-center">
                       <button
                         onClick={() => navigate(loan.rawId ? `/admin/loans/details/${loan.rawId}` : '/admin/loans/allloans')}
                         aria-label={`View loan ${loan.id}`}
-                        className="mx-auto inline-flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-500 shadow-sm transition hover:border-emerald-200 hover:bg-emerald-50 hover:text-emerald-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
+                        className="mx-auto inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[var(--brand-border)] bg-[var(--brand-surface)] text-[var(--brand-muted)] shadow-sm transition hover:border-[var(--brand-primary)] hover:bg-[var(--brand-primary)] hover:text-[var(--brand-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-primary)]"
                         title="View details"
                       >
                         <FiMoreHorizontal size={16} />
@@ -984,15 +984,15 @@ const Dashboard = () => {
         </div>
 
         {/* Right: Top Selling Products (35% width, Matching Screenshot) */}
-        <div className="flex flex-col justify-between rounded-2xl border border-slate-200/70 bg-gradient-to-br from-white via-white to-amber-50/40 p-5 shadow-sm transition-shadow hover:shadow-md sm:p-6 lg:col-span-4">
+        <div className="flex flex-col justify-between rounded-2xl border border-[var(--brand-border)]/70 bg-gradient-to-br from-[var(--brand-surface)] via-[var(--brand-surface)] to-[var(--brand-gold)]/40 p-5 shadow-sm transition-shadow hover:shadow-md sm:p-6 lg:col-span-4">
           <div className="mb-4 flex items-center justify-between gap-3">
             <div>
-              <h3 className="text-base font-extrabold text-slate-800 sm:text-lg">Latest Products</h3>
-              <p className="text-[10px] font-medium text-slate-400">Recently added to your catalog</p>
+              <h3 className="text-base font-extrabold text-[var(--brand-text)] sm:text-lg">Latest Products</h3>
+              <p className="text-[10px] font-medium text-[var(--brand-muted)]">Recently added to your catalog</p>
             </div>
             <button
               onClick={() => navigate('/admin/products/all')}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-amber-100 bg-white px-3 py-2 text-[11px] font-extrabold text-amber-700 shadow-sm transition hover:border-amber-200 hover:bg-amber-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--brand-gold)] bg-[var(--brand-surface)] px-3 py-2 text-[11px] font-extrabold text-[var(--brand-gold)] shadow-sm transition hover:border-[var(--brand-gold)] hover:bg-[var(--brand-gold)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-gold)]"
             >
               View All <FiArrowRight className="text-xs" />
             </button>
@@ -1001,35 +1001,35 @@ const Dashboard = () => {
           <div className="my-auto space-y-2.5">
             {topProducts.length === 0 ? (
               <div className="py-8 text-center">
-                <span className="mx-auto mb-2 flex h-10 w-10 items-center justify-center rounded-xl bg-amber-50 text-amber-700">
+                <span className="mx-auto mb-2 flex h-10 w-10 items-center justify-center rounded-xl bg-[var(--brand-gold)] text-[var(--brand-gold)]">
                   <FiBox size={17} />
                 </span>
-                <span className="block text-xs font-bold text-slate-700">No products yet</span>
-                <span className="mt-1 block text-[10px] text-slate-400">Your newest catalog items will appear here.</span>
+                <span className="block text-xs font-bold text-[var(--brand-text)]">No products yet</span>
+                <span className="mt-1 block text-[10px] text-[var(--brand-muted)]">Your newest catalog items will appear here.</span>
               </div>
             ) : topProducts.map((prod) => (
-              <div key={prod.id} className="group flex items-center justify-between gap-3 rounded-xl border border-slate-100 bg-white/80 p-2.5 transition hover:border-amber-200 hover:bg-white hover:shadow-sm">
+              <div key={prod.id} className="group flex items-center justify-between gap-3 rounded-xl border border-[var(--brand-surface)] bg-[var(--brand-surface)]/80 p-2.5 transition hover:border-[var(--brand-gold)] hover:bg-[var(--brand-surface)] hover:shadow-sm">
                 <div className="flex items-center gap-3 min-w-0">
                   <img
                     src={getDashboardImageUrl(prod.img)}
                     alt={prod.name}
-                    className="h-11 w-11 shrink-0 rounded-xl border border-amber-100 bg-gradient-to-br from-amber-50 to-white p-1 object-contain shadow-sm"
+                    className="h-11 w-11 shrink-0 rounded-xl border border-[var(--brand-gold)] bg-gradient-to-br from-[var(--brand-gold)] to-[var(--brand-surface)] p-1 object-contain shadow-sm"
                     onError={(e) => {
                       e.currentTarget.onerror = null;
                       e.currentTarget.src = "/images/categories/necklacecat.png";
                     }}
                   />
                   <div className="min-w-0">
-                    <p className="truncate text-xs font-extrabold leading-tight text-slate-800 transition-colors group-hover:text-[var(--brand-primary)]">
+                    <p className="truncate text-xs font-extrabold leading-tight text-[var(--brand-text)] transition-colors group-hover:text-[var(--brand-primary)]">
                       {prod.name}
                     </p>
-                    <p className="mt-1 text-[10px] font-medium text-slate-400">
+                    <p className="mt-1 text-[10px] font-medium text-[var(--brand-muted)]">
                       {prod.cat}
                     </p>
                   </div>
                 </div>
                 <div className="text-right shrink-0">
-                  <span className="text-xs sm:text-sm font-extrabold text-slate-800">
+                  <span className="text-xs sm:text-sm font-extrabold text-[var(--brand-text)]">
                     {formatCurrency(prod.price)}
                   </span>
                 </div>

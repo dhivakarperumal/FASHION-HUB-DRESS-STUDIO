@@ -29,15 +29,15 @@ const TABS = [
 ];
 
 const STATUS_STYLES = {
-  active: "bg-emerald-50 text-emerald-800 ring-emerald-200",
-  approved: "bg-emerald-50 text-emerald-800 ring-emerald-200",
-  paid: "bg-emerald-50 text-emerald-800 ring-emerald-200",
-  pending: "bg-amber-50 text-amber-800 ring-amber-200",
-  inactive: "bg-stone-100 text-stone-700 ring-stone-200",
-  unpaid: "bg-rose-50 text-rose-800 ring-rose-200",
-  rejected: "bg-rose-50 text-rose-800 ring-rose-200",
-  suspended: "bg-rose-50 text-rose-800 ring-rose-200",
-  expired: "bg-orange-50 text-orange-800 ring-orange-200"
+  active: "bg-[var(--brand-primary)] text-[var(--brand-primary)] ring-[var(--brand-primary)]",
+  approved: "bg-[var(--brand-primary)] text-[var(--brand-primary)] ring-[var(--brand-primary)]",
+  paid: "bg-[var(--brand-primary)] text-[var(--brand-primary)] ring-[var(--brand-primary)]",
+  pending: "bg-[var(--brand-gold)] text-[var(--brand-gold)] ring-[var(--brand-gold)]",
+  inactive: "bg-[var(--brand-surface)] text-[var(--brand-text)] ring-[var(--brand-border)]",
+  unpaid: "bg-[var(--brand-danger)] text-[var(--brand-danger)] ring-[var(--brand-danger)]",
+  rejected: "bg-[var(--brand-danger)] text-[var(--brand-danger)] ring-[var(--brand-danger)]",
+  suspended: "bg-[var(--brand-danger)] text-[var(--brand-danger)] ring-[var(--brand-danger)]",
+  expired: "bg-[var(--brand-gold)] text-[var(--brand-gold)] ring-[var(--brand-gold)]"
 };
 
 function formatDate(value) {
@@ -63,22 +63,22 @@ function StatusBadge({ value }) {
 
 function InfoCard({ label, value, wide = false }) {
   return (
-    <div className={`group rounded-2xl border border-stone-200/80 bg-white p-4 transition hover:border-amber-200 hover:shadow-sm ${wide ? "sm:col-span-2" : ""}`}>
-      <dt className="text-[11px] font-bold uppercase tracking-[0.12em] text-stone-400">{label}</dt>
-      <dd className="mt-2 break-words whitespace-pre-wrap text-sm font-semibold leading-6 text-stone-800">{value || "—"}</dd>
+    <div className={`group rounded-2xl border border-[var(--brand-border)]/80 bg-[var(--brand-surface)] p-4 transition hover:border-[var(--brand-gold)] hover:shadow-sm ${wide ? "sm:col-span-2" : ""}`}>
+      <dt className="text-[11px] font-bold uppercase tracking-[0.12em] text-[var(--brand-muted)]">{label}</dt>
+      <dd className="mt-2 break-words whitespace-pre-wrap text-sm font-semibold leading-6 text-[var(--brand-text)]">{value || "—"}</dd>
     </div>
   );
 }
 
 function SectionHeading({ icon: Icon, title, description }) {
   return (
-    <div className="flex items-start gap-3 border-b border-stone-100 pb-5">
-      <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-amber-50 text-amber-700 ring-1 ring-amber-100">
+    <div className="flex items-start gap-3 border-b border-[var(--brand-surface)] pb-5">
+      <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[var(--brand-gold)] text-[var(--brand-gold)] ring-1 ring-[var(--brand-gold)]">
         <Icon size={20} />
       </span>
       <div>
-        <h2 className="text-lg font-bold tracking-tight text-stone-900 sm:text-xl">{title}</h2>
-        <p className="mt-1 text-sm leading-6 text-stone-500">{description}</p>
+        <h2 className="text-lg font-bold tracking-tight text-[var(--brand-text)] sm:text-xl">{title}</h2>
+        <p className="mt-1 text-sm leading-6 text-[var(--brand-muted)]">{description}</p>
       </div>
     </div>
   );
@@ -86,9 +86,9 @@ function SectionHeading({ icon: Icon, title, description }) {
 
 function EmptyState({ children }) {
   return (
-    <div className="flex min-h-40 flex-col items-center justify-center rounded-2xl border border-dashed border-stone-300 bg-stone-50/70 px-5 py-8 text-center">
-      <span className="mb-3 flex h-10 w-10 items-center justify-center rounded-full bg-white text-stone-400 shadow-sm"><FileText size={18} /></span>
-      <p className="max-w-sm text-sm leading-6 text-stone-500">{children}</p>
+    <div className="flex min-h-40 flex-col items-center justify-center rounded-2xl border border-dashed border-[var(--brand-border)] bg-[var(--brand-surface)]/70 px-5 py-8 text-center">
+      <span className="mb-3 flex h-10 w-10 items-center justify-center rounded-full bg-[var(--brand-surface)] text-[var(--brand-muted)] shadow-sm"><FileText size={18} /></span>
+      <p className="max-w-sm text-sm leading-6 text-[var(--brand-muted)]">{children}</p>
     </div>
   );
 }
@@ -178,59 +178,59 @@ export default function GoldShopDetails() {
   return (
     <main className="mx-auto w-full max-w-[1480px] space-y-5 pb-8">
       {loading ? (
-        <div role="status" className="flex min-h-80 items-center justify-center rounded-3xl border border-stone-200 bg-white text-sm font-medium text-stone-500 shadow-sm">
-          <LoaderCircle className="mr-2 h-5 w-5 animate-spin text-amber-600" /> Loading shop details…
+        <div role="status" className="flex min-h-80 items-center justify-center rounded-3xl border border-[var(--brand-border)] bg-[var(--brand-surface)] text-sm font-medium text-[var(--brand-muted)] shadow-sm">
+          <LoaderCircle className="mr-2 h-5 w-5 animate-spin text-[var(--brand-gold)]" /> Loading shop details…
         </div>
       ) : loadError ? (
-        <div role="alert" className="rounded-3xl border border-rose-200 bg-rose-50 p-8 text-center shadow-sm">
-          <p className="font-semibold text-rose-800">{loadError}</p>
+        <div role="alert" className="rounded-3xl border border-[var(--brand-danger)] bg-[var(--brand-danger)] p-8 text-center shadow-sm">
+          <p className="font-semibold text-[var(--brand-danger)]">{loadError}</p>
           <button
             type="button"
             onClick={() => {
               setDetails({ shopId: null, shop: null, loading: true, error: "" });
               setRetryCount((count) => count + 1);
             }}
-            className="mt-3 rounded-lg bg-rose-700 px-4 py-2 text-sm font-bold text-white"
+            className="mt-3 rounded-lg bg-[var(--brand-danger)] px-4 py-2 text-sm font-bold text-[var(--brand-surface)]"
           >
             Retry
           </button>
         </div>
       ) : shop ? (
         <>
-          <header className="relative isolate overflow-hidden rounded-[28px] bg-[var(--brand-primary-dark)] px-5 py-6 text-white shadow-[0_18px_50px_-28px_rgba(18,59,50,0.75)] sm:px-8 sm:py-8">
-            <div aria-hidden="true" className="absolute -right-16 -top-32 -z-10 h-80 w-80 rounded-full border-[34px] border-white/[0.035]" />
-            <div aria-hidden="true" className="absolute -bottom-28 right-40 -z-10 h-56 w-56 rounded-full bg-amber-400/[0.08] blur-3xl" />
+          <header className="relative isolate overflow-hidden rounded-[28px] bg-[var(--brand-primary-dark)] px-5 py-6 text-[var(--brand-surface)] shadow-[0_18px_50px_-28px_rgba(var(--brand-primary-rgb), 0.75)] sm:px-8 sm:py-8">
+            <div aria-hidden="true" className="absolute -right-16 -top-32 -z-10 h-80 w-80 rounded-full border-[34px] border-[var(--brand-surface)]/[0.035]" />
+            <div aria-hidden="true" className="absolute -bottom-28 right-40 -z-10 h-56 w-56 rounded-full bg-[var(--brand-gold)]/[0.08] blur-3xl" />
             <div className="relative flex flex-col justify-between gap-7 lg:flex-row lg:items-start">
               <div className="flex min-w-0 items-start gap-4">
-                <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-amber-200 to-amber-500 text-[var(--brand-primary-dark)] shadow-lg shadow-black/15">
+                <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-[var(--brand-gold)] to-[var(--brand-gold)] text-[var(--brand-primary-dark)] shadow-lg shadow-black/15">
                   <Building2 size={25} />
                 </span>
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-2">
-                    <p className="text-[11px] font-extrabold uppercase tracking-[0.2em] text-amber-300">{shop.shop_code || "GOLD SHOP"}</p>
-                    <span className="rounded-full border border-white/15 bg-white/[0.07] px-2.5 py-1 text-[10px] font-semibold text-white/70">SHOP PROFILE</span>
+                    <p className="text-[11px] font-extrabold uppercase tracking-[0.2em] text-[var(--brand-gold)]">{shop.shop_code || "GOLD SHOP"}</p>
+                    <span className="rounded-full border border-[var(--brand-surface)]/15 bg-[var(--brand-surface)]/[0.07] px-2.5 py-1 text-[10px] font-semibold text-[var(--brand-surface)]/70">SHOP PROFILE</span>
                   </div>
                   <h1 className="mt-2 break-words text-2xl font-extrabold tracking-tight sm:text-3xl">{shop.shop_name}</h1>
-                  <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-sm text-white/70">
-                    <span className="inline-flex items-center gap-1.5"><Store size={14} className="text-amber-300" />{shop.owner_name || "Owner not provided"}</span>
-                    {(shop.city || shop.district || shop.state) && <span className="inline-flex items-center gap-1.5"><MapPin size={14} className="text-amber-300" />{[shop.city, shop.district, shop.state].filter(Boolean).join(", ")}</span>}
+                  <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-sm text-[var(--brand-surface)]/70">
+                    <span className="inline-flex items-center gap-1.5"><Store size={14} className="text-[var(--brand-gold)]" />{shop.owner_name || "Owner not provided"}</span>
+                    {(shop.city || shop.district || shop.state) && <span className="inline-flex items-center gap-1.5"><MapPin size={14} className="text-[var(--brand-gold)]" />{[shop.city, shop.district, shop.state].filter(Boolean).join(", ")}</span>}
                   </div>
                 </div>
               </div>
 
               <div className="flex flex-wrap gap-3 lg:justify-end">
-                <div className="min-w-36 rounded-2xl border border-white/10 bg-white/[0.07] px-4 py-3 backdrop-blur-sm">
-                  <p className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.13em] text-white/50"><ShieldCheck size={13} /> Approval</p>
+                <div className="min-w-36 rounded-2xl border border-[var(--brand-surface)]/10 bg-[var(--brand-surface)]/[0.07] px-4 py-3 backdrop-blur-sm">
+                  <p className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.13em] text-[var(--brand-surface)]/50"><ShieldCheck size={13} /> Approval</p>
                   <div className="mt-2"><StatusBadge value={approvalStatus} /></div>
                 </div>
-                <div className="min-w-36 rounded-2xl border border-white/10 bg-white/[0.07] px-4 py-3 backdrop-blur-sm">
-                  <p className="text-[10px] font-bold uppercase tracking-[0.13em] text-white/50">Operational status</p>
+                <div className="min-w-36 rounded-2xl border border-[var(--brand-surface)]/10 bg-[var(--brand-surface)]/[0.07] px-4 py-3 backdrop-blur-sm">
+                  <p className="text-[10px] font-bold uppercase tracking-[0.13em] text-[var(--brand-surface)]/50">Operational status</p>
                   <div className="mt-2"><StatusBadge value={shop.status} /></div>
                 </div>
                 <button
                   type="button"
                   onClick={() => navigate("/superadmin/goldshop")}
-                  className="group inline-flex items-center gap-2 self-start rounded-xl border border-white/15 bg-white/[0.07] px-4 py-3 text-sm font-bold text-white/90 transition hover:bg-white/[0.12]"
+                  className="group inline-flex items-center gap-2 self-start rounded-xl border border-[var(--brand-surface)]/15 bg-[var(--brand-surface)]/[0.07] px-4 py-3 text-sm font-bold text-[var(--brand-surface)]/90 transition hover:bg-[var(--brand-surface)]/[0.12]"
                 >
                   <ArrowLeft size={16} className="transition group-hover:-translate-x-0.5" /> Back to shops
                 </button>
@@ -239,12 +239,12 @@ export default function GoldShopDetails() {
           </header>
 
           <div className="grid items-start gap-5 lg:grid-cols-[250px_minmax(0,1fr)]">
-            <nav aria-label="Gold shop details" className="rounded-3xl border border-stone-200/80 bg-white p-3 shadow-[0_12px_35px_-28px_rgba(28,25,23,0.4)] lg:sticky lg:top-4">
+            <nav aria-label="Gold shop details" className="rounded-3xl border border-[var(--brand-border)]/80 bg-[var(--brand-surface)] p-3 shadow-[0_12px_35px_-28px_rgba(var(--brand-text-rgb), 0.4)] lg:sticky lg:top-4">
               <div className="px-3 pb-3 pt-2">
-                <p className="text-[10px] font-extrabold uppercase tracking-[0.18em] text-amber-700">Management</p>
-                <p className="mt-1 text-sm font-bold text-stone-800">Shop information</p>
+                <p className="text-[10px] font-extrabold uppercase tracking-[0.18em] text-[var(--brand-gold)]">Management</p>
+                <p className="mt-1 text-sm font-bold text-[var(--brand-text)]">Shop information</p>
               </div>
-              <div role="tablist" aria-label="Gold shop detail sections" className="flex gap-1.5 overflow-x-auto border-t border-stone-100 pt-2 lg:flex-col">
+              <div role="tablist" aria-label="Gold shop detail sections" className="flex gap-1.5 overflow-x-auto border-t border-[var(--brand-surface)] pt-2 lg:flex-col">
                 {TABS.map(({ id: tabId, label, icon: Icon }) => (
                   <button
                     key={tabId}
@@ -254,11 +254,11 @@ export default function GoldShopDetails() {
                     aria-selected={activeTab === tabId}
                     aria-controls={`gold-shop-detail-panel-${tabId}`}
                     onClick={() => setActiveTab(tabId)}
-                    className={`group inline-flex min-w-max items-center gap-3 rounded-2xl px-3 py-3 text-left text-sm font-semibold transition lg:w-full ${activeTab === tabId ? "bg-[var(--brand-primary-dark)] text-white shadow-md shadow-emerald-950/10" : "text-stone-600 hover:bg-stone-50 hover:text-stone-900"}`}
+                    className={`group inline-flex min-w-max items-center gap-3 rounded-2xl px-3 py-3 text-left text-sm font-semibold transition lg:w-full ${activeTab === tabId ? "bg-[var(--brand-primary-dark)] text-[var(--brand-surface)] shadow-md shadow-emerald-950/10" : "text-[var(--brand-text)] hover:bg-[var(--brand-surface)] hover:text-[var(--brand-text)]"}`}
                   >
-                    <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-xl ${activeTab === tabId ? "bg-white/10 text-amber-300" : "bg-stone-100 text-stone-500 transition group-hover:bg-amber-50 group-hover:text-amber-700"}`}><Icon size={16} /></span>
+                    <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-xl ${activeTab === tabId ? "bg-[var(--brand-surface)]/10 text-[var(--brand-gold)]" : "bg-[var(--brand-surface)] text-[var(--brand-muted)] transition group-hover:bg-[var(--brand-gold)] group-hover:text-[var(--brand-gold)]"}`}><Icon size={16} /></span>
                     <span>{label}</span>
-                    {activeTab === tabId && <span className="ml-auto hidden h-1.5 w-1.5 rounded-full bg-amber-300 lg:block" />}
+                    {activeTab === tabId && <span className="ml-auto hidden h-1.5 w-1.5 rounded-full bg-[var(--brand-gold)] lg:block" />}
                   </button>
                 ))}
               </div>
@@ -268,7 +268,7 @@ export default function GoldShopDetails() {
               role="tabpanel"
               id={`gold-shop-detail-panel-${activeTab}`}
               aria-labelledby={`gold-shop-detail-tab-${activeTab}`}
-              className="min-w-0 rounded-3xl border border-stone-200/80 bg-white p-5 shadow-[0_12px_35px_-28px_rgba(28,25,23,0.4)] sm:p-7"
+              className="min-w-0 rounded-3xl border border-[var(--brand-border)]/80 bg-[var(--brand-surface)] p-5 shadow-[0_12px_35px_-28px_rgba(var(--brand-text-rgb), 0.4)] sm:p-7"
             >
               {activeTab === "overview" && (
                 <div className="space-y-6">
@@ -301,18 +301,18 @@ export default function GoldShopDetails() {
                 <div className="space-y-6">
                   <SectionHeading icon={CreditCard} title="Subscription history" description="Current plan details and previous renewals." />
                   {shop.subscriptions?.length ? (
-                    <div className="overflow-x-auto rounded-2xl border border-stone-200">
+                    <div className="overflow-x-auto rounded-2xl border border-[var(--brand-border)]">
                       <table className="w-full min-w-[700px] text-left text-sm">
-                        <thead className="bg-[var(--brand-surface)] text-[10px] font-bold uppercase tracking-[0.12em] text-stone-500">
+                        <thead className="bg-[var(--brand-surface)] text-[10px] font-bold uppercase tracking-[0.12em] text-[var(--brand-muted)]">
                           <tr><th className="p-3">Plan</th><th className="p-3">Duration</th><th className="p-3">Amount</th><th className="p-3">Period</th><th className="p-3">Payment</th><th className="p-3">Status</th></tr>
                         </thead>
-                        <tbody className="divide-y divide-stone-100 bg-white">
+                        <tbody className="divide-y divide-[var(--brand-surface)] bg-[var(--brand-surface)]">
                           {shop.subscriptions.map((item) => (
-                            <tr key={item.id} className="transition hover:bg-amber-50/30">
-                              <td className="p-4 font-bold text-stone-800">{item.plan_name}</td>
-                              <td className="p-4 capitalize text-stone-600">{item.duration === "days" ? `${item.duration_days || "Custom"} days` : item.duration?.replaceAll("_", " ") || "—"}</td>
-                              <td className="p-4 font-semibold text-stone-800">{formatAmount(item.amount)}</td>
-                              <td className="p-4 text-stone-600">{formatDate(item.start_date)} – {Number(item.is_lifetime) === 1 || item.duration === "lifetime" ? "Lifetime / No Expiry" : formatDate(item.end_date)}</td>
+                            <tr key={item.id} className="transition hover:bg-[var(--brand-gold)]/30">
+                              <td className="p-4 font-bold text-[var(--brand-text)]">{item.plan_name}</td>
+                              <td className="p-4 capitalize text-[var(--brand-text)]">{item.duration === "days" ? `${item.duration_days || "Custom"} days` : item.duration?.replaceAll("_", " ") || "—"}</td>
+                              <td className="p-4 font-semibold text-[var(--brand-text)]">{formatAmount(item.amount)}</td>
+                              <td className="p-4 text-[var(--brand-text)]">{formatDate(item.start_date)} – {Number(item.is_lifetime) === 1 || item.duration === "lifetime" ? "Lifetime / No Expiry" : formatDate(item.end_date)}</td>
                               <td className="p-4"><StatusBadge value={item.payment_status} /></td>
                               <td className="p-4"><StatusBadge value={item.subscription_status} /></td>
                             </tr>
@@ -328,22 +328,22 @@ export default function GoldShopDetails() {
                 <div className="space-y-6">
                   <SectionHeading icon={Wallet} title="Payment history" description="Confirm a payment only after verifying that it was received." />
                   {shop.payments?.length ? (
-                    <div className="overflow-x-auto rounded-2xl border border-stone-200">
+                    <div className="overflow-x-auto rounded-2xl border border-[var(--brand-border)]">
                       <table className="w-full min-w-[720px] text-left text-sm">
-                        <thead className="bg-[var(--brand-surface)] text-[10px] font-bold uppercase tracking-[0.12em] text-stone-500">
+                        <thead className="bg-[var(--brand-surface)] text-[10px] font-bold uppercase tracking-[0.12em] text-[var(--brand-muted)]">
                           <tr><th className="p-3">Transaction</th><th className="p-3">Amount</th><th className="p-3">Method</th><th className="p-3">Status</th><th className="p-3">Date</th><th className="p-3">Action</th></tr>
                         </thead>
-                        <tbody className="divide-y divide-stone-100 bg-white">
+                        <tbody className="divide-y divide-[var(--brand-surface)] bg-[var(--brand-surface)]">
                           {shop.payments.map((payment) => (
-                            <tr key={payment.id} className="transition hover:bg-amber-50/30">
-                              <td className="p-4 font-medium text-stone-700">{payment.transaction_id || "Awaiting confirmation"}</td>
-                              <td className="p-4 font-bold text-stone-800">{formatAmount(payment.amount)}</td>
-                              <td className="p-4 capitalize text-stone-600">{payment.payment_method?.replaceAll("_", " ") || "—"}</td>
+                            <tr key={payment.id} className="transition hover:bg-[var(--brand-gold)]/30">
+                              <td className="p-4 font-medium text-[var(--brand-text)]">{payment.transaction_id || "Awaiting confirmation"}</td>
+                              <td className="p-4 font-bold text-[var(--brand-text)]">{formatAmount(payment.amount)}</td>
+                              <td className="p-4 capitalize text-[var(--brand-text)]">{payment.payment_method?.replaceAll("_", " ") || "—"}</td>
                               <td className="p-4"><StatusBadge value={payment.payment_status} /></td>
-                              <td className="p-4 text-stone-600">{formatDate(payment.payment_date || payment.created_at)}</td>
+                              <td className="p-4 text-[var(--brand-text)]">{formatDate(payment.payment_date || payment.created_at)}</td>
                               <td className="p-3">
                                 {Number(payment.subscription_id) === Number(shop.current_subscription_id) && payment.payment_status !== "paid"
-                                  ? <button type="button" onClick={() => openPaymentConfirmation(payment)} className="whitespace-nowrap rounded-xl bg-[var(--brand-primary-dark)] px-3.5 py-2 text-xs font-bold text-white shadow-sm transition hover:bg-[var(--brand-primary-dark)]">Confirm received</button>
+                                  ? <button type="button" onClick={() => openPaymentConfirmation(payment)} className="whitespace-nowrap rounded-xl bg-[var(--brand-primary-dark)] px-3.5 py-2 text-xs font-bold text-[var(--brand-surface)] shadow-sm transition hover:bg-[var(--brand-primary-dark)]">Confirm received</button>
                                   : "—"}
                               </td>
                             </tr>
@@ -353,7 +353,7 @@ export default function GoldShopDetails() {
                     </div>
                   ) : <EmptyState>No payments are recorded for this shop.</EmptyState>}
                   {currentPayment && (
-                    <p className="text-xs text-stone-500">Current subscription payment: {formatAmount(currentPayment.amount)} · <StatusBadge value={currentPayment.payment_status} /></p>
+                    <p className="text-xs text-[var(--brand-muted)]">Current subscription payment: {formatAmount(currentPayment.amount)} · <StatusBadge value={currentPayment.payment_status} /></p>
                   )}
                 </div>
               )}
@@ -364,15 +364,15 @@ export default function GoldShopDetails() {
                   {shop.documents?.length ? (
                     <ul className="space-y-3">
                       {shop.documents.map((document) => (
-                        <li key={document.id} className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-stone-200 bg-white p-4 transition hover:border-amber-200 hover:shadow-sm sm:p-5">
+                        <li key={document.id} className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[var(--brand-border)] bg-[var(--brand-surface)] p-4 transition hover:border-[var(--brand-gold)] hover:shadow-sm sm:p-5">
                           <div className="flex min-w-0 items-center gap-3">
-                            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-amber-50 text-amber-700"><FileText size={19} /></span>
+                            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[var(--brand-gold)] text-[var(--brand-gold)]"><FileText size={19} /></span>
                             <div className="min-w-0">
-                              <p className="truncate text-sm font-semibold text-stone-800">{document.original_name}</p>
-                              <p className="mt-1 text-xs capitalize text-stone-500">{document.document_type?.replaceAll("_", " ")} · {formatDate(document.created_at)}</p>
+                              <p className="truncate text-sm font-semibold text-[var(--brand-text)]">{document.original_name}</p>
+                              <p className="mt-1 text-xs capitalize text-[var(--brand-muted)]">{document.document_type?.replaceAll("_", " ")} · {formatDate(document.created_at)}</p>
                             </div>
                           </div>
-                          <button type="button" onClick={() => downloadDocument(document)} className="inline-flex items-center gap-2 rounded-xl border border-stone-200 px-4 py-2.5 text-xs font-bold text-stone-700 transition hover:border-amber-300 hover:bg-amber-50">
+                          <button type="button" onClick={() => downloadDocument(document)} className="inline-flex items-center gap-2 rounded-xl border border-[var(--brand-border)] px-4 py-2.5 text-xs font-bold text-[var(--brand-text)] transition hover:border-[var(--brand-gold)] hover:bg-[var(--brand-gold)]">
                             <Download size={14} /> Download
                           </button>
                         </li>
@@ -386,15 +386,15 @@ export default function GoldShopDetails() {
                 <div className="space-y-6">
                   <SectionHeading icon={History} title="Activity history" description="Recent changes and actions for this shop." />
                   {shop.activity?.length ? (
-                    <ol className="relative space-y-3 before:absolute before:bottom-5 before:left-[19px] before:top-5 before:w-px before:bg-stone-200">
+                    <ol className="relative space-y-3 before:absolute before:bottom-5 before:left-[19px] before:top-5 before:w-px before:bg-[var(--brand-border)]">
                       {shop.activity.map((event) => (
-                        <li key={event.id} className="relative flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-stone-200 bg-white p-4 pl-14 transition hover:border-amber-200 hover:shadow-sm">
-                          <span className="absolute left-2.5 top-4 z-10 flex h-9 w-9 items-center justify-center rounded-full border-4 border-white bg-amber-100 text-amber-800"><Clock3 size={15} /></span>
+                        <li key={event.id} className="relative flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[var(--brand-border)] bg-[var(--brand-surface)] p-4 pl-14 transition hover:border-[var(--brand-gold)] hover:shadow-sm">
+                          <span className="absolute left-2.5 top-4 z-10 flex h-9 w-9 items-center justify-center rounded-full border-4 border-[var(--brand-surface)] bg-[var(--brand-gold)] text-[var(--brand-gold)]"><Clock3 size={15} /></span>
                           <div>
-                            <span className="font-semibold capitalize text-stone-800">{event.action.replaceAll(".", " ")}</span>
-                            <p className="mt-1 text-xs text-stone-500">{event.actor_name || "System"}</p>
+                            <span className="font-semibold capitalize text-[var(--brand-text)]">{event.action.replaceAll(".", " ")}</span>
+                            <p className="mt-1 text-xs text-[var(--brand-muted)]">{event.actor_name || "System"}</p>
                           </div>
-                          <time className="text-xs font-medium text-stone-500">{formatDate(event.created_at)}</time>
+                          <time className="text-xs font-medium text-[var(--brand-muted)]">{formatDate(event.created_at)}</time>
                         </li>
                       ))}
                     </ol>
@@ -407,22 +407,22 @@ export default function GoldShopDetails() {
       ) : null}
 
       {paymentToConfirm && shop && (
-        <div className="fixed inset-0 z-[130] flex h-screen items-center justify-center overflow-hidden bg-slate-950/60 backdrop-blur-sm [height:100dvh]">
+        <div className="fixed inset-0 z-[130] flex h-screen items-center justify-center overflow-hidden bg-[var(--brand-text)]/60 backdrop-blur-sm [height:100dvh]">
           <section role="dialog" aria-modal="true" aria-labelledby="confirm-shop-payment-title" className="flex h-[90vh] min-h-0 w-full max-w-xl flex-col overflow-hidden rounded-none bg-[var(--brand-surface)] shadow-2xl sm:rounded-3xl [height:90dvh]">
-            <header className="flex shrink-0 items-center justify-between gap-4 bg-[var(--brand-primary-dark)] px-5 py-4 text-white">
+            <header className="flex shrink-0 items-center justify-between gap-4 bg-[var(--brand-primary-dark)] px-5 py-4 text-[var(--brand-surface)]">
               <h2 id="confirm-shop-payment-title" className="text-lg font-bold">Confirm subscription payment</h2>
-              <button type="button" disabled={paymentSubmitting} onClick={() => setPaymentToConfirm(null)} aria-label="Close dialog" className="rounded-full p-2 text-white/70 hover:bg-white/10 disabled:opacity-50">
+              <button type="button" disabled={paymentSubmitting} onClick={() => setPaymentToConfirm(null)} aria-label="Close dialog" className="rounded-full p-2 text-[var(--brand-surface)]/70 hover:bg-[var(--brand-surface)]/10 disabled:opacity-50">
                 <X size={19} />
               </button>
             </header>
             <div className="flex min-h-0 flex-1 flex-col items-center justify-center overflow-y-auto overscroll-contain p-5">
             <form id="confirm-shop-payment-form" onSubmit={confirmPayment} className="my-auto w-full space-y-4">
-              <p className="text-sm text-stone-600">Confirm only after verifying the payment was received.</p>
-              <div className="rounded-xl border border-stone-200 bg-white p-3">
-                <p className="text-xs font-semibold text-stone-500">Amount received</p>
-                <p className="mt-1 font-bold text-stone-800">{formatAmount(paymentToConfirm.amount)}</p>
+              <p className="text-sm text-[var(--brand-text)]">Confirm only after verifying the payment was received.</p>
+              <div className="rounded-xl border border-[var(--brand-border)] bg-[var(--brand-surface)] p-3">
+                <p className="text-xs font-semibold text-[var(--brand-muted)]">Amount received</p>
+                <p className="mt-1 font-bold text-[var(--brand-text)]">{formatAmount(paymentToConfirm.amount)}</p>
               </div>
-              <label className="block text-xs font-semibold uppercase tracking-wide text-stone-600">
+              <label className="block text-xs font-semibold uppercase tracking-wide text-[var(--brand-text)]">
                 Transaction / reference ID
                 <input
                   autoFocus
@@ -430,16 +430,16 @@ export default function GoldShopDetails() {
                   maxLength={120}
                   value={paymentForm.transactionId}
                   onChange={(event) => setPaymentForm((current) => ({ ...current, transactionId: event.target.value }))}
-                  className="mt-1.5 w-full rounded-xl border border-stone-200 bg-white px-3.5 py-2.5 text-sm normal-case"
+                  className="mt-1.5 w-full rounded-xl border border-[var(--brand-border)] bg-[var(--brand-surface)] px-3.5 py-2.5 text-sm normal-case"
                   placeholder="Bank, UPI, or receipt reference"
                 />
               </label>
-              <label className="block text-xs font-semibold uppercase tracking-wide text-stone-600">
+              <label className="block text-xs font-semibold uppercase tracking-wide text-[var(--brand-text)]">
                 Payment method
                 <CustomSelect
                   value={paymentForm.paymentMethod}
                   onChange={(event) => setPaymentForm((current) => ({ ...current, paymentMethod: event.target.value }))}
-                  className="mt-1.5 w-full rounded-xl border border-stone-200 bg-white px-3.5 py-2.5 text-sm normal-case"
+                  className="mt-1.5 w-full rounded-xl border border-[var(--brand-border)] bg-[var(--brand-surface)] px-3.5 py-2.5 text-sm normal-case"
                 >
                   <option value="upi">UPI</option>
                   <option value="bank_transfer">Bank transfer</option>
@@ -450,9 +450,9 @@ export default function GoldShopDetails() {
               </label>
             </form>
             </div>
-            <footer className="flex shrink-0 justify-end gap-2 border-t border-stone-200 bg-[var(--brand-surface)] px-5 py-4">
-              <button type="button" disabled={paymentSubmitting} onClick={() => setPaymentToConfirm(null)} className="rounded-xl border border-stone-300 px-4 py-2.5 text-sm font-bold text-stone-700 disabled:opacity-50">Cancel</button>
-              <button type="submit" form="confirm-shop-payment-form" disabled={paymentSubmitting} className="inline-flex items-center gap-2 rounded-xl bg-[var(--brand-primary)] px-4 py-2.5 text-sm font-bold text-white disabled:cursor-wait disabled:opacity-60">
+            <footer className="flex shrink-0 justify-end gap-2 border-t border-[var(--brand-border)] bg-[var(--brand-surface)] px-5 py-4">
+              <button type="button" disabled={paymentSubmitting} onClick={() => setPaymentToConfirm(null)} className="rounded-xl border border-[var(--brand-border)] px-4 py-2.5 text-sm font-bold text-[var(--brand-text)] disabled:opacity-50">Cancel</button>
+              <button type="submit" form="confirm-shop-payment-form" disabled={paymentSubmitting} className="inline-flex items-center gap-2 rounded-xl bg-[var(--brand-primary)] px-4 py-2.5 text-sm font-bold text-[var(--brand-surface)] disabled:cursor-wait disabled:opacity-60">
                 {paymentSubmitting && <LoaderCircle size={16} className="animate-spin" />}
                 {paymentSubmitting ? "Confirming…" : "Confirm payment received"}
               </button>

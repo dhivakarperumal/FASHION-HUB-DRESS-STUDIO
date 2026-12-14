@@ -19,7 +19,7 @@ const PRICE_RANGES = [
     { label: "₹ 1L - 5L", minimum: 100_000, maximum: 500_000 },
     { label: "₹ 5L+", minimum: 500_000, maximum: null },
 ];
-const PRICE_SLIDER_CLASS = "pointer-events-none absolute inset-0 h-5 w-full appearance-none bg-transparent [&::-webkit-slider-thumb]:pointer-events-auto [&::-webkit-slider-thumb]:h-3.5 [&::-webkit-slider-thumb]:w-3.5 [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:border-2 [&::-webkit-slider-thumb]:border-white [&::-webkit-slider-thumb]:bg-[var(--brand-gold)] [&::-webkit-slider-thumb]:shadow-[0_0_0_1px_var(--brand-gold)] [&::-webkit-slider-thumb]:cursor-pointer [&::-moz-range-thumb]:pointer-events-auto [&::-moz-range-thumb]:h-2.5 [&::-moz-range-thumb]:w-2.5 [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:border-2 [&::-moz-range-thumb]:border-white [&::-moz-range-thumb]:bg-[var(--brand-gold)] [&::-moz-range-thumb]:shadow-[0_0_0_1px_var(--brand-gold)] [&::-moz-range-thumb]:cursor-pointer";
+const PRICE_SLIDER_CLASS = "pointer-events-none absolute inset-0 h-5 w-full appearance-none bg-transparent [&::-webkit-slider-thumb]:pointer-events-auto [&::-webkit-slider-thumb]:h-3.5 [&::-webkit-slider-thumb]:w-3.5 [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:border-2 [&::-webkit-slider-thumb]:border-[var(--brand-surface)] [&::-webkit-slider-thumb]:bg-[var(--brand-gold)] [&::-webkit-slider-thumb]:shadow-[0_0_0_1px_var(--brand-gold)] [&::-webkit-slider-thumb]:cursor-pointer [&::-moz-range-thumb]:pointer-events-auto [&::-moz-range-thumb]:h-2.5 [&::-moz-range-thumb]:w-2.5 [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:border-2 [&::-moz-range-thumb]:border-[var(--brand-surface)] [&::-moz-range-thumb]:bg-[var(--brand-gold)] [&::-moz-range-thumb]:shadow-[0_0_0_1px_var(--brand-gold)] [&::-moz-range-thumb]:cursor-pointer";
 
 const getProductPrice = (product) =>
     Number(product.offer_price ?? product.final_selling_price ?? product.mrp ?? 0);
@@ -246,16 +246,16 @@ const CustomerViewProducts = () => {
 
     return (
         <section className="min-h-full space-y-5 bg-gradient-to-br from-[var(--brand-surface)] via-[var(--brand-surface)] to-[var(--brand-surface)] p-2">
-            <header className="relative isolate overflow-hidden rounded-3xl bg-gradient-to-br from-[var(--brand-primary-dark)] via-[var(--brand-primary)] to-[var(--brand-gold-dark)] p-5 text-white shadow-[0_20px_50px_rgba(4,64,54,0.2)] sm:p-7">
-                <div aria-hidden="true" className="pointer-events-none absolute -right-10 -top-24 h-72 w-72 rounded-full border-[34px] border-white/10" />
-                <div aria-hidden="true" className="pointer-events-none absolute -bottom-28 right-40 h-56 w-56 rounded-full bg-amber-300/10 blur-2xl" />
+            <header className="relative isolate overflow-hidden rounded-3xl bg-gradient-to-br from-[var(--brand-primary-dark)] via-[var(--brand-primary)] to-[var(--brand-gold-dark)] p-5 text-[var(--brand-surface)] shadow-[0_20px_50px_rgba(var(--brand-primary-rgb), 0.2)] sm:p-7">
+                <div aria-hidden="true" className="pointer-events-none absolute -right-10 -top-24 h-72 w-72 rounded-full border-[34px] border-[var(--brand-surface)]/10" />
+                <div aria-hidden="true" className="pointer-events-none absolute -bottom-28 right-40 h-56 w-56 rounded-full bg-[var(--brand-gold)]/10 blur-2xl" />
                 <div className="relative flex flex-wrap items-end justify-between gap-6">
                     <div className="max-w-2xl">
-                        <span className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1 text-[10px] font-extrabold uppercase tracking-[0.16em] text-emerald-100">
+                        <span className="inline-flex items-center gap-2 rounded-full border border-[var(--brand-surface)]/20 bg-[var(--brand-surface)]/10 px-3 py-1 text-[10px] font-extrabold uppercase tracking-[0.16em] text-[var(--brand-primary)]">
                             <Sparkles size={13} aria-hidden="true" /> Storefront preview
                         </span>
                         <h1 className="mt-3 text-2xl font-black tracking-tight sm:text-3xl">Your jewellery catalog</h1>
-                        <p className="mt-2 text-sm leading-6 text-white/75">
+                        <p className="mt-2 text-sm leading-6 text-[var(--brand-surface)]/75">
                             Preview how products are presented to customers. Search, sort, and filter your live catalog.
                         </p>
                     </div>
@@ -265,17 +265,17 @@ const CustomerViewProducts = () => {
                             { label: "In stock", value: loading ? "—" : inStockCount, icon: PackageCheck },
                             { label: "Matches", value: loading ? "—" : filteredProducts.length, icon: Search },
                         ].map(({ label, value, icon: Icon }) => (
-                            <div key={label} className="rounded-2xl border border-white/15 bg-white/10 p-3 backdrop-blur sm:p-4">
-                                <Icon size={16} className="text-amber-200" aria-hidden="true" />
-                                <p className="mt-2 text-lg font-black text-white sm:text-xl">{value}</p>
-                                <p className="text-[10px] font-semibold text-white/65 sm:text-xs">{label}</p>
+                            <div key={label} className="rounded-2xl border border-[var(--brand-surface)]/15 bg-[var(--brand-surface)]/10 p-3 backdrop-blur sm:p-4">
+                                <Icon size={16} className="text-[var(--brand-gold)]" aria-hidden="true" />
+                                <p className="mt-2 text-lg font-black text-[var(--brand-surface)] sm:text-xl">{value}</p>
+                                <p className="text-[10px] font-semibold text-[var(--brand-surface)]/65 sm:text-xs">{label}</p>
                             </div>
                         ))}
                     </div>
                 </div>
             </header>
 
-            <header className="rounded-2xl border border-white/80 bg-white/90 p-3 shadow-[0_8px_24px_rgba(26,67,55,0.07)] backdrop-blur sm:p-4">
+            <header className="rounded-2xl border border-[var(--brand-surface)]/80 bg-[var(--brand-surface)]/90 p-3 shadow-[0_8px_24px_rgba(var(--brand-primary-rgb), 0.07)] backdrop-blur sm:p-4">
                 <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
                     <label className="relative block w-full lg:max-w-xl">
                         <Search
@@ -292,11 +292,11 @@ const CustomerViewProducts = () => {
                             }}
                             placeholder="Search by product, category, metal or code..."
                             aria-label="Search your products"
-                            className="w-full rounded-xl border border-slate-200 bg-slate-50/70 py-3 pl-11 pr-4 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-[var(--brand-primary)] focus:bg-white focus:ring-4 focus:ring-emerald-800/10"
+                            className="w-full rounded-xl border border-[var(--brand-border)] bg-[var(--brand-surface)]/70 py-3 pl-11 pr-4 text-sm text-[var(--brand-text)] outline-none transition placeholder:text-[var(--brand-muted)] focus:border-[var(--brand-primary)] focus:bg-[var(--brand-surface)] focus:ring-4 focus:ring-[var(--brand-primary)]/10"
                         />
                     </label>
                     <div className="flex flex-wrap items-center gap-2 lg:justify-end">
-                        <label className="flex items-center gap-2 text-xs font-semibold text-slate-500">
+                        <label className="flex items-center gap-2 text-xs font-semibold text-[var(--brand-muted)]">
                             Sort by:
                             <CustomSelect
                                 value={sortBy}
@@ -304,7 +304,7 @@ const CustomerViewProducts = () => {
                                     setCurrentPage(1);
                                     setSortBy(event.target.value);
                                 }}
-                                className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 outline-none focus:border-[var(--brand-primary)]"
+                                className="rounded-xl border border-[var(--brand-border)] bg-[var(--brand-surface)] px-3 py-2 text-xs font-semibold text-[var(--brand-text)] outline-none focus:border-[var(--brand-primary)]"
                             >
                                 <option value="newest">Newest First</option>
                                 <option value="oldest">Oldest First</option>
@@ -320,22 +320,22 @@ const CustomerViewProducts = () => {
                             aria-controls="customer-product-filters"
                             className={`flex shrink-0 items-center gap-2 rounded-xl border px-3 py-2 text-xs font-bold transition ${
                                 filtersVisible
-                                    ? "border-emerald-200 bg-emerald-50 text-[var(--brand-primary)]"
-                                    : "border-slate-200 bg-white text-slate-700 hover:border-emerald-200 hover:bg-emerald-50/50"
+                                    ? "border-[var(--brand-primary)] bg-[var(--brand-primary)] text-[var(--brand-primary)]"
+                                    : "border-[var(--brand-border)] bg-[var(--brand-surface)] text-[var(--brand-text)] hover:border-[var(--brand-primary)] hover:bg-[var(--brand-primary)]/50"
                             }`}
                         >
                             <SlidersHorizontal size={14} aria-hidden="true" />
                             {filtersVisible ? "Hide filters" : "Filters"}
-                            {hasActiveFilters && <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-[var(--brand-primary)] px-1 text-[10px] text-white">{activeFilterCount}</span>}
+                            {hasActiveFilters && <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-[var(--brand-primary)] px-1 text-[10px] text-[var(--brand-surface)]">{activeFilterCount}</span>}
                         </button>
                     </div>
                 </div>
             </header>
 
             <div className={`grid items-start gap-5 ${filtersVisible ? "lg:grid-cols-[250px_minmax(0,1fr)]" : "grid-cols-1"}`}>
-                <aside id="customer-product-filters" className={`${filtersVisible ? "block" : "hidden"} h-fit rounded-2xl border border-slate-200 bg-white/95 p-4 shadow-[0_12px_30px_rgba(26,67,55,0.07)] lg:sticky lg:top-4 lg:max-h-[calc(100vh-2rem)] lg:overflow-y-auto`}>
+                <aside id="customer-product-filters" className={`${filtersVisible ? "block" : "hidden"} h-fit rounded-2xl border border-[var(--brand-border)] bg-[var(--brand-surface)]/95 p-4 shadow-[0_12px_30px_rgba(var(--brand-primary-rgb), 0.07)] lg:sticky lg:top-4 lg:max-h-[calc(100vh-2rem)] lg:overflow-y-auto`}>
                     <div className="mb-1 flex items-center justify-between">
-                        <h2 className="flex items-center gap-2 text-base font-extrabold text-slate-900">
+                        <h2 className="flex items-center gap-2 text-base font-extrabold text-[var(--brand-text)]">
                             <SlidersHorizontal size={16} className="text-[var(--brand-primary)]" aria-hidden="true" />
                             Filters
                         </h2>
@@ -488,10 +488,10 @@ const CustomerViewProducts = () => {
                 </aside>
 
                 <main className="min-w-0">
-                    <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-white/80 bg-white/75 px-4 py-3 shadow-sm">
+                    <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[var(--brand-surface)]/80 bg-[var(--brand-surface)]/75 px-4 py-3 shadow-sm">
                         <div>
-                            <h2 className="text-base font-extrabold text-slate-900">Catalog products</h2>
-                            <p className="mt-0.5 text-xs text-slate-500" aria-live="polite">
+                            <h2 className="text-base font-extrabold text-[var(--brand-text)]">Catalog products</h2>
+                            <p className="mt-0.5 text-xs text-[var(--brand-muted)]" aria-live="polite">
                                 {loading ? "Loading products..." : `Found ${filteredProducts.length} ${filteredProducts.length === 1 ? "product" : "products"}`}
                             </p>
                         </div>
@@ -499,7 +499,7 @@ const CustomerViewProducts = () => {
                             <button
                                 type="button"
                                 onClick={clearFilters}
-                                className="rounded-lg px-3 py-2 text-xs font-bold text-[var(--brand-primary)] transition hover:bg-emerald-50"
+                                className="rounded-lg px-3 py-2 text-xs font-bold text-[var(--brand-primary)] transition hover:bg-[var(--brand-primary)]"
                             >
                                 Clear filters
                             </button>
@@ -509,19 +509,19 @@ const CustomerViewProducts = () => {
                     {loading ? (
                         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5" role="status" aria-label="Loading products">
                             {Array.from({ length: 10 }, (_, index) => (
-                                <div key={index} className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-                                    <div className="aspect-[4/3] animate-pulse bg-gradient-to-br from-amber-50 via-slate-100 to-emerald-50" />
+                                <div key={index} className="overflow-hidden rounded-2xl border border-[var(--brand-border)] bg-[var(--brand-surface)] shadow-sm">
+                                    <div className="aspect-[4/3] animate-pulse bg-gradient-to-br from-[var(--brand-gold)] via-[var(--brand-surface)] to-[var(--brand-primary)]" />
                                     <div className="space-y-3 p-4">
-                                        <div className="h-4 w-3/4 animate-pulse rounded bg-slate-100" />
-                                        <div className="h-3 w-1/2 animate-pulse rounded bg-slate-100" />
-                                        <div className="h-5 w-2/5 animate-pulse rounded bg-slate-100" />
+                                        <div className="h-4 w-3/4 animate-pulse rounded bg-[var(--brand-surface)]" />
+                                        <div className="h-3 w-1/2 animate-pulse rounded bg-[var(--brand-surface)]" />
+                                        <div className="h-5 w-2/5 animate-pulse rounded bg-[var(--brand-surface)]" />
                                     </div>
                                 </div>
                             ))}
                         </div>
                     ) : error ? (
-                        <div className="rounded-2xl border border-rose-200 bg-white px-5 py-12 text-center shadow-sm" role="alert">
-                            <p className="text-sm font-semibold text-rose-700">{error}</p>
+                        <div className="rounded-2xl border border-[var(--brand-danger)] bg-[var(--brand-surface)] px-5 py-12 text-center shadow-sm" role="alert">
+                            <p className="text-sm font-semibold text-[var(--brand-danger)]">{error}</p>
                             <button
                                 type="button"
                                 onClick={() => {
@@ -529,7 +529,7 @@ const CustomerViewProducts = () => {
                                     setError("");
                                     setRetryKey((current) => current + 1);
                                 }}
-                                className="mt-4 inline-flex items-center gap-2 rounded-xl bg-[var(--brand-primary-dark)] px-4 py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-[var(--brand-primary-dark)]"
+                                className="mt-4 inline-flex items-center gap-2 rounded-xl bg-[var(--brand-primary-dark)] px-4 py-2.5 text-sm font-bold text-[var(--brand-surface)] shadow-sm transition hover:bg-[var(--brand-primary-dark)]"
                             >
                                 <RefreshCw size={15} />
                                 Try again
@@ -553,9 +553,9 @@ const CustomerViewProducts = () => {
                                         <Link
                                             key={productId}
                                             to={`/admin/customer-view-products/${productId}`}
-                                            className="group flex flex-col overflow-hidden rounded-2xl border border-white bg-white shadow-[0_8px_24px_rgba(27,65,53,0.09)] ring-1 ring-slate-200/70 transition duration-200 hover:-translate-y-1 hover:border-amber-200 hover:shadow-[0_18px_38px_rgba(27,65,53,0.16)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-primary)]"
+                                            className="group flex flex-col overflow-hidden rounded-2xl border border-[var(--brand-surface)] bg-[var(--brand-surface)] shadow-[0_8px_24px_rgba(var(--brand-primary-rgb), 0.09)] ring-1 ring-[var(--brand-border)]/70 transition duration-200 hover:-translate-y-1 hover:border-[var(--brand-gold)] hover:shadow-[0_18px_38px_rgba(var(--brand-primary-rgb), 0.16)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-primary)]"
                                         >
-                                            <div className="relative aspect-[4/3] overflow-hidden bg-gradient-to-br from-amber-50 via-stone-100 to-emerald-50">
+                                            <div className="relative aspect-[4/3] overflow-hidden bg-gradient-to-br from-[var(--brand-gold)] via-[var(--brand-surface)] to-[var(--brand-primary)]">
                                                 {image ? (
                                                     <img
                                                         src={image}
@@ -564,55 +564,55 @@ const CustomerViewProducts = () => {
                                                         className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
                                                     />
                                                 ) : (
-                                                    <div className="flex h-full flex-col items-center justify-center gap-2 text-sm font-semibold text-slate-400">
-                                                        <PackageCheck size={30} className="text-emerald-700/40" aria-hidden="true" />
+                                                    <div className="flex h-full flex-col items-center justify-center gap-2 text-sm font-semibold text-[var(--brand-muted)]">
+                                                        <PackageCheck size={30} className="text-[var(--brand-primary)]/40" aria-hidden="true" />
                                                         Image unavailable
                                                     </div>
                                                 )}
-                                                <span className="absolute left-3 top-3 max-w-[70%] truncate rounded-full border border-white/60 bg-white/90 px-3 py-1.5 text-[10px] font-extrabold uppercase tracking-wide text-[var(--brand-primary-dark)] shadow-sm backdrop-blur">
+                                                <span className="absolute left-3 top-3 max-w-[70%] truncate rounded-full border border-[var(--brand-surface)]/60 bg-[var(--brand-surface)]/90 px-3 py-1.5 text-[10px] font-extrabold uppercase tracking-wide text-[var(--brand-primary-dark)] shadow-sm backdrop-blur">
                                                     {product.category || "Jewelry"}
                                                 </span>
                                                 {discount > 0 && (
-                                                    <span className="absolute right-3 top-3 inline-flex items-center gap-1 rounded-full bg-gradient-to-r from-amber-300 to-yellow-400 px-3 py-1.5 text-[10px] font-black text-amber-950 shadow-md">
+                                                    <span className="absolute right-3 top-3 inline-flex items-center gap-1 rounded-full bg-gradient-to-r from-[var(--brand-gold)] to-[var(--brand-gold)] px-3 py-1.5 text-[10px] font-black text-[var(--brand-gold)] shadow-md">
                                                         <BadgePercent size={12} aria-hidden="true" /> {discount}% OFF
                                                     </span>
                                                 )}
                                             </div>
                                             <div className="flex flex-1 flex-col p-4">
                                                 <div className="flex items-start justify-between gap-2">
-                                                    <h3 className="line-clamp-2 min-h-11 text-base font-extrabold leading-snug text-slate-900 transition-colors group-hover:text-[var(--brand-primary)]" title={product.name}>
+                                                    <h3 className="line-clamp-2 min-h-11 text-base font-extrabold leading-snug text-[var(--brand-text)] transition-colors group-hover:text-[var(--brand-primary)]" title={product.name}>
                                                         {product.name || "Unnamed product"}
                                                     </h3>
-                                                    <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-emerald-50 text-[var(--brand-primary)] transition group-hover:bg-[var(--brand-primary)] group-hover:text-white">
+                                                    <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[var(--brand-primary)] text-[var(--brand-primary)] transition group-hover:bg-[var(--brand-primary)] group-hover:text-[var(--brand-surface)]">
                                                         <ArrowUpRight size={15} aria-hidden="true" />
                                                     </span>
                                                 </div>
                                                 {product.product_code && (
-                                                    <p className="mt-1 truncate text-[10px] font-semibold uppercase tracking-wide text-slate-400">
+                                                    <p className="mt-1 truncate text-[10px] font-semibold uppercase tracking-wide text-[var(--brand-muted)]">
                                                         {product.product_code}
                                                     </p>
                                                 )}
                                                 <div className="mt-3 flex flex-wrap gap-1.5">
                                                     {product.metal_type && (
-                                                        <span className="rounded-lg bg-slate-100 px-2 py-1 text-[10px] font-semibold text-slate-600">{product.metal_type}</span>
+                                                        <span className="rounded-lg bg-[var(--brand-surface)] px-2 py-1 text-[10px] font-semibold text-[var(--brand-text)]">{product.metal_type}</span>
                                                     )}
                                                     {weightText && (
-                                                        <span className="rounded-lg bg-amber-50 px-2 py-1 text-[10px] font-semibold text-amber-800">{weightText}</span>
+                                                        <span className="rounded-lg bg-[var(--brand-gold)] px-2 py-1 text-[10px] font-semibold text-[var(--brand-gold)]">{weightText}</span>
                                                     )}
                                                 </div>
-                                                <div className="mt-auto flex flex-wrap items-end justify-between gap-2 border-t border-slate-100 pt-3">
+                                                <div className="mt-auto flex flex-wrap items-end justify-between gap-2 border-t border-[var(--brand-surface)] pt-3">
                                                     <div>
-                                                        <p className="text-[10px] font-semibold uppercase tracking-wide text-slate-400">Price</p>
+                                                        <p className="text-[10px] font-semibold uppercase tracking-wide text-[var(--brand-muted)]">Price</p>
                                                         <span className="mt-0.5 block text-lg font-black tracking-tight text-[var(--brand-primary-dark)]">
                                                             {formatCurrency(offerPrice)}
                                                         </span>
                                                     </div>
                                                     {mrp > offerPrice && (
                                                         <div className="text-right">
-                                                            <span className="block text-[10px] text-slate-400 line-through">
+                                                            <span className="block text-[10px] text-[var(--brand-muted)] line-through">
                                                                 {formatCurrency(mrp)}
                                                             </span>
-                                                            {discount > 0 && <span className="mt-0.5 block text-[10px] font-bold text-emerald-700">Save {discount}%</span>}
+                                                            {discount > 0 && <span className="mt-0.5 block text-[10px] font-bold text-[var(--brand-primary)]">Save {discount}%</span>}
                                                         </div>
                                                     )}
                                                 </div>
@@ -627,18 +627,18 @@ const CustomerViewProducts = () => {
                                         type="button"
                                         onClick={() => setCurrentPage((current) => Math.max(1, current - 1))}
                                         disabled={activePage === 1}
-                                        className="rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-bold text-slate-700 transition hover:border-emerald-300 hover:bg-emerald-50 disabled:cursor-not-allowed disabled:opacity-50"
+                                        className="rounded-xl border border-[var(--brand-border)] bg-[var(--brand-surface)] px-4 py-2 text-sm font-bold text-[var(--brand-text)] transition hover:border-[var(--brand-primary)] hover:bg-[var(--brand-primary)] disabled:cursor-not-allowed disabled:opacity-50"
                                     >
                                         Previous
                                     </button>
-                                    <span className="rounded-xl bg-white px-4 py-2 text-sm font-bold text-slate-700 shadow-sm" aria-current="page">
+                                    <span className="rounded-xl bg-[var(--brand-surface)] px-4 py-2 text-sm font-bold text-[var(--brand-text)] shadow-sm" aria-current="page">
                                         Page {activePage} of {totalPages}
                                     </span>
                                     <button
                                         type="button"
                                         onClick={() => setCurrentPage((current) => Math.min(totalPages, current + 1))}
                                         disabled={activePage === totalPages}
-                                        className="rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-bold text-slate-700 transition hover:border-emerald-300 hover:bg-emerald-50 disabled:cursor-not-allowed disabled:opacity-50"
+                                        className="rounded-xl border border-[var(--brand-border)] bg-[var(--brand-surface)] px-4 py-2 text-sm font-bold text-[var(--brand-text)] transition hover:border-[var(--brand-primary)] hover:bg-[var(--brand-primary)] disabled:cursor-not-allowed disabled:opacity-50"
                                     >
                                         Next
                                     </button>
@@ -646,16 +646,16 @@ const CustomerViewProducts = () => {
                             )}
                         </>
                     ) : (
-                        <div className="rounded-2xl border border-dashed border-slate-300 bg-white/90 px-5 py-16 text-center shadow-sm">
-                            <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-amber-100 to-emerald-100 text-[var(--brand-primary-dark)]">
+                        <div className="rounded-2xl border border-dashed border-[var(--brand-border)] bg-[var(--brand-surface)]/90 px-5 py-16 text-center shadow-sm">
+                            <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-[var(--brand-gold)] to-[var(--brand-primary)] text-[var(--brand-primary-dark)]">
                                 <Package size={26} aria-hidden="true" />
                             </span>
-                            <p className="mt-4 text-lg font-extrabold text-slate-900">
+                            <p className="mt-4 text-lg font-extrabold text-[var(--brand-text)]">
                                 {search || selectedCategories.length || selectedMetals.length || offerThreshold || minimumRating || availability || minimumPrice || maximumPrice
                                     ? "No matching products found"
                                     : "No products yet"}
                             </p>
-                            <p className="mt-1 text-sm text-slate-500">
+                            <p className="mt-1 text-sm text-[var(--brand-muted)]">
                                 {products.length ? "Try changing or clearing the filters." : "Products you add will appear here."}
                             </p>
                         </div>

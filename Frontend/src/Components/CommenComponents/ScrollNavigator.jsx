@@ -18,7 +18,7 @@ const ScrollNavigator = () => {
       <div className="fixed right-4 bottom-5 z-30 flex flex-col items-center gap-3">
         <a
           href="tel:+919659133504"
-          className="flex h-12 w-12 items-center justify-center rounded-full bg-[var(--brand-primary)] text-white shadow-md transition hover:scale-105 hover:bg-[var(--brand-primary-dark)]"
+          className="flex h-12 w-12 items-center justify-center rounded-full bg-[var(--brand-primary)] text-[var(--brand-surface)] shadow-md transition hover:scale-105 hover:bg-[var(--brand-primary-dark)]"
           aria-label="Call us"
           title="Call us"
         >
@@ -28,7 +28,7 @@ const ScrollNavigator = () => {
           href="https://wa.me/919659133504"
           target="_blank"
           rel="noreferrer"
-          className="flex h-12 w-12 items-center justify-center rounded-full bg-[var(--brand-primary-light)] text-white shadow-md transition hover:scale-105 hover:bg-[var(--brand-primary-light)]"
+          className="flex h-12 w-12 items-center justify-center rounded-full bg-[var(--brand-primary-light)] text-[var(--brand-surface)] shadow-md transition hover:scale-105 hover:bg-[var(--brand-primary-light)]"
           aria-label="Chat with us on WhatsApp"
           title="WhatsApp"
         >
@@ -38,7 +38,7 @@ const ScrollNavigator = () => {
           <button
             type="button"
             onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
-            className="flex h-12 w-12 items-center justify-center rounded-full bg-slate-800 text-white shadow-md transition hover:scale-105 hover:bg-slate-700"
+            className="flex h-12 w-12 items-center justify-center rounded-full bg-[var(--brand-text)] text-[var(--brand-surface)] shadow-md transition hover:scale-105 hover:bg-[var(--brand-text)]"
             aria-label="Scroll to top"
             title="Scroll to top"
           >

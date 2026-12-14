@@ -3,46 +3,46 @@ import { formatCompactCurrency, formatCurrency } from "../../utils/currency";
 
 const metricTones = {
   forest: {
-    card: "border-emerald-100 border-t-4 border-t-emerald-500 bg-gradient-to-br from-white via-white to-emerald-50",
-    icon: "bg-emerald-700 text-white shadow-emerald-900/15",
-    detail: "text-emerald-700",
-    dot: "bg-emerald-500",
-    glow: "bg-emerald-300/35"
+    card: "border-[var(--brand-primary)] border-t-4 border-t-emerald-500 bg-gradient-to-br from-[var(--brand-surface)] via-[var(--brand-surface)] to-[var(--brand-primary)]",
+    icon: "bg-[var(--brand-primary)] text-[var(--brand-surface)] shadow-emerald-900/15",
+    detail: "text-[var(--brand-primary)]",
+    dot: "bg-[var(--brand-primary)]",
+    glow: "bg-[var(--brand-primary)]/35"
   },
   gold: {
-    card: "border-amber-100 border-t-4 border-t-amber-500 bg-gradient-to-br from-white via-white to-amber-50",
-    icon: "bg-amber-500 text-white shadow-amber-900/15",
-    detail: "text-amber-700",
-    dot: "bg-amber-500",
-    glow: "bg-amber-300/35"
+    card: "border-[var(--brand-gold)] border-t-4 border-t-amber-500 bg-gradient-to-br from-[var(--brand-surface)] via-[var(--brand-surface)] to-[var(--brand-gold)]",
+    icon: "bg-[var(--brand-gold)] text-[var(--brand-surface)] shadow-amber-900/15",
+    detail: "text-[var(--brand-gold)]",
+    dot: "bg-[var(--brand-gold)]",
+    glow: "bg-[var(--brand-gold)]/35"
   },
   blue: {
-    card: "border-sky-100 border-t-4 border-t-sky-500 bg-gradient-to-br from-white via-white to-sky-50",
-    icon: "bg-sky-700 text-white shadow-sky-900/15",
-    detail: "text-sky-700",
-    dot: "bg-sky-500",
-    glow: "bg-sky-300/35"
+    card: "border-[var(--brand-primary)] border-t-4 border-t-sky-500 bg-gradient-to-br from-[var(--brand-surface)] via-[var(--brand-surface)] to-[var(--brand-primary)]",
+    icon: "bg-[var(--brand-primary)] text-[var(--brand-surface)] shadow-sky-900/15",
+    detail: "text-[var(--brand-primary)]",
+    dot: "bg-[var(--brand-primary)]",
+    glow: "bg-[var(--brand-primary)]/35"
   },
   indigo: {
-    card: "border-violet-100 border-t-4 border-t-violet-500 bg-gradient-to-br from-white via-white to-violet-50",
-    icon: "bg-violet-600 text-white shadow-violet-900/15",
-    detail: "text-violet-700",
-    dot: "bg-violet-500",
-    glow: "bg-violet-300/35"
+    card: "border-[var(--brand-accent)] border-t-4 border-t-violet-500 bg-gradient-to-br from-[var(--brand-surface)] via-[var(--brand-surface)] to-[var(--brand-accent)]",
+    icon: "bg-[var(--brand-accent)] text-[var(--brand-surface)] shadow-violet-900/15",
+    detail: "text-[var(--brand-accent)]",
+    dot: "bg-[var(--brand-accent)]",
+    glow: "bg-[var(--brand-accent)]/35"
   },
   teal: {
-    card: "border-teal-100 border-t-4 border-t-teal-500 bg-gradient-to-br from-white via-white to-teal-50",
-    icon: "bg-teal-700 text-white shadow-teal-900/15",
-    detail: "text-teal-700",
-    dot: "bg-teal-500",
-    glow: "bg-teal-300/35"
+    card: "border-[var(--brand-primary)] border-t-4 border-t-teal-500 bg-gradient-to-br from-[var(--brand-surface)] via-[var(--brand-surface)] to-[var(--brand-primary)]",
+    icon: "bg-[var(--brand-primary)] text-[var(--brand-surface)] shadow-teal-900/15",
+    detail: "text-[var(--brand-primary)]",
+    dot: "bg-[var(--brand-primary)]",
+    glow: "bg-[var(--brand-primary)]/35"
   },
   rust: {
-    card: "border-rose-100 border-t-4 border-t-rose-500 bg-gradient-to-br from-white via-white to-rose-50",
-    icon: "bg-rose-600 text-white shadow-rose-900/15",
-    detail: "text-rose-700",
-    dot: "bg-rose-500",
-    glow: "bg-rose-300/35"
+    card: "border-[var(--brand-danger)] border-t-4 border-t-rose-500 bg-gradient-to-br from-[var(--brand-surface)] via-[var(--brand-surface)] to-[var(--brand-danger)]",
+    icon: "bg-[var(--brand-danger)] text-[var(--brand-surface)] shadow-rose-900/15",
+    detail: "text-[var(--brand-danger)]",
+    dot: "bg-[var(--brand-danger)]",
+    glow: "bg-[var(--brand-danger)]/35"
   }
 };
 
@@ -120,18 +120,18 @@ export default function RevenueSummaryCards({ data = {}, loading = false }) {
           >
             <span aria-hidden="true" className={`absolute -right-8 -top-10 h-28 w-28 rounded-full blur-2xl transition duration-300 group-hover:scale-125 ${colors.glow}`} />
             <div className="relative min-w-0 flex-1">
-              <p className="truncate text-[10px] font-extrabold uppercase tracking-[0.12em] text-slate-500 sm:text-[11px]">{card.title}</p>
+              <p className="truncate text-[10px] font-extrabold uppercase tracking-[0.12em] text-[var(--brand-muted)] sm:text-[11px]">{card.title}</p>
               {loading
-                ? <div className="mt-2 h-8 w-32 animate-pulse rounded-lg bg-slate-200/80" />
-                : <p title={formatCurrency(card.amount)} className="mt-2 truncate text-2xl font-black leading-none tracking-tight text-slate-900 sm:text-3xl">{formatCompactCurrency(card.amount)}</p>}
+                ? <div className="mt-2 h-8 w-32 animate-pulse rounded-lg bg-[var(--brand-border)]/80" />
+                : <p title={formatCurrency(card.amount)} className="mt-2 truncate text-2xl font-black leading-none tracking-tight text-[var(--brand-text)] sm:text-3xl">{formatCompactCurrency(card.amount)}</p>}
               <div className={`mt-3 flex min-h-5 min-w-0 items-center gap-1.5 text-[10px] leading-4 sm:text-[11px] ${colors.detail}`}>
                 {loading
-                  ? <div className="h-3 w-28 animate-pulse rounded bg-slate-200/80" />
+                  ? <div className="h-3 w-28 animate-pulse rounded bg-[var(--brand-border)]/80" />
                   : (
                     <>
                       {hasGrowth
                         ? (
-                          <span className={`shrink-0 ${isPositive ? "text-emerald-600" : "text-rose-600"}`}>
+                          <span className={`shrink-0 ${isPositive ? "text-[var(--brand-primary)]" : "text-[var(--brand-danger)]"}`}>
                             {isPositive ? <TrendingUp size={14} /> : <TrendingDown size={14} />}
                           </span>
                         )
@@ -140,7 +140,7 @@ export default function RevenueSummaryCards({ data = {}, loading = false }) {
                     </>
                   )}
                 {card.badge && !loading && (
-                  <span className={`shrink-0 rounded-full border px-2 py-0.5 text-[9px] font-extrabold uppercase tracking-wide ${card.badgeType === "amber" ? "border-amber-200 bg-amber-50 text-amber-800" : "border-emerald-100 bg-emerald-50 text-emerald-800"}`}>
+                  <span className={`shrink-0 rounded-full border px-2 py-0.5 text-[9px] font-extrabold uppercase tracking-wide ${card.badgeType === "amber" ? "border-[var(--brand-gold)] bg-[var(--brand-gold)] text-[var(--brand-gold)]" : "border-[var(--brand-primary)] bg-[var(--brand-primary)] text-[var(--brand-primary)]"}`}>
                     {card.badge}
                   </span>
                 )}

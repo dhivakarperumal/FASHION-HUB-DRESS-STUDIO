@@ -89,23 +89,23 @@ const EMPTY_PRODUCT = {
   best_seller: false
 };
 
-const inputClass = "mt-1.5 w-full rounded-xl border border-slate-200 bg-white px-3.5 py-3 text-sm font-medium text-slate-800 shadow-[0_1px_2px_rgba(15,23,42,0.06)] outline-none transition placeholder:font-normal placeholder:text-slate-400 hover:border-slate-300 focus:border-emerald-600 focus:ring-4 focus:ring-emerald-600/10";
-const labelClass = "block text-[11px] font-extrabold uppercase tracking-[0.12em] text-slate-500";
+const inputClass = "mt-1.5 w-full rounded-xl border border-[var(--brand-border)] bg-[var(--brand-surface)] px-3.5 py-3 text-sm font-medium text-[var(--brand-text)] shadow-[0_1px_2px_rgba(var(--brand-text-rgb), 0.06)] outline-none transition placeholder:font-normal placeholder:text-[var(--brand-muted)] hover:border-[var(--brand-border)] focus:border-[var(--brand-primary)] focus:ring-4 focus:ring-[var(--brand-primary)]/10";
+const labelClass = "block text-[11px] font-extrabold uppercase tracking-[0.12em] text-[var(--brand-muted)]";
 
 const Section = ({ title, children }) => {
   const sectionNumber = title.match(/^\d+/)?.[0];
   const sectionTitle = title.replace(/^\d+\.\s*/, "");
 
   return (
-    <section className="mb-5 inline-block w-full break-inside-avoid rounded-[22px] border border-slate-200/80 bg-white shadow-[0_8px_24px_rgba(15,23,42,0.045)] transition-shadow hover:shadow-md">
-      <div className="flex items-center justify-between gap-3 rounded-t-[21px] border-b border-slate-100 bg-gradient-to-r from-emerald-50/90 via-white to-amber-50/40 px-5 py-4 sm:px-6">
+    <section className="mb-5 inline-block w-full break-inside-avoid rounded-[22px] border border-[var(--brand-border)]/80 bg-[var(--brand-surface)] shadow-[0_8px_24px_rgba(var(--brand-text-rgb), 0.045)] transition-shadow hover:shadow-md">
+      <div className="flex items-center justify-between gap-3 rounded-t-[21px] border-b border-[var(--brand-surface)] bg-gradient-to-r from-[var(--brand-primary)]/90 via-[var(--brand-surface)] to-[var(--brand-gold)]/40 px-5 py-4 sm:px-6">
         <div className="flex min-w-0 items-center gap-3">
-          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-700 to-teal-600 text-sm font-black text-white shadow-md shadow-emerald-900/15 ring-1 ring-white/80">
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[var(--brand-primary)] to-[var(--brand-primary)] text-sm font-black text-[var(--brand-surface)] shadow-md shadow-emerald-900/15 ring-1 ring-[var(--brand-surface)]/80">
             {sectionNumber || <FiBox aria-hidden="true" />}
           </span>
-          <h2 className="truncate text-sm font-extrabold tracking-tight text-slate-900 sm:text-base">{sectionTitle}</h2>
+          <h2 className="truncate text-sm font-extrabold tracking-tight text-[var(--brand-text)] sm:text-base">{sectionTitle}</h2>
         </div>
-        {sectionNumber && <span className="hidden shrink-0 text-[10px] font-extrabold uppercase tracking-[0.16em] text-slate-400 sm:inline">Section {sectionNumber}</span>}
+        {sectionNumber && <span className="hidden shrink-0 text-[10px] font-extrabold uppercase tracking-[0.16em] text-[var(--brand-muted)] sm:inline">Section {sectionNumber}</span>}
       </div>
       <div className="p-5 sm:p-6">{children}</div>
     </section>
@@ -114,9 +114,9 @@ const Section = ({ title, children }) => {
 
 const Field = ({ label, name, value, onChange, type = "text", placeholder = "", required = false, min, step, readOnly = false }) => (
   <label className={labelClass}>
-    {label}{required && <span className="ml-1 text-red-500">*</span>}
+    {label}{required && <span className="ml-1 text-[var(--brand-danger)]">*</span>}
     <input
-      className={`${inputClass} ${readOnly ? "cursor-not-allowed bg-slate-50 text-slate-600" : ""}`}
+      className={`${inputClass} ${readOnly ? "cursor-not-allowed bg-[var(--brand-surface)] text-[var(--brand-text)]" : ""}`}
       type={type}
       name={name}
       value={value ?? ""}
@@ -132,7 +132,7 @@ const Field = ({ label, name, value, onChange, type = "text", placeholder = "", 
 
 const SelectField = ({ label, name, value, onChange, options, required = false }) => (
   <label className={labelClass}>
-    {label}{required && <span className="ml-1 text-red-500">*</span>}
+    {label}{required && <span className="ml-1 text-[var(--brand-danger)]">*</span>}
     <CustomSelect className={inputClass} name={name} value={value ?? ""} onChange={onChange} required={required}>
       {options.map((option) => {
         const item = typeof option === "string" ? { value: option, label: option } : option;
@@ -463,14 +463,14 @@ const AddProducts = () => {
   };
 
   if (fetching) {
-    return <div className="py-20 text-center text-sm font-semibold text-gray-500">Loading product details...</div>;
+    return <div className="py-20 text-center text-sm font-semibold text-[var(--brand-muted)]">Loading product details...</div>;
   }
 
   const uploadButton = (field, label, accept, multiple = false, compact = false) => (
-    <label className={`group flex cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-slate-300 bg-gradient-to-br from-slate-50 to-white text-center transition hover:border-emerald-500 hover:from-emerald-50/70 hover:to-white ${compact ? "min-h-20 gap-1 px-4 py-3" : "min-h-36 p-5"}`}>
-      <span className={`flex items-center justify-center rounded-xl bg-emerald-100 text-emerald-700 transition group-hover:bg-emerald-700 group-hover:text-white ${compact ? "h-8 w-8" : "mb-2 h-11 w-11"}`}><FiUploadCloud className={compact ? "text-base" : "text-xl"} /></span>
-      <span className="text-sm font-bold text-slate-700">{uploading ? "Uploading..." : label}</span>
-      <span className={`text-xs text-slate-500 ${compact ? "" : "mt-1"}`}>{accept}</span>
+    <label className={`group flex cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-[var(--brand-border)] bg-gradient-to-br from-[var(--brand-surface)] to-[var(--brand-surface)] text-center transition hover:border-[var(--brand-primary)] hover:from-[var(--brand-primary)]/70 hover:to-[var(--brand-surface)] ${compact ? "min-h-20 gap-1 px-4 py-3" : "min-h-36 p-5"}`}>
+      <span className={`flex items-center justify-center rounded-xl bg-[var(--brand-primary)] text-[var(--brand-primary)] transition group-hover:bg-[var(--brand-primary)] group-hover:text-[var(--brand-surface)] ${compact ? "h-8 w-8" : "mb-2 h-11 w-11"}`}><FiUploadCloud className={compact ? "text-base" : "text-xl"} /></span>
+      <span className="text-sm font-bold text-[var(--brand-text)]">{uploading ? "Uploading..." : label}</span>
+      <span className={`text-xs text-[var(--brand-muted)] ${compact ? "" : "mt-1"}`}>{accept}</span>
       <input type="file" accept={field === "video" ? "video/mp4" : "image/png,image/jpeg,application/pdf"} multiple={multiple} disabled={uploading} onChange={(event) => handleUpload(event, field)} className="sr-only" />
     </label>
   );
@@ -478,26 +478,26 @@ const AddProducts = () => {
   return (
     <div className="space-y-5 pb-12">
       <Toaster position="top-right" />
-      <header className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-[var(--brand-primary-dark)] via-[var(--brand-primary-dark)] to-[var(--brand-primary)] px-5 py-5 text-white shadow-[0_16px_36px_rgba(6,63,54,0.2)] sm:px-7 sm:py-6">
-        <div aria-hidden="true" className="pointer-events-none absolute -right-10 -top-20 h-56 w-56 rounded-full border-[28px] border-white/5" />
-        <div aria-hidden="true" className="pointer-events-none absolute -bottom-28 right-36 h-48 w-48 rounded-full bg-amber-300/10 blur-2xl" />
+      <header className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-[var(--brand-primary-dark)] via-[var(--brand-primary-dark)] to-[var(--brand-primary)] px-5 py-5 text-[var(--brand-surface)] shadow-[0_16px_36px_rgba(var(--brand-primary-rgb), 0.2)] sm:px-7 sm:py-6">
+        <div aria-hidden="true" className="pointer-events-none absolute -right-10 -top-20 h-56 w-56 rounded-full border-[28px] border-[var(--brand-surface)]/5" />
+        <div aria-hidden="true" className="pointer-events-none absolute -bottom-28 right-36 h-48 w-48 rounded-full bg-[var(--brand-gold)]/10 blur-2xl" />
         <div className="relative flex flex-wrap items-center justify-between gap-5">
           <div className="flex min-w-0 items-center gap-4">
-            <button type="button" onClick={() => navigate(-1)} aria-label="Go back" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-white/20 bg-white/10 text-white transition hover:bg-white/20">
+            <button type="button" onClick={() => navigate(-1)} aria-label="Go back" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-[var(--brand-surface)]/20 bg-[var(--brand-surface)]/10 text-[var(--brand-surface)] transition hover:bg-[var(--brand-surface)]/20">
               <FiArrowLeft size={19} />
             </button>
             <div className="min-w-0">
-              <p className="text-[10px] font-extrabold uppercase tracking-[0.2em] text-emerald-200">Catalog management</p>
+              <p className="text-[10px] font-extrabold uppercase tracking-[0.2em] text-[var(--brand-primary)]">Catalog management</p>
               <h1 className="mt-1 text-xl font-black tracking-tight sm:text-2xl">{isEdit ? "Edit Product" : "Add Product"}</h1>
-              <p className="mt-1 max-w-2xl text-xs leading-relaxed text-white/75 sm:text-sm">Build a complete catalog listing with verified pricing, product media, and inventory details.</p>
+              <p className="mt-1 max-w-2xl text-xs leading-relaxed text-[var(--brand-surface)]/75 sm:text-sm">Build a complete catalog listing with verified pricing, product media, and inventory details.</p>
             </div>
           </div>
           <div className="flex flex-wrap items-center gap-2">
-            <span className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-2 text-xs font-bold text-white">
+            <span className="inline-flex items-center gap-2 rounded-full border border-[var(--brand-surface)]/20 bg-[var(--brand-surface)]/10 px-3 py-2 text-xs font-bold text-[var(--brand-surface)]">
               <FiBox aria-hidden="true" />
               {isEdit ? "Product editor" : "New catalog item"}
             </span>
-            <span className="rounded-full bg-amber-300/15 px-3 py-2 text-xs font-bold text-amber-100">SKU auto-generated</span>
+            <span className="rounded-full bg-[var(--brand-gold)]/15 px-3 py-2 text-xs font-bold text-[var(--brand-gold)]">SKU auto-generated</span>
           </div>
         </div>
       </header>
@@ -557,16 +557,16 @@ const AddProducts = () => {
               )}
             </div>
             {activeRateSet && (
-              <p className="mt-4 rounded-xl bg-emerald-50 px-4 py-3 text-xs font-semibold text-emerald-900">
+              <p className="mt-4 rounded-xl bg-[var(--brand-primary)] px-4 py-3 text-xs font-semibold text-[var(--brand-primary)]">
                 Active precious metal rates · effective {formatRateDate(activeRateSet.rate_date)}. Existing product rate snapshots remain unchanged.
               </p>
             )}
-            {ratesError && <p role="alert" className="mt-3 rounded-lg bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-700">Could not refresh rates: {ratesError}</p>}
+            {ratesError && <p role="alert" className="mt-3 rounded-lg bg-[var(--brand-danger)] px-3 py-2 text-xs font-semibold text-[var(--brand-danger)]">Could not refresh rates: {ratesError}</p>}
             {!ratesLoading && !ratesError && !activePurityRate && formData.net_gold_weight && (
-              <p role="alert" className="mt-3 rounded-lg bg-amber-50 px-3 py-2 text-xs font-semibold text-amber-800">No active rate matches this {formData.metal_type || "metal"} purity. Configure and activate it under Settings → Daily Precious Rates.</p>
+              <p role="alert" className="mt-3 rounded-lg bg-[var(--brand-gold)] px-3 py-2 text-xs font-semibold text-[var(--brand-gold)]">No active rate matches this {formData.metal_type || "metal"} purity. Configure and activate it under Settings → Daily Precious Rates.</p>
             )}
             {goldValue > 0 && (
-              <div className="mt-4 rounded-xl bg-amber-50 px-4 py-3 text-sm text-amber-950">
+              <div className="mt-4 rounded-xl bg-[var(--brand-gold)] px-4 py-3 text-sm text-[var(--brand-gold)]">
                 <p className="mt-1 text-xs">Metal {formatCurrency(estimatedPrice.metalValue)} + making {formatCurrency(estimatedPrice.makingCharge)} + wastage {formatCurrency(estimatedPrice.wastageCharge)} + stones {formatCurrency(estimatedPrice.stoneCharges)}.</p>
                 <p className="mt-1 text-xs">
                   {formData.mrp === ""
@@ -593,7 +593,7 @@ const AddProducts = () => {
             <div className="mt-4">
               <p className={`${labelClass} mb-2`}>Size Guide Chart</p>
               {formData.size_guide_chart ? (
-                <div className="relative overflow-hidden rounded-xl border border-gray-200 bg-gray-50">
+                <div className="relative overflow-hidden rounded-xl border border-[var(--brand-border)] bg-[var(--brand-surface)]">
                   {/\.pdf(?:$|[?#])/i.test(formData.size_guide_chart) ? (
                     <iframe
                       className="h-32 w-full sm:h-40"
@@ -602,14 +602,14 @@ const AddProducts = () => {
                     />
                   ) : (
                     <img
-                      className="h-32 w-full bg-white object-contain sm:h-40"
+                      className="h-32 w-full bg-[var(--brand-surface)] object-contain sm:h-40"
                       src={resolveBackendImageUrl(formData.size_guide_chart)}
                       alt="Size guide chart preview"
                     />
                   )}
-                  <div className="flex items-center justify-between gap-3 border-t border-gray-200 bg-white px-3 py-2">
+                  <div className="flex items-center justify-between gap-3 border-t border-[var(--brand-border)] bg-[var(--brand-surface)] px-3 py-2">
                     <a className="text-sm font-semibold text-[var(--brand-primary-dark)] underline" href={resolveBackendImageUrl(formData.size_guide_chart)} target="_blank" rel="noreferrer">Open size guide</a>
-                    <button type="button" onClick={() => updateFormField("size_guide_chart", "")} aria-label="Remove size guide" className="text-red-500"><FiX /></button>
+                    <button type="button" onClick={() => updateFormField("size_guide_chart", "")} aria-label="Remove size guide" className="text-[var(--brand-danger)]"><FiX /></button>
                   </div>
                 </div>
               ) : uploadButton("size_guide_chart", "Upload size chart image or PDF", "PNG, JPG, PDF up to 5 MB", false, true)}
@@ -619,9 +619,9 @@ const AddProducts = () => {
           <Section title="4. Pricing & Offers">
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div>
-                <span className={labelClass}>MRP (₹)<span className="ml-1 text-red-500">*</span></span>
+                <span className={labelClass}>MRP (₹)<span className="ml-1 text-[var(--brand-danger)]">*</span></span>
                 <div className="relative">
-                  <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-sm font-semibold text-gray-500">₹</span>
+                  <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-sm font-semibold text-[var(--brand-muted)]">₹</span>
                   <input
                     className={`${inputClass} pl-8`}
                     type="number"
@@ -635,7 +635,7 @@ const AddProducts = () => {
                     required
                   />
                 </div>
-                <p className="mt-1 text-[11px] font-medium text-gray-500">
+                <p className="mt-1 text-[11px] font-medium text-[var(--brand-muted)]">
                   Estimated jewellery price: {formatCurrency(estimatedPrice.total)}. Edit the value above to set a different MRP.
                 </p>
               </div>
@@ -670,9 +670,9 @@ const AddProducts = () => {
               {formData.images.length > 0 && (
                 <div className="mb-3 grid grid-cols-2 gap-3 sm:grid-cols-3">
                   {formData.images.map((image, index) => (
-                    <div key={`${image}-${index}`} className="group relative aspect-square overflow-hidden rounded-xl border border-gray-200">
+                    <div key={`${image}-${index}`} className="group relative aspect-square overflow-hidden rounded-xl border border-[var(--brand-border)]">
                       <img src={resolveBackendImageUrl(image)} alt={`Product ${index + 1}`} className="h-full w-full object-cover" />
-                      <button type="button" onClick={() => removeImage(index)} aria-label="Remove product image" className="absolute right-2 top-2 rounded-full bg-white p-1.5 text-red-500 opacity-0 shadow transition group-hover:opacity-100"><FiTrash2 /></button>
+                      <button type="button" onClick={() => removeImage(index)} aria-label="Remove product image" className="absolute right-2 top-2 rounded-full bg-[var(--brand-surface)] p-1.5 text-[var(--brand-danger)] opacity-0 shadow transition group-hover:opacity-100"><FiTrash2 /></button>
                     </div>
                   ))}
                 </div>
@@ -683,12 +683,12 @@ const AddProducts = () => {
               <div>
                 <p className={`${labelClass} mb-2`}>Product Video</p>
                 {formData.video ? (
-                  <div className="overflow-hidden rounded-xl border border-gray-200 bg-gray-50">
-                    <video className="h-32 w-full bg-black object-contain sm:h-40" src={resolveBackendImageUrl(formData.video)} controls preload="metadata">
+                  <div className="overflow-hidden rounded-xl border border-[var(--brand-border)] bg-[var(--brand-surface)]">
+                    <video className="h-32 w-full bg-[var(--brand-text)] object-contain sm:h-40" src={resolveBackendImageUrl(formData.video)} controls preload="metadata">
                       Your browser does not support video playback.
                     </video>
-                    <div className="flex justify-end border-t border-gray-200 bg-white px-3 py-2">
-                      <button type="button" onClick={() => updateFormField("video", "")} aria-label="Remove video" className="text-red-500"><FiX /></button>
+                    <div className="flex justify-end border-t border-[var(--brand-border)] bg-[var(--brand-surface)] px-3 py-2">
+                      <button type="button" onClick={() => updateFormField("video", "")} aria-label="Remove video" className="text-[var(--brand-danger)]"><FiX /></button>
                     </div>
                   </div>
                 ) : uploadButton("video", "Upload optional MP4 video", "MP4 up to 25 MB")}
@@ -696,7 +696,7 @@ const AddProducts = () => {
               <div>
                 <p className={`${labelClass} mb-2`}>Certificate Upload</p>
                 {formData.certificate ? (
-                  <div className="overflow-hidden rounded-xl border border-gray-200 bg-gray-50">
+                  <div className="overflow-hidden rounded-xl border border-[var(--brand-border)] bg-[var(--brand-surface)]">
                     {/\.pdf(?:$|[?#])/i.test(formData.certificate) ? (
                       <iframe
                         className="h-32 w-full sm:h-40"
@@ -705,14 +705,14 @@ const AddProducts = () => {
                       />
                     ) : (
                       <img
-                        className="h-32 w-full bg-white object-contain sm:h-40"
+                        className="h-32 w-full bg-[var(--brand-surface)] object-contain sm:h-40"
                         src={resolveBackendImageUrl(formData.certificate)}
                         alt="Certificate preview"
                       />
                     )}
-                    <div className="flex items-center justify-between gap-3 border-t border-gray-200 bg-white px-3 py-2">
+                    <div className="flex items-center justify-between gap-3 border-t border-[var(--brand-border)] bg-[var(--brand-surface)] px-3 py-2">
                       <a className="text-sm font-semibold text-[var(--brand-primary-dark)] underline" href={resolveBackendImageUrl(formData.certificate)} target="_blank" rel="noreferrer">Open certificate</a>
-                      <button type="button" onClick={() => updateFormField("certificate", "")} aria-label="Remove certificate" className="text-red-500"><FiX /></button>
+                      <button type="button" onClick={() => updateFormField("certificate", "")} aria-label="Remove certificate" className="text-[var(--brand-danger)]"><FiX /></button>
                     </div>
                   </div>
                 ) : uploadButton("certificate", "Upload certificate", "PNG, JPG, PDF up to 5 MB")}
@@ -739,7 +739,7 @@ const AddProducts = () => {
                 ["new_arrival", "New Arrival"],
                 ["best_seller", "Best Seller"]
               ].map(([name, label]) => (
-                <label key={name} className="inline-flex items-center gap-2 text-sm font-semibold text-slate-700">
+                <label key={name} className="inline-flex items-center gap-2 text-sm font-semibold text-[var(--brand-text)]">
                   <input type="checkbox" name={name} checked={Boolean(formData[name])} onChange={handleChange} className="h-4 w-4 accent-[var(--brand-primary-dark)]" />
                   {label}
                 </label>
@@ -749,64 +749,64 @@ const AddProducts = () => {
         </div>
 
           <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-2">
-          <section className="overflow-hidden rounded-[22px] border border-slate-200/80 bg-white shadow-[0_12px_30px_rgba(15,23,42,0.08)]">
-            <header className="flex items-center justify-between gap-3 bg-gradient-to-r from-[var(--brand-primary-dark)] to-[var(--brand-primary)] px-5 py-4 text-white">
+          <section className="overflow-hidden rounded-[22px] border border-[var(--brand-border)]/80 bg-[var(--brand-surface)] shadow-[0_12px_30px_rgba(var(--brand-text-rgb), 0.08)]">
+            <header className="flex items-center justify-between gap-3 bg-gradient-to-r from-[var(--brand-primary-dark)] to-[var(--brand-primary)] px-5 py-4 text-[var(--brand-surface)]">
               <div className="flex items-center gap-2.5">
-                <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-white/10"><FiImage size={18} aria-hidden="true" /></span>
+                <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[var(--brand-surface)]/10"><FiImage size={18} aria-hidden="true" /></span>
                 <div>
-                  <p className="text-[10px] font-extrabold uppercase tracking-[0.15em] text-emerald-200">Live preview</p>
+                  <p className="text-[10px] font-extrabold uppercase tracking-[0.15em] text-[var(--brand-primary)]">Live preview</p>
                   <h2 className="text-sm font-extrabold">Product snapshot</h2>
                 </div>
               </div>
-              <span className="rounded-full border border-white/20 bg-white/10 px-2.5 py-1 text-[10px] font-bold text-white">{isEdit ? "Editing" : "New"}</span>
+              <span className="rounded-full border border-[var(--brand-surface)]/20 bg-[var(--brand-surface)]/10 px-2.5 py-1 text-[10px] font-bold text-[var(--brand-surface)]">{isEdit ? "Editing" : "New"}</span>
             </header>
             <div className="space-y-3 p-4">
-              <div className="relative h-40 overflow-hidden rounded-xl border border-slate-200 bg-gradient-to-br from-slate-100 via-emerald-50 to-teal-100 sm:h-48">
+              <div className="relative h-40 overflow-hidden rounded-xl border border-[var(--brand-border)] bg-gradient-to-br from-[var(--brand-surface)] via-[var(--brand-primary)] to-[var(--brand-primary)] sm:h-48">
                 {formData.images[0] ? (
                   <img src={resolveBackendImageUrl(formData.images[0])} alt={formData.name || "Product preview"} className="h-full w-full object-contain p-2" />
                 ) : (
-                  <div className="flex h-full flex-col items-center justify-center text-slate-400">
-                    <span className="flex h-11 w-11 items-center justify-center rounded-xl border border-white/80 bg-white/80 text-slate-400 shadow-sm"><FiImage size={22} /></span>
-                    <span className="mt-2 text-xs font-bold text-slate-600">Your product image appears here</span>
-                    <span className="mt-1 text-[11px] text-slate-500">Upload photos in Media & Uploads</span>
+                  <div className="flex h-full flex-col items-center justify-center text-[var(--brand-muted)]">
+                    <span className="flex h-11 w-11 items-center justify-center rounded-xl border border-[var(--brand-surface)]/80 bg-[var(--brand-surface)]/80 text-[var(--brand-muted)] shadow-sm"><FiImage size={22} /></span>
+                    <span className="mt-2 text-xs font-bold text-[var(--brand-text)]">Your product image appears here</span>
+                    <span className="mt-1 text-[11px] text-[var(--brand-muted)]">Upload photos in Media & Uploads</span>
                   </div>
                 )}
-                <span className="absolute left-3 top-3 rounded-full border border-white/80 bg-white/90 px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-wide text-slate-600 shadow-sm">Catalog preview</span>
+                <span className="absolute left-3 top-3 rounded-full border border-[var(--brand-surface)]/80 bg-[var(--brand-surface)]/90 px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-wide text-[var(--brand-text)] shadow-sm">Catalog preview</span>
               </div>
 
               <div className="min-w-0">
-                <p className="truncate text-base font-extrabold text-slate-900">{formData.name || "Product name"}</p>
-                <p className="mt-1 truncate text-xs font-medium text-slate-500">{formData.product_code || "SKU will appear here"}</p>
+                <p className="truncate text-base font-extrabold text-[var(--brand-text)]">{formData.name || "Product name"}</p>
+                <p className="mt-1 truncate text-xs font-medium text-[var(--brand-muted)]">{formData.product_code || "SKU will appear here"}</p>
                 <div className="mt-2 flex flex-wrap gap-2">
-                  {formData.category && <span className="rounded-full bg-emerald-50 px-2.5 py-1 text-[10px] font-bold text-emerald-800">{formData.category}</span>}
-                  {formData.metal_type && <span className="rounded-full bg-amber-50 px-2.5 py-1 text-[10px] font-bold text-amber-800">{formData.metal_type}</span>}
-                  {formData.purity && <span className="rounded-full bg-slate-100 px-2.5 py-1 text-[10px] font-bold text-slate-600">{formData.purity}</span>}
+                  {formData.category && <span className="rounded-full bg-[var(--brand-primary)] px-2.5 py-1 text-[10px] font-bold text-[var(--brand-primary)]">{formData.category}</span>}
+                  {formData.metal_type && <span className="rounded-full bg-[var(--brand-gold)] px-2.5 py-1 text-[10px] font-bold text-[var(--brand-gold)]">{formData.metal_type}</span>}
+                  {formData.purity && <span className="rounded-full bg-[var(--brand-surface)] px-2.5 py-1 text-[10px] font-bold text-[var(--brand-text)]">{formData.purity}</span>}
                 </div>
               </div>
 
-              <div className="rounded-xl border border-emerald-100 bg-gradient-to-r from-emerald-50 to-teal-50 p-3">
-                <p className="text-[10px] font-extrabold uppercase tracking-[0.14em] text-emerald-800">Final selling price</p>
-                <p className="mt-1 text-2xl font-black tracking-tight text-emerald-950">{formatCurrency(pricing.finalPrice)}</p>
-                <p className="mt-1 text-[11px] text-emerald-800/80">Based on metal rate, charges, and selected offer.</p>
+              <div className="rounded-xl border border-[var(--brand-primary)] bg-gradient-to-r from-[var(--brand-primary)] to-[var(--brand-primary)] p-3">
+                <p className="text-[10px] font-extrabold uppercase tracking-[0.14em] text-[var(--brand-primary)]">Final selling price</p>
+                <p className="mt-1 text-2xl font-black tracking-tight text-[var(--brand-primary)]">{formatCurrency(pricing.finalPrice)}</p>
+                <p className="mt-1 text-[11px] text-[var(--brand-primary)]/80">Based on metal rate, charges, and selected offer.</p>
               </div>
 
-              <div className="flex items-center justify-between gap-3 border-t border-slate-100 pt-2">
+              <div className="flex items-center justify-between gap-3 border-t border-[var(--brand-surface)] pt-2">
                 <div>
-                  <p className="text-[10px] font-extrabold uppercase tracking-wide text-slate-400">Inventory</p>
-                  <p className="mt-1 text-sm font-bold text-slate-800">{formData.total_stock || 0} units</p>
+                  <p className="text-[10px] font-extrabold uppercase tracking-wide text-[var(--brand-muted)]">Inventory</p>
+                  <p className="mt-1 text-sm font-bold text-[var(--brand-text)]">{formData.total_stock || 0} units</p>
                 </div>
-                <span className={`rounded-full px-3 py-1.5 text-[10px] font-extrabold ${formData.stock_status === "In Stock" ? "bg-emerald-100 text-emerald-800" : formData.stock_status === "Low Stock" ? "bg-amber-100 text-amber-800" : "bg-slate-100 text-slate-600"}`}>
+                <span className={`rounded-full px-3 py-1.5 text-[10px] font-extrabold ${formData.stock_status === "In Stock" ? "bg-[var(--brand-primary)] text-[var(--brand-primary)]" : formData.stock_status === "Low Stock" ? "bg-[var(--brand-gold)] text-[var(--brand-gold)]" : "bg-[var(--brand-surface)] text-[var(--brand-text)]"}`}>
                   {formData.stock_status || "Out of Stock"}
                 </span>
               </div>
             </div>
           </section>
-          <section className="rounded-[22px] border border-slate-200/80 bg-white p-5 shadow-[0_8px_24px_rgba(15,23,42,0.045)]">
-            <p className="text-sm font-extrabold text-slate-900">Ready to save?</p>
-            <p className="mt-1 text-xs leading-relaxed text-slate-500">Review the product details and save to update your catalog.</p>
+          <section className="rounded-[22px] border border-[var(--brand-border)]/80 bg-[var(--brand-surface)] p-5 shadow-[0_8px_24px_rgba(var(--brand-text-rgb), 0.045)]">
+            <p className="text-sm font-extrabold text-[var(--brand-text)]">Ready to save?</p>
+            <p className="mt-1 text-xs leading-relaxed text-[var(--brand-muted)]">Review the product details and save to update your catalog.</p>
             <div className="mt-4 grid grid-cols-2 gap-3">
-              <button type="button" onClick={() => navigate(-1)} className="rounded-xl border border-slate-200 px-3 py-3 text-sm font-bold text-slate-600 transition hover:border-slate-300 hover:bg-slate-50">Cancel</button>
-              <button type="submit" disabled={loading || uploading} className="inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[var(--brand-primary-dark)] to-[var(--brand-primary)] px-3 py-3 text-sm font-extrabold text-white shadow-sm transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50">
+              <button type="button" onClick={() => navigate(-1)} className="rounded-xl border border-[var(--brand-border)] px-3 py-3 text-sm font-bold text-[var(--brand-text)] transition hover:border-[var(--brand-border)] hover:bg-[var(--brand-surface)]">Cancel</button>
+              <button type="submit" disabled={loading || uploading} className="inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[var(--brand-primary-dark)] to-[var(--brand-primary)] px-3 py-3 text-sm font-extrabold text-[var(--brand-surface)] shadow-sm transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50">
                 {loading ? <FiCheck /> : <FiSave />}
                 {loading ? "Saving..." : isEdit ? "Update" : "Save Product"}
               </button>

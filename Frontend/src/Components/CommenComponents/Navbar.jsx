@@ -163,20 +163,20 @@ const Navbar = () => {
   const getDesktopNavItemClass = (isActive) =>
     `relative flex items-center justify-center gap-1.5 whitespace-nowrap rounded-full px-4 py-2 text-[14px] font-semibold tracking-[0.01em] transition-all duration-200 xl:px-5 ${
       isActive
-        ? "bg-[var(--brand-surface)] text-primary shadow-[0_2px_10px_rgba(179,116,23,0.14)] ring-1 ring-[var(--brand-gold)]/50"
-        : "text-primary/85 hover:bg-white/80 hover:text-[var(--brand-gold-dark)]"
+        ? "bg-[var(--brand-surface)] text-primary shadow-[0_2px_10px_rgba(var(--brand-gold-rgb), 0.14)] ring-1 ring-[var(--brand-gold)]/50"
+        : "text-primary/85 hover:bg-[var(--brand-surface)]/80 hover:text-[var(--brand-gold-dark)]"
     }`;
 
   const navLinkClass = ({ isActive }) => getDesktopNavItemClass(isActive);
 
   const iconCircleClass =
-    "flex h-10 w-10 items-center justify-center rounded-full border border-[var(--brand-gold-light)]/90 bg-white/75 text-primary shadow-[0_2px_10px_rgba(4,57,49,0.06)] backdrop-blur-md transition-all duration-200 group-hover:-translate-y-0.5 group-hover:border-[var(--brand-gold)] group-hover:bg-[var(--brand-surface)] group-hover:text-[var(--brand-gold-dark)]";
+    "flex h-10 w-10 items-center justify-center rounded-full border border-[var(--brand-gold-light)]/90 bg-[var(--brand-surface)]/75 text-primary shadow-[0_2px_10px_rgba(var(--brand-primary-rgb), 0.06)] backdrop-blur-md transition-all duration-200 group-hover:-translate-y-0.5 group-hover:border-[var(--brand-gold)] group-hover:bg-[var(--brand-surface)] group-hover:text-[var(--brand-gold-dark)]";
 
   const iconButtonClass =
-    "relative flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[var(--brand-gold-light)]/90 bg-white/75 text-primary shadow-[0_2px_10px_rgba(4,57,49,0.06)] backdrop-blur-md transition-all duration-200 hover:-translate-y-0.5 hover:border-[var(--brand-gold)] hover:bg-[var(--brand-surface)] hover:text-[var(--brand-gold-dark)]";
+    "relative flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[var(--brand-gold-light)]/90 bg-[var(--brand-surface)]/75 text-primary shadow-[0_2px_10px_rgba(var(--brand-primary-rgb), 0.06)] backdrop-blur-md transition-all duration-200 hover:-translate-y-0.5 hover:border-[var(--brand-gold)] hover:bg-[var(--brand-surface)] hover:text-[var(--brand-gold-dark)]";
 
   const glassDropdownClass =
-    "border border-[var(--brand-gold-light)]/90 bg-[var(--brand-surface)]/95 backdrop-blur-xl shadow-[0_18px_42px_-12px_rgba(4,57,49,0.2)]";
+    "border border-[var(--brand-gold-light)]/90 bg-[var(--brand-surface)]/95 backdrop-blur-xl shadow-[0_18px_42px_-12px_rgba(var(--brand-primary-rgb), 0.2)]";
 
   const handleSearch = (event) => {
     event.preventDefault();
@@ -220,7 +220,7 @@ const Navbar = () => {
         {searching ? (
           <p className="px-3 py-4 text-sm text-[var(--brand-gold)]" role="status">Searching products...</p>
         ) : searchError ? (
-          <p className="px-3 py-4 text-sm text-rose-700" role="alert">Could not load product matches. Try again.</p>
+          <p className="px-3 py-4 text-sm text-[var(--brand-danger)]" role="alert">Could not load product matches. Try again.</p>
         ) : searchResults.length ? (
           searchResults.map((product) => {
             const productId = product.id ?? product.product_id ?? product.productId;
@@ -311,7 +311,7 @@ const Navbar = () => {
       <nav
         className={`relative border-b transition-all duration-300 ${
           isScrolled
-            ? "border-[var(--brand-gold)]/45 bg-[var(--brand-surface)]/90 shadow-[0_12px_32px_-12px_rgba(4,57,49,0.18)] backdrop-blur-xl"
+            ? "border-[var(--brand-gold)]/45 bg-[var(--brand-surface)]/90 shadow-[0_12px_32px_-12px_rgba(var(--brand-primary-rgb), 0.18)] backdrop-blur-xl"
             : "border-[var(--brand-gold-light)]/70 bg-[var(--brand-surface)]/75 backdrop-blur-md"
         }`}
       >
@@ -334,7 +334,7 @@ const Navbar = () => {
 
             {/* Desktop navigation */}
             <div className="hidden min-w-0 flex-1 items-center justify-center lg:flex">
-              <div className="flex items-center gap-1 rounded-full border border-[var(--brand-gold-light)]/80 bg-white/55 p-1.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.85)] backdrop-blur-sm">
+              <div className="flex items-center gap-1 rounded-full border border-[var(--brand-gold-light)]/80 bg-[var(--brand-surface)]/55 p-1.5 shadow-[inset_0_1px_0_rgba(var(--brand-surface-rgb), 0.85)] backdrop-blur-sm">
 
                 <NavLink to="/" end className={navLinkClass}>
                   Home
@@ -516,7 +516,7 @@ const Navbar = () => {
                   <div className="absolute right-0 top-full z-[70] mt-3 w-[min(90vw,340px)]">
                     <form
                       onSubmit={handleSearch}
-                      className="flex items-center overflow-hidden rounded-full border border-[var(--brand-gold)] bg-[var(--brand-surface)]/95 p-1 shadow-[0_14px_34px_-10px_rgba(4,57,49,0.22)] backdrop-blur-xl focus-within:ring-2 focus-within:ring-[var(--brand-gold)]/25"
+                      className="flex items-center overflow-hidden rounded-full border border-[var(--brand-gold)] bg-[var(--brand-surface)]/95 p-1 shadow-[0_14px_34px_-10px_rgba(var(--brand-primary-rgb), 0.22)] backdrop-blur-xl focus-within:ring-2 focus-within:ring-[var(--brand-gold)]/25"
                     >
                       <input
                         type="search"
@@ -557,7 +557,7 @@ const Navbar = () => {
                   <ShoppingBag size={19} />
                 </span>
                 {cartCount > 0 && (
-                  <span className="absolute -right-0.5 -top-0.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-[var(--brand-gold)] px-1 text-[10px] font-bold text-white ring-2 ring-[var(--brand-surface)]">
+                  <span className="absolute -right-0.5 -top-0.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-[var(--brand-gold)] px-1 text-[10px] font-bold text-[var(--brand-surface)] ring-2 ring-[var(--brand-surface)]">
                     {cartCount}
                   </span>
                 )}
@@ -575,7 +575,7 @@ const Navbar = () => {
                   <Heart size={19} />
                 </span>
                 {wishlistCount > 0 && (
-                  <span className="absolute -right-0.5 -top-0.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-[var(--brand-gold)] px-1 text-[10px] font-bold text-white ring-2 ring-[var(--brand-surface)]">
+                  <span className="absolute -right-0.5 -top-0.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-[var(--brand-gold)] px-1 text-[10px] font-bold text-[var(--brand-surface)] ring-2 ring-[var(--brand-surface)]">
                     {wishlistCount}
                   </span>
                 )}
@@ -646,7 +646,7 @@ const Navbar = () => {
                         <button
                           type="button"
                           onClick={handleLogout}
-                          className="flex w-full items-center gap-2 rounded-xl px-3 py-2.5 text-left text-sm text-red-600 transition hover:bg-red-50"
+                          className="flex w-full items-center gap-2 rounded-xl px-3 py-2.5 text-left text-sm text-[var(--brand-danger)] transition hover:bg-[var(--brand-danger)]"
                         >
                           <LogOut size={16} />
                           Logout
@@ -659,7 +659,7 @@ const Navbar = () => {
                           setAccountOpen(false);
                           navigate("/login");
                         }}
-                        className="w-full rounded-xl bg-primary px-3 py-2.5 text-sm font-semibold text-white transition hover:bg-secondary"
+                        className="w-full rounded-xl bg-primary px-3 py-2.5 text-sm font-semibold text-[var(--brand-surface)] transition hover:bg-secondary"
                       >
                         Login / Register
                       </button>
@@ -699,7 +699,7 @@ const Navbar = () => {
               >
                 <ShoppingBag size={19} />
                 {cartCount > 0 && (
-                  <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-[var(--brand-gold)] px-1 text-[9px] font-bold text-white ring-2 ring-[var(--brand-surface)]">
+                  <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-[var(--brand-gold)] px-1 text-[9px] font-bold text-[var(--brand-surface)] ring-2 ring-[var(--brand-surface)]">
                     {cartCount}
                   </span>
                 )}
@@ -716,7 +716,7 @@ const Navbar = () => {
               >
                 <Heart size={19} />
                 {wishlistCount > 0 && (
-                  <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-[var(--brand-gold)] px-1 text-[9px] font-bold text-white ring-2 ring-[var(--brand-surface)]">
+                  <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-[var(--brand-gold)] px-1 text-[9px] font-bold text-[var(--brand-surface)] ring-2 ring-[var(--brand-surface)]">
                     {wishlistCount}
                   </span>
                 )}

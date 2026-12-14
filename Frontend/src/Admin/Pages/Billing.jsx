@@ -88,10 +88,10 @@ const Billing = () => {
 
     const getStatusStyle = (status) => {
         switch (status) {
-            case "Paid": return "bg-emerald-100 text-emerald-700";
-            case "Pending": return "bg-amber-100 text-amber-700";
-            case "Overdue": return "bg-red-100 text-red-700";
-            default: return "bg-gray-100 text-gray-700";
+            case "Paid": return "bg-[var(--brand-primary)] text-[var(--brand-primary)]";
+            case "Pending": return "bg-[var(--brand-gold)] text-[var(--brand-gold)]";
+            case "Overdue": return "bg-[var(--brand-danger)] text-[var(--brand-danger)]";
+            default: return "bg-[var(--brand-surface)] text-[var(--brand-text)]";
         }
     };
 
@@ -101,50 +101,50 @@ const Billing = () => {
 
             {/* Billing Stats */}
             <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-              <div className="min-h-[132px] bg-white p-5 rounded-2xl border border-gray-200 shadow-[0_2px_8px_rgba(15,23,42,0.08)] flex items-center gap-5">
-                    <div className="h-[70px] w-[70px] shrink-0 rounded-[1.25rem] bg-[var(--brand-gold)] text-white flex items-center justify-center shadow-lg shadow-orange-100">
+              <div className="min-h-[132px] bg-[var(--brand-surface)] p-5 rounded-2xl border border-[var(--brand-border)] shadow-[0_2px_8px_rgba(var(--brand-text-rgb), 0.08)] flex items-center gap-5">
+                    <div className="h-[70px] w-[70px] shrink-0 rounded-[1.25rem] bg-[var(--brand-gold)] text-[var(--brand-surface)] flex items-center justify-center shadow-lg shadow-orange-100">
                         <FiCreditCard size={30} strokeWidth={2.5} />
                     </div>
                     <div className="min-w-0">
-                        <p className="text-sm font-bold text-slate-400 mb-1">Total Amount</p>
-                        <h2 className="text-2xl font-black leading-none text-slate-800">{formatCurrency(totalAmount)}</h2>
-                        <p className="text-xs text-slate-400 mt-2 font-medium">Shop orders only</p>
+                        <p className="text-sm font-bold text-[var(--brand-muted)] mb-1">Total Amount</p>
+                        <h2 className="text-2xl font-black leading-none text-[var(--brand-text)]">{formatCurrency(totalAmount)}</h2>
+                        <p className="text-xs text-[var(--brand-muted)] mt-2 font-medium">Shop orders only</p>
                     </div>
                 </div>
-                <div className="min-h-[132px] bg-white p-5 rounded-2xl border border-gray-200 shadow-[0_2px_8px_rgba(15,23,42,0.08)] flex items-center gap-5">
-                    <div className="h-[70px] w-[70px] shrink-0 rounded-[1.25rem] bg-gradient-to-br from-[var(--brand-primary-dark)] to-[var(--brand-accent)] text-white flex items-center justify-center shadow-lg shadow-purple-200">
+                <div className="min-h-[132px] bg-[var(--brand-surface)] p-5 rounded-2xl border border-[var(--brand-border)] shadow-[0_2px_8px_rgba(var(--brand-text-rgb), 0.08)] flex items-center gap-5">
+                    <div className="h-[70px] w-[70px] shrink-0 rounded-[1.25rem] bg-gradient-to-br from-[var(--brand-primary-dark)] to-[var(--brand-accent)] text-[var(--brand-surface)] flex items-center justify-center shadow-lg shadow-purple-200">
                         <FiDollarSign size={30} strokeWidth={2.5} />
                     </div>
                     <div className="min-w-0">
-                        <p className="text-sm font-bold text-slate-400 mb-1">Today Amount</p>
-                        <h2 className="text-2xl font-black leading-none text-slate-800">{formatCurrency(totalAmountToday)}</h2>
-                        <p className="text-xs text-slate-400 mt-2 font-medium">Shop orders only</p>
+                        <p className="text-sm font-bold text-[var(--brand-muted)] mb-1">Today Amount</p>
+                        <h2 className="text-2xl font-black leading-none text-[var(--brand-text)]">{formatCurrency(totalAmountToday)}</h2>
+                        <p className="text-xs text-[var(--brand-muted)] mt-2 font-medium">Shop orders only</p>
                     </div>
                 </div>
-                <div className="min-h-[132px] bg-white p-5 rounded-2xl border border-gray-200 shadow-[0_2px_8px_rgba(15,23,42,0.08)] flex items-center gap-5">
-                    <div className="h-[70px] w-[70px] shrink-0 rounded-[1.25rem] bg-[var(--brand-primary-light)] text-white flex items-center justify-center shadow-lg shadow-emerald-100">
+                <div className="min-h-[132px] bg-[var(--brand-surface)] p-5 rounded-2xl border border-[var(--brand-border)] shadow-[0_2px_8px_rgba(var(--brand-text-rgb), 0.08)] flex items-center gap-5">
+                    <div className="h-[70px] w-[70px] shrink-0 rounded-[1.25rem] bg-[var(--brand-primary-light)] text-[var(--brand-surface)] flex items-center justify-center shadow-lg shadow-emerald-100">
                         <FiShoppingBag size={30} strokeWidth={2.5} />
                     </div>
                     <div className="min-w-0">
-                        <p className="text-sm font-bold text-slate-400 mb-1">Order Count Today</p>
-                        <h2 className="text-2xl font-black leading-none text-slate-800">{todayInvoices.length}</h2>
-                        <p className="text-xs text-slate-400 mt-2 font-medium">Shop orders only</p>
+                        <p className="text-sm font-bold text-[var(--brand-muted)] mb-1">Order Count Today</p>
+                        <h2 className="text-2xl font-black leading-none text-[var(--brand-text)]">{todayInvoices.length}</h2>
+                        <p className="text-xs text-[var(--brand-muted)] mt-2 font-medium">Shop orders only</p>
                     </div>
                 </div>
               
             </div>
 
             {/* Invoices Table */}
-            <div className="bg-white rounded-[2rem] border border-gray-200 shadow-sm overflow-hidden">
+            <div className="bg-[var(--brand-surface)] rounded-[2rem] border border-[var(--brand-border)] shadow-sm overflow-hidden">
                 <div className="p-7 flex flex-col md:flex-row md:items-center justify-between gap-5">
                     <div className="relative w-full md:w-72">
-                        <FiSearch className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400" />
+                        <FiSearch className="absolute left-4 top-1/2 -translate-y-1/2 text-[var(--brand-muted)]" />
                         <input
                             type="text"
                             placeholder="Order ID or customer..."
                             value={searchTerm}
                             onChange={(event) => setSearchTerm(event.target.value)}
-                            className="pl-12 pr-10 py-2.5 bg-gray-50 border border-gray-200 rounded-xl outline-none focus:bg-white focus:border-blue-500 transition-all text-sm w-full"
+                            className="pl-12 pr-10 py-2.5 bg-[var(--brand-surface)] border border-[var(--brand-border)] rounded-xl outline-none focus:bg-[var(--brand-surface)] focus:border-[var(--brand-info)] transition-all text-sm w-full"
                         />
                         {searchTerm && (
                             <button
@@ -152,21 +152,21 @@ const Billing = () => {
                                 onClick={() => setSearchTerm("")}
                                 title="Clear search"
                                 aria-label="Clear search"
-                                className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-gray-400 hover:text-gray-700 rounded-full hover:bg-gray-200 transition-colors"
+                                className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-[var(--brand-muted)] hover:text-[var(--brand-text)] rounded-full hover:bg-[var(--brand-border)] transition-colors"
                             >
                                 <FiX size={16} />
                             </button>
                         )}
                     </div>
                     <div className="flex flex-wrap items-center justify-end gap-2">
-                        <div className="flex items-center gap-1 p-1 bg-gray-50 rounded-xl border border-gray-200">
-                        <div className="flex items-center gap-2 px-2 border-r border-gray-200">
-                            <FiFilter className="text-gray-400" size={16} />
+                        <div className="flex items-center gap-1 p-1 bg-[var(--brand-surface)] rounded-xl border border-[var(--brand-border)]">
+                        <div className="flex items-center gap-2 px-2 border-r border-[var(--brand-border)]">
+                            <FiFilter className="text-[var(--brand-muted)]" size={16} />
                             <CustomSelect
                                 value={statusFilter}
                                 onChange={(event) => setStatusFilter(event.target.value)}
                                 aria-label="Filter orders by payment status"
-                                className="bg-transparent text-xs font-bold text-gray-600 outline-none cursor-pointer"
+                                className="bg-transparent text-xs font-bold text-[var(--brand-text)] outline-none cursor-pointer"
                             >
                                 <option value="all">All</option>
                                 <option value="paid">Paid</option>
@@ -179,7 +179,7 @@ const Billing = () => {
                             title="Card view"
                             aria-label="Card view"
                             onClick={() => setViewMode("card")}
-                            className={`p-2.5 rounded-lg transition-all ${viewMode === "card" ? "bg-white text-blue-600 shadow-sm" : "text-gray-400 hover:text-gray-700"}`}
+                            className={`p-2.5 rounded-lg transition-all ${viewMode === "card" ? "bg-[var(--brand-surface)] text-[var(--brand-info)] shadow-sm" : "text-[var(--brand-muted)] hover:text-[var(--brand-text)]"}`}
                         >
                             <FiGrid size={18} />
                             </button>
@@ -188,14 +188,14 @@ const Billing = () => {
                             title="Table view"
                             aria-label="Table view"
                             onClick={() => setViewMode("table")}
-                            className={`p-2.5 rounded-lg transition-all ${viewMode === "table" ? "bg-white text-blue-600 shadow-sm" : "text-gray-400 hover:text-gray-700"}`}
+                            className={`p-2.5 rounded-lg transition-all ${viewMode === "table" ? "bg-[var(--brand-surface)] text-[var(--brand-info)] shadow-sm" : "text-[var(--brand-muted)] hover:text-[var(--brand-text)]"}`}
                         >
                             <FiList size={18} />
                             </button>
                         </div>
                         <button
                         onClick={() => navigate("/admin/orders/shop-create")}
-                        className="flex items-center gap-2 px-6 py-3 bg-[var(--brand-primary-dark)] hover:bg-[var(--brand-primary-dark)] text-white rounded-md text-sm font-bold transition-all shadow-lg shadow-purple-200"
+                        className="flex items-center gap-2 px-6 py-3 bg-[var(--brand-primary-dark)] hover:bg-[var(--brand-primary-dark)] text-[var(--brand-surface)] rounded-md text-sm font-bold transition-all shadow-lg shadow-purple-200"
                         >
                             <FiPlus /> Create New Order
                         </button>
@@ -203,7 +203,7 @@ const Billing = () => {
                 </div>
             </div>
 
-            <div className="bg-white rounded-[2rem] border border-gray-100 shadow-sm overflow-hidden">
+            <div className="bg-[var(--brand-surface)] rounded-[2rem] border border-[var(--brand-surface)] shadow-sm overflow-hidden">
                 {viewMode === "table" ? (
                     <div className="overflow-x-auto">
                         <table className="w-full text-left text-sm">
@@ -221,17 +221,17 @@ const Billing = () => {
                                 <th className="px-6 py-5 text-[10px] font-black uppercase tracking-wider text-right rounded-tr-[2rem]">Actions</th>
                             </tr>
                         </thead>
-                        <tbody className="divide-y divide-gray-50">
+                        <tbody className="divide-y divide-[var(--brand-surface)]">
                             {paginatedInvoices.map((inv) => (
-                                <tr key={inv.id} className="hover:bg-blue-50/20 transition-colors group">
+                                <tr key={inv.id} className="hover:bg-[var(--brand-info)]/20 transition-colors group">
                                     <td className="px-6 py-6">
                                         <input type="checkbox" aria-label={`Select ${inv.id}`} className="h-4 w-4 accent-[var(--brand-primary-dark)]" />
                                     </td>
-                                    <td className="px-6 py-6 text-xs font-bold text-slate-800">{inv.id}</td>
-                                    <td className="px-6 py-6 text-xs font-bold text-slate-700">{inv.customer}</td>
-                                    <td className="px-6 py-6 text-xs font-bold text-slate-800">{formatCurrency(inv.amount)}</td>
+                                    <td className="px-6 py-6 text-xs font-bold text-[var(--brand-text)]">{inv.id}</td>
+                                    <td className="px-6 py-6 text-xs font-bold text-[var(--brand-text)]">{inv.customer}</td>
+                                    <td className="px-6 py-6 text-xs font-bold text-[var(--brand-text)]">{formatCurrency(inv.amount)}</td>
                                     <td className="px-6 py-6">
-                                        <div className="flex items-center gap-2 text-[10px] font-bold text-gray-400">
+                                        <div className="flex items-center gap-2 text-[10px] font-bold text-[var(--brand-muted)]">
                                             <FiCreditCard /> {inv.method}
                                         </div>
                                     </td>
@@ -240,10 +240,10 @@ const Billing = () => {
                                             {inv.status}
                                         </span>
                                     </td>
-                                    <td className="px-6 py-6 text-[11px] text-gray-500">{inv.date}</td>
+                                    <td className="px-6 py-6 text-[11px] text-[var(--brand-muted)]">{inv.date}</td>
                                     <td className="px-6 py-6">
                                         <div className="flex items-center justify-end gap-2">
-                                            <button onClick={() => navigate(`/admin/orders/${inv.orderId}`)} className="p-2 text-blue-500 hover:bg-blue-100 rounded-lg transition-all" title="View order" aria-label={`View order ${inv.id}`}>
+                                            <button onClick={() => navigate(`/admin/orders/${inv.orderId}`)} className="p-2 text-[var(--brand-info)] hover:bg-[var(--brand-info)] rounded-lg transition-all" title="View order" aria-label={`View order ${inv.id}`}>
                                                 <FiEye size={16} />
                                             </button>
                                            
@@ -253,7 +253,7 @@ const Billing = () => {
                             ))}
                             {filteredInvoices.length === 0 && (
                                 <tr>
-                                    <td colSpan="8" className="px-8 py-12 text-center text-sm text-gray-400">
+                                    <td colSpan="8" className="px-8 py-12 text-center text-sm text-[var(--brand-muted)]">
                                         No Shop orders found.
                                     </td>
                                 </tr>
@@ -262,13 +262,13 @@ const Billing = () => {
                         </table>
                     </div>
                 ) : (
-                    <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5 p-6 bg-gray-50/40">
+                    <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5 p-6 bg-[var(--brand-surface)]/40">
                         {paginatedInvoices.map((inv) => (
-                            <article key={inv.id} className="bg-white border border-gray-200 rounded-2xl p-5 space-y-5 shadow-sm hover:-translate-y-0.5 hover:shadow-lg transition-all">
-                                <div className="flex items-start justify-between gap-3 pb-4 border-b border-gray-100">
+                            <article key={inv.id} className="bg-[var(--brand-surface)] border border-[var(--brand-border)] rounded-2xl p-5 space-y-5 shadow-sm hover:-translate-y-0.5 hover:shadow-lg transition-all">
+                                <div className="flex items-start justify-between gap-3 pb-4 border-b border-[var(--brand-surface)]">
                                     <div>
-                                        <p className="text-[10px] font-black text-gray-400 uppercase tracking-[0.16em]">Shop Order</p>
-                                        <h3 className="text-lg font-black text-slate-800 mt-1">{inv.id}</h3>
+                                        <p className="text-[10px] font-black text-[var(--brand-muted)] uppercase tracking-[0.16em]">Shop Order</p>
+                                        <h3 className="text-lg font-black text-[var(--brand-text)] mt-1">{inv.id}</h3>
                                     </div>
                                     <div className="flex items-center gap-3">
                                         <input type="checkbox" aria-label={`Select ${inv.id}`} className="h-4 w-4 accent-[var(--brand-primary-dark)]" />
@@ -279,40 +279,40 @@ const Billing = () => {
                                 </div>
                                 <div className="grid grid-cols-2 gap-4 text-sm">
                                     <div>
-                                        <p className="text-[10px] font-bold text-gray-400 uppercase tracking-wider">Customer</p>
-                                        <p className="font-bold text-slate-700 mt-1 truncate">{inv.customer}</p>
+                                        <p className="text-[10px] font-bold text-[var(--brand-muted)] uppercase tracking-wider">Customer</p>
+                                        <p className="font-bold text-[var(--brand-text)] mt-1 truncate">{inv.customer}</p>
                                     </div>
                                     <div>
-                                        <p className="text-[10px] font-bold text-gray-400 uppercase tracking-wider">Payment</p>
-                                        <p className="font-bold text-slate-700 mt-1 truncate">{inv.method}</p>
+                                        <p className="text-[10px] font-bold text-[var(--brand-muted)] uppercase tracking-wider">Payment</p>
+                                        <p className="font-bold text-[var(--brand-text)] mt-1 truncate">{inv.method}</p>
                                     </div>
                                     <div>
-                                        <p className="text-[10px] font-bold text-gray-400 uppercase tracking-wider">Order Date</p>
-                                        <p className="text-gray-500 mt-1">{inv.date}</p>
+                                        <p className="text-[10px] font-bold text-[var(--brand-muted)] uppercase tracking-wider">Order Date</p>
+                                        <p className="text-[var(--brand-muted)] mt-1">{inv.date}</p>
                                     </div>
                                     <div>
-                                        <p className="text-[10px] font-bold text-gray-400 uppercase tracking-wider">Amount</p>
-                                        <p className="text-lg font-black text-slate-800 mt-0.5">{formatCurrency(inv.amount)}</p>
+                                        <p className="text-[10px] font-bold text-[var(--brand-muted)] uppercase tracking-wider">Amount</p>
+                                        <p className="text-lg font-black text-[var(--brand-text)] mt-0.5">{formatCurrency(inv.amount)}</p>
                                     </div>
                                 </div>
-                                <div className="flex justify-end gap-2 pt-3 border-t border-gray-100">
-                                    <button onClick={() => navigate(`/admin/orders/${inv.orderId}`)} className="p-2 text-blue-500 hover:bg-blue-50 rounded-lg transition-all" title="View order" aria-label={`View order ${inv.id}`}>
+                                <div className="flex justify-end gap-2 pt-3 border-t border-[var(--brand-surface)]">
+                                    <button onClick={() => navigate(`/admin/orders/${inv.orderId}`)} className="p-2 text-[var(--brand-info)] hover:bg-[var(--brand-info)] rounded-lg transition-all" title="View order" aria-label={`View order ${inv.id}`}>
                                         <FiEye size={16} />
                                     </button>
-                                    <button className="p-2 text-gray-400 hover:bg-gray-100 rounded-lg transition-all" title="More actions" aria-label={`More actions for ${inv.id}`}>
+                                    <button className="p-2 text-[var(--brand-muted)] hover:bg-[var(--brand-surface)] rounded-lg transition-all" title="More actions" aria-label={`More actions for ${inv.id}`}>
                                         <FiMoreVertical size={16} />
                                     </button>
                                 </div>
                             </article>
                         ))}
                         {filteredInvoices.length === 0 && (
-                            <p className="col-span-full px-8 py-12 text-center text-sm text-gray-400">No Shop orders found.</p>
+                            <p className="col-span-full px-8 py-12 text-center text-sm text-[var(--brand-muted)]">No Shop orders found.</p>
                         )}
                     </div>
                 )}
                 {totalPages > 1 && (
-                    <div className="flex flex-wrap items-center justify-between gap-3 border-t border-gray-100 px-6 py-4">
-                        <p className="text-xs font-semibold text-gray-500">
+                    <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--brand-surface)] px-6 py-4">
+                        <p className="text-xs font-semibold text-[var(--brand-muted)]">
                             Showing {(currentPage - 1) * itemsPerPage + 1}-{Math.min(currentPage * itemsPerPage, filteredInvoices.length)} of {filteredInvoices.length}
                         </p>
                         <div className="flex items-center gap-1">
@@ -321,7 +321,7 @@ const Billing = () => {
                                 onClick={() => setCurrentPage((page) => Math.max(page - 1, 1))}
                                 disabled={currentPage === 1}
                                 aria-label="Previous page"
-                                className="p-2 rounded-lg border border-gray-200 text-gray-500 hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-40"
+                                className="p-2 rounded-lg border border-[var(--brand-border)] text-[var(--brand-muted)] hover:bg-[var(--brand-surface)] disabled:cursor-not-allowed disabled:opacity-40"
                             >
                                 <FiChevronLeft size={16} />
                             </button>
@@ -330,7 +330,7 @@ const Billing = () => {
                                     type="button"
                                     key={page}
                                     onClick={() => setCurrentPage(page)}
-                                    className={`min-w-9 h-9 px-2 rounded-lg border text-xs font-bold transition-colors ${currentPage === page ? "bg-[var(--brand-primary-dark)] border-[var(--brand-primary-dark)] text-white" : "border-gray-200 text-gray-600 hover:bg-gray-50"}`}
+                                    className={`min-w-9 h-9 px-2 rounded-lg border text-xs font-bold transition-colors ${currentPage === page ? "bg-[var(--brand-primary-dark)] border-[var(--brand-primary-dark)] text-[var(--brand-surface)]" : "border-[var(--brand-border)] text-[var(--brand-text)] hover:bg-[var(--brand-surface)]"}`}
                                 >
                                     {page}
                                 </button>
@@ -340,7 +340,7 @@ const Billing = () => {
                                 onClick={() => setCurrentPage((page) => Math.min(page + 1, totalPages))}
                                 disabled={currentPage === totalPages}
                                 aria-label="Next page"
-                                className="p-2 rounded-lg border border-gray-200 text-gray-500 hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-40"
+                                className="p-2 rounded-lg border border-[var(--brand-border)] text-[var(--brand-muted)] hover:bg-[var(--brand-surface)] disabled:cursor-not-allowed disabled:opacity-40"
                             >
                                 <FiChevronRight size={16} />
                             </button>

@@ -86,10 +86,10 @@ const Footer = () => {
     "relative mb-6 mt-4 h-px w-full bg-gradient-to-r from-accent/20 via-accent to-accent/20";
 
   const footerLink =
-    "group flex items-center gap-2.5 text-[14px] text-white/75 transition-all duration-300 hover:translate-x-1 hover:text-accent";
+    "group flex items-center gap-2.5 text-[14px] text-[var(--brand-surface)]/75 transition-all duration-300 hover:translate-x-1 hover:text-accent";
 
   return (
-    <footer className="relative overflow-hidden bg-primary text-white">
+    <footer className="relative overflow-hidden bg-primary-dark text-[var(--brand-surface)]">
 
       {/* Subtle background decoration */}
       <div className="pointer-events-none absolute -left-28 top-20 h-72 w-72 rounded-full border border-accent/10" />
@@ -115,7 +115,7 @@ const Footer = () => {
               />
             </Link>
 
-            <p className="mt-5 max-w-sm text-sm leading-7 text-white/75">
+            <p className="mt-5 max-w-sm text-sm leading-7 text-[var(--brand-surface)]/75">
               Discover stylish clothing for everyday moments and special
               occasions, with fresh looks to make your wardrobe your own.
             </p>
@@ -201,7 +201,7 @@ const Footer = () => {
 
               <a
                 href="tel:+919876543210"
-                className="group flex items-start gap-3 text-sm leading-6 text-white/80 transition hover:text-accent"
+                className="group flex items-start gap-3 text-sm leading-6 text-[var(--brand-surface)]/80 transition hover:text-accent"
               >
                 <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-accent/60 text-accent">
                   <Phone size={16} />
@@ -213,7 +213,7 @@ const Footer = () => {
 
               <a
                 href="mailto:support@mystore.com"
-                className="group flex items-start gap-3 text-sm leading-6 text-white/80 transition hover:text-accent"
+                className="group flex items-start gap-3 text-sm leading-6 text-[var(--brand-surface)]/80 transition hover:text-accent"
               >
                 <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-accent/60 text-accent">
                   <Mail size={16} />
@@ -223,7 +223,7 @@ const Footer = () => {
                 </span>
               </a>
 
-              <div className="flex items-start gap-3 text-sm leading-6 text-white/80">
+              <div className="flex items-start gap-3 text-sm leading-6 text-[var(--brand-surface)]/80">
                 <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-accent/60 text-accent">
                   <MapPin size={16} />
                 </span>
@@ -250,14 +250,14 @@ const Footer = () => {
               </span>
             </div>
 
-            <p className="text-sm leading-7 text-white/75">
+            <p className="text-sm leading-7 text-[var(--brand-surface)]/75">
               Get the latest styles, new arrivals, and outfit inspiration
               delivered to your inbox.
             </p>
 
             <form
               onSubmit={handleSubscribe}
-              className="mt-6 flex overflow-hidden rounded-full border border-accent bg-white/5 p-1"
+              className="mt-6 flex overflow-hidden rounded-full border border-accent bg-[var(--brand-surface)]/5 p-1"
             >
               <label
                 htmlFor="footer-subscription-email"
@@ -280,7 +280,7 @@ const Footer = () => {
                 }}
                 placeholder="Your email address"
                 required
-                className="min-w-0 flex-1 bg-transparent px-3 py-3 text-xs text-white outline-none placeholder:text-white/55"
+                className="min-w-0 flex-1 bg-transparent px-3 py-3 text-xs text-[var(--brand-surface)] outline-none placeholder:text-[var(--brand-surface)]/55"
               />
 
               <button
@@ -302,22 +302,22 @@ const Footer = () => {
             {/* Newsletter benefits */}
             <div className="mt-7 grid grid-cols-2 gap-y-5">
 
-              <div className="flex items-center gap-2 text-xs text-white/80">
+              <div className="flex items-center gap-2 text-xs text-[var(--brand-surface)]/80">
                 <Shirt size={18} className="text-accent" />
                 <span>Style Inspiration</span>
               </div>
 
-              <div className="flex items-center gap-2 text-xs text-white/80">
+              <div className="flex items-center gap-2 text-xs text-[var(--brand-surface)]/80">
                 <Sparkles size={18} className="text-accent" />
                 <span>New Arrivals</span>
               </div>
 
-              <div className="flex items-center gap-2 text-xs text-white/80">
+              <div className="flex items-center gap-2 text-xs text-[var(--brand-surface)]/80">
                 <Truck size={18} className="text-accent" />
                 <span>Delivery Updates</span>
               </div>
 
-              <div className="flex items-center gap-2 text-xs text-white/80">
+              <div className="flex items-center gap-2 text-xs text-[var(--brand-surface)]/80">
                 <Scissors size={18} className="text-accent" />
                 <span>Made for Your Style</span>
               </div>
@@ -339,11 +339,11 @@ const Footer = () => {
         {/* Bottom bar */}
         <div className="flex flex-col items-center justify-between gap-5 py-6 text-center sm:flex-row sm:text-left">
 
-          <p className="text-xs text-white/65">
+          <p className="text-xs text-[var(--brand-surface)]/65">
             © {new Date().getFullYear()} Fashion Hub & Dress Studio. All Rights Reserved.
           </p>
 
-          <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs text-white/65">
+          <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs text-[var(--brand-surface)]/65">
             <Link
               to="/privacy-policy"
               className="transition hover:text-accent"

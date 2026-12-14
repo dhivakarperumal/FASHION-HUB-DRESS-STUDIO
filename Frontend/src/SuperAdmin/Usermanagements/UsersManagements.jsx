@@ -38,32 +38,32 @@ const DATE_RANGE_OPTIONS = [
 ];
 const superAdminStatTones = {
     forest: {
-        card: "border-emerald-100 border-t-4 border-t-emerald-500 bg-gradient-to-br from-white via-white to-emerald-50",
-        icon: "bg-emerald-700 text-white shadow-emerald-900/15",
-        detail: "text-emerald-700",
-        dot: "bg-emerald-500",
-        glow: "bg-emerald-300/35",
+        card: "border-[var(--brand-primary)] border-t-4 border-t-emerald-500 bg-gradient-to-br from-[var(--brand-surface)] via-[var(--brand-surface)] to-[var(--brand-primary)]",
+        icon: "bg-[var(--brand-primary)] text-[var(--brand-surface)] shadow-emerald-900/15",
+        detail: "text-[var(--brand-primary)]",
+        dot: "bg-[var(--brand-primary)]",
+        glow: "bg-[var(--brand-primary)]/35",
     },
     gold: {
-        card: "border-amber-100 border-t-4 border-t-amber-500 bg-gradient-to-br from-white via-white to-amber-50",
-        icon: "bg-amber-500 text-white shadow-amber-900/15",
-        detail: "text-amber-700",
-        dot: "bg-amber-500",
-        glow: "bg-amber-300/35",
+        card: "border-[var(--brand-gold)] border-t-4 border-t-amber-500 bg-gradient-to-br from-[var(--brand-surface)] via-[var(--brand-surface)] to-[var(--brand-gold)]",
+        icon: "bg-[var(--brand-gold)] text-[var(--brand-surface)] shadow-amber-900/15",
+        detail: "text-[var(--brand-gold)]",
+        dot: "bg-[var(--brand-gold)]",
+        glow: "bg-[var(--brand-gold)]/35",
     },
     blue: {
-        card: "border-sky-100 border-t-4 border-t-sky-500 bg-gradient-to-br from-white via-white to-sky-50",
-        icon: "bg-sky-700 text-white shadow-sky-900/15",
-        detail: "text-sky-700",
-        dot: "bg-sky-500",
-        glow: "bg-sky-300/35",
+        card: "border-[var(--brand-primary)] border-t-4 border-t-sky-500 bg-gradient-to-br from-[var(--brand-surface)] via-[var(--brand-surface)] to-[var(--brand-primary)]",
+        icon: "bg-[var(--brand-primary)] text-[var(--brand-surface)] shadow-sky-900/15",
+        detail: "text-[var(--brand-primary)]",
+        dot: "bg-[var(--brand-primary)]",
+        glow: "bg-[var(--brand-primary)]/35",
     },
     rust: {
-        card: "border-rose-100 border-t-4 border-t-rose-500 bg-gradient-to-br from-white via-white to-rose-50",
-        icon: "bg-rose-600 text-white shadow-rose-900/15",
-        detail: "text-rose-700",
-        dot: "bg-rose-500",
-        glow: "bg-rose-300/35",
+        card: "border-[var(--brand-danger)] border-t-4 border-t-rose-500 bg-gradient-to-br from-[var(--brand-surface)] via-[var(--brand-surface)] to-[var(--brand-danger)]",
+        icon: "bg-[var(--brand-danger)] text-[var(--brand-surface)] shadow-rose-900/15",
+        detail: "text-[var(--brand-danger)]",
+        dot: "bg-[var(--brand-danger)]",
+        glow: "bg-[var(--brand-danger)]/35",
     },
 };
 
@@ -152,25 +152,25 @@ function SuperAdminDateRangeFilter({ onApply }) {
 
     return (
         <div>
-            <div className="flex min-h-10 min-w-0 items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 text-sm font-semibold text-slate-700 transition focus-within:border-[var(--brand-primary)] focus-within:ring-2 focus-within:ring-emerald-800/10">
+            <div className="flex min-h-10 min-w-0 items-center gap-2 rounded-xl border border-[var(--brand-border)] bg-[var(--brand-surface)] px-3 text-sm font-semibold text-[var(--brand-text)] transition focus-within:border-[var(--brand-primary)] focus-within:ring-2 focus-within:ring-[var(--brand-primary)]/10">
                 <FiCalendar size={16} className="shrink-0 text-[var(--brand-primary)]" />
-                <CustomSelect value={preset} onChange={(event) => selectPreset(event.target.value)} aria-label="Filter users by date" className="min-h-10 min-w-[145px] rounded-lg border-slate-200 bg-white text-xs font-semibold text-slate-700 shadow-none hover:border-emerald-300 focus:border-emerald-600">
+                <CustomSelect value={preset} onChange={(event) => selectPreset(event.target.value)} aria-label="Filter users by date" className="min-h-10 min-w-[145px] rounded-lg border-[var(--brand-border)] bg-[var(--brand-surface)] text-xs font-semibold text-[var(--brand-text)] shadow-none hover:border-[var(--brand-primary)] focus:border-[var(--brand-primary)]">
                     {DATE_RANGE_OPTIONS.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
                 </CustomSelect>
             </div>
             {preset === "custom" && (
                 <div className="mt-3 grid gap-2 sm:grid-cols-[1fr_1fr_auto_auto] sm:items-end">
-                    <label className="text-xs font-semibold text-slate-600">
+                    <label className="text-xs font-semibold text-[var(--brand-text)]">
                         Start Date
-                        <input type="date" value={customRange.startDate} onChange={(event) => setCustomRange((range) => ({ ...range, startDate: event.target.value }))} className="mt-1 min-h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm font-normal text-slate-700 focus:border-[var(--brand-primary)] focus:outline-none" />
+                        <input type="date" value={customRange.startDate} onChange={(event) => setCustomRange((range) => ({ ...range, startDate: event.target.value }))} className="mt-1 min-h-10 w-full rounded-lg border border-[var(--brand-border)] bg-[var(--brand-surface)] px-3 text-sm font-normal text-[var(--brand-text)] focus:border-[var(--brand-primary)] focus:outline-none" />
                     </label>
-                    <label className="text-xs font-semibold text-slate-600">
+                    <label className="text-xs font-semibold text-[var(--brand-text)]">
                         End Date
-                        <input type="date" value={customRange.endDate} min={customRange.startDate || undefined} onChange={(event) => setCustomRange((range) => ({ ...range, endDate: event.target.value }))} className="mt-1 min-h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm font-normal text-slate-700 focus:border-[var(--brand-primary)] focus:outline-none" />
+                        <input type="date" value={customRange.endDate} min={customRange.startDate || undefined} onChange={(event) => setCustomRange((range) => ({ ...range, endDate: event.target.value }))} className="mt-1 min-h-10 w-full rounded-lg border border-[var(--brand-border)] bg-[var(--brand-surface)] px-3 text-sm font-normal text-[var(--brand-text)] focus:border-[var(--brand-primary)] focus:outline-none" />
                     </label>
-                    <button type="button" onClick={applyCustomRange} className="min-h-10 rounded-lg bg-[var(--brand-primary-dark)] px-4 text-sm font-bold text-white transition hover:bg-[var(--brand-primary)]">Apply Filter</button>
-                    <button type="button" onClick={clearFilter} className="min-h-10 rounded-lg border border-slate-200 px-3 text-sm font-bold text-slate-600 transition hover:bg-slate-50">Clear Filter</button>
-                    {error && <p role="alert" className="text-xs font-semibold text-rose-600 sm:col-span-4">{error}</p>}
+                    <button type="button" onClick={applyCustomRange} className="min-h-10 rounded-lg bg-[var(--brand-primary-dark)] px-4 text-sm font-bold text-[var(--brand-surface)] transition hover:bg-[var(--brand-primary)]">Apply Filter</button>
+                    <button type="button" onClick={clearFilter} className="min-h-10 rounded-lg border border-[var(--brand-border)] px-3 text-sm font-bold text-[var(--brand-text)] transition hover:bg-[var(--brand-surface)]">Clear Filter</button>
+                    {error && <p role="alert" className="text-xs font-semibold text-[var(--brand-danger)] sm:col-span-4">{error}</p>}
                 </div>
             )}
         </div>
@@ -382,7 +382,7 @@ const Usersmanagements = () => {
     ];
 
     return (
-        <section className="min-h-screen p-2 text-slate-800">
+        <section className="min-h-screen p-2 text-[var(--brand-text)]">
             <div className="mx-auto max-w-[1600px] space-y-5">
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
                     {statCards.map(({ label, value, note, icon: Icon, tone }) => {
@@ -391,13 +391,13 @@ const Usersmanagements = () => {
                             <article key={label} className={`group relative isolate flex min-h-36 min-w-0 items-center justify-between gap-4 overflow-hidden rounded-2xl border p-5 shadow-sm transition duration-200 hover:-translate-y-1 hover:shadow-xl ${colors.card}`}>
                                 <span aria-hidden="true" className={`absolute -right-8 -top-10 h-28 w-28 rounded-full blur-2xl transition duration-300 group-hover:scale-125 ${colors.glow}`} />
                                 <div className="relative min-w-0">
-                                    <p className="truncate text-[11px] font-extrabold uppercase tracking-[0.12em] text-slate-500">{label}</p>
+                                    <p className="truncate text-[11px] font-extrabold uppercase tracking-[0.12em] text-[var(--brand-muted)]">{label}</p>
                                     {loading
-                                        ? <div className="mt-2 h-8 w-28 animate-pulse rounded-lg bg-slate-200/80" />
-                                        : <p className="mt-2 text-3xl font-black leading-none tracking-tight text-slate-900">{Number(value || 0).toLocaleString("en-IN")}</p>}
+                                        ? <div className="mt-2 h-8 w-28 animate-pulse rounded-lg bg-[var(--brand-border)]/80" />
+                                        : <p className="mt-2 text-3xl font-black leading-none tracking-tight text-[var(--brand-text)]">{Number(value || 0).toLocaleString("en-IN")}</p>}
                                     <p className={`mt-3 flex items-center gap-1.5 truncate text-[11px] font-bold ${colors.detail}`}>
                                         {loading
-                                            ? <span className="h-3 w-24 animate-pulse rounded bg-slate-200/80" />
+                                            ? <span className="h-3 w-24 animate-pulse rounded bg-[var(--brand-border)]/80" />
                                             : (
                                                 <>
                                                     <span className={`h-2 w-2 shrink-0 rounded-full ${colors.dot}`} />
@@ -415,14 +415,14 @@ const Usersmanagements = () => {
                 </div>
 
                 <div className="grid grid-cols-1 items-start gap-4">
-                    <div className="flex flex-col gap-3 rounded-2xl border border-white bg-white/90 p-3 shadow-lg shadow-slate-900/[0.04] ring-1 ring-slate-200/70 backdrop-blur lg:flex-row lg:items-center lg:justify-between">
+                    <div className="flex flex-col gap-3 rounded-2xl border border-[var(--brand-surface)] bg-[var(--brand-surface)]/90 p-3 shadow-lg shadow-slate-900/[0.04] ring-1 ring-[var(--brand-border)]/70 backdrop-blur lg:flex-row lg:items-center lg:justify-between">
                         <label className="relative min-w-0 flex-1">
-                            <FiSearch className="absolute left-3.5 top-1/2 -translate-y-1/2 text-emerald-700" />
+                            <FiSearch className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--brand-primary)]" />
                             <input
                                 value={searchTerm}
                                 onChange={(event) => setSearchTerm(event.target.value)}
                                 placeholder="Search shop admins by name, phone, email, or ID..."
-                                className="w-full rounded-xl border border-slate-200 bg-slate-50/70 py-2.5 pl-10 pr-3 text-xs outline-none transition placeholder:text-slate-400 hover:border-slate-300 focus:border-[var(--brand-primary)] focus:bg-white focus:ring-4 focus:ring-emerald-100/70"
+                                className="w-full rounded-xl border border-[var(--brand-border)] bg-[var(--brand-surface)]/70 py-2.5 pl-10 pr-3 text-xs outline-none transition placeholder:text-[var(--brand-muted)] hover:border-[var(--brand-border)] focus:border-[var(--brand-primary)] focus:bg-[var(--brand-surface)] focus:ring-4 focus:ring-[var(--brand-primary)]/70"
                             />
                         </label>
                         <div className="flex flex-wrap items-center gap-2 lg:justify-end">
@@ -430,7 +430,7 @@ const Usersmanagements = () => {
                                 setCurrentPage(1);
                                 setDateRange(range);
                             }} />
-                            <div className="inline-flex rounded-xl border border-slate-200 bg-slate-100/80 p-1" role="group" aria-label="Filter users by status">
+                            <div className="inline-flex rounded-xl border border-[var(--brand-border)] bg-[var(--brand-surface)]/80 p-1" role="group" aria-label="Filter users by status">
                                 {[
                                     { value: "all", label: "All" },
                                     { value: "active", label: "Active" },
@@ -441,20 +441,20 @@ const Usersmanagements = () => {
                                         type="button"
                                         onClick={() => setStatusFilter(value)}
                                         aria-pressed={statusFilter === value}
-                                        className={`rounded-lg px-3 py-2 text-xs font-bold transition ${statusFilter === value ? "bg-gradient-to-r from-[var(--brand-primary-dark)] to-[var(--brand-primary)] text-white shadow-sm" : "text-slate-600 hover:bg-white"}`}
+                                        className={`rounded-lg px-3 py-2 text-xs font-bold transition ${statusFilter === value ? "bg-gradient-to-r from-[var(--brand-primary-dark)] to-[var(--brand-primary)] text-[var(--brand-surface)] shadow-sm" : "text-[var(--brand-text)] hover:bg-[var(--brand-surface)]"}`}
                                     >
                                         {label}
                                     </button>
                                 ))}
                             </div>
-                            <div className="inline-flex rounded-xl border border-slate-200 bg-slate-100/80 p-1" role="group" aria-label="Customer view mode">
+                            <div className="inline-flex rounded-xl border border-[var(--brand-border)] bg-[var(--brand-surface)]/80 p-1" role="group" aria-label="Customer view mode">
                                 <button
                                     type="button"
                                     onClick={() => setViewMode("card")}
                                     aria-label="Card view"
                                     title="Card view"
                                     aria-pressed={viewMode === "card"}
-                                    className={`inline-flex h-8 w-8 items-center justify-center rounded-lg transition ${viewMode === "card" ? "bg-gradient-to-br from-[var(--brand-primary-dark)] to-[var(--brand-primary)] text-white shadow-sm" : "text-slate-600 hover:bg-white"}`}
+                                    className={`inline-flex h-8 w-8 items-center justify-center rounded-lg transition ${viewMode === "card" ? "bg-gradient-to-br from-[var(--brand-primary-dark)] to-[var(--brand-primary)] text-[var(--brand-surface)] shadow-sm" : "text-[var(--brand-text)] hover:bg-[var(--brand-surface)]"}`}
                                 >
                                     <FiGrid size={15} />
                                 </button>
@@ -464,7 +464,7 @@ const Usersmanagements = () => {
                                     aria-label="Table view"
                                     title="Table view"
                                     aria-pressed={viewMode === "table"}
-                                    className={`inline-flex h-8 w-8 items-center justify-center rounded-lg transition ${viewMode === "table" ? "bg-gradient-to-br from-[var(--brand-primary-dark)] to-[var(--brand-primary)] text-white shadow-sm" : "text-slate-600 hover:bg-white"}`}
+                                    className={`inline-flex h-8 w-8 items-center justify-center rounded-lg transition ${viewMode === "table" ? "bg-gradient-to-br from-[var(--brand-primary-dark)] to-[var(--brand-primary)] text-[var(--brand-surface)] shadow-sm" : "text-[var(--brand-text)] hover:bg-[var(--brand-surface)]"}`}
                                 >
                                     <FiList size={15} />
                                 </button>
@@ -472,17 +472,17 @@ const Usersmanagements = () => {
                             <button
                                 type="button"
                                 onClick={() => navigate("/superadmin/goldshop", { state: { openAddShop: true } })}
-                                className="inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[var(--brand-primary-dark)] to-[var(--brand-primary)] px-4 py-2.5 text-sm font-bold text-white shadow-md shadow-emerald-900/15 transition hover:-translate-y-0.5 hover:shadow-lg"
+                                className="inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[var(--brand-primary-dark)] to-[var(--brand-primary)] px-4 py-2.5 text-sm font-bold text-[var(--brand-surface)] shadow-md shadow-emerald-900/15 transition hover:-translate-y-0.5 hover:shadow-lg"
                             >
                                 <FiPlus /> Add Shop
                             </button>
                         </div>
                     </div>
-                    <section className="min-w-0 overflow-hidden rounded-2xl border border-white bg-white shadow-lg shadow-slate-900/[0.05] ring-1 ring-slate-200/70">
+                    <section className="min-w-0 overflow-hidden rounded-2xl border border-[var(--brand-surface)] bg-[var(--brand-surface)] shadow-lg shadow-slate-900/[0.05] ring-1 ring-[var(--brand-border)]/70">
                         {viewMode === "table" ? <div className="overflow-x-auto">
                             <table className="w-full min-w-[720px] border-separate border-spacing-0 text-left">
                                 <thead>
-                                    <tr className="bg-gradient-to-r from-[var(--brand-primary-dark)] via-[var(--brand-primary-dark)] to-[var(--brand-primary)] text-[10px] font-extrabold uppercase tracking-[0.12em] text-white">
+                                    <tr className="bg-gradient-to-r from-[var(--brand-primary-dark)] via-[var(--brand-primary-dark)] to-[var(--brand-primary)] text-[10px] font-extrabold uppercase tracking-[0.12em] text-[var(--brand-surface)]">
                                         <th className="rounded-tl-xl px-4 py-4">S No</th>
                                         <th className="px-4 py-4">Shop Admin</th>
                                         <th className="px-4 py-4">Contact</th>
@@ -492,28 +492,28 @@ const Usersmanagements = () => {
                                         <th className="rounded-tr-xl px-4 py-4 text-right">Actions</th>
                                     </tr>
                                 </thead>
-                                <tbody className="divide-y divide-slate-100">
+                                <tbody className="divide-y divide-[var(--brand-surface)]">
                                     {loading ? (
-                                        <tr><td colSpan="7" className="px-4 py-12 text-center text-sm text-slate-400">Loading shop admins...</td></tr>
+                                        <tr><td colSpan="7" className="px-4 py-12 text-center text-sm text-[var(--brand-muted)]">Loading shop admins...</td></tr>
                                     ) : currentItems.length === 0 ? (
-                                        <tr><td colSpan="7" className="px-4 py-12 text-center text-sm text-slate-400">No shop admins match your search.</td></tr>
+                                        <tr><td colSpan="7" className="px-4 py-12 text-center text-sm text-[var(--brand-muted)]">No shop admins match your search.</td></tr>
                                     ) : currentItems.map((user, index) => (
                                         <tr
                                             key={user.id ?? `${user.email}-${index}`}
-                                            className="transition-colors hover:bg-emerald-50/60"
+                                            className="transition-colors hover:bg-[var(--brand-primary)]/60"
                                         >
-                                            <td className="px-3 py-3 text-xs font-medium text-slate-400">{(safePage - 1) * PAGE_SIZE + index + 1}</td>
+                                            <td className="px-3 py-3 text-xs font-medium text-[var(--brand-muted)]">{(safePage - 1) * PAGE_SIZE + index + 1}</td>
                                             <td className="px-3 py-3">
                                                 <div className="flex items-center gap-2.5">
-                                                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[var(--brand-surface)] to-[var(--brand-gold-light)] text-xs font-extrabold text-[var(--brand-gold-dark)] shadow-sm ring-2 ring-white">{getInitials(user.name)}</div>
-                                                    <span className="max-w-[150px] truncate text-xs font-bold text-slate-800">{user.name}</span>
+                                                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[var(--brand-surface)] to-[var(--brand-gold-light)] text-xs font-extrabold text-[var(--brand-gold-dark)] shadow-sm ring-2 ring-[var(--brand-surface)]">{getInitials(user.name)}</div>
+                                                    <span className="max-w-[150px] truncate text-xs font-bold text-[var(--brand-text)]">{user.name}</span>
                                                 </div>
                                             </td>
                                             <td className="px-3 py-3">
-                                                <p className="max-w-[190px] truncate text-xs font-medium text-slate-700">{user.email || "Email not provided"}</p>
-                                                <p className="mt-0.5 text-[10px] text-slate-400">{user.phone || "Phone not provided"}</p>
+                                                <p className="max-w-[190px] truncate text-xs font-medium text-[var(--brand-text)]">{user.email || "Email not provided"}</p>
+                                                <p className="mt-0.5 text-[10px] text-[var(--brand-muted)]">{user.phone || "Phone not provided"}</p>
                                             </td>
-                                            <td className="px-3 py-3"><span className="inline-flex rounded-lg bg-slate-100 px-2.5 py-1 text-[10px] font-bold capitalize text-slate-600">{user.role}</span></td>
+                                            <td className="px-3 py-3"><span className="inline-flex rounded-lg bg-[var(--brand-surface)] px-2.5 py-1 text-[10px] font-bold capitalize text-[var(--brand-text)]">{user.role}</span></td>
                                             <td className="px-3 py-3">
                                                 <CustomSelect
                                                     value={user.status}
@@ -521,18 +521,18 @@ const Usersmanagements = () => {
                                                     disabled={refreshing || statusUpdatingUserId !== null}
                                                     aria-label={`Change status for ${user.name}`}
                                                     title="Change user status"
-                                                    className={`min-h-[34px] rounded-lg px-2 py-1 text-[10px] font-bold shadow-none disabled:cursor-wait disabled:opacity-60 ${user.status === "Active" ? "border-emerald-200 bg-emerald-50 text-emerald-700" : "border-rose-200 bg-rose-50 text-rose-700"}`}
+                                                    className={`min-h-[34px] rounded-lg px-2 py-1 text-[10px] font-bold shadow-none disabled:cursor-wait disabled:opacity-60 ${user.status === "Active" ? "border-[var(--brand-primary)] bg-[var(--brand-primary)] text-[var(--brand-primary)]" : "border-[var(--brand-danger)] bg-[var(--brand-danger)] text-[var(--brand-danger)]"}`}
                                                 >
                                                     <option value="Active">Active</option>
                                                     <option value="Inactive">Inactive</option>
                                                 </CustomSelect>
                                             </td>
-                                            <td className="px-3 py-3 text-xs text-slate-500">{formatJoinDate(user.created_at, { day: "2-digit", month: "short", year: "numeric" })}</td>
+                                            <td className="px-3 py-3 text-xs text-[var(--brand-muted)]">{formatJoinDate(user.created_at, { day: "2-digit", month: "short", year: "numeric" })}</td>
                                             <td className="px-3 py-3">
                                                 <div className="flex justify-end gap-1.5">
-                                                    <button type="button" title="View shop admin" aria-label={`View ${user.name}`} onClick={(event) => { event.stopPropagation(); openUserDetails(user); }} className="rounded-md border border-slate-200 p-2 text-slate-600 hover:border-emerald-300 hover:text-[var(--brand-primary)]"><FiEye size={14} /></button>
-                                                    <button type="button" disabled={refreshing} title="Edit shop admin" aria-label={`Edit ${user.name}`} onClick={(event) => { event.stopPropagation(); openEditModal(user); }} className="rounded-md border border-slate-200 p-2 text-slate-600 hover:border-amber-300 hover:text-amber-700 disabled:cursor-not-allowed disabled:opacity-50"><FiEdit2 size={14} /></button>
-                                                    <button type="button" disabled={refreshing} title="Delete shop admin" aria-label={`Delete ${user.name}`} onClick={(event) => { event.stopPropagation(); handleDeleteUser(user); }} className="rounded-md border border-rose-100 p-2 text-rose-500 hover:bg-rose-50 disabled:cursor-not-allowed disabled:opacity-50"><FiTrash2 size={14} /></button>
+                                                    <button type="button" title="View shop admin" aria-label={`View ${user.name}`} onClick={(event) => { event.stopPropagation(); openUserDetails(user); }} className="rounded-md border border-[var(--brand-border)] p-2 text-[var(--brand-text)] hover:border-[var(--brand-primary)] hover:text-[var(--brand-primary)]"><FiEye size={14} /></button>
+                                                    <button type="button" disabled={refreshing} title="Edit shop admin" aria-label={`Edit ${user.name}`} onClick={(event) => { event.stopPropagation(); openEditModal(user); }} className="rounded-md border border-[var(--brand-border)] p-2 text-[var(--brand-text)] hover:border-[var(--brand-gold)] hover:text-[var(--brand-gold)] disabled:cursor-not-allowed disabled:opacity-50"><FiEdit2 size={14} /></button>
+                                                    <button type="button" disabled={refreshing} title="Delete shop admin" aria-label={`Delete ${user.name}`} onClick={(event) => { event.stopPropagation(); handleDeleteUser(user); }} className="rounded-md border border-[var(--brand-danger)] p-2 text-[var(--brand-danger)] hover:bg-[var(--brand-danger)] disabled:cursor-not-allowed disabled:opacity-50"><FiTrash2 size={14} /></button>
                                                 </div>
                                             </td>
                                         </tr>
@@ -542,35 +542,35 @@ const Usersmanagements = () => {
                         </div> : (
                             <div className="p-4">
                                 {loading ? (
-                                    <p className="py-12 text-center text-sm text-slate-400">Loading shop admins...</p>
+                                    <p className="py-12 text-center text-sm text-[var(--brand-muted)]">Loading shop admins...</p>
                                 ) : currentItems.length === 0 ? (
-                                    <p className="py-12 text-center text-sm text-slate-400">No shop admins match your search.</p>
+                                    <p className="py-12 text-center text-sm text-[var(--brand-muted)]">No shop admins match your search.</p>
                                 ) : (
                                     <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-1 2xl:grid-cols-2">
                                         {currentItems.map((user) => (
                                             <article
                                                 key={user.id ?? user.email}
-                                                className="rounded-2xl border border-slate-100 bg-white p-4 shadow-sm transition hover:-translate-y-0.5 hover:border-emerald-200 hover:bg-emerald-50/30 hover:shadow-md"
+                                                className="rounded-2xl border border-[var(--brand-surface)] bg-[var(--brand-surface)] p-4 shadow-sm transition hover:-translate-y-0.5 hover:border-[var(--brand-primary)] hover:bg-[var(--brand-primary)]/30 hover:shadow-md"
                                             >
                                                 <div className="flex items-start justify-between gap-3">
                                                     <div className="flex min-w-0 items-center gap-2.5">
                                                         <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-[var(--brand-surface)] to-[var(--brand-gold-light)] text-xs font-extrabold text-[var(--brand-gold-dark)] shadow-sm">{getInitials(user.name)}</div>
                                                         <div className="min-w-0">
-                                                            <p className="truncate text-sm font-bold text-slate-800">{user.name}</p>
-                                                            <p className="text-[10px] text-slate-400">Shop Admin #{user.id ?? "—"}</p>
+                                                            <p className="truncate text-sm font-bold text-[var(--brand-text)]">{user.name}</p>
+                                                            <p className="text-[10px] text-[var(--brand-muted)]">Shop Admin #{user.id ?? "—"}</p>
                                                         </div>
                                                     </div>
-                                                    <span className={`shrink-0 rounded-md px-2 py-1 text-[10px] font-bold ${user.status === "Active" ? "bg-emerald-100 text-emerald-700" : "bg-rose-100 text-rose-700"}`}>{user.status}</span>
+                                                    <span className={`shrink-0 rounded-md px-2 py-1 text-[10px] font-bold ${user.status === "Active" ? "bg-[var(--brand-primary)] text-[var(--brand-primary)]" : "bg-[var(--brand-danger)] text-[var(--brand-danger)]"}`}>{user.status}</span>
                                                 </div>
-                                                <div className="mt-3 space-y-1.5 border-t border-slate-100 pt-3 text-xs">
-                                                    <p className="truncate text-slate-700">{user.email || "Email not provided"}</p>
-                                                    <p className="text-slate-500">{user.phone || "Phone not provided"}</p>
-                                                    <p className="capitalize text-slate-500">{user.role} · Joined {formatJoinDate(user.created_at, { day: "2-digit", month: "short", year: "numeric" })}</p>
+                                                <div className="mt-3 space-y-1.5 border-t border-[var(--brand-surface)] pt-3 text-xs">
+                                                    <p className="truncate text-[var(--brand-text)]">{user.email || "Email not provided"}</p>
+                                                    <p className="text-[var(--brand-muted)]">{user.phone || "Phone not provided"}</p>
+                                                    <p className="capitalize text-[var(--brand-muted)]">{user.role} · Joined {formatJoinDate(user.created_at, { day: "2-digit", month: "short", year: "numeric" })}</p>
                                                 </div>
-                                                <div className="mt-3 flex justify-end gap-1.5 border-t border-slate-100 pt-3">
-                                                    <button type="button" title="View shop admin" aria-label={`View ${user.name}`} onClick={(event) => { event.stopPropagation(); openUserDetails(user); }} className="rounded-md border border-slate-200 p-2 text-slate-600 hover:border-emerald-300 hover:text-[var(--brand-primary)]"><FiEye size={14} /></button>
-                                                    <button type="button" disabled={refreshing} title="Edit shop admin" aria-label={`Edit ${user.name}`} onClick={(event) => { event.stopPropagation(); openEditModal(user); }} className="rounded-md border border-slate-200 p-2 text-slate-600 hover:border-amber-300 hover:text-amber-700 disabled:cursor-not-allowed disabled:opacity-50"><FiEdit2 size={14} /></button>
-                                                    <button type="button" disabled={refreshing} title="Delete shop admin" aria-label={`Delete ${user.name}`} onClick={(event) => { event.stopPropagation(); handleDeleteUser(user); }} className="rounded-md border border-rose-100 p-2 text-rose-500 hover:bg-rose-50 disabled:cursor-not-allowed disabled:opacity-50"><FiTrash2 size={14} /></button>
+                                                <div className="mt-3 flex justify-end gap-1.5 border-t border-[var(--brand-surface)] pt-3">
+                                                    <button type="button" title="View shop admin" aria-label={`View ${user.name}`} onClick={(event) => { event.stopPropagation(); openUserDetails(user); }} className="rounded-md border border-[var(--brand-border)] p-2 text-[var(--brand-text)] hover:border-[var(--brand-primary)] hover:text-[var(--brand-primary)]"><FiEye size={14} /></button>
+                                                    <button type="button" disabled={refreshing} title="Edit shop admin" aria-label={`Edit ${user.name}`} onClick={(event) => { event.stopPropagation(); openEditModal(user); }} className="rounded-md border border-[var(--brand-border)] p-2 text-[var(--brand-text)] hover:border-[var(--brand-gold)] hover:text-[var(--brand-gold)] disabled:cursor-not-allowed disabled:opacity-50"><FiEdit2 size={14} /></button>
+                                                    <button type="button" disabled={refreshing} title="Delete shop admin" aria-label={`Delete ${user.name}`} onClick={(event) => { event.stopPropagation(); handleDeleteUser(user); }} className="rounded-md border border-[var(--brand-danger)] p-2 text-[var(--brand-danger)] hover:bg-[var(--brand-danger)] disabled:cursor-not-allowed disabled:opacity-50"><FiTrash2 size={14} /></button>
                                                 </div>
                                             </article>
                                         ))}
@@ -579,15 +579,15 @@ const Usersmanagements = () => {
                             </div>
                         )}
 
-                        <div className="flex flex-col gap-3 border-t border-slate-100 bg-slate-50/60 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
-                            <p className="text-xs text-slate-500">
+                        <div className="flex flex-col gap-3 border-t border-[var(--brand-surface)] bg-[var(--brand-surface)]/60 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+                            <p className="text-xs text-[var(--brand-muted)]">
                                 Showing {filteredUsers.length ? (safePage - 1) * PAGE_SIZE + 1 : 0} to {Math.min(safePage * PAGE_SIZE, filteredUsers.length)} of {filteredUsers.length} shop admins
                             </p>
                             <div className="flex items-center justify-end gap-1">
-                                <button type="button" onClick={() => setCurrentPage((page) => Math.max(1, page - 1))} disabled={safePage <= 1 || loading} aria-label="Previous page" className="rounded-md border border-slate-200 p-2 text-slate-500 hover:bg-slate-50 disabled:opacity-40"><FiChevronLeft /></button>
-                                <span className="min-w-9 rounded-lg bg-gradient-to-br from-[var(--brand-primary-dark)] to-[var(--brand-primary)] px-2.5 py-2 text-center text-xs font-bold text-white shadow-sm">{safePage}</span>
-                                <span className="px-1 text-xs text-slate-400">of {Math.max(totalPages, 1)}</span>
-                                <button type="button" onClick={() => setCurrentPage((page) => Math.min(Math.max(totalPages, 1), page + 1))} disabled={safePage >= totalPages || loading} aria-label="Next page" className="rounded-md border border-slate-200 p-2 text-slate-500 hover:bg-slate-50 disabled:opacity-40"><FiChevronRight /></button>
+                                <button type="button" onClick={() => setCurrentPage((page) => Math.max(1, page - 1))} disabled={safePage <= 1 || loading} aria-label="Previous page" className="rounded-md border border-[var(--brand-border)] p-2 text-[var(--brand-muted)] hover:bg-[var(--brand-surface)] disabled:opacity-40"><FiChevronLeft /></button>
+                                <span className="min-w-9 rounded-lg bg-gradient-to-br from-[var(--brand-primary-dark)] to-[var(--brand-primary)] px-2.5 py-2 text-center text-xs font-bold text-[var(--brand-surface)] shadow-sm">{safePage}</span>
+                                <span className="px-1 text-xs text-[var(--brand-muted)]">of {Math.max(totalPages, 1)}</span>
+                                <button type="button" onClick={() => setCurrentPage((page) => Math.min(Math.max(totalPages, 1), page + 1))} disabled={safePage >= totalPages || loading} aria-label="Next page" className="rounded-md border border-[var(--brand-border)] p-2 text-[var(--brand-muted)] hover:bg-[var(--brand-surface)] disabled:opacity-40"><FiChevronRight /></button>
                             </div>
                         </div>
                     </section>
@@ -596,33 +596,33 @@ const Usersmanagements = () => {
             </div>
 
             {isModalOpen && (
-                <div className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-sm">
+                <div className="fixed inset-0 z-[100] flex items-center justify-center bg-[var(--brand-text)]/60 p-4 backdrop-blur-sm">
                     <form
                         onSubmit={handleSaveUser}
                         role="dialog"
                         aria-modal="true"
                         aria-labelledby="shop-admin-modal-title"
-                        className="w-full max-w-2xl rounded-3xl border border-white/70 bg-white shadow-2xl shadow-slate-950/30"
+                        className="w-full max-w-2xl rounded-3xl border border-[var(--brand-surface)]/70 bg-[var(--brand-surface)] shadow-2xl shadow-slate-950/30"
                     >
-                        <div className="flex items-center justify-between gap-4 rounded-t-3xl bg-gradient-to-r from-[var(--brand-primary-dark)] via-[var(--brand-primary-dark)] to-[var(--brand-primary)] px-5 py-5 text-white sm:px-7">
+                        <div className="flex items-center justify-between gap-4 rounded-t-3xl bg-gradient-to-r from-[var(--brand-primary-dark)] via-[var(--brand-primary-dark)] to-[var(--brand-primary)] px-5 py-5 text-[var(--brand-surface)] sm:px-7">
                             <div className="flex min-w-0 items-center gap-3">
-                                <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-white/15 bg-white/10 text-amber-200 shadow-inner">
+                                <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-[var(--brand-surface)]/15 bg-[var(--brand-surface)]/10 text-[var(--brand-gold)] shadow-inner">
                                     <FiUserPlus size={22} />
                                 </span>
                                 <div className="min-w-0">
-                                    <p className="text-[9px] font-extrabold uppercase tracking-[0.2em] text-emerald-100/80">Shop admin account</p>
+                                    <p className="text-[9px] font-extrabold uppercase tracking-[0.2em] text-[var(--brand-primary)]/80">Shop admin account</p>
                                     <h2 id="shop-admin-modal-title" className="mt-1 truncate text-lg font-extrabold sm:text-xl">Edit Shop Admin</h2>
-                                    <p className="mt-1 text-xs text-emerald-50/80">Update the shop admin profile and contact details.</p>
+                                    <p className="mt-1 text-xs text-[var(--brand-primary)]/80">Update the shop admin profile and contact details.</p>
                                 </div>
                             </div>
-                            <button type="button" onClick={() => setIsModalOpen(false)} aria-label="Close dialog" className="shrink-0 rounded-xl p-2.5 text-white/80 transition hover:bg-white/10 hover:text-white"><FiX size={19} /></button>
+                            <button type="button" onClick={() => setIsModalOpen(false)} aria-label="Close dialog" className="shrink-0 rounded-xl p-2.5 text-[var(--brand-surface)]/80 transition hover:bg-[var(--brand-surface)]/10 hover:text-[var(--brand-surface)]"><FiX size={19} /></button>
                         </div>
                         <div className="grid gap-x-5 gap-y-4 p-5 sm:grid-cols-2 sm:p-7">
                             <div className="flex items-center gap-3 sm:col-span-2">
-                                <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-amber-100 text-[10px] font-black text-amber-800">01</span>
+                                <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[var(--brand-gold)] text-[10px] font-black text-[var(--brand-gold)]">01</span>
                                 <div>
-                                    <h3 className="text-xs font-extrabold text-slate-800">Profile information</h3>
-                                    <p className="mt-0.5 text-[10px] text-slate-500">Update the shop admin&apos;s profile information.</p>
+                                    <h3 className="text-xs font-extrabold text-[var(--brand-text)]">Profile information</h3>
+                                    <p className="mt-0.5 text-[10px] text-[var(--brand-muted)]">Update the shop admin&apos;s profile information.</p>
                                 </div>
                             </div>
                             {[
@@ -631,29 +631,29 @@ const Usersmanagements = () => {
                                 { name: "email", label: "Email address", required: true, type: "email", icon: FiMail },
                                 { name: "phone", label: "Phone number", type: "tel", icon: FiPhone },
                             ].map((field) => (
-                                <label key={field.name} className="block min-w-0 text-xs font-semibold text-slate-600">
+                                <label key={field.name} className="block min-w-0 text-xs font-semibold text-[var(--brand-text)]">
                                     <span className="flex items-center justify-between gap-2">
                                         {field.label}
-                                        {field.required && <span className="text-[9px] font-bold uppercase tracking-wider text-amber-700">Required</span>}
+                                        {field.required && <span className="text-[9px] font-bold uppercase tracking-wider text-[var(--brand-gold)]">Required</span>}
                                     </span>
                                     <span className="relative mt-1.5 block">
-                                        <field.icon aria-hidden="true" className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" size={15} />
+                                        <field.icon aria-hidden="true" className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[var(--brand-muted)]" size={15} />
                                         <input
                                             name={field.name}
                                             type={field.type || "text"}
                                             required={field.required}
                                             value={formData[field.name]}
                                             onChange={(event) => setFormData((current) => ({ ...current, [field.name]: event.target.value }))}
-                                            className="w-full rounded-xl border border-slate-200 bg-slate-50/70 py-3 pl-10 pr-3 text-sm font-medium text-slate-800 outline-none transition placeholder:text-slate-400 hover:border-slate-300 focus:border-[var(--brand-primary)] focus:bg-white focus:ring-4 focus:ring-emerald-100/70"
+                                            className="w-full rounded-xl border border-[var(--brand-border)] bg-[var(--brand-surface)]/70 py-3 pl-10 pr-3 text-sm font-medium text-[var(--brand-text)] outline-none transition placeholder:text-[var(--brand-muted)] hover:border-[var(--brand-border)] focus:border-[var(--brand-primary)] focus:bg-[var(--brand-surface)] focus:ring-4 focus:ring-[var(--brand-primary)]/70"
                                         />
                                     </span>
                                 </label>
                             ))}
                         </div>
-                        <div className="flex justify-end gap-2 rounded-b-3xl border-t border-slate-100 bg-slate-50/80 px-5 py-4 sm:px-7">
-                            <button type="button" onClick={() => setIsModalOpen(false)} className="rounded-xl border border-slate-200 bg-white px-5 py-2.5 text-xs font-bold text-slate-600 transition hover:border-slate-300 hover:bg-slate-50">Cancel</button>
-                            <button type="submit" disabled={submitLoading} className="inline-flex min-w-36 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[var(--brand-primary-dark)] to-[var(--brand-primary)] px-5 py-2.5 text-xs font-bold text-white shadow-md shadow-emerald-900/15 transition hover:-translate-y-0.5 hover:shadow-lg disabled:cursor-not-allowed disabled:opacity-60">
-                                {submitLoading && <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/40 border-t-white" />}
+                        <div className="flex justify-end gap-2 rounded-b-3xl border-t border-[var(--brand-surface)] bg-[var(--brand-surface)]/80 px-5 py-4 sm:px-7">
+                            <button type="button" onClick={() => setIsModalOpen(false)} className="rounded-xl border border-[var(--brand-border)] bg-[var(--brand-surface)] px-5 py-2.5 text-xs font-bold text-[var(--brand-text)] transition hover:border-[var(--brand-border)] hover:bg-[var(--brand-surface)]">Cancel</button>
+                            <button type="submit" disabled={submitLoading} className="inline-flex min-w-36 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[var(--brand-primary-dark)] to-[var(--brand-primary)] px-5 py-2.5 text-xs font-bold text-[var(--brand-surface)] shadow-md shadow-emerald-900/15 transition hover:-translate-y-0.5 hover:shadow-lg disabled:cursor-not-allowed disabled:opacity-60">
+                                {submitLoading && <span className="h-4 w-4 animate-spin rounded-full border-2 border-[var(--brand-surface)]/40 border-t-white" />}
                                 Save Changes
                             </button>
                         </div>

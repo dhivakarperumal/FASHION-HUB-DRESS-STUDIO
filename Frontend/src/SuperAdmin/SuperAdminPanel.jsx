@@ -22,7 +22,7 @@ const SuperAdminLayout = () => {
     }, []);
 
     return (
-        <div className="admin-root flex min-h-screen bg-[var(--brand-surface)] text-slate-900">
+        <div className="admin-root flex min-h-screen bg-[var(--brand-surface)] text-[var(--brand-text)]">
 
             {/* Sidebar */}
             <Sidebar
@@ -51,7 +51,7 @@ const SuperAdminLayout = () => {
                 </main>
 
                 {/* Footer */}
-                <footer className="glass-footer border-t border-slate-200 bg-white px-4 py-4 text-center text-xs font-medium text-slate-500">
+                <footer className="glass-footer border-t border-[var(--brand-border)] bg-[var(--brand-surface)] px-4 py-4 text-center text-xs font-medium text-[var(--brand-muted)]">
                     © {new Date().getFullYear()} Q-Techx Solutions. All rights reserved.
                 </footer>
 

@@ -35,7 +35,7 @@ export default function WishlistDrawer({ isOpen, onClose }) {
         type="button"
         aria-label="Close wishlist"
         onClick={onClose}
-        className="absolute inset-0 h-full w-full bg-black/50"
+        className="absolute inset-0 h-full w-full bg-[var(--brand-text)]/50"
       />
       <aside
         role="dialog"
@@ -43,25 +43,25 @@ export default function WishlistDrawer({ isOpen, onClose }) {
         aria-label="My wishlist"
         className="absolute right-0 top-0 flex h-full w-full max-w-sm flex-col bg-[var(--brand-surface)] shadow-2xl"
       >
-        <header className="flex items-center justify-between bg-[var(--brand-primary-dark)] px-5 py-4 text-white">
+        <header className="flex items-center justify-between bg-[var(--brand-primary-dark)] px-5 py-4 text-[var(--brand-surface)]">
           <div>
             <h2 className="text-lg font-bold">My Wishlist</h2>
-            <p className="text-xs text-emerald-100">{wishlist.length} saved items</p>
+            <p className="text-xs text-[var(--brand-primary)]">{wishlist.length} saved items</p>
           </div>
-          <button type="button" onClick={onClose} aria-label="Close wishlist" className="rounded-full p-2 hover:bg-white/10">
+          <button type="button" onClick={onClose} aria-label="Close wishlist" className="rounded-full p-2 hover:bg-[var(--brand-surface)]/10">
             <FiX size={20} />
           </button>
         </header>
 
         <div className="flex-1 overflow-y-auto p-4">
           {loadingWishlist ? (
-            <p className="py-12 text-center text-sm text-gray-500">Loading your wishlist...</p>
+            <p className="py-12 text-center text-sm text-[var(--brand-muted)]">Loading your wishlist...</p>
           ) : wishlist.length === 0 ? (
             <div className="flex h-full flex-col items-center justify-center text-center">
-              <FiHeart className="mb-4 text-emerald-800/40" size={40} />
-              <h3 className="font-semibold text-gray-700">Your wishlist is empty</h3>
-              <p className="mt-2 text-sm text-gray-500">Save products you love to find them here.</p>
-              <Link to="/explore" onClick={onClose} className="mt-5 rounded-lg bg-emerald-800 px-5 py-3 text-sm font-semibold text-white">
+              <FiHeart className="mb-4 text-[var(--brand-primary)]/40" size={40} />
+              <h3 className="font-semibold text-[var(--brand-text)]">Your wishlist is empty</h3>
+              <p className="mt-2 text-sm text-[var(--brand-muted)]">Save products you love to find them here.</p>
+              <Link to="/explore" onClick={onClose} className="mt-5 rounded-lg bg-[var(--brand-primary)] px-5 py-3 text-sm font-semibold text-[var(--brand-surface)]">
                 Continue shopping
               </Link>
             </div>
@@ -74,21 +74,21 @@ export default function WishlistDrawer({ isOpen, onClose }) {
                 const image = resolveImageUrl(item.image);
 
                 return (
-                  <li key={item.id ?? productId} className="flex gap-3 rounded-xl bg-white p-3 shadow-sm">
-                    <Link to={`/product/${productId}`} onClick={onClose} className="h-20 w-16 shrink-0 overflow-hidden rounded-lg bg-gray-100">
-                      {image ? <img src={image} alt={item.name || "Product"} className="h-full w-full object-cover" /> : <FiHeart className="m-auto mt-7 text-gray-400" />}
+                  <li key={item.id ?? productId} className="flex gap-3 rounded-xl bg-[var(--brand-surface)] p-3 shadow-sm">
+                    <Link to={`/product/${productId}`} onClick={onClose} className="h-20 w-16 shrink-0 overflow-hidden rounded-lg bg-[var(--brand-surface)]">
+                      {image ? <img src={image} alt={item.name || "Product"} className="h-full w-full object-cover" /> : <FiHeart className="m-auto mt-7 text-[var(--brand-muted)]" />}
                     </Link>
                     <div className="min-w-0 flex-1">
-                      <Link to={`/product/${productId}`} onClick={onClose} className="line-clamp-2 text-sm font-semibold text-gray-800">
+                      <Link to={`/product/${productId}`} onClick={onClose} className="line-clamp-2 text-sm font-semibold text-[var(--brand-text)]">
                         {item.name || "Product"}
                       </Link>
-                      <p className="mt-1 text-xs text-gray-500">
+                      <p className="mt-1 text-xs text-[var(--brand-muted)]">
                         {[item.colorName || item.variant_color, item.size || item.variant_size].filter(Boolean).join(" · ")}
                       </p>
                       {Number.isFinite(price) && price > 0 && (
                         <div className="mt-2 flex items-center gap-2">
-                          <span className="text-sm font-bold text-emerald-800">{formatCurrency(price)}</span>
-                          {discount > 0 && <span className="text-xs font-semibold text-emerald-700">{discount}% off</span>}
+                          <span className="text-sm font-bold text-[var(--brand-primary)]">{formatCurrency(price)}</span>
+                          {discount > 0 && <span className="text-xs font-semibold text-[var(--brand-primary)]">{discount}% off</span>}
                         </div>
                       )}
                     </div>
@@ -96,7 +96,7 @@ export default function WishlistDrawer({ isOpen, onClose }) {
                       type="button"
                       onClick={() => toggleWishlist(item)}
                       aria-label={`Remove ${item.name || "product"} from wishlist`}
-                      className="h-fit rounded p-1 text-rose-500 hover:bg-rose-50"
+                      className="h-fit rounded p-1 text-[var(--brand-danger)] hover:bg-[var(--brand-danger)]"
                     >
                       <FiTrash2 size={16} />
                     </button>
@@ -108,8 +108,8 @@ export default function WishlistDrawer({ isOpen, onClose }) {
         </div>
 
         {wishlist.length > 0 && !loadingWishlist && (
-          <footer className="border-t bg-white p-4">
-            <Link to="/explore" onClick={onClose} className="flex items-center justify-center gap-2 rounded-full bg-emerald-800 py-3 text-sm font-bold text-white">
+          <footer className="border-t bg-[var(--brand-surface)] p-4">
+            <Link to="/explore" onClick={onClose} className="flex items-center justify-center gap-2 rounded-full bg-[var(--brand-primary)] py-3 text-sm font-bold text-[var(--brand-surface)]">
               <FiShoppingBag size={16} />
               Continue shopping
             </Link>

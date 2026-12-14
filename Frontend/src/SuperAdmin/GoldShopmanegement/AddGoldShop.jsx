@@ -188,8 +188,8 @@ function createInitialForm(shop) {
   };
 }
 
-const inputClass = "mt-1.5 w-full rounded-xl border border-stone-200 bg-white px-3.5 py-2.5 text-sm text-stone-800 outline-none transition placeholder:text-stone-400 focus:border-[var(--brand-primary)] focus:ring-4 focus:ring-emerald-100";
-const labelClass = "text-xs font-semibold uppercase tracking-wide text-stone-600";
+const inputClass = "mt-1.5 w-full rounded-xl border border-[var(--brand-border)] bg-[var(--brand-surface)] px-3.5 py-2.5 text-sm text-[var(--brand-text)] outline-none transition placeholder:text-[var(--brand-muted)] focus:border-[var(--brand-primary)] focus:ring-4 focus:ring-[var(--brand-primary)]";
+const labelClass = "text-xs font-semibold uppercase tracking-wide text-[var(--brand-text)]";
 
 function Field({
   label, name, value, onChange, onBlur, error, required, type = "text", placeholder,
@@ -197,9 +197,9 @@ function Field({
 }) {
   return (
     <label className={labelClass}>
-      {label}{required && <span className="ml-1 text-rose-600">*</span>}
+      {label}{required && <span className="ml-1 text-[var(--brand-danger)]">*</span>}
       <input
-        className={`${inputClass} ${error ? "border-rose-500 focus:border-rose-500 focus:ring-rose-100" : ""}`}
+        className={`${inputClass} ${error ? "border-[var(--brand-danger)] focus:border-[var(--brand-danger)] focus:ring-[var(--brand-danger)]" : ""}`}
         type={type}
         name={name}
         value={value}
@@ -216,7 +216,7 @@ function Field({
         autoCapitalize={autoCapitalize}
         list={list}
       />
-      <span id={`${name}-error`} aria-live="polite" className={`mt-0.5 block h-6 overflow-hidden text-[11px] leading-3 font-medium normal-case tracking-normal ${error ? "text-rose-700" : "invisible"}`}>{error || " "}</span>
+      <span id={`${name}-error`} aria-live="polite" className={`mt-0.5 block h-6 overflow-hidden text-[11px] leading-3 font-medium normal-case tracking-normal ${error ? "text-[var(--brand-danger)]" : "invisible"}`}>{error || " "}</span>
     </label>
   );
 }
@@ -224,18 +224,18 @@ function Field({
 function FileField({ label, name, accept, multiple = false, files, onChange, hint, registrationMode = false, className = "" }) {
   const selectedFiles = Array.isArray(files) ? files : files ? [files] : [];
   return (
-    <label className={`block text-xs font-semibold text-stone-700 ${className}`}>
+    <label className={`block text-xs font-semibold text-[var(--brand-text)] ${className}`}>
       {label}
       {registrationMode ? (
-        <span className="relative mt-1.5 flex min-h-[76px] cursor-pointer flex-col items-center justify-center rounded-xl border border-dashed border-emerald-200 bg-emerald-50/40 px-3 py-2 text-center text-emerald-900 transition hover:bg-emerald-50">
+        <span className="relative mt-1.5 flex min-h-[76px] cursor-pointer flex-col items-center justify-center rounded-xl border border-dashed border-[var(--brand-primary)] bg-[var(--brand-primary)]/40 px-3 py-2 text-center text-[var(--brand-primary)] transition hover:bg-[var(--brand-primary)]">
           <input className="absolute inset-0 h-full w-full cursor-pointer opacity-0" type="file" name={name} accept={accept} multiple={multiple} onChange={onChange} />
           <UploadCloud size={23} aria-hidden="true" />
           <span className="mt-0.5 text-sm font-semibold">Choose File</span>
-          <span className="text-[11px] font-normal text-stone-500">{selectedFiles.length ? selectedFiles.map((file) => file.name).join(", ") : "No file chosen"}</span>
+          <span className="text-[11px] font-normal text-[var(--brand-muted)]">{selectedFiles.length ? selectedFiles.map((file) => file.name).join(", ") : "No file chosen"}</span>
         </span>
       ) : (
         <input
-          className="mt-1.5 block w-full rounded-xl border border-stone-200 bg-white px-3 py-2.5 text-sm text-stone-700 file:mr-3 file:rounded-lg file:border-0 file:bg-amber-50 file:px-3 file:py-1.5 file:text-xs file:font-bold file:text-amber-900"
+          className="mt-1.5 block w-full rounded-xl border border-[var(--brand-border)] bg-[var(--brand-surface)] px-3 py-2.5 text-sm text-[var(--brand-text)] file:mr-3 file:rounded-lg file:border-0 file:bg-[var(--brand-gold)] file:px-3 file:py-1.5 file:text-xs file:font-bold file:text-[var(--brand-gold)]"
           type="file"
           name={name}
           accept={accept}
@@ -243,9 +243,9 @@ function FileField({ label, name, accept, multiple = false, files, onChange, hin
           onChange={onChange}
         />
       )}
-      {!registrationMode && <span className="mt-1 block text-[11px] font-normal text-stone-500">{hint}</span>}
+      {!registrationMode && <span className="mt-1 block text-[11px] font-normal text-[var(--brand-muted)]">{hint}</span>}
       {!registrationMode && selectedFiles.length > 0 && (
-        <span className="mt-1 block truncate text-[11px] font-medium text-emerald-700">
+        <span className="mt-1 block truncate text-[11px] font-medium text-[var(--brand-primary)]">
           {selectedFiles.map((file) => file.name).join(", ")}
         </span>
       )}
@@ -256,10 +256,10 @@ function FileField({ label, name, accept, multiple = false, files, onChange, hin
 function PasswordField({ label, name, value, onChange, onBlur, error, visible, onToggle, placeholder }) {
   return (
     <label className={`block ${labelClass}`}>
-      {label}<span className="ml-1 text-rose-600">*</span>
+      {label}<span className="ml-1 text-[var(--brand-danger)]">*</span>
       <span className="relative block">
         <input
-          className={`${inputClass} pr-11 ${error ? "border-rose-500 focus:border-rose-500 focus:ring-rose-100" : ""}`}
+          className={`${inputClass} pr-11 ${error ? "border-[var(--brand-danger)] focus:border-[var(--brand-danger)] focus:ring-[var(--brand-danger)]" : ""}`}
           type={visible ? "text" : "password"}
           name={name}
           value={value}
@@ -276,12 +276,12 @@ function PasswordField({ label, name, value, onChange, onBlur, error, visible, o
           onClick={onToggle}
           aria-label={`${visible ? "Hide" : "Show"} ${label.toLowerCase()}`}
           aria-pressed={visible}
-          className="absolute right-2 top-1/2 -translate-y-1/2 rounded-lg p-2 text-stone-500 hover:bg-stone-100 hover:text-stone-800 focus:outline-none focus:ring-2 focus:ring-emerald-600"
+          className="absolute right-2 top-1/2 -translate-y-1/2 rounded-lg p-2 text-[var(--brand-muted)] hover:bg-[var(--brand-surface)] hover:text-[var(--brand-text)] focus:outline-none focus:ring-2 focus:ring-[var(--brand-primary)]"
         >
           {visible ? <EyeOff size={16} /> : <Eye size={16} />}
         </button>
       </span>
-      <span id={`${name}-error`} aria-live="polite" className={`mt-0.5 block h-6 overflow-hidden text-[11px] leading-3 font-medium normal-case tracking-normal ${error ? "text-rose-700" : "invisible"}`}>{error || " "}</span>
+      <span id={`${name}-error`} aria-live="polite" className={`mt-0.5 block h-6 overflow-hidden text-[11px] leading-3 font-medium normal-case tracking-normal ${error ? "text-[var(--brand-danger)]" : "invisible"}`}>{error || " "}</span>
     </label>
   );
 }
@@ -690,10 +690,10 @@ export default function AddGoldShop({
 
   const sectionClass = registrationMode
     ? "min-h-0 flex-1 rounded-2xl border-0 bg-transparent overflow-y-auto p-4 sm:p-6"
-    : "rounded-2xl border border-stone-200 bg-white p-4 sm:p-5";
+    : "rounded-2xl border border-[var(--brand-border)] bg-[var(--brand-surface)] p-4 sm:p-5";
   const activeTabIndex = TABS.findIndex((tab) => tab.id === activeTab);
   const tabNavigation = (
-    <div className={registrationMode ? "grid grid-cols-4 gap-1 rounded-xl bg-emerald-900 p-1" : "grid grid-cols-4 gap-1 rounded-2xl bg-stone-100 p-1"} role="tablist" aria-label="Gold shop form sections">
+    <div className={registrationMode ? "grid grid-cols-4 gap-1 rounded-xl bg-[var(--brand-primary)] p-1" : "grid grid-cols-4 gap-1 rounded-2xl bg-[var(--brand-surface)] p-1"} role="tablist" aria-label="Gold shop form sections">
       {TABS.map(({ id, label, icon: Icon }) => {
         const isActive = activeTab === id;
         return (
@@ -707,8 +707,8 @@ export default function AddGoldShop({
             disabled={shopDetailsLoading || Boolean(shopDetailsError)}
             onClick={() => { setActiveTab(id); setFormError(""); }}
             className={registrationMode
-              ? `inline-flex min-w-0 items-center justify-center gap-0.5 whitespace-nowrap rounded-lg px-0.5 py-2 text-center text-[8px] font-semibold transition sm:gap-2 sm:px-2 sm:py-3 sm:text-xs ${isActive ? "bg-white text-emerald-900 shadow-sm" : "text-white/90 hover:bg-emerald-800 hover:text-white"}`
-              : `inline-flex min-h-9 whitespace-normal items-center justify-center gap-0 rounded-xl px-0 py-1 text-[8px] font-bold transition sm:whitespace-nowrap sm:gap-1 sm:px-1 sm:text-[10px] lg:text-xs ${isActive ? "bg-white text-amber-900 shadow-sm" : "text-stone-600 hover:bg-white/70"}`}
+              ? `inline-flex min-w-0 items-center justify-center gap-0.5 whitespace-nowrap rounded-lg px-0.5 py-2 text-center text-[8px] font-semibold transition sm:gap-2 sm:px-2 sm:py-3 sm:text-xs ${isActive ? "bg-[var(--brand-surface)] text-[var(--brand-primary)] shadow-sm" : "text-[var(--brand-surface)]/90 hover:bg-[var(--brand-primary)] hover:text-[var(--brand-surface)]"}`
+              : `inline-flex min-h-9 whitespace-normal items-center justify-center gap-0 rounded-xl px-0 py-1 text-[8px] font-bold transition sm:whitespace-nowrap sm:gap-1 sm:px-1 sm:text-[10px] lg:text-xs ${isActive ? "bg-[var(--brand-surface)] text-[var(--brand-gold)] shadow-sm" : "text-[var(--brand-text)] hover:bg-[var(--brand-surface)]/70"}`}
           >
             {registrationMode ? (
               <><Icon size={15} className="hidden shrink-0 sm:block" /><span>{label}</span></>
@@ -722,7 +722,7 @@ export default function AddGoldShop({
   );
 
   return (
-    <div className={registrationMode ? "w-full lg:h-full lg:min-h-0" : "fixed inset-0 z-[120] flex h-screen items-center justify-center overflow-hidden bg-slate-950/60 backdrop-blur-sm [height:100dvh]"}>
+    <div className={registrationMode ? "w-full lg:h-full lg:min-h-0" : "fixed inset-0 z-[120] flex h-screen items-center justify-center overflow-hidden bg-[var(--brand-text)]/60 backdrop-blur-sm [height:100dvh]"}>
       <section
         role={registrationMode ? "region" : "dialog"}
         aria-modal={registrationMode ? undefined : "true"}
@@ -733,17 +733,17 @@ export default function AddGoldShop({
           : "flex h-[90vh] min-h-0 w-full max-w-4xl flex-col overflow-hidden rounded-none bg-[var(--brand-surface)] shadow-2xl sm:rounded-3xl [height:90dvh]"}
       >
         {!registrationMode && (
-          <header className="flex shrink-0 items-start justify-between gap-4 border-b border-amber-100 bg-gradient-to-r from-[var(--brand-primary-dark)] to-[var(--brand-primary-dark)] px-5 py-5 text-white sm:px-7">
+          <header className="flex shrink-0 items-start justify-between gap-4 border-b border-[var(--brand-gold)] bg-gradient-to-r from-[var(--brand-primary-dark)] to-[var(--brand-primary-dark)] px-5 py-5 text-[var(--brand-surface)] sm:px-7">
             <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-amber-300">Gold Shops Management</p>
+              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--brand-gold)]">Gold Shops Management</p>
               <h2 id="gold-shop-form-title" className="mt-1 text-xl font-bold sm:text-2xl">
                 {isEditing ? "Edit Gold Shop" : "Add New Gold Shop"}
               </h2>
-              <p className="mt-1 text-sm text-white/65">
+              <p className="mt-1 text-sm text-[var(--brand-surface)]/65">
                 {isEditing ? "Update owner, address, shop, and document information." : "Register a shop, login, and first subscription."}
               </p>
             </div>
-            <button type="button" onClick={onCancel} aria-label="Close form" className="rounded-full p-2 text-white/70 transition hover:bg-white/10 hover:text-white">
+            <button type="button" onClick={onCancel} aria-label="Close form" className="rounded-full p-2 text-[var(--brand-surface)]/70 transition hover:bg-[var(--brand-surface)]/10 hover:text-[var(--brand-surface)]">
               <X size={20} />
             </button>
           </header>
@@ -751,19 +751,19 @@ export default function AddGoldShop({
 
         <form noValidate onSubmit={(event) => submit(event)} className={`flex flex-1 flex-col ${registrationMode ? "lg:min-h-0 lg:overflow-hidden" : "min-h-0 overflow-hidden"}`}>
           {registrationMode && <div className="shrink-0 px-1 pb-2 pt-2 sm:px-2">{tabNavigation}</div>}
-          {!registrationMode && <div className="shrink-0 border-b border-stone-200 px-4 py-3 sm:px-6">{tabNavigation}</div>}
+          {!registrationMode && <div className="shrink-0 border-b border-[var(--brand-border)] px-4 py-3 sm:px-6">{tabNavigation}</div>}
           <div className={`min-h-0 ${registrationMode ? "space-y-3 px-1 pt-1 sm:px-2 lg:flex lg:flex-1 lg:flex-col lg:overflow-y-auto" : "flex flex-1 flex-col overflow-y-auto p-4 sm:p-6"}`}>
           <div className={registrationMode ? "space-y-3" : "w-full space-y-3"}>
-          {shopDetailsLoading && <p role="status" className="rounded-xl bg-stone-100 px-4 py-3 text-sm text-stone-600">Loading full shop details…</p>}
-          {shopDetailsError && <p role="alert" className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800">Could not load full shop details. Close the form and try again.</p>}
+          {shopDetailsLoading && <p role="status" className="rounded-xl bg-[var(--brand-surface)] px-4 py-3 text-sm text-[var(--brand-text)]">Loading full shop details…</p>}
+          {shopDetailsError && <p role="alert" className="rounded-xl border border-[var(--brand-danger)] bg-[var(--brand-danger)] px-4 py-3 text-sm text-[var(--brand-danger)]">Could not load full shop details. Close the form and try again.</p>}
           <fieldset disabled={shopDetailsLoading || Boolean(shopDetailsError)} className="contents">
           {(!registrationMode || formError) && (
-            <p role="alert" aria-live="polite" className={`flex h-9 items-center overflow-hidden rounded-xl border px-3 text-xs ${formError ? "border-rose-200 bg-rose-50 text-rose-800" : "invisible border-transparent"}`}>{formError || " "}</p>
+            <p role="alert" aria-live="polite" className={`flex h-9 items-center overflow-hidden rounded-xl border px-3 text-xs ${formError ? "border-[var(--brand-danger)] bg-[var(--brand-danger)] text-[var(--brand-danger)]" : "invisible border-transparent"}`}>{formError || " "}</p>
           )}
 
-          <div className={registrationMode ? "flex h-[600px] flex-col overflow-hidden rounded-2xl border border-stone-200 bg-white shadow-[0_8px_24px_rgba(27,39,33,0.08)] sm:h-[520px] lg:h-full lg:min-h-0 lg:flex-1" : "contents"}>
+          <div className={registrationMode ? "flex h-[600px] flex-col overflow-hidden rounded-2xl border border-[var(--brand-border)] bg-[var(--brand-surface)] shadow-[0_8px_24px_rgba(var(--brand-text-rgb), 0.08)] sm:h-[520px] lg:h-full lg:min-h-0 lg:flex-1" : "contents"}>
             <section id="gold-shop-panel-personal" role="tabpanel" aria-labelledby="gold-shop-tab-personal" hidden={activeTab !== "personal"} className={sectionClass}>
-              {!registrationMode && <h3 className="mb-4 font-bold text-stone-800">Personal Details</h3>}
+              {!registrationMode && <h3 className="mb-4 font-bold text-[var(--brand-text)]">Personal Details</h3>}
               <div className="grid gap-2 sm:grid-cols-2">
                 <Field label="Name" name="ownerName" value={form.ownerName} onChange={handleChange} onBlur={handleFieldBlur} error={fieldErrors.ownerName} required maxLength={150} placeholder="Full name" />
                 <Field label="Mobile number" name="mobile" value={form.mobile} onChange={handleChange} onBlur={handleFieldBlur} error={fieldErrors.mobile} required type="text" inputMode="numeric" maxLength={10} placeholder="9876543210" />
@@ -777,9 +777,9 @@ export default function AddGoldShop({
               <div className={sectionClass}>
                 <div className="mb-4 flex items-center justify-between gap-4">
                   <div>
-                    {!registrationMode && <><h3 className="font-bold text-stone-800">Shop Details</h3><p className="mt-1 text-xs text-stone-500">Code uses the first two letters of the shop and username (for example, SRDH001).</p></>}
+                    {!registrationMode && <><h3 className="font-bold text-[var(--brand-text)]">Shop Details</h3><p className="mt-1 text-xs text-[var(--brand-muted)]">Code uses the first two letters of the shop and username (for example, SRDH001).</p></>}
                   </div>
-                  <span className={`rounded-full px-3 py-1 text-xs font-bold tracking-wide ${registrationMode ? "bg-emerald-50 text-emerald-800" : "bg-amber-50 text-amber-800"}`}>AUTO-ID</span>
+                  <span className={`rounded-full px-3 py-1 text-xs font-bold tracking-wide ${registrationMode ? "bg-[var(--brand-primary)] text-[var(--brand-primary)]" : "bg-[var(--brand-gold)] text-[var(--brand-gold)]"}`}>AUTO-ID</span>
                 </div>
                 <div className="grid gap-2 sm:grid-cols-2">
                   <Field label="Shop name" name="shopName" value={form.shopName} onChange={handleChange} onBlur={handleFieldBlur} error={fieldErrors.shopName} required maxLength={150} placeholder="e.g. Fashion Hub" />
@@ -795,14 +795,14 @@ export default function AddGoldShop({
                   </div>
                   <label className={`${labelClass} sm:col-span-2`}>
                     <span className="flex flex-wrap items-center justify-between gap-2">
-                      <span>Shop address<span className="ml-1 text-rose-600">*</span></span>
-                      <button type="button" onClick={fetchCurrentLocation} disabled={fetchingLocation} className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-[11px] font-bold normal-case tracking-normal transition disabled:cursor-wait disabled:opacity-60 ${registrationMode ? "border-emerald-300 text-emerald-900 hover:bg-emerald-50" : "border-amber-300 text-amber-900 hover:bg-amber-50"}`}>
+                      <span>Shop address<span className="ml-1 text-[var(--brand-danger)]">*</span></span>
+                      <button type="button" onClick={fetchCurrentLocation} disabled={fetchingLocation} className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-[11px] font-bold normal-case tracking-normal transition disabled:cursor-wait disabled:opacity-60 ${registrationMode ? "border-[var(--brand-primary)] text-[var(--brand-primary)] hover:bg-[var(--brand-primary)]" : "border-[var(--brand-gold)] text-[var(--brand-gold)] hover:bg-[var(--brand-gold)]"}`}>
                         <MapPin size={13} />{fetchingLocation ? "Fetching location…" : "Fetch current location"}
                       </button>
                     </span>
-                    <textarea aria-invalid={Boolean(fieldErrors.address)} aria-describedby={fieldErrors.address ? "address-error" : undefined} required maxLength={5000} className={`${inputClass} min-h-24 resize-y ${fieldErrors.address ? "border-rose-500 focus:border-rose-500 focus:ring-rose-100" : ""}`} name="address" value={form.address} onChange={handleChange} onBlur={handleFieldBlur} rows={3} placeholder="Street address" />
-                    <span id="address-error" aria-live="polite" className={`mt-0.5 block h-6 overflow-hidden text-[11px] leading-3 font-medium normal-case tracking-normal ${fieldErrors.address ? "text-rose-700" : "invisible"}`}>{fieldErrors.address || " "}</span>
-                    {currentLocation && <span className="mt-1 block text-[11px] font-normal normal-case tracking-normal text-stone-500">{currentLocation} <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer" className="font-semibold underline">© OpenStreetMap contributors</a></span>}
+                    <textarea aria-invalid={Boolean(fieldErrors.address)} aria-describedby={fieldErrors.address ? "address-error" : undefined} required maxLength={5000} className={`${inputClass} min-h-24 resize-y ${fieldErrors.address ? "border-[var(--brand-danger)] focus:border-[var(--brand-danger)] focus:ring-[var(--brand-danger)]" : ""}`} name="address" value={form.address} onChange={handleChange} onBlur={handleFieldBlur} rows={3} placeholder="Street address" />
+                    <span id="address-error" aria-live="polite" className={`mt-0.5 block h-6 overflow-hidden text-[11px] leading-3 font-medium normal-case tracking-normal ${fieldErrors.address ? "text-[var(--brand-danger)]" : "invisible"}`}>{fieldErrors.address || " "}</span>
+                    {currentLocation && <span className="mt-1 block text-[11px] font-normal normal-case tracking-normal text-[var(--brand-muted)]">{currentLocation} <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer" className="font-semibold underline">© OpenStreetMap contributors</a></span>}
                   </label>
                   {!registrationMode && (
                     <label className={`${labelClass} sm:col-span-2`}>
@@ -812,13 +812,13 @@ export default function AddGoldShop({
                   )}
                 </div>
                 {existingDocuments.length > 0 && (
-                  <div className="mt-5 border-t border-stone-100 pt-4">
-                    <h4 className="mb-2 text-xs font-bold text-stone-700">Previously uploaded documents</h4>
+                  <div className="mt-5 border-t border-[var(--brand-surface)] pt-4">
+                    <h4 className="mb-2 text-xs font-bold text-[var(--brand-text)]">Previously uploaded documents</h4>
                     <ul className="space-y-2">
                       {existingDocuments.map((document) => (
                         <li key={document.id} className="flex items-center justify-between gap-3 text-xs">
-                          <span className="flex min-w-0 items-center gap-2 truncate text-stone-600"><FileText size={14} />{document.original_name}</span>
-                          <button type="button" onClick={() => downloadDocument(document)} className="shrink-0 font-bold text-amber-800 hover:underline">Download</button>
+                          <span className="flex min-w-0 items-center gap-2 truncate text-[var(--brand-text)]"><FileText size={14} />{document.original_name}</span>
+                          <button type="button" onClick={() => downloadDocument(document)} className="shrink-0 font-bold text-[var(--brand-gold)] hover:underline">Download</button>
                         </li>
                       ))}
                     </ul>
@@ -826,25 +826,25 @@ export default function AddGoldShop({
                 )}
               </div>
 
-              {isEditing && <p className="text-xs text-stone-500">Current status: <span className="font-semibold capitalize text-stone-700">{initialShop?.status || "unknown"}</span>. Change status from the shop actions.</p>}
+              {isEditing && <p className="text-xs text-[var(--brand-muted)]">Current status: <span className="font-semibold capitalize text-[var(--brand-text)]">{initialShop?.status || "unknown"}</span>. Change status from the shop actions.</p>}
             </section>
 
             <section id="gold-shop-panel-subscription" role="tabpanel" aria-labelledby="gold-shop-tab-subscription" hidden={activeTab !== "subscription"} className={sectionClass}>
-              {!registrationMode && <h3 className="mb-4 font-bold text-stone-800">Subscription Details</h3>}
+              {!registrationMode && <h3 className="mb-4 font-bold text-[var(--brand-text)]">Subscription Details</h3>}
               {isEditing ? (
                 <div className="grid gap-3 text-sm sm:grid-cols-2">
-                  <div className="rounded-xl border border-stone-200 bg-stone-50 p-3"><p className={labelClass}>Plan</p><p className="mt-1 font-semibold text-stone-800">{shopDetails?.plan_name || "No plan"}</p>{(shopDetails?.is_lifetime || shopDetails?.plan_type === "lifetime") && <span className="mt-1 inline-flex rounded-full bg-violet-100 px-2 py-0.5 text-[10px] font-bold text-violet-800">Lifetime</span>}</div>
-                  <div className="rounded-xl border border-stone-200 bg-stone-50 p-3"><p className={labelClass}>Duration</p><p className="mt-1 font-semibold capitalize text-stone-800">{shopDetails?.duration?.replace("_", " ") || "—"}</p></div>
-                  <div className="rounded-xl border border-stone-200 bg-stone-50 p-3"><p className={labelClass}>{shopDetails?.is_lifetime || shopDetails?.plan_type === "lifetime" ? "One-time payment" : "Amount"}</p><p className="mt-1 font-semibold text-stone-800">{formatCurrency(shopDetails?.subscription_amount)}</p></div>
-                  <div className="rounded-xl border border-stone-200 bg-stone-50 p-3"><p className={labelClass}>Payment status</p><p className="mt-1 font-semibold capitalize text-stone-800">{shopDetails?.payment_status || "—"}</p></div>
-                  {(shopDetails?.is_lifetime || shopDetails?.plan_type === "lifetime") && <div className="rounded-xl border border-stone-200 bg-stone-50 p-3"><p className={labelClass}>Auto renewal</p><p className="mt-1 font-semibold text-stone-800">Disabled</p></div>}
-                  <div className="rounded-xl border border-stone-200 bg-stone-50 p-3"><p className={labelClass}>Start date</p><p className="mt-1 font-semibold text-stone-800">{formatStoredDate(shopDetails?.start_date)}</p></div>
-                  <div className="rounded-xl border border-stone-200 bg-stone-50 p-3"><p className={labelClass}>Expiry date</p><p className="mt-1 font-semibold text-stone-800">{shopDetails?.is_lifetime || shopDetails?.plan_type === "lifetime" ? "Lifetime / No Expiry" : formatStoredDate(shopDetails?.end_date)}</p></div>
-                  <p className="text-xs text-stone-500 sm:col-span-2">Use Change Subscription from the shop actions to modify this subscription.</p>
+                  <div className="rounded-xl border border-[var(--brand-border)] bg-[var(--brand-surface)] p-3"><p className={labelClass}>Plan</p><p className="mt-1 font-semibold text-[var(--brand-text)]">{shopDetails?.plan_name || "No plan"}</p>{(shopDetails?.is_lifetime || shopDetails?.plan_type === "lifetime") && <span className="mt-1 inline-flex rounded-full bg-[var(--brand-accent)] px-2 py-0.5 text-[10px] font-bold text-[var(--brand-accent)]">Lifetime</span>}</div>
+                  <div className="rounded-xl border border-[var(--brand-border)] bg-[var(--brand-surface)] p-3"><p className={labelClass}>Duration</p><p className="mt-1 font-semibold capitalize text-[var(--brand-text)]">{shopDetails?.duration?.replace("_", " ") || "—"}</p></div>
+                  <div className="rounded-xl border border-[var(--brand-border)] bg-[var(--brand-surface)] p-3"><p className={labelClass}>{shopDetails?.is_lifetime || shopDetails?.plan_type === "lifetime" ? "One-time payment" : "Amount"}</p><p className="mt-1 font-semibold text-[var(--brand-text)]">{formatCurrency(shopDetails?.subscription_amount)}</p></div>
+                  <div className="rounded-xl border border-[var(--brand-border)] bg-[var(--brand-surface)] p-3"><p className={labelClass}>Payment status</p><p className="mt-1 font-semibold capitalize text-[var(--brand-text)]">{shopDetails?.payment_status || "—"}</p></div>
+                  {(shopDetails?.is_lifetime || shopDetails?.plan_type === "lifetime") && <div className="rounded-xl border border-[var(--brand-border)] bg-[var(--brand-surface)] p-3"><p className={labelClass}>Auto renewal</p><p className="mt-1 font-semibold text-[var(--brand-text)]">Disabled</p></div>}
+                  <div className="rounded-xl border border-[var(--brand-border)] bg-[var(--brand-surface)] p-3"><p className={labelClass}>Start date</p><p className="mt-1 font-semibold text-[var(--brand-text)]">{formatStoredDate(shopDetails?.start_date)}</p></div>
+                  <div className="rounded-xl border border-[var(--brand-border)] bg-[var(--brand-surface)] p-3"><p className={labelClass}>Expiry date</p><p className="mt-1 font-semibold text-[var(--brand-text)]">{shopDetails?.is_lifetime || shopDetails?.plan_type === "lifetime" ? "Lifetime / No Expiry" : formatStoredDate(shopDetails?.end_date)}</p></div>
+                  <p className="text-xs text-[var(--brand-muted)] sm:col-span-2">Use Change Subscription from the shop actions to modify this subscription.</p>
                 </div>
               ) : (
                 <>
-                  <div role="tablist" aria-label="Subscription plan type" className="mb-4 grid grid-cols-3 gap-1 rounded-xl bg-stone-100 p-1">
+                  <div role="tablist" aria-label="Subscription plan type" className="mb-4 grid grid-cols-3 gap-1 rounded-xl bg-[var(--brand-surface)] p-1">
                     {[
                       { type: "trial", label: "Trial Plan" },
                       { type: "live", label: "Live Plan" },
@@ -862,33 +862,33 @@ export default function AddGoldShop({
                           aria-selected={isSelected}
                           disabled={!hasPlans}
                           onClick={() => handlePlanTypeChange(type)}
-                          className={`rounded-lg px-4 py-2.5 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-40 ${isSelected ? registrationMode ? "bg-emerald-700 text-white shadow-sm" : "bg-amber-700 text-white shadow-sm" : "text-stone-600 hover:bg-white"}`}
+                          className={`rounded-lg px-4 py-2.5 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-40 ${isSelected ? registrationMode ? "bg-[var(--brand-primary)] text-[var(--brand-surface)] shadow-sm" : "bg-[var(--brand-gold)] text-[var(--brand-surface)] shadow-sm" : "text-[var(--brand-text)] hover:bg-[var(--brand-surface)]"}`}
                         >
                           {label}
                         </button>
                       );
                     })}
                   </div>
-                  <p className="mb-4 text-xs text-stone-500">{isLifetimePlan ? "Lifetime Plan uses one-time payment and has no expiry date or auto-renewal." : isTrialPlan ? "The selected Trial Plan uses its configured trial duration and amount." : "Price is read from the selected plan; payment remains pending until confirmed."}</p>
+                  <p className="mb-4 text-xs text-[var(--brand-muted)]">{isLifetimePlan ? "Lifetime Plan uses one-time payment and has no expiry date or auto-renewal." : isTrialPlan ? "The selected Trial Plan uses its configured trial duration and amount." : "Price is read from the selected plan; payment remains pending until confirmed."}</p>
                   {!plans.length ? (
-                    <p className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900" role="status">No active subscription plans are available.</p>
+                    <p className="rounded-xl border border-[var(--brand-gold)] bg-[var(--brand-gold)] p-3 text-sm text-[var(--brand-gold)]" role="status">No active subscription plans are available.</p>
                   ) : (
                     <div className="grid gap-2 sm:grid-cols-2">
                       <label className={labelClass}>
-                        Subscription plan<span className="ml-1 text-rose-600">*</span>
-                        <CustomSelect className={`${inputClass} ${fieldErrors.planId ? "border-rose-500" : ""}`} name="planId" value={selectedPlanId} onChange={handleChange} aria-invalid={Boolean(fieldErrors.planId)}>
+                        Subscription plan<span className="ml-1 text-[var(--brand-danger)]">*</span>
+                        <CustomSelect className={`${inputClass} ${fieldErrors.planId ? "border-[var(--brand-danger)]" : ""}`} name="planId" value={selectedPlanId} onChange={handleChange} aria-invalid={Boolean(fieldErrors.planId)}>
                           {plansForSelectedType.map((plan) => <option key={plan.id} value={plan.id}>{plan.plan_name}</option>)}
                         </CustomSelect>
-                        <span className={`mt-0.5 block h-6 overflow-hidden text-[11px] leading-3 font-medium normal-case tracking-normal ${fieldErrors.planId ? "text-rose-700" : "invisible"}`}>{fieldErrors.planId || " "}</span>
+                        <span className={`mt-0.5 block h-6 overflow-hidden text-[11px] leading-3 font-medium normal-case tracking-normal ${fieldErrors.planId ? "text-[var(--brand-danger)]" : "invisible"}`}>{fieldErrors.planId || " "}</span>
                       </label>
                       {isLifetimePlan ? (
-                        <div className="rounded-xl border border-violet-200 bg-violet-50 p-3 sm:col-span-2">
-                          <p className="text-xs font-bold uppercase tracking-wide text-violet-800">Duration</p>
-                          <p className="mt-1 font-semibold text-violet-950">Lifetime · One-time payment · No expiry · Auto-renewal disabled</p>
+                        <div className="rounded-xl border border-[var(--brand-accent)] bg-[var(--brand-accent)] p-3 sm:col-span-2">
+                          <p className="text-xs font-bold uppercase tracking-wide text-[var(--brand-accent)]">Duration</p>
+                          <p className="mt-1 font-semibold text-[var(--brand-accent)]">Lifetime · One-time payment · No expiry · Auto-renewal disabled</p>
                         </div>
                       ) : (
                         <label className={labelClass}>
-                          {isTrialPlan ? "Trial duration" : "Duration"}<span className="ml-1 text-rose-600">*</span>
+                          {isTrialPlan ? "Trial duration" : "Duration"}<span className="ml-1 text-[var(--brand-danger)]">*</span>
                           <CustomSelect className={inputClass} name="duration" value={duration} onChange={handleChange}>
                             {isTrialPlan ? (
                               <option value="days">{durationDays} days</option>
@@ -904,26 +904,26 @@ export default function AddGoldShop({
                           </CustomSelect>
                         </label>
                       )}
-                      <div className={`rounded-xl p-3 ${registrationMode ? "bg-emerald-50" : "bg-amber-50"}`}><p className={labelClass}>{isLifetimePlan ? "One-time payment" : isTrialPlan ? "Trial amount" : "Subscription price"}</p><p className={`mt-1 text-xl font-bold ${registrationMode ? "text-emerald-900" : "text-amber-900"}`}>{Number.isFinite(price) ? formatCurrency(price) : "Not configured"}</p></div>
+                      <div className={`rounded-xl p-3 ${registrationMode ? "bg-[var(--brand-primary)]" : "bg-[var(--brand-gold)]"}`}><p className={labelClass}>{isLifetimePlan ? "One-time payment" : isTrialPlan ? "Trial amount" : "Subscription price"}</p><p className={`mt-1 text-xl font-bold ${registrationMode ? "text-[var(--brand-primary)]" : "text-[var(--brand-gold)]"}`}>{Number.isFinite(price) ? formatCurrency(price) : "Not configured"}</p></div>
                       {isLifetimePlan ? (
-                        <div className="rounded-xl border border-violet-200 bg-violet-50 p-3">
+                        <div className="rounded-xl border border-[var(--brand-accent)] bg-[var(--brand-accent)] p-3">
                           <p className={labelClass}>Expiry date</p>
-                          <p className="mt-1 font-semibold text-violet-950">Lifetime / No Expiry</p>
+                          <p className="mt-1 font-semibold text-[var(--brand-accent)]">Lifetime / No Expiry</p>
                         </div>
                       ) : (
                         <label className={labelClass}>
-                          End date<span className="ml-1 text-rose-600">*</span>
-                          <input className={`${inputClass} ${isTrialPlan ? "cursor-not-allowed bg-stone-50" : "cursor-pointer"} ${fieldErrors.endDate ? "border-rose-500" : ""}`} type="date" name="endDate" value={endDate} min={minimumEndDate || undefined} readOnly={isTrialPlan} onChange={handleChange} onBlur={handleFieldBlur} aria-invalid={Boolean(fieldErrors.endDate)} />
-                          <span className={`mt-0.5 block h-6 overflow-hidden text-[11px] leading-3 font-medium normal-case tracking-normal ${fieldErrors.endDate ? "text-rose-700" : "text-stone-400"}`}>{fieldErrors.endDate || (suggestedEndDate ? isTrialPlan ? `Set by ${durationDays}-day Trial Plan: ${formatDate(suggestedEndDate)}` : `Suggested: ${formatDate(suggestedEndDate)}` : "Choose an end date after the subscription start.")}</span>
+                          End date<span className="ml-1 text-[var(--brand-danger)]">*</span>
+                          <input className={`${inputClass} ${isTrialPlan ? "cursor-not-allowed bg-[var(--brand-surface)]" : "cursor-pointer"} ${fieldErrors.endDate ? "border-[var(--brand-danger)]" : ""}`} type="date" name="endDate" value={endDate} min={minimumEndDate || undefined} readOnly={isTrialPlan} onChange={handleChange} onBlur={handleFieldBlur} aria-invalid={Boolean(fieldErrors.endDate)} />
+                          <span className={`mt-0.5 block h-6 overflow-hidden text-[11px] leading-3 font-medium normal-case tracking-normal ${fieldErrors.endDate ? "text-[var(--brand-danger)]" : "text-[var(--brand-muted)]"}`}>{fieldErrors.endDate || (suggestedEndDate ? isTrialPlan ? `Set by ${durationDays}-day Trial Plan: ${formatDate(suggestedEndDate)}` : `Suggested: ${formatDate(suggestedEndDate)}` : "Choose an end date after the subscription start.")}</span>
                         </label>
                       )}
                       <label className={labelClass}>
-                        Start date<span className="ml-1 text-rose-600">*</span>
-                        <input className={`${inputClass} cursor-pointer ${fieldErrors.startDate ? "border-rose-500" : ""}`} type="date" name="startDate" value={form.startDate} onChange={handleChange} onBlur={handleFieldBlur} aria-invalid={Boolean(fieldErrors.startDate)} />
-                        <span className={`mt-0.5 block h-6 overflow-hidden text-[11px] leading-3 font-medium normal-case tracking-normal ${fieldErrors.startDate ? "text-rose-700" : "invisible"}`}>{fieldErrors.startDate || " "}</span>
+                        Start date<span className="ml-1 text-[var(--brand-danger)]">*</span>
+                        <input className={`${inputClass} cursor-pointer ${fieldErrors.startDate ? "border-[var(--brand-danger)]" : ""}`} type="date" name="startDate" value={form.startDate} onChange={handleChange} onBlur={handleFieldBlur} aria-invalid={Boolean(fieldErrors.startDate)} />
+                        <span className={`mt-0.5 block h-6 overflow-hidden text-[11px] leading-3 font-medium normal-case tracking-normal ${fieldErrors.startDate ? "text-[var(--brand-danger)]" : "invisible"}`}>{fieldErrors.startDate || " "}</span>
                       </label>
-                      <div className={`rounded-xl border p-3 ${registrationMode ? "border-emerald-200 bg-emerald-50" : "border-amber-200 bg-amber-50"}`}><p className={labelClass}>Approval status</p><p className={`mt-1 text-sm font-semibold ${registrationMode ? "text-emerald-800" : "text-amber-800"}`}>{isEditing ? (shopDetails?.approval_status || "Pending") : "Pending"}</p></div>
-                      <div className="rounded-xl border border-stone-200 bg-stone-50 p-3"><p className={labelClass}>Payment status</p><p className={`mt-1 text-sm font-semibold ${registrationMode ? "text-emerald-800" : "text-amber-800"}`}>Pending Super Admin confirmation</p></div>
+                      <div className={`rounded-xl border p-3 ${registrationMode ? "border-[var(--brand-primary)] bg-[var(--brand-primary)]" : "border-[var(--brand-gold)] bg-[var(--brand-gold)]"}`}><p className={labelClass}>Approval status</p><p className={`mt-1 text-sm font-semibold ${registrationMode ? "text-[var(--brand-primary)]" : "text-[var(--brand-gold)]"}`}>{isEditing ? (shopDetails?.approval_status || "Pending") : "Pending"}</p></div>
+                      <div className="rounded-xl border border-[var(--brand-border)] bg-[var(--brand-surface)] p-3"><p className={labelClass}>Payment status</p><p className={`mt-1 text-sm font-semibold ${registrationMode ? "text-[var(--brand-primary)]" : "text-[var(--brand-gold)]"}`}>Pending Super Admin confirmation</p></div>
                     </div>
                   )}
                 </>
@@ -931,11 +931,11 @@ export default function AddGoldShop({
             </section>
 
             <section id="gold-shop-panel-login" role="tabpanel" aria-labelledby="gold-shop-tab-login" hidden={activeTab !== "login"} className={sectionClass}>
-              {!registrationMode && <h3 className="mb-4 font-bold text-stone-800">Login Credential</h3>}
+              {!registrationMode && <h3 className="mb-4 font-bold text-[var(--brand-text)]">Login Credential</h3>}
               {isEditing ? (
                 <div className="space-y-3">
-                  <p className="text-sm text-stone-600">Login credentials are not displayed or changed here.</p>
-                  <div className="rounded-xl border border-stone-200 bg-stone-50 p-3 text-sm text-stone-700">
+                  <p className="text-sm text-[var(--brand-text)]">Login credentials are not displayed or changed here.</p>
+                  <div className="rounded-xl border border-[var(--brand-border)] bg-[var(--brand-surface)] p-3 text-sm text-[var(--brand-text)]">
                     <p>Username: <span className="font-semibold">{shopDetails?.owner_username || "Not assigned"}</span></p>
                     <p className="mt-1">Email: <span className="font-semibold">{shopDetails?.owner_email || shopDetails?.email || "Not assigned"}</span></p>
                   </div>
@@ -949,7 +949,7 @@ export default function AddGoldShop({
                   <Field label="Username" name="loginUsername" value={form.loginUsername} onChange={handleChange} onBlur={handleFieldBlur} error={fieldErrors.loginUsername} required maxLength={150} placeholder="e.g. fashion-hub-admin" />
                   <PasswordField label="Password" name="loginPassword" value={form.loginPassword} onChange={handleChange} onBlur={handleFieldBlur} error={fieldErrors.loginPassword} visible={showPassword} onToggle={() => setShowPassword((visible) => !visible)} placeholder="At least 8 characters" />
                   <PasswordField label="Confirm password" name="confirmPassword" value={form.confirmPassword} onChange={handleChange} onBlur={handleFieldBlur} error={fieldErrors.confirmPassword} visible={showConfirmPassword} onToggle={() => setShowConfirmPassword((visible) => !visible)} placeholder="Re-enter the password" />
-                  <p className="text-xs text-stone-500 sm:col-span-2">
+                  <p className="text-xs text-[var(--brand-muted)] sm:col-span-2">
                     {registrationMode
                       ? "Email is filled from Personal Details, and the username is filled from the owner name. Your login account will be created only after Super Admin approval."
                       : "Email is filled from Personal Details, and the username is filled from the owner name. The mobile number is used as the default password and updates automatically when the number changes. You can enter a different password. Using a phone number as a password is less secure."}
@@ -959,17 +959,17 @@ export default function AddGoldShop({
             </section>
             {registrationMode && (
               <div className="flex shrink-0 justify-between gap-3 px-4 pb-4 pt-2 sm:px-6">
-                <button type="button" disabled={shopDetailsLoading || Boolean(shopDetailsError) || activeTabIndex === 0} onClick={() => { setActiveTab(TABS[activeTabIndex - 1].id); setFormError(""); }} className="inline-flex min-h-12 min-w-[132px] items-center justify-center gap-2 rounded-full border border-emerald-800 bg-transparent px-5 py-2.5 text-sm font-semibold text-emerald-900 transition hover:bg-emerald-50 disabled:cursor-not-allowed disabled:opacity-40 sm:min-w-[150px]">
+                <button type="button" disabled={shopDetailsLoading || Boolean(shopDetailsError) || activeTabIndex === 0} onClick={() => { setActiveTab(TABS[activeTabIndex - 1].id); setFormError(""); }} className="inline-flex min-h-12 min-w-[132px] items-center justify-center gap-2 rounded-full border border-[var(--brand-primary)] bg-transparent px-5 py-2.5 text-sm font-semibold text-[var(--brand-primary)] transition hover:bg-[var(--brand-primary)] disabled:cursor-not-allowed disabled:opacity-40 sm:min-w-[150px]">
                   <ArrowLeft size={16} /> Previous
                 </button>
                 {activeTabIndex === TABS.length - 1 ? (
-                  <button type="submit" disabled={submitting || shopDetailsLoading || Boolean(shopDetailsError) || (!isEditing && !plans.length)} className="inline-flex min-h-12 min-w-[160px] items-center justify-center gap-2 rounded-full bg-[var(--brand-primary-dark)] px-6 py-2.5 text-sm font-bold text-white shadow-md transition hover:bg-[var(--brand-primary-dark)] hover:shadow-lg disabled:cursor-not-allowed disabled:opacity-60 sm:min-w-[184px]">
+                  <button type="submit" disabled={submitting || shopDetailsLoading || Boolean(shopDetailsError) || (!isEditing && !plans.length)} className="inline-flex min-h-12 min-w-[160px] items-center justify-center gap-2 rounded-full bg-[var(--brand-primary-dark)] px-6 py-2.5 text-sm font-bold text-[var(--brand-surface)] shadow-md transition hover:bg-[var(--brand-primary-dark)] hover:shadow-lg disabled:cursor-not-allowed disabled:opacity-60 sm:min-w-[184px]">
                     {submitting && <LoaderCircle className="h-4 w-4 animate-spin" />}
                     {isEditing ? "Save Changes" : "Save Gold Shop"}
                     {!submitting && <ArrowRight size={17} />}
                   </button>
                 ) : (
-                  <button type="submit" disabled={shopDetailsLoading || Boolean(shopDetailsError)} className="inline-flex min-h-12 min-w-[160px] items-center justify-center gap-2 rounded-full bg-[var(--brand-primary-dark)] px-6 py-2.5 text-sm font-bold text-white shadow-md transition hover:bg-[var(--brand-primary-dark)] hover:shadow-lg disabled:cursor-not-allowed disabled:opacity-50 sm:min-w-[184px]">
+                  <button type="submit" disabled={shopDetailsLoading || Boolean(shopDetailsError)} className="inline-flex min-h-12 min-w-[160px] items-center justify-center gap-2 rounded-full bg-[var(--brand-primary-dark)] px-6 py-2.5 text-sm font-bold text-[var(--brand-surface)] shadow-md transition hover:bg-[var(--brand-primary-dark)] hover:shadow-lg disabled:cursor-not-allowed disabled:opacity-50 sm:min-w-[184px]">
                     Save &amp; Next <ArrowRight size={17} />
                   </button>
                 )}
@@ -981,18 +981,18 @@ export default function AddGoldShop({
           </div>
 
           {!registrationMode && (
-            <footer className="flex shrink-0 justify-between gap-3 border-t border-stone-200 bg-[var(--brand-surface)] px-4 py-4 sm:px-6">
-              <button type="button" disabled={shopDetailsLoading || Boolean(shopDetailsError) || activeTabIndex === 0} onClick={() => { setActiveTab(TABS[activeTabIndex - 1].id); setFormError(""); }} className="inline-flex items-center gap-2 rounded-xl border border-stone-300 px-4 py-2 text-xs font-semibold text-stone-700 disabled:opacity-40">
+            <footer className="flex shrink-0 justify-between gap-3 border-t border-[var(--brand-border)] bg-[var(--brand-surface)] px-4 py-4 sm:px-6">
+              <button type="button" disabled={shopDetailsLoading || Boolean(shopDetailsError) || activeTabIndex === 0} onClick={() => { setActiveTab(TABS[activeTabIndex - 1].id); setFormError(""); }} className="inline-flex items-center gap-2 rounded-xl border border-[var(--brand-border)] px-4 py-2 text-xs font-semibold text-[var(--brand-text)] disabled:opacity-40">
                 Previous
               </button>
               {activeTabIndex === TABS.length - 1 ? (
-                <button type="submit" disabled={submitting || shopDetailsLoading || Boolean(shopDetailsError) || (!isEditing && !plans.length)} className="inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-amber-600 to-amber-500 px-5 py-2.5 text-sm font-bold text-white shadow-lg shadow-amber-900/10 transition hover:from-amber-700 hover:to-amber-600 disabled:cursor-not-allowed disabled:opacity-60">
+                <button type="submit" disabled={submitting || shopDetailsLoading || Boolean(shopDetailsError) || (!isEditing && !plans.length)} className="inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[var(--brand-gold)] to-[var(--brand-gold)] px-5 py-2.5 text-sm font-bold text-[var(--brand-surface)] shadow-lg shadow-amber-900/10 transition hover:from-[var(--brand-gold)] hover:to-[var(--brand-gold)] disabled:cursor-not-allowed disabled:opacity-60">
                   {submitting && <LoaderCircle className="h-4 w-4 animate-spin" />}
                   {isEditing ? "Save Changes" : "Save Gold Shop"}
                   {!submitting && <ArrowRight size={17} />}
                 </button>
               ) : (
-                <button type="submit" disabled={shopDetailsLoading || Boolean(shopDetailsError)} className="inline-flex items-center justify-center gap-2 rounded-xl bg-stone-800 px-5 py-2.5 text-sm font-bold text-white disabled:cursor-not-allowed disabled:opacity-50">
+                <button type="submit" disabled={shopDetailsLoading || Boolean(shopDetailsError)} className="inline-flex items-center justify-center gap-2 rounded-xl bg-[var(--brand-text)] px-5 py-2.5 text-sm font-bold text-[var(--brand-surface)] disabled:cursor-not-allowed disabled:opacity-50">
                   Save &amp; Next <ArrowRight size={17} />
                 </button>
               )}

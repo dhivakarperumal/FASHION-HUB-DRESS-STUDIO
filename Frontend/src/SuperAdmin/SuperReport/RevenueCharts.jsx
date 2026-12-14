@@ -100,7 +100,7 @@ export default function RevenueCharts({
               label: "Growth Rate (%)",
               data: growth.length > 0 ? growth.map((g) => g.growthRate) : [0],
               borderColor: "var(--brand-primary-light)",
-              backgroundColor: "rgba(16, 185, 129, 0.12)",
+              backgroundColor: "rgba(var(--brand-primary-rgb), 0.12)",
               borderWidth: 2.5,
               fill: true,
               tension: 0.35,
@@ -115,7 +115,7 @@ export default function RevenueCharts({
               type: "bar",
               label: "Revenue (₹)",
               data: growth.length > 0 ? growth.map((g) => g.revenue) : [0],
-              backgroundColor: "rgba(7, 86, 75, 0.8)",
+              backgroundColor: "rgba(var(--brand-primary-rgb), 0.8)",
               hoverBackgroundColor: "var(--brand-primary-dark)",
               borderRadius: 6,
               maxBarThickness: 28,
@@ -282,18 +282,18 @@ export default function RevenueCharts({
   return (
     <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
       {/* Main Revenue Chart (8 cols on lg) */}
-      <div className="flex flex-col justify-between rounded-3xl border border-slate-200/80 bg-gradient-to-br from-white via-white to-emerald-50/30 p-5 shadow-sm sm:p-6 lg:col-span-8">
+      <div className="flex flex-col justify-between rounded-3xl border border-[var(--brand-border)]/80 bg-gradient-to-br from-[var(--brand-surface)] via-[var(--brand-surface)] to-[var(--brand-primary)]/30 p-5 shadow-sm sm:p-6 lg:col-span-8">
         {/* Header & Tabs */}
         <div>
-          <div className="flex flex-col justify-between gap-3 border-b border-slate-100 pb-4 sm:flex-row sm:items-center">
+          <div className="flex flex-col justify-between gap-3 border-b border-[var(--brand-surface)] pb-4 sm:flex-row sm:items-center">
             <div>
-              <h2 className="flex items-center gap-2 text-base font-black tracking-tight text-slate-900 sm:text-lg">
-                <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-50 text-emerald-800">
+              <h2 className="flex items-center gap-2 text-base font-black tracking-tight text-[var(--brand-text)] sm:text-lg">
+                <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[var(--brand-primary)] text-[var(--brand-primary)]">
                   <BarChart3 className="h-4 w-4" />
                 </span>
                 Revenue Analytics & Trends
               </h2>
-              <p className="mt-1 text-xs text-slate-500">
+              <p className="mt-1 text-xs text-[var(--brand-muted)]">
                 Real-time subscription income performance aggregated from verified database transactions
               </p>
             </div>
@@ -302,7 +302,7 @@ export default function RevenueCharts({
               <button
                 type="button"
                 onClick={onRefresh}
-                className="inline-flex items-center gap-1.5 self-start rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-600 shadow-sm transition hover:border-emerald-200 hover:bg-emerald-50 hover:text-emerald-900 sm:self-auto"
+                className="inline-flex items-center gap-1.5 self-start rounded-lg border border-[var(--brand-border)] bg-[var(--brand-surface)] px-3 py-2 text-xs font-bold text-[var(--brand-text)] shadow-sm transition hover:border-[var(--brand-primary)] hover:bg-[var(--brand-primary)] hover:text-[var(--brand-primary)] sm:self-auto"
                 title="Refresh analytics data"
               >
                 <RefreshCcw className="h-3.5 w-3.5" />
@@ -320,8 +320,8 @@ export default function RevenueCharts({
                 onClick={() => setActiveTab(tab.id)}
                 className={`rounded-xl border px-3 py-2 text-xs font-bold transition-all ${
                   activeTab === tab.id
-                    ? "border-emerald-800 bg-emerald-800 text-white shadow-sm"
-                    : "border-slate-200 bg-white text-slate-600 hover:border-emerald-200 hover:bg-emerald-50"
+                    ? "border-[var(--brand-primary)] bg-[var(--brand-primary)] text-[var(--brand-surface)] shadow-sm"
+                    : "border-[var(--brand-border)] bg-[var(--brand-surface)] text-[var(--brand-text)] hover:border-[var(--brand-primary)] hover:bg-[var(--brand-primary)]"
                 }`}
               >
                 {tab.label}
@@ -334,7 +334,7 @@ export default function RevenueCharts({
         <div className="mt-6 h-72 sm:h-80 w-full relative">
           {loading ? (
             <div className="flex h-full w-full items-center justify-center">
-              <div className="h-8 w-8 animate-spin rounded-full border-4 border-emerald-700 border-t-transparent" />
+              <div className="h-8 w-8 animate-spin rounded-full border-4 border-[var(--brand-primary)] border-t-transparent" />
             </div>
           ) : activeTab === "growth" ? (
             <Line data={currentChartData} options={barChartOptions} />
@@ -345,23 +345,23 @@ export default function RevenueCharts({
       </div>
 
       {/* Secondary Chart: Plan Revenue Distribution (4 cols on lg) */}
-      <div className="flex flex-col justify-between rounded-3xl border border-slate-200/80 bg-gradient-to-br from-white via-white to-sky-50/30 p-5 shadow-sm sm:p-6 lg:col-span-4">
+      <div className="flex flex-col justify-between rounded-3xl border border-[var(--brand-border)]/80 bg-gradient-to-br from-[var(--brand-surface)] via-[var(--brand-surface)] to-[var(--brand-primary)]/30 p-5 shadow-sm sm:p-6 lg:col-span-4">
         <div>
-          <div className="flex items-center justify-between border-b border-slate-100 pb-4">
+          <div className="flex items-center justify-between border-b border-[var(--brand-surface)] pb-4">
             <div>
-            <h2 className="flex items-center gap-2 text-base font-black tracking-tight text-slate-900 sm:text-lg">
-              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-sky-50 text-sky-800">
+            <h2 className="flex items-center gap-2 text-base font-black tracking-tight text-[var(--brand-text)] sm:text-lg">
+              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[var(--brand-primary)] text-[var(--brand-primary)]">
                 <PieChart className="h-4 w-4" />
               </span>
                 Plan Distribution
               </h2>
-            <p className="mt-1 text-xs text-slate-500">Revenue share by subscription tier</p>
+            <p className="mt-1 text-xs text-[var(--brand-muted)]">Revenue share by subscription tier</p>
             </div>
           </div>
 
           <div className="mt-4 text-center">
-            <span className="text-xs font-medium text-slate-500">Total Subscription Income</span>
-            <p className="text-xl font-black text-slate-900" title={formatCurrency(subscriptionData.totalAllRevenue || 0)}>
+            <span className="text-xs font-medium text-[var(--brand-muted)]">Total Subscription Income</span>
+            <p className="text-xl font-black text-[var(--brand-text)]" title={formatCurrency(subscriptionData.totalAllRevenue || 0)}>
               {formatCompactCurrency(subscriptionData.totalAllRevenue || 0)}
             </p>
           </div>
@@ -370,7 +370,7 @@ export default function RevenueCharts({
         {/* Donut Chart Canvas */}
         <div className="mt-2 h-64 sm:h-72 w-full relative flex items-center justify-center">
           {loading ? (
-            <div className="h-8 w-8 animate-spin rounded-full border-4 border-emerald-700 border-t-transparent" />
+            <div className="h-8 w-8 animate-spin rounded-full border-4 border-[var(--brand-primary)] border-t-transparent" />
           ) : (
             <Doughnut data={doughnutData} options={doughnutOptions} />
           )}

@@ -76,68 +76,68 @@ function formatPercentage(value) {
 
 const metricTones = {
   forest: {
-    card: "border-emerald-100 border-t-4 border-t-emerald-500 bg-gradient-to-br from-white via-white to-emerald-50",
-    icon: "bg-emerald-700 text-white shadow-emerald-900/15",
-    label: "text-slate-500",
-    detail: "text-emerald-700",
-    bars: "bg-emerald-500",
-    glow: "bg-emerald-300/35"
+    card: "border-[var(--brand-primary)] border-t-4 border-t-emerald-500 bg-gradient-to-br from-[var(--brand-surface)] via-[var(--brand-surface)] to-[var(--brand-primary)]",
+    icon: "bg-[var(--brand-primary)] text-[var(--brand-surface)] shadow-emerald-900/15",
+    label: "text-[var(--brand-muted)]",
+    detail: "text-[var(--brand-primary)]",
+    bars: "bg-[var(--brand-primary)]",
+    glow: "bg-[var(--brand-primary)]/35"
   },
   gold: {
-    card: "border-amber-100 border-t-4 border-t-amber-500 bg-gradient-to-br from-white via-white to-amber-50",
-    icon: "bg-amber-500 text-white shadow-amber-900/15",
-    label: "text-slate-500",
-    detail: "text-amber-700",
-    bars: "bg-amber-500",
-    glow: "bg-amber-300/35"
+    card: "border-[var(--brand-gold)] border-t-4 border-t-amber-500 bg-gradient-to-br from-[var(--brand-surface)] via-[var(--brand-surface)] to-[var(--brand-gold)]",
+    icon: "bg-[var(--brand-gold)] text-[var(--brand-surface)] shadow-amber-900/15",
+    label: "text-[var(--brand-muted)]",
+    detail: "text-[var(--brand-gold)]",
+    bars: "bg-[var(--brand-gold)]",
+    glow: "bg-[var(--brand-gold)]/35"
   },
   blue: {
-    card: "border-sky-100 border-t-4 border-t-sky-500 bg-gradient-to-br from-white via-white to-sky-50",
-    icon: "bg-sky-700 text-white shadow-sky-900/15",
-    label: "text-slate-500",
-    detail: "text-sky-700",
-    bars: "bg-sky-500",
-    glow: "bg-sky-300/35"
+    card: "border-[var(--brand-primary)] border-t-4 border-t-sky-500 bg-gradient-to-br from-[var(--brand-surface)] via-[var(--brand-surface)] to-[var(--brand-primary)]",
+    icon: "bg-[var(--brand-primary)] text-[var(--brand-surface)] shadow-sky-900/15",
+    label: "text-[var(--brand-muted)]",
+    detail: "text-[var(--brand-primary)]",
+    bars: "bg-[var(--brand-primary)]",
+    glow: "bg-[var(--brand-primary)]/35"
   },
   rust: {
-    card: "border-rose-100 border-t-4 border-t-rose-500 bg-gradient-to-br from-white via-white to-rose-50",
-    icon: "bg-rose-600 text-white shadow-rose-900/15",
-    label: "text-slate-500",
-    detail: "text-rose-700",
-    bars: "bg-rose-500",
-    glow: "bg-rose-300/35"
+    card: "border-[var(--brand-danger)] border-t-4 border-t-rose-500 bg-gradient-to-br from-[var(--brand-surface)] via-[var(--brand-surface)] to-[var(--brand-danger)]",
+    icon: "bg-[var(--brand-danger)] text-[var(--brand-surface)] shadow-rose-900/15",
+    label: "text-[var(--brand-muted)]",
+    detail: "text-[var(--brand-danger)]",
+    bars: "bg-[var(--brand-danger)]",
+    glow: "bg-[var(--brand-danger)]/35"
   },
   slate: {
-    card: "border-cyan-100 border-t-4 border-t-cyan-500 bg-gradient-to-br from-white via-white to-cyan-50",
-    icon: "bg-cyan-700 text-white shadow-cyan-900/15",
-    label: "text-slate-500",
-    detail: "text-cyan-700",
-    bars: "bg-cyan-500",
-    glow: "bg-cyan-300/35"
+    card: "border-[var(--brand-primary)] border-t-4 border-t-cyan-500 bg-gradient-to-br from-[var(--brand-surface)] via-[var(--brand-surface)] to-[var(--brand-primary)]",
+    icon: "bg-[var(--brand-primary)] text-[var(--brand-surface)] shadow-cyan-900/15",
+    label: "text-[var(--brand-muted)]",
+    detail: "text-[var(--brand-primary)]",
+    bars: "bg-[var(--brand-primary)]",
+    glow: "bg-[var(--brand-primary)]/35"
   },
   indigo: {
-    card: "border-violet-100 border-t-4 border-t-violet-500 bg-gradient-to-br from-white via-white to-violet-50",
-    icon: "bg-violet-600 text-white shadow-violet-900/15",
-    label: "text-slate-500",
-    detail: "text-violet-700",
-    bars: "bg-violet-500",
-    glow: "bg-violet-300/35"
+    card: "border-[var(--brand-accent)] border-t-4 border-t-violet-500 bg-gradient-to-br from-[var(--brand-surface)] via-[var(--brand-surface)] to-[var(--brand-accent)]",
+    icon: "bg-[var(--brand-accent)] text-[var(--brand-surface)] shadow-violet-900/15",
+    label: "text-[var(--brand-muted)]",
+    detail: "text-[var(--brand-accent)]",
+    bars: "bg-[var(--brand-accent)]",
+    glow: "bg-[var(--brand-accent)]/35"
   },
   teal: {
-    card: "border-teal-100 border-t-4 border-t-teal-500 bg-gradient-to-br from-white via-white to-teal-50",
-    icon: "bg-teal-700 text-white shadow-teal-900/15",
-    label: "text-slate-500",
-    detail: "text-teal-700",
-    bars: "bg-teal-500",
-    glow: "bg-teal-300/35"
+    card: "border-[var(--brand-primary)] border-t-4 border-t-teal-500 bg-gradient-to-br from-[var(--brand-surface)] via-[var(--brand-surface)] to-[var(--brand-primary)]",
+    icon: "bg-[var(--brand-primary)] text-[var(--brand-surface)] shadow-teal-900/15",
+    label: "text-[var(--brand-muted)]",
+    detail: "text-[var(--brand-primary)]",
+    bars: "bg-[var(--brand-primary)]",
+    glow: "bg-[var(--brand-primary)]/35"
   },
   burgundy: {
-    card: "border-orange-100 border-t-4 border-t-orange-500 bg-gradient-to-br from-white via-white to-orange-50",
-    icon: "bg-orange-600 text-white shadow-orange-900/15",
-    label: "text-slate-500",
-    detail: "text-orange-700",
-    bars: "bg-orange-500",
-    glow: "bg-orange-300/35"
+    card: "border-[var(--brand-gold)] border-t-4 border-t-orange-500 bg-gradient-to-br from-[var(--brand-surface)] via-[var(--brand-surface)] to-[var(--brand-gold)]",
+    icon: "bg-[var(--brand-gold)] text-[var(--brand-surface)] shadow-orange-900/15",
+    label: "text-[var(--brand-muted)]",
+    detail: "text-[var(--brand-gold)]",
+    bars: "bg-[var(--brand-gold)]",
+    glow: "bg-[var(--brand-gold)]/35"
   }
 };
 
@@ -151,23 +151,23 @@ function MetricCard({ label, value, fullValue, icon: Icon, change, note, loading
       <div className="relative min-w-0 flex-1">
         <p className={`min-h-8 text-[10px] font-extrabold uppercase leading-4 tracking-[0.08em] ${colors.label}`}>{label}</p>
         {loading
-          ? <div className="mt-2 h-8 w-28 animate-pulse rounded-lg bg-slate-200/80" />
-          : <p title={fullValue} className="mt-2 truncate text-3xl font-black leading-none tracking-tight text-slate-900">{value}</p>}
+          ? <div className="mt-2 h-8 w-28 animate-pulse rounded-lg bg-[var(--brand-border)]/80" />
+          : <p title={fullValue} className="mt-2 truncate text-3xl font-black leading-none tracking-tight text-[var(--brand-text)]">{value}</p>}
         <div className={`mt-3 flex min-h-5 flex-wrap items-center gap-1.5 text-xs ${colors.detail}`}>
         {loading
-          ? <div className="h-3 w-24 animate-pulse rounded bg-slate-200/80" />
+          ? <div className="h-3 w-24 animate-pulse rounded bg-[var(--brand-border)]/80" />
           : change !== undefined
             ? (
               <>
-                <span className={`inline-flex items-center gap-0.5 rounded-full px-2 py-1 font-bold ${isPositive ? "bg-emerald-50 text-emerald-700" : "bg-rose-50 text-rose-700"}`}>
+                <span className={`inline-flex items-center gap-0.5 rounded-full px-2 py-1 font-bold ${isPositive ? "bg-[var(--brand-primary)] text-[var(--brand-primary)]" : "bg-[var(--brand-danger)] text-[var(--brand-danger)]"}`}>
                   {isPositive ? <ArrowUpRight size={13} /> : <ArrowDownRight size={13} />}
                   {formatPercentage(change)}
                 </span>
-                <span className="text-[11px] text-slate-500">vs. last month</span>
+                <span className="text-[11px] text-[var(--brand-muted)]">vs. last month</span>
               </>
             )
             : (
-              <span className="inline-flex max-w-full items-center gap-1.5 truncate rounded-full border border-slate-100 bg-white/80 px-2 py-1 text-slate-600">
+              <span className="inline-flex max-w-full items-center gap-1.5 truncate rounded-full border border-[var(--brand-surface)] bg-[var(--brand-surface)]/80 px-2 py-1 text-[var(--brand-text)]">
                 <span className={`h-1.5 w-1.5 rounded-full ${colors.bars}`} />
                 <span className="font-semibold">{note}</span>
               </span>
@@ -183,13 +183,13 @@ function MetricCard({ label, value, fullValue, icon: Icon, change, note, loading
 
 function Panel({ title, subtitle, action, children, className = "" }) {
   return (
-    <section className={`min-w-0 overflow-hidden rounded-2xl border border-slate-200/80 bg-white p-4 shadow-[0_8px_24px_rgba(15,23,42,0.045)] transition-shadow duration-300 hover:shadow-[0_12px_30px_rgba(15,23,42,0.08)] sm:p-5 ${className}`}>
+    <section className={`min-w-0 overflow-hidden rounded-2xl border border-[var(--brand-border)]/80 bg-[var(--brand-surface)] p-4 shadow-[0_8px_24px_rgba(var(--brand-text-rgb), 0.045)] transition-shadow duration-300 hover:shadow-[0_12px_30px_rgba(var(--brand-text-rgb), 0.08)] sm:p-5 ${className}`}>
       <div className="mb-5 flex flex-wrap items-start justify-between gap-3">
         <div className="flex items-start gap-3">
           <span aria-hidden="true" className="mt-0.5 h-8 w-1 shrink-0 rounded-full bg-gradient-to-b from-[var(--brand-gold)] to-[var(--brand-primary-dark)]" />
           <div>
             <h2 className="text-base font-semibold tracking-tight text-[var(--brand-info)]">{title}</h2>
-          {subtitle && <p className="mt-1 text-xs text-slate-500">{subtitle}</p>}
+          {subtitle && <p className="mt-1 text-xs text-[var(--brand-muted)]">{subtitle}</p>}
           </div>
         </div>
         {action}
@@ -201,9 +201,9 @@ function Panel({ title, subtitle, action, children, className = "" }) {
 
 function ChartSkeleton() {
   return (
-    <div role="status" aria-label="Loading chart" className="flex h-64 items-end gap-3 border-b border-l border-slate-100 px-5 pb-2">
+    <div role="status" aria-label="Loading chart" className="flex h-64 items-end gap-3 border-b border-l border-[var(--brand-surface)] px-5 pb-2">
       {[38, 57, 44, 71, 50, 82, 63, 90, 58, 76, 49, 68].map((height, index) => (
-        <div key={index} className="flex-1 animate-pulse bg-slate-100" style={{ height: `${height}%` }} />
+        <div key={index} className="flex-1 animate-pulse bg-[var(--brand-surface)]" style={{ height: `${height}%` }} />
       ))}
     </div>
   );
@@ -236,27 +236,27 @@ const chartOptions = {
 function StatusBadge({ status }) {
   const value = String(status || "pending").toLowerCase();
   const classes = {
-    approved: "border-emerald-200 bg-emerald-50 text-emerald-800",
-    pending: "border-amber-200 bg-amber-50 text-amber-800",
-    rejected: "border-rose-200 bg-rose-50 text-rose-800",
-    paid: "border-emerald-200 bg-emerald-50 text-emerald-800",
-    refunded: "border-slate-200 bg-slate-100 text-slate-700",
-    failed: "border-rose-200 bg-rose-50 text-rose-800",
-    unpaid: "border-amber-200 bg-amber-50 text-amber-800"
+    approved: "border-[var(--brand-primary)] bg-[var(--brand-primary)] text-[var(--brand-primary)]",
+    pending: "border-[var(--brand-gold)] bg-[var(--brand-gold)] text-[var(--brand-gold)]",
+    rejected: "border-[var(--brand-danger)] bg-[var(--brand-danger)] text-[var(--brand-danger)]",
+    paid: "border-[var(--brand-primary)] bg-[var(--brand-primary)] text-[var(--brand-primary)]",
+    refunded: "border-[var(--brand-border)] bg-[var(--brand-surface)] text-[var(--brand-text)]",
+    failed: "border-[var(--brand-danger)] bg-[var(--brand-danger)] text-[var(--brand-danger)]",
+    unpaid: "border-[var(--brand-gold)] bg-[var(--brand-gold)] text-[var(--brand-gold)]"
   };
   const dotClasses = {
-    approved: "bg-emerald-500",
-    pending: "bg-amber-500",
-    rejected: "bg-rose-500",
-    paid: "bg-emerald-500",
-    refunded: "bg-slate-500",
-    failed: "bg-rose-500",
-    unpaid: "bg-amber-500"
+    approved: "bg-[var(--brand-primary)]",
+    pending: "bg-[var(--brand-gold)]",
+    rejected: "bg-[var(--brand-danger)]",
+    paid: "bg-[var(--brand-primary)]",
+    refunded: "bg-[var(--brand-muted)]",
+    failed: "bg-[var(--brand-danger)]",
+    unpaid: "bg-[var(--brand-gold)]"
   };
 
   return (
-    <span className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 py-1 text-[11px] font-semibold capitalize ${classes[value] || "border-slate-200 bg-slate-50 text-slate-700"}`}>
-      <span aria-hidden="true" className={`h-1.5 w-1.5 rounded-full ${dotClasses[value] || "bg-slate-400"}`} />
+    <span className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 py-1 text-[11px] font-semibold capitalize ${classes[value] || "border-[var(--brand-border)] bg-[var(--brand-surface)] text-[var(--brand-text)]"}`}>
+      <span aria-hidden="true" className={`h-1.5 w-1.5 rounded-full ${dotClasses[value] || "bg-[var(--brand-muted)]"}`} />
       {value}
     </span>
   );
@@ -266,8 +266,8 @@ function TableLoadingRows({ columns }) {
   return Array.from({ length: 4 }, (_, index) => (
     <tr key={index} aria-hidden="true">
       {Array.from({ length: columns }, (_, columnIndex) => (
-        <td key={columnIndex} className="border-b border-slate-100 px-3 py-4">
-          <div className="h-3 w-20 animate-pulse bg-slate-100" />
+        <td key={columnIndex} className="border-b border-[var(--brand-surface)] px-3 py-4">
+          <div className="h-3 w-20 animate-pulse bg-[var(--brand-surface)]" />
         </td>
       ))}
     </tr>
@@ -348,7 +348,7 @@ export default function SuperDashboard() {
       label: "Gold shops",
       data: (analytics?.shopRegistrations || []).map((item) => item.registrations),
       borderColor: "var(--brand-primary-dark)",
-      backgroundColor: "rgba(7, 86, 75, 0.12)",
+      backgroundColor: "rgba(var(--brand-primary-rgb), 0.12)",
       pointBackgroundColor: "var(--brand-primary-dark)",
       fill: true,
       tension: 0.3,
@@ -363,7 +363,7 @@ export default function SuperDashboard() {
       label: "Subscriptions",
       data: (analytics?.subscriptionGrowth || []).map((item) => item.subscriptions),
       borderColor: "var(--brand-primary)",
-      backgroundColor: "rgba(54, 92, 75, 0.12)",
+      backgroundColor: "rgba(var(--brand-primary-rgb), 0.12)",
       fill: true,
       tension: 0.3,
       pointRadius: 3,
@@ -429,7 +429,7 @@ export default function SuperDashboard() {
     <div className="mx-auto w-full max-w-[1600px] space-y-6 pb-8">
       <section
         aria-labelledby="dashboard-welcome-title"
-        className="relative flex min-h-[176px] items-center overflow-hidden rounded-2xl border border-[var(--brand-gold-dark)]/70 bg-[var(--brand-primary-dark)] shadow-[0_12px_30px_rgba(4,61,55,0.16)] ring-1 ring-inset ring-white/15 sm:min-h-[188px] lg:min-h-[196px]"
+        className="relative flex min-h-[176px] items-center overflow-hidden rounded-2xl border border-[var(--brand-gold-dark)]/70 bg-[var(--brand-primary-dark)] shadow-[0_12px_30px_rgba(var(--brand-primary-rgb), 0.16)] ring-1 ring-inset ring-[var(--brand-surface)]/15 sm:min-h-[188px] lg:min-h-[196px]"
       >
         <img
           src="/images/registerbanner1.png"
@@ -439,7 +439,7 @@ export default function SuperDashboard() {
         <div className="absolute inset-0 bg-gradient-to-r from-[var(--brand-primary-dark)]/95 via-[var(--brand-primary-dark)]/80 to-[var(--brand-primary-dark)]/10" />
         <div className="absolute right-3 top-3 z-20 flex items-center gap-2 sm:right-5 sm:top-4">
           {lastUpdated && (
-            <span className="hidden text-[10px] text-white/80 sm:inline">
+            <span className="hidden text-[10px] text-[var(--brand-surface)]/80 sm:inline">
               Updated {lastUpdated.toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" })}
             </span>
           )}
@@ -451,7 +451,7 @@ export default function SuperDashboard() {
               void fetchDashboard();
             }}
             disabled={refreshing}
-            className="inline-flex h-9 items-center gap-2 rounded-xl border border-white/40 bg-[var(--brand-primary-dark)]/75 px-2.5 text-xs font-semibold text-white shadow-sm backdrop-blur transition hover:border-white/70 hover:bg-[var(--brand-primary-dark)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-gold-light)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--brand-primary-dark)] disabled:cursor-wait disabled:opacity-60 sm:px-3"
+            className="inline-flex h-9 items-center gap-2 rounded-xl border border-[var(--brand-surface)]/40 bg-[var(--brand-primary-dark)]/75 px-2.5 text-xs font-semibold text-[var(--brand-surface)] shadow-sm backdrop-blur transition hover:border-[var(--brand-surface)]/70 hover:bg-[var(--brand-primary-dark)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-gold-light)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--brand-primary-dark)] disabled:cursor-wait disabled:opacity-60 sm:px-3"
           >
             <RefreshCw size={14} className={refreshing ? "animate-spin" : ""} />
             <span className="hidden sm:inline">Refresh</span>
@@ -469,12 +469,12 @@ export default function SuperDashboard() {
             >
               Fashion Hub Superadmin
             </h2>
-            <p className="mt-2 max-w-md text-[10px] leading-relaxed text-white/90 sm:text-sm">
+            <p className="mt-2 max-w-md text-[10px] leading-relaxed text-[var(--brand-surface)]/90 sm:text-sm">
               Manage your gold retail platform from one place.
             </p>
             <div className="mt-3 hidden items-center gap-2 text-[9px] font-bold uppercase tracking-[0.2em] text-[var(--brand-gold-light)] sm:flex">
-              <span>Purity</span><span className="text-white/50">|</span>
-              <span>Trust</span><span className="text-white/50">|</span>
+              <span>Purity</span><span className="text-[var(--brand-surface)]/50">|</span>
+              <span>Trust</span><span className="text-[var(--brand-surface)]/50">|</span>
               <span>Prosperity</span>
             </div>
           </div>
@@ -496,7 +496,7 @@ export default function SuperDashboard() {
       </section>
 
       {loadError && (
-        <div role="alert" className="flex flex-wrap items-center justify-between gap-3 border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800">
+        <div role="alert" className="flex flex-wrap items-center justify-between gap-3 border border-[var(--brand-danger)] bg-[var(--brand-danger)] px-4 py-3 text-sm text-[var(--brand-danger)]">
           <span>{loadError}</span>
           <button type="button" onClick={() => void fetchDashboard()} className="font-semibold underline underline-offset-2">
             Try again
@@ -524,11 +524,11 @@ export default function SuperDashboard() {
         ))}
       </section>
 
-      <section aria-labelledby="quick-access-title" className="rounded-2xl border border-slate-200/80 bg-white p-4 shadow-[0_8px_24px_rgba(15,23,42,0.045)] sm:p-5">
+      <section aria-labelledby="quick-access-title" className="rounded-2xl border border-[var(--brand-border)]/80 bg-[var(--brand-surface)] p-4 shadow-[0_8px_24px_rgba(var(--brand-text-rgb), 0.045)] sm:p-5">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h2 id="quick-access-title" className="text-xs font-bold uppercase tracking-[0.14em] text-slate-600">Quick Actions &amp; Shortcuts</h2>
-            <p className="mt-1 text-xs text-slate-500">One-click access to common platform tasks</p>
+            <h2 id="quick-access-title" className="text-xs font-bold uppercase tracking-[0.14em] text-[var(--brand-text)]">Quick Actions &amp; Shortcuts</h2>
+            <p className="mt-1 text-xs text-[var(--brand-muted)]">One-click access to common platform tasks</p>
           </div>
           <span className="border border-[var(--brand-gold-light)] bg-[var(--brand-surface)] px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wide text-[var(--brand-gold-dark)]">
             Super Admin
@@ -544,16 +544,16 @@ export default function SuperDashboard() {
             <Link
               key={label}
               to={to}
-              className="group relative flex min-h-[140px] flex-col items-center justify-center gap-2.5 rounded-2xl border border-slate-100 bg-gradient-to-br from-slate-50/90 to-white px-3 py-4 text-center transition duration-200 hover:-translate-y-1 hover:border-[var(--brand-gold)]/60 hover:from-white hover:to-[var(--brand-surface)] hover:shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-gold)]"
+              className="group relative flex min-h-[140px] flex-col items-center justify-center gap-2.5 rounded-2xl border border-[var(--brand-surface)] bg-gradient-to-br from-[var(--brand-surface)]/90 to-[var(--brand-surface)] px-3 py-4 text-center transition duration-200 hover:-translate-y-1 hover:border-[var(--brand-gold)]/60 hover:from-[var(--brand-surface)] hover:to-[var(--brand-surface)] hover:shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-gold)]"
             >
-              <span aria-hidden="true" className="absolute right-3 top-3 text-slate-300 transition-colors group-hover:text-[var(--brand-gold-dark)]">
+              <span aria-hidden="true" className="absolute right-3 top-3 text-[var(--brand-border)] transition-colors group-hover:text-[var(--brand-gold-dark)]">
                 <ArrowUpRight size={15} />
               </span>
-              <span className={`flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br ${color} text-white shadow-sm transition-transform group-hover:scale-105`}>
+              <span className={`flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br ${color} text-[var(--brand-surface)] shadow-sm transition-transform group-hover:scale-105`}>
                 <Icon size={19} strokeWidth={1.8} />
               </span>
-              <span className="block text-xs font-bold leading-snug text-slate-800 group-hover:text-[var(--brand-primary-dark)] sm:text-[13px]">{label}</span>
-              <span className="block text-[11px] leading-snug text-slate-500">{detail}</span>
+              <span className="block text-xs font-bold leading-snug text-[var(--brand-text)] group-hover:text-[var(--brand-primary-dark)] sm:text-[13px]">{label}</span>
+              <span className="block text-[11px] leading-snug text-[var(--brand-muted)]">{detail}</span>
             </Link>
           ))}
         </nav>
@@ -563,7 +563,7 @@ export default function SuperDashboard() {
         <Panel title="Monthly Revenue" subtitle="Collected subscription payments · last 12 months">
           {loading && !analytics
             ? <ChartSkeleton />
-            : <div className="h-64 rounded-xl border border-slate-100 bg-gradient-to-b from-slate-50/80 to-white p-2"><Bar data={revenueChartData} options={{
+            : <div className="h-64 rounded-xl border border-[var(--brand-surface)] bg-gradient-to-b from-[var(--brand-surface)]/80 to-[var(--brand-surface)] p-2"><Bar data={revenueChartData} options={{
               ...chartOptions,
               plugins: {
                 ...chartOptions.plugins,
@@ -588,13 +588,13 @@ export default function SuperDashboard() {
         <Panel title="Gold Shop Registrations" subtitle="New shop registrations · last 12 months">
           {loading && !analytics
             ? <ChartSkeleton />
-            : <div className="h-64 rounded-xl border border-slate-100 bg-gradient-to-b from-slate-50/80 to-white p-2"><Line data={registrationChartData} options={chartOptions} /></div>}
+            : <div className="h-64 rounded-xl border border-[var(--brand-surface)] bg-gradient-to-b from-[var(--brand-surface)]/80 to-[var(--brand-surface)] p-2"><Line data={registrationChartData} options={chartOptions} /></div>}
         </Panel>
 
         <Panel title="Subscription Growth" subtitle="Subscriptions created · last 12 months">
           {loading && !analytics
             ? <ChartSkeleton />
-            : <div className="h-64 rounded-xl border border-slate-100 bg-gradient-to-b from-slate-50/80 to-white p-2"><Line data={subscriptionChartData} options={chartOptions} /></div>}
+            : <div className="h-64 rounded-xl border border-[var(--brand-surface)] bg-gradient-to-b from-[var(--brand-surface)]/80 to-[var(--brand-surface)] p-2"><Line data={subscriptionChartData} options={chartOptions} /></div>}
         </Panel>
 
         <Panel title="Active vs Expired Shops" subtitle="Latest subscription status for approved shops">
@@ -608,17 +608,17 @@ export default function SuperDashboard() {
                     <span className="text-2xl font-semibold text-[var(--brand-info)]">
                       {formatCount((analytics?.shopStatus?.active || 0) + (analytics?.shopStatus?.expired || 0))}
                     </span>
-                    <span className="text-xs text-slate-500">Approved shops</span>
+                    <span className="text-xs text-[var(--brand-muted)]">Approved shops</span>
                   </div>
                 </div>
                 <dl className="space-y-3 text-sm">
                   <div className="flex items-center justify-between gap-4">
-                    <dt className="flex items-center gap-2 text-slate-600"><span className="h-2.5 w-2.5 bg-[var(--brand-gold)]" />Active</dt>
-                    <dd className="font-semibold text-slate-800">{formatCount(analytics?.shopStatus?.active)}</dd>
+                    <dt className="flex items-center gap-2 text-[var(--brand-text)]"><span className="h-2.5 w-2.5 bg-[var(--brand-gold)]" />Active</dt>
+                    <dd className="font-semibold text-[var(--brand-text)]">{formatCount(analytics?.shopStatus?.active)}</dd>
                   </div>
                   <div className="flex items-center justify-between gap-4">
-                    <dt className="flex items-center gap-2 text-slate-600"><span className="h-2.5 w-2.5 bg-slate-300" />Expired</dt>
-                    <dd className="font-semibold text-slate-800">{formatCount(analytics?.shopStatus?.expired)}</dd>
+                    <dt className="flex items-center gap-2 text-[var(--brand-text)]"><span className="h-2.5 w-2.5 bg-[var(--brand-border)]" />Expired</dt>
+                    <dd className="font-semibold text-[var(--brand-text)]">{formatCount(analytics?.shopStatus?.expired)}</dd>
                   </div>
                 </dl>
               </div>
@@ -636,18 +636,18 @@ export default function SuperDashboard() {
             </Link>
           )}
         >
-        <div className="overflow-x-auto rounded-2xl border border-slate-200/80 bg-white shadow-md shadow-slate-900/[0.04]">
+        <div className="overflow-x-auto rounded-2xl border border-[var(--brand-border)]/80 bg-[var(--brand-surface)] shadow-md shadow-slate-900/[0.04]">
             <table aria-label="Recent shop registrations" className="w-full min-w-[1050px] border-separate border-spacing-0 text-left text-xs">
             <thead>
-              <tr className="bg-gradient-to-r from-[var(--brand-primary-dark)] via-[var(--brand-primary)] to-[var(--brand-primary)] text-[10px] font-extrabold uppercase tracking-[0.12em] text-white">
-                  <th className="rounded-tl-xl border-b border-white/10 px-4 py-4">Shop ID</th>
-                  <th className="border-b border-white/10 px-4 py-4">Shop name</th>
-                  <th className="border-b border-white/10 px-4 py-4">Owner</th>
-                  <th className="border-b border-white/10 px-4 py-4">Email / Mobile</th>
-                  <th className="border-b border-white/10 px-4 py-4">Plan</th>
-                  <th className="border-b border-white/10 px-4 py-4">Registered</th>
-                  <th className="border-b border-white/10 px-4 py-4">Approval</th>
-                  <th className="rounded-tr-xl border-b border-white/10 px-4 py-4">Actions</th>
+              <tr className="bg-gradient-to-r from-[var(--brand-primary-dark)] via-[var(--brand-primary)] to-[var(--brand-primary)] text-[10px] font-extrabold uppercase tracking-[0.12em] text-[var(--brand-surface)]">
+                  <th className="rounded-tl-xl border-b border-[var(--brand-surface)]/10 px-4 py-4">Shop ID</th>
+                  <th className="border-b border-[var(--brand-surface)]/10 px-4 py-4">Shop name</th>
+                  <th className="border-b border-[var(--brand-surface)]/10 px-4 py-4">Owner</th>
+                  <th className="border-b border-[var(--brand-surface)]/10 px-4 py-4">Email / Mobile</th>
+                  <th className="border-b border-[var(--brand-surface)]/10 px-4 py-4">Plan</th>
+                  <th className="border-b border-[var(--brand-surface)]/10 px-4 py-4">Registered</th>
+                  <th className="border-b border-[var(--brand-surface)]/10 px-4 py-4">Approval</th>
+                  <th className="rounded-tr-xl border-b border-[var(--brand-surface)]/10 px-4 py-4">Actions</th>
               </tr>
             </thead>
             <tbody>
@@ -658,33 +658,33 @@ export default function SuperDashboard() {
                     const approvalStatus = String(shop.approval_status || "pending").toLowerCase();
                     const isActing = actingOnShop === shop.id;
                     return (
-                      <tr key={shop.id} className="group border-b border-slate-100 text-slate-700 transition-colors odd:bg-white even:bg-slate-50/45 hover:bg-emerald-50/55">
+                      <tr key={shop.id} className="group border-b border-[var(--brand-surface)] text-[var(--brand-text)] transition-colors odd:bg-[var(--brand-surface)] even:bg-[var(--brand-surface)]/45 hover:bg-[var(--brand-primary)]/55">
                         <td className="whitespace-nowrap px-4 py-4">
-                          <span className="inline-flex rounded-lg border border-emerald-100 bg-emerald-50 px-2.5 py-1 font-mono text-[10px] font-extrabold tracking-wide text-emerald-800">
+                          <span className="inline-flex rounded-lg border border-[var(--brand-primary)] bg-[var(--brand-primary)] px-2.5 py-1 font-mono text-[10px] font-extrabold tracking-wide text-[var(--brand-primary)]">
                             {shop.shop_code || shop.id}
                           </span>
                         </td>
                         <td className="max-w-[210px] px-4 py-4">
                           <div className="flex min-w-0 items-center gap-2.5">
-                            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-amber-100 bg-gradient-to-br from-amber-50 to-orange-50 text-amber-700 shadow-sm transition group-hover:scale-105">
+                            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[var(--brand-gold)] bg-gradient-to-br from-[var(--brand-gold)] to-[var(--brand-gold)] text-[var(--brand-gold)] shadow-sm transition group-hover:scale-105">
                               <Store size={15} strokeWidth={2} />
                             </span>
-                            <span className="truncate font-semibold text-slate-900">{shop.shop_name}</span>
+                            <span className="truncate font-semibold text-[var(--brand-text)]">{shop.shop_name}</span>
                           </div>
                         </td>
-                        <td className="whitespace-nowrap px-4 py-4 font-semibold text-slate-700">{shop.owner_name || "—"}</td>
+                        <td className="whitespace-nowrap px-4 py-4 font-semibold text-[var(--brand-text)]">{shop.owner_name || "—"}</td>
                         <td className="px-4 py-4">
-                          <span className="block max-w-[190px] truncate font-semibold text-slate-800">{shop.email || "—"}</span>
-                          <span className="mt-1 block text-[10px] font-medium text-slate-500">{shop.mobile || "—"}</span>
+                          <span className="block max-w-[190px] truncate font-semibold text-[var(--brand-text)]">{shop.email || "—"}</span>
+                          <span className="mt-1 block text-[10px] font-medium text-[var(--brand-muted)]">{shop.mobile || "—"}</span>
                         </td>
                         <td className="px-4 py-4">
-                          <span className="inline-flex whitespace-nowrap rounded-full border border-slate-200 bg-white px-2.5 py-1 text-[10px] font-bold text-slate-700 shadow-sm">
+                          <span className="inline-flex whitespace-nowrap rounded-full border border-[var(--brand-border)] bg-[var(--brand-surface)] px-2.5 py-1 text-[10px] font-bold text-[var(--brand-text)] shadow-sm">
                             {shop.plan_name || "No plan"}
                           </span>
                         </td>
-                        <td className="whitespace-nowrap px-4 py-4 text-slate-600">
+                        <td className="whitespace-nowrap px-4 py-4 text-[var(--brand-text)]">
                           <span className="inline-flex items-center gap-1.5">
-                            <CalendarDays size={13} className="text-slate-400" />
+                            <CalendarDays size={13} className="text-[var(--brand-muted)]" />
                             {formatDate(shop.created_at)}
                           </span>
                         </td>
@@ -695,7 +695,7 @@ export default function SuperDashboard() {
                               to={`/superadmin/goldshop/${shop.id}`}
                               aria-label={`View ${shop.shop_name}`}
                               title="View details"
-                              className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-500 shadow-sm transition hover:-translate-y-0.5 hover:border-emerald-200 hover:bg-emerald-50 hover:text-emerald-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
+                              className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-[var(--brand-border)] bg-[var(--brand-surface)] text-[var(--brand-muted)] shadow-sm transition hover:-translate-y-0.5 hover:border-[var(--brand-primary)] hover:bg-[var(--brand-primary)] hover:text-[var(--brand-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-primary)]"
                             >
                               <ExternalLink size={14} />
                             </Link>
@@ -707,7 +707,7 @@ export default function SuperDashboard() {
                                   disabled={isActing}
                                   aria-label={`Approve ${shop.shop_name}`}
                                   title="Approve"
-                                  className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-emerald-200 bg-white text-emerald-700 shadow-sm transition hover:-translate-y-0.5 hover:bg-emerald-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 disabled:opacity-50"
+                                  className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-[var(--brand-primary)] bg-[var(--brand-surface)] text-[var(--brand-primary)] shadow-sm transition hover:-translate-y-0.5 hover:bg-[var(--brand-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-primary)] disabled:opacity-50"
                                 >
                                   {isActing ? <LoaderCircle size={14} className="animate-spin" /> : <Check size={15} />}
                                 </button>
@@ -717,7 +717,7 @@ export default function SuperDashboard() {
                                   disabled={isActing}
                                   aria-label={`Reject ${shop.shop_name}`}
                                   title="Reject"
-                                  className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-rose-200 bg-white text-rose-700 shadow-sm transition hover:-translate-y-0.5 hover:bg-rose-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-400 disabled:opacity-50"
+                                  className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-[var(--brand-danger)] bg-[var(--brand-surface)] text-[var(--brand-danger)] shadow-sm transition hover:-translate-y-0.5 hover:bg-[var(--brand-danger)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-danger)] disabled:opacity-50"
                                 >
                                   <X size={15} />
                                 </button>
@@ -730,12 +730,12 @@ export default function SuperDashboard() {
                   })
                   : (
                     <tr>
-                      <td colSpan={8} className="px-4 py-12 text-center text-sm text-slate-500">
-                        <span className="mx-auto mb-2 flex h-11 w-11 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-700">
+                      <td colSpan={8} className="px-4 py-12 text-center text-sm text-[var(--brand-muted)]">
+                        <span className="mx-auto mb-2 flex h-11 w-11 items-center justify-center rounded-2xl bg-[var(--brand-primary)] text-[var(--brand-primary)]">
                           <Store size={20} />
                         </span>
-                        <span className="font-semibold text-slate-700">No recent shop registrations</span>
-                        <span className="mt-1 block text-xs text-slate-400">New registrations will appear here.</span>
+                        <span className="font-semibold text-[var(--brand-text)]">No recent shop registrations</span>
+                        <span className="mt-1 block text-xs text-[var(--brand-muted)]">New registrations will appear here.</span>
                       </td>
                     </tr>
                   )}
@@ -753,33 +753,33 @@ export default function SuperDashboard() {
             </Link>
           )}
         >
-        <div className="overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-lg shadow-slate-900/[0.05]">
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 bg-gradient-to-r from-slate-50 via-white to-emerald-50/50 px-4 py-3">
+        <div className="overflow-hidden rounded-2xl border border-[var(--brand-border)]/80 bg-[var(--brand-surface)] shadow-lg shadow-slate-900/[0.05]">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--brand-surface)] bg-gradient-to-r from-[var(--brand-surface)] via-[var(--brand-surface)] to-[var(--brand-primary)]/50 px-4 py-3">
             <div className="flex items-center gap-2.5">
-              <span className="flex h-9 w-9 items-center justify-center rounded-xl border border-emerald-100 bg-white text-emerald-800 shadow-sm">
+              <span className="flex h-9 w-9 items-center justify-center rounded-xl border border-[var(--brand-primary)] bg-[var(--brand-surface)] text-[var(--brand-primary)] shadow-sm">
                 <CreditCard size={16} />
               </span>
               <div>
-                <p className="text-xs font-bold text-slate-800">Subscription transaction activity</p>
-                <p className="mt-0.5 text-[10px] text-slate-500">Latest payments across all gold shops</p>
+                <p className="text-xs font-bold text-[var(--brand-text)]">Subscription transaction activity</p>
+                <p className="mt-0.5 text-[10px] text-[var(--brand-muted)]">Latest payments across all gold shops</p>
               </div>
             </div>
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-100 bg-white px-3 py-1.5 text-[10px] font-bold text-emerald-800 shadow-sm">
-              <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--brand-primary)] bg-[var(--brand-surface)] px-3 py-1.5 text-[10px] font-bold text-[var(--brand-primary)] shadow-sm">
+              <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-[var(--brand-primary)]" />
               {formatCount(analytics?.recentPayments?.length || 0)} recent
             </span>
           </div>
           <div className="overflow-x-auto">
             <table aria-label="Recent payments" className="w-full min-w-[760px] border-separate border-spacing-0 text-left text-xs">
             <thead>
-              <tr className="bg-gradient-to-r from-[var(--brand-primary-dark)] via-[var(--brand-primary)] to-[var(--brand-primary)] text-[10px] font-extrabold uppercase tracking-[0.12em] text-white">
-                  <th className="rounded-tl-xl border-b border-white/10 px-4 py-4">Payment ID</th>
-                  <th className="border-b border-white/10 px-4 py-4">Gold shop</th>
-                  <th className="border-b border-white/10 px-4 py-4">Plan</th>
-                  <th className="border-b border-white/10 px-4 py-4">Amount</th>
-                  <th className="border-b border-white/10 px-4 py-4">Payment date</th>
-                  <th className="border-b border-white/10 px-4 py-4">Method</th>
-                  <th className="rounded-tr-xl border-b border-white/10 px-4 py-4">Status</th>
+              <tr className="bg-gradient-to-r from-[var(--brand-primary-dark)] via-[var(--brand-primary)] to-[var(--brand-primary)] text-[10px] font-extrabold uppercase tracking-[0.12em] text-[var(--brand-surface)]">
+                  <th className="rounded-tl-xl border-b border-[var(--brand-surface)]/10 px-4 py-4">Payment ID</th>
+                  <th className="border-b border-[var(--brand-surface)]/10 px-4 py-4">Gold shop</th>
+                  <th className="border-b border-[var(--brand-surface)]/10 px-4 py-4">Plan</th>
+                  <th className="border-b border-[var(--brand-surface)]/10 px-4 py-4">Amount</th>
+                  <th className="border-b border-[var(--brand-surface)]/10 px-4 py-4">Payment date</th>
+                  <th className="border-b border-[var(--brand-surface)]/10 px-4 py-4">Method</th>
+                  <th className="rounded-tr-xl border-b border-[var(--brand-surface)]/10 px-4 py-4">Status</th>
               </tr>
             </thead>
             <tbody>
@@ -787,39 +787,39 @@ export default function SuperDashboard() {
                 ? <TableLoadingRows columns={7} />
                 : analytics?.recentPayments?.length
                   ? analytics.recentPayments.map((payment) => (
-                    <tr key={payment.id} className="group border-b border-slate-100 text-slate-700 transition-colors odd:bg-white even:bg-slate-50/45 hover:bg-emerald-50/55">
+                    <tr key={payment.id} className="group border-b border-[var(--brand-surface)] text-[var(--brand-text)] transition-colors odd:bg-[var(--brand-surface)] even:bg-[var(--brand-surface)]/45 hover:bg-[var(--brand-primary)]/55">
                       <td className="whitespace-nowrap px-4 py-4">
-                        <span className="inline-flex rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 font-mono text-[10px] font-bold text-slate-700">
+                        <span className="inline-flex rounded-lg border border-[var(--brand-border)] bg-[var(--brand-surface)] px-2.5 py-1 font-mono text-[10px] font-bold text-[var(--brand-text)]">
                           {payment.paymentId}
                         </span>
                       </td>
                       <td className="whitespace-nowrap px-4 py-4">
-                        <span className="inline-flex items-center gap-2 font-extrabold text-slate-900">
-                          <span className="flex h-8 w-8 items-center justify-center rounded-xl border border-amber-100 bg-amber-50 text-amber-700">
+                        <span className="inline-flex items-center gap-2 font-extrabold text-[var(--brand-text)]">
+                          <span className="flex h-8 w-8 items-center justify-center rounded-xl border border-[var(--brand-gold)] bg-[var(--brand-gold)] text-[var(--brand-gold)]">
                             <Store size={14} />
                           </span>
                           {payment.shop_name}
                         </span>
                       </td>
                       <td className="px-4 py-4">
-                        <span className="inline-flex whitespace-nowrap rounded-full border border-slate-200 bg-white px-2.5 py-1 text-[10px] font-bold text-slate-700 shadow-sm">
+                        <span className="inline-flex whitespace-nowrap rounded-full border border-[var(--brand-border)] bg-[var(--brand-surface)] px-2.5 py-1 text-[10px] font-bold text-[var(--brand-text)] shadow-sm">
                           {payment.plan_name}
                         </span>
                       </td>
                       <td className="whitespace-nowrap px-4 py-4">
-                        <span className="inline-flex rounded-lg border border-amber-200/80 bg-gradient-to-r from-amber-50 via-amber-50 to-orange-50 px-3 py-1.5 font-extrabold tracking-tight text-amber-800 shadow-sm shadow-amber-900/[0.04]">
+                        <span className="inline-flex rounded-lg border border-[var(--brand-gold)]/80 bg-gradient-to-r from-[var(--brand-gold)] via-[var(--brand-gold)] to-[var(--brand-gold)] px-3 py-1.5 font-extrabold tracking-tight text-[var(--brand-gold)] shadow-sm shadow-amber-900/[0.04]">
                           {formatCurrency(payment.amount)}
                         </span>
                       </td>
-                      <td className="whitespace-nowrap px-4 py-4 text-slate-600">
+                      <td className="whitespace-nowrap px-4 py-4 text-[var(--brand-text)]">
                         <span className="inline-flex items-center gap-1.5">
-                          <CalendarDays size={13} className="text-slate-400" />
+                          <CalendarDays size={13} className="text-[var(--brand-muted)]" />
                           {formatDate(payment.payment_date)}
                         </span>
                       </td>
                       <td className="px-4 py-4">
-                        <span className="inline-flex items-center gap-2 rounded-lg border border-slate-100 bg-slate-50/80 px-2.5 py-1.5 font-semibold text-slate-600">
-                          <CreditCard size={13} className="text-slate-400" />
+                        <span className="inline-flex items-center gap-2 rounded-lg border border-[var(--brand-surface)] bg-[var(--brand-surface)]/80 px-2.5 py-1.5 font-semibold text-[var(--brand-text)]">
+                          <CreditCard size={13} className="text-[var(--brand-muted)]" />
                           {payment.payment_method || "—"}
                         </span>
                       </td>
@@ -828,12 +828,12 @@ export default function SuperDashboard() {
                   ))
                   : (
                     <tr>
-                      <td colSpan={7} className="px-4 py-12 text-center text-sm text-slate-500">
-                        <span className="mx-auto mb-2 flex h-11 w-11 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-700">
+                      <td colSpan={7} className="px-4 py-12 text-center text-sm text-[var(--brand-muted)]">
+                        <span className="mx-auto mb-2 flex h-11 w-11 items-center justify-center rounded-2xl bg-[var(--brand-primary)] text-[var(--brand-primary)]">
                           <CreditCard size={20} />
                         </span>
-                        <span className="font-semibold text-slate-700">No recent payment records</span>
-                        <span className="mt-1 block text-xs text-slate-400">New transactions will appear here.</span>
+                        <span className="font-semibold text-[var(--brand-text)]">No recent payment records</span>
+                        <span className="mt-1 block text-xs text-[var(--brand-muted)]">New transactions will appear here.</span>
                       </td>
                     </tr>
                   )}

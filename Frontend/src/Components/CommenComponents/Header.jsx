@@ -5,7 +5,7 @@ import PageContainer from "./PageContainer";
 
 const Header = () => {
   return (
-    <header className="relative hidden overflow-hidden border-b border-secondary/40 bg-primary text-surface md:block">
+    <header className="relative hidden overflow-hidden border-b border-secondary/40 bg-primary-dark text-surface md:block">
 
       <PageContainer className="relative px-4 sm:px-5 lg:px-[3%]">
         <div className="flex min-h-8 flex-wrap items-center justify-between gap-2 py-1 text-[9px] font-semibold tracking-[0.1em] sm:text-[10px]">
