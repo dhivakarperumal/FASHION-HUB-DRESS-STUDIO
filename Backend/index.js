@@ -5,9 +5,11 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { connectDatabase } from "./src/config/db.js";
 import authRouter from "./src/routers/authRoutes.js";
+import bannersRouter from "./src/routers/bannersRoutes.js";
 import dashboardRouter from "./src/routers/dashboardRoutes.js";
 import { categoriesRouter, productsRouter } from "./src/routers/productsRoutes.js";
 import storeRouter from "./src/routers/storeRoutes.js";
+import { initializeBannersModule } from "./src/modules/bannersModule.js";
 import { initializeProductsModule } from "./src/modules/productsModule.js";
 
 dotenv.config();
@@ -22,6 +24,7 @@ app.use(cors({ origin: origins.includes("*") ? "*" : origins }));
 app.use(express.json());
 app.use("/uploads", express.static(path.join(path.dirname(fileURLToPath(import.meta.url)), "uploads")));
 app.use("/api/auth", authRouter);
+app.use("/api/banners", bannersRouter);
 app.use("/api/dashboard", dashboardRouter);
 app.use("/api", storeRouter);
 app.use("/api", categoriesRouter);
@@ -41,6 +44,7 @@ app.get("/api/health", (_request, response) => {
 async function startServer() {
   await connectDatabase();
   await initializeProductsModule();
+  await initializeBannersModule();
   app.listen(port, () => {
     console.log(`Backend server running at http://localhost:${port}`);
   });

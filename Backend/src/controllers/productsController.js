@@ -282,12 +282,29 @@ export async function updateProductStock(request, response) {
   if (!Number.isSafeInteger(id) || id < 1) {
     return response.status(400).json({ message: "Product id is invalid." });
   }
-  const stock = Number(request.body?.total_stock ?? request.body?.stock);
-  if (!Number.isSafeInteger(stock) || stock < 0) {
-    return response.status(400).json({ message: "Product stock must be a non-negative whole number." });
+  const addedQuantity = Number(request.body?.added_quantity);
+  if (!Number.isSafeInteger(addedQuantity) || addedQuantity <= 0) {
+    return response.status(400).json({ message: "Stock addition must be a positive whole number." });
   }
-  if (request.body?.variants !== undefined && !Array.isArray(request.body.variants)) {
-    return response.status(400).json({ message: "Product variants must be provided as an array." });
+  const variantAdditions = request.body?.variantAdditions ?? [];
+  if (!Array.isArray(variantAdditions)) {
+    return response.status(400).json({ message: "Variant stock additions must be an array." });
+  }
+  for (const addition of variantAdditions) {
+    if (
+      !Number.isSafeInteger(addition?.variantIndex)
+      || addition.variantIndex < 0
+      || typeof addition.size !== "string"
+      || !addition.size
+      || !Number.isSafeInteger(addition.quantity)
+      || addition.quantity <= 0
+    ) {
+      return response.status(400).json({ message: "A variant stock addition is invalid." });
+    }
+  }
+  const variantTotal = variantAdditions.reduce((total, addition) => total + addition.quantity, 0);
+  if (variantAdditions.length && variantTotal !== addedQuantity) {
+    return response.status(400).json({ message: "Variant additions must equal the total stock addition." });
   }
 
   const connection = await db.getConnection();
@@ -310,6 +327,30 @@ export async function updateProductStock(request, response) {
       console.error(`Invalid product data stored for product ${id}:`, error);
       throw new Error("Stored product data is invalid.");
     }
+    const previousStock = Number(row.stock);
+    const stock = previousStock + addedQuantity;
+    if (!Number.isSafeInteger(stock)) {
+      await connection.rollback();
+      return response.status(400).json({ message: "The resulting stock quantity is too large." });
+    }
+    const variants = Array.isArray(productData.variants) ? productData.variants.map((variant) => ({
+      ...variant,
+      sizesStock: variant.sizesStock ? { ...variant.sizesStock } : variant.sizesStock,
+    })) : [];
+    for (const addition of variantAdditions) {
+      const variant = variants[addition.variantIndex];
+      if (!variant?.sizesStock || !Object.hasOwn(variant.sizesStock, addition.size)) {
+        await connection.rollback();
+        return response.status(400).json({ message: "The selected size is not available for this product." });
+      }
+      const currentQuantity = Number(variant.sizesStock[addition.size]);
+      const updatedQuantity = currentQuantity + addition.quantity;
+      if (!Number.isSafeInteger(currentQuantity) || currentQuantity < 0 || !Number.isSafeInteger(updatedQuantity)) {
+        await connection.rollback();
+        return response.status(400).json({ message: "The resulting size stock quantity is invalid." });
+      }
+      variant.sizesStock[addition.size] = updatedQuantity;
+    }
     const stockStatus = stock <= 0 ? "Out of Stock" : stock < 10 ? "Low Stock" : "In Stock";
     const updatedProduct = {
       ...productData,
@@ -317,14 +358,20 @@ export async function updateProductStock(request, response) {
       total_stock: String(stock),
       total_quantity: String(stock),
       stock_status: stockStatus,
-      ...(request.body.variants === undefined ? {} : { variants: request.body.variants }),
+      ...(variantAdditions.length ? { variants } : {}),
     };
     await connection.execute(
       "UPDATE products SET stock = ?, product_data = ? WHERE id = ?",
       [stock, JSON.stringify(updatedProduct), id],
     );
     await connection.commit();
-    return response.json({ message: "Product stock updated successfully.", stock, stockStatus });
+    return response.json({
+      message: "Product stock updated successfully.",
+      previousStock,
+      stock,
+      stockStatus,
+      variants: updatedProduct.variants || [],
+    });
   } catch (error) {
     await connection.rollback();
     console.error("Could not update product stock:", error);

@@ -28,7 +28,7 @@ const AddStock = ({ onClose }) => {
     const fetchProducts = useCallback(async () => {
         setLoading(true);
         try {
-            const params = { search };
+            const params = { search, limit: 100 };
             const res = await api.get("/products/mine", { params });
             const data = res.data;
             setProducts(Array.isArray(data) ? data : (data.products || []));
@@ -53,7 +53,7 @@ const AddStock = ({ onClose }) => {
         setManualTotalStockAdd("");
         setSearch("");
         try {
-            const res = await api.get(`/products/mine/${prod.id}`);
+            const res = await api.get(`/products/${prod.id}`);
             const p = res.data;
             let variants = [];
             if (p.variants) {
@@ -78,11 +78,6 @@ const AddStock = ({ onClose }) => {
         setStockAdditions(prev => ({ ...prev, [key]: val }));
     };
 
-    const getCurrentStockValue = (product) => {
-        const current = Number.parseInt(product?.total_stock ?? product?.stock ?? 0, 10) || 0;
-        return Math.max(0, current);
-    };
-
     const handleSave = async () => {
         if (!selectedProduct) return;
         setIsSaving(true);
@@ -92,6 +87,7 @@ const AddStock = ({ onClose }) => {
                 sizesStock: variant.sizesStock ? { ...variant.sizesStock } : variant.sizesStock
             }));
             let addedTotal = 0;
+            const variantAdditions = [];
             const hasVariantsWithSizes = updatedVariants.some(v => v.sizesStock && Object.keys(v.sizesStock).length > 0);
 
             if (hasVariantsWithSizes) {
@@ -102,6 +98,9 @@ const AddStock = ({ onClose }) => {
                             const addition = parseInt(stockAdditions[key]) || 0;
                             v.sizesStock[size] = (parseInt(v.sizesStock[size]) || 0) + addition;
                             addedTotal += addition;
+                            if (addition > 0) {
+                                variantAdditions.push({ variantIndex: vIndex, size, quantity: addition });
+                            }
                         });
                     }
                 });
@@ -115,24 +114,13 @@ const AddStock = ({ onClose }) => {
                 return;
             }
 
-            const oldTotal = getCurrentStockValue(selectedProduct);
-            const newTotalStock = oldTotal + addedTotal;
-            const stockStatus = newTotalStock <= 0 ? "Out of Stock" : newTotalStock < 10 ? "Low Stock" : "In Stock";
-
-            const payload = {
-                ...selectedProduct,
-                total_stock: newTotalStock.toString(),
-                stock: newTotalStock.toString(),
-                stock_status: stockStatus,
-                variants: updatedVariants
-            };
-
-            await api.put(`/products/${selectedProduct.id}`, payload);
+            await api.patch(`/products/${selectedProduct.id}/stock`, {
+                added_quantity: addedTotal,
+                variantAdditions,
+            });
             toast.success(`Successfully added ${addedTotal} to stock!`);
-            setTimeout(() => {
-                if (onClose) onClose();
-                else navigate(-1);
-            }, 1500);
+            if (onClose) onClose();
+            else navigate(-1);
         } catch (error) {
             console.error("Failed to add stock:", error);
             toast.error(error.response?.data?.message || "Failed to add stock.");
@@ -207,7 +195,7 @@ const AddStock = ({ onClose }) => {
                                         </div>
                                         <div className="flex-1 overflow-hidden">
                                             <p className="text-sm font-black text-slate-800 truncate">{prod.name}</p>
-                                            <p className="text-[10px] font-bold text-gray-400 uppercase tracking-wider">{prod.product_code || `#SKU-${1000 + prod.id}`}</p>
+                                            <p className="text-[10px] font-bold text-gray-400 uppercase tracking-wider">{prod.productId || `FP${String(prod.id).padStart(3, "0")}`}</p>
                                         </div>
                                         <div className="opacity-0 group-hover:opacity-100 text-blue-500 transition-opacity">
                                             <FiPlus />
@@ -252,7 +240,7 @@ const AddStock = ({ onClose }) => {
                                     <div>
                                         <h2 className="text-2xl font-black text-slate-800 tracking-tight">{selectedProduct.name}</h2>
                                         <div className="flex items-center gap-3 mt-1">
-                                            <span className="text-[10px] font-black text-gray-400 uppercase tracking-widest">{selectedProduct.product_code || `#SKU-${1000 + selectedProduct.id}`}</span>
+                                            <span className="text-[10px] font-black text-gray-400 uppercase tracking-widest">{selectedProduct.productId || `FP${String(selectedProduct.id).padStart(3, "0")}`}</span>
                                             <span className="w-1.5 h-1.5 rounded-full bg-gray-200"></span>
                                             <span className="text-[10px] font-black text-blue-500 uppercase tracking-widest bg-blue-50 px-2 py-0.5 rounded-md">Total Current: {selectedProduct.total_stock || 0}</span>
                                         </div>

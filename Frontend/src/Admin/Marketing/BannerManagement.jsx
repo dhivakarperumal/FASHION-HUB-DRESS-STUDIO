@@ -150,6 +150,10 @@ const BannerManagement = () => {
     const handleSubmit = async (e, shouldContinue = false) => {
         e.preventDefault();
         if (refreshing) return;
+        if (!currentBanner.image) {
+            toast.error("Please upload a desktop banner image.");
+            return;
+        }
         try {
             const bannerPayload = {
                 ...currentBanner,
@@ -182,7 +186,7 @@ const BannerManagement = () => {
             }
         } catch (error) {
             console.error("Error saving banner:", error);
-            toast.error("Failed to save banner");
+            toast.error(error.response?.data?.message || "Failed to save banner");
         }
     };
 
@@ -505,7 +509,6 @@ const BannerManagement = () => {
                                             type="file"
                                             accept="image/*"
                                             onChange={(e) => handleImageUpload(e, false)}
-                                            required={!isEditing}
                                             className="absolute inset-0 opacity-0 cursor-pointer z-10"
                                         />
                                         {currentBanner.image ? (

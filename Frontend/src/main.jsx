@@ -29,6 +29,7 @@ const DressCatalog = React.lazy(() => import("./Admin/Products/DressCatalog.jsx"
 const StockDetails = React.lazy(() => import("./Admin/Pages/StockDetails.jsx"));
 const AddStock = React.lazy(() => import("./Admin/Products/AddStock.jsx"));
 const Category = React.lazy(() => import("./Admin/Categery/Category.jsx"));
+const BannerManagement = React.lazy(() => import("./Admin/Marketing/BannerManagement.jsx"));
 
 
 const ErrorPage = React.lazy(() => import("./Admin/Pages/ErrorPage.jsx"));
@@ -69,6 +70,7 @@ const router = createHashRouter([
       { path: "products/stock", element: <StockDetails /> },
       { path: "products/stock/add", element: <AddStock /> },
       { path: "products/category", element: <Category /> },
+      { path: "banners", element: <BannerManagement /> },
     ],
   },
 ]);

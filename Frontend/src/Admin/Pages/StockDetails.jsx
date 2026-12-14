@@ -201,6 +201,7 @@ const StockDetails = () => {
                 }))
                 : [];
             const hasVariantsWithSizes = vars.some(v => v.sizesStock && Object.keys(v.sizesStock).length > 0);
+            const sizeAdditions = [];
 
             if (hasVariantsWithSizes) {
                 vars.forEach((v, vIndex) => {
@@ -211,6 +212,9 @@ const StockDetails = () => {
                         const finalQty = currentQty + addedQty;
                         v.sizesStock[size] = finalQty;
                         addedStock += addedQty;
+                        if (addedQty > 0) {
+                            sizeAdditions.push({ variantIndex: vIndex, size, quantity: addedQty });
+                        }
                         newTotalStock += finalQty;
                     });
                 });
@@ -229,25 +233,30 @@ const StockDetails = () => {
                 return;
             }
 
-            const stockStatus = newTotalStock <= 0 ? "Out of Stock" : newTotalStock < 10 ? "Low Stock" : "In Stock";
-            const oldStock = getCurrentStockValue(selectedProduct);
-            await api.patch(`/products/${selectedProduct.id}/stock`, {
-                total_stock: newTotalStock,
-                variants: vars,
+            const response = await api.patch(`/products/${selectedProduct.id}/stock`, {
+                added_quantity: addedStock,
+                variantAdditions: sizeAdditions,
             });
+            newTotalStock = Number(response.data.stock);
+            const previousStock = Number(response.data.previousStock);
+            if (!Number.isSafeInteger(newTotalStock) || !Number.isSafeInteger(previousStock)) {
+                throw new TypeError("The stock update response was invalid.");
+            }
+            const savedVariants = Array.isArray(response.data.variants) ? response.data.variants : vars;
+            const stockStatus = newTotalStock <= 0 ? "Out of Stock" : newTotalStock < 10 ? "Low Stock" : "In Stock";
 
             setProducts((current) => current.map(p =>
                 p.id === selectedProduct.id
-                    ? { ...p, total_stock: newTotalStock, total_quantity: newTotalStock, stock: newTotalStock, stock_status: stockStatus, variants: vars }
+                    ? { ...p, total_stock: newTotalStock, total_quantity: newTotalStock, stock: newTotalStock, stock_status: stockStatus, variants: savedVariants }
                     : p
             ));
             setStats((current) => ({
                 ...current,
                 lowStock: current.lowStock
-                    - (oldStock > 0 && oldStock < 10 ? 1 : 0)
+                    - (previousStock > 0 && previousStock < 10 ? 1 : 0)
                     + (newTotalStock > 0 && newTotalStock < 10 ? 1 : 0),
                 outOfStock: current.outOfStock
-                    - (oldStock <= 0 ? 1 : 0)
+                    - (previousStock <= 0 ? 1 : 0)
                     + (newTotalStock <= 0 ? 1 : 0),
             }));
             setStockCached((current) => {
@@ -258,7 +267,7 @@ const StockDetails = () => {
                     [currentCacheKey]: {
                         ...cachedPage,
                         products: cachedPage.products.map((product) => product.id === selectedProduct.id
-                            ? { ...product, total_stock: newTotalStock, total_quantity: newTotalStock, stock: newTotalStock, stock_status: stockStatus, variants: vars }
+                            ? { ...product, total_stock: newTotalStock, total_quantity: newTotalStock, stock: newTotalStock, stock_status: stockStatus, variants: savedVariants }
                             : product)
                     }
                 };
@@ -348,7 +357,7 @@ const StockDetails = () => {
                             }}
                         />
                     </label>
-                    <CustomSelect
+                    <select
                         aria-label="Filter products by stock status"
                         value={statusFilter}
                         onChange={(event) => {
@@ -362,7 +371,7 @@ const StockDetails = () => {
                         <option>In Stock</option>
                         <option>Low Stock</option>
                         <option>Out of Stock</option>
-                    </CustomSelect>
+                    </select>
                 </div>
                 <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-4">
                     <p className="text-xs font-medium text-slate-500">
@@ -409,6 +418,13 @@ const StockDetails = () => {
                             <div className="w-8 h-8 border-4 border-emerald-500/20 border-t-[#008577] rounded-full animate-spin mb-4"></div>
                             <p className="text-gray-500 font-bold text-sm">Loading stock details...</p>
                         </div>
+                    ) : loadError ? (
+                        <div role="alert" className="flex flex-col items-center gap-3 py-16 text-center">
+                            <p className="text-sm font-bold text-rose-700">{loadError}</p>
+                            <button type="button" onClick={() => void fetchProducts()} className="rounded-lg bg-emerald-700 px-4 py-2 text-sm font-bold text-white hover:bg-emerald-800">
+                                Try again
+                            </button>
+                        </div>
                     ) : viewMode === "table" ? (
                         <table className="w-full min-w-[960px] border-separate border-spacing-0 text-left">
                             <colgroup>
@@ -451,18 +467,18 @@ const StockDetails = () => {
                                                         </div>
                                                         <div className="min-w-0">
                                                             <p className="max-w-[220px] truncate text-[15px] font-extrabold leading-tight text-slate-900">{product.name}</p>
-                                                            <p className="mt-1 truncate text-[11px] font-medium text-slate-400">SKU: {product.product_code || `SS` + String(product.id).padStart(4,'0')}</p>
+                                                            <p className="mt-1 truncate text-[11px] font-medium text-slate-400">SKU: {product.productId || `FP${String(product.id).padStart(3, "0")}`}</p>
                                                         </div>
                                                     </div>
                                                 </td>
                                                 <td className="border-b border-slate-100 px-5 py-4">
                                                     <span className="inline-flex rounded-lg border border-emerald-100 bg-emerald-50 px-2.5 py-1 text-[11px] font-bold text-emerald-800">
-                                                        {product.category || 'Saree'}
+                                                        {product.category || "Uncategorized"}
                                                     </span>
                                                 </td>
                                                 <td className="border-b border-slate-100 px-5 py-4">
-                                                    <p className="whitespace-nowrap text-[15px] font-black tabular-nums text-[#07564B]">{formatCurrency(product.offer_price || product.discount_price || product.mrp || 0)}</p>
-                                                    {product.mrp && product.offer_price && parseFloat(product.mrp) > parseFloat(product.offer_price) && (
+                                                    <p className="whitespace-nowrap text-[15px] font-black tabular-nums text-[#07564B]">{formatCurrency(product.sellingPrice || product.mrp || 0)}</p>
+                                                    {product.mrp && product.sellingPrice && Number(product.mrp) > Number(product.sellingPrice) && (
                                                         <p className="mt-0.5 text-[11px] font-medium text-slate-400 line-through">{formatCurrency(product.mrp)}</p>
                                                     )}
                                                 </td>
@@ -532,16 +548,16 @@ const StockDetails = () => {
                                         <div className="p-4 sm:p-[18px]">
                                             <div className="min-h-[104px] min-w-0">
                                                 <h3 className="truncate text-[16px] font-extrabold leading-5 text-slate-900">{product.name}</h3>
-                                                <p className="mt-1.5 truncate text-[11px] font-medium text-slate-400">SKU: {product.product_code || `SS` + String(product.id).padStart(4, '0')}</p>
+                                                <p className="mt-1.5 truncate text-[11px] font-medium text-slate-400">SKU: {product.productId || `FP${String(product.id).padStart(3, "0")}`}</p>
                                                 <span className="mt-3 inline-flex rounded-lg border border-emerald-100 bg-emerald-50 px-2.5 py-1.5 text-[11px] font-bold text-emerald-800">
-                                                    {product.category || 'Saree'}
+                                                    {product.category || "Uncategorized"}
                                                 </span>
                                             </div>
                                             <div className="mt-3 flex items-end justify-between gap-3 border-t border-slate-100 pt-3.5">
                                                 <div>
                                                     <p className="text-[11px] font-medium text-slate-400">Price</p>
-                                                    <p className="mt-1 whitespace-nowrap text-[18px] font-black leading-5 tabular-nums text-slate-900">{formatCurrency(product.offer_price || product.discount_price || product.mrp || 0)}</p>
-                                                    {product.mrp && product.offer_price && parseFloat(product.mrp) > parseFloat(product.offer_price) && (
+                                                    <p className="mt-1 whitespace-nowrap text-[18px] font-black leading-5 tabular-nums text-slate-900">{formatCurrency(product.sellingPrice || product.mrp || 0)}</p>
+                                                    {product.mrp && product.sellingPrice && Number(product.mrp) > Number(product.sellingPrice) && (
                                                         <p className="mt-1 text-[11px] font-medium text-slate-400 line-through">{formatCurrency(product.mrp)}</p>
                                                     )}
                                                 </div>
@@ -645,6 +661,17 @@ const StockDetails = () => {
                                     <div className="w-8 h-8 border-4 border-emerald-500/20 border-t-[#008577] rounded-full animate-spin mb-3"></div>
                                     <p className="text-xs font-bold text-gray-400">Loading variants...</p>
                                 </div>
+                            ) : detailLoadError ? (
+                                <div role="alert" className="space-y-3 py-8 text-center">
+                                    <p className="text-sm font-semibold text-rose-700">{detailLoadError}</p>
+                                    <button
+                                        type="button"
+                                        onClick={() => void openUpdateModal(selectedProduct)}
+                                        className="text-sm font-bold text-emerald-700 underline"
+                                    >
+                                        Retry loading product
+                                    </button>
+                                </div>
                             ) : (
                                 <div className="space-y-6">
                                     {updatedVariants.length > 0 && updatedVariants.some(v => v.sizesStock && Object.keys(v.sizesStock).length > 0) ? (
@@ -720,7 +747,7 @@ const StockDetails = () => {
                             </button>
                             <button
                                 onClick={handleSaveStock}
-                                disabled={isUpdating || fetchingDetail}
+                                disabled={isUpdating || fetchingDetail || Boolean(detailLoadError)}
                                 className="flex items-center gap-2 px-6 py-2.5 bg-gradient-to-r from-[#003B3B] to-[#006B62] hover:from-[#002e2e] hover:to-[#00564f] text-[#F5C45E] rounded-xl text-sm font-black transition-all shadow-lg active:scale-95 disabled:opacity-50"
                             >
                                 {isUpdating ? (
