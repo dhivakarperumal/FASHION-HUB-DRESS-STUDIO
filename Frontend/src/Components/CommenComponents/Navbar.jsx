@@ -190,7 +190,7 @@ const Navbar = () => {
         }`}
       >
         <PageContainer>
-          <div className="relative flex min-h-[68px] flex-wrap items-center justify-between gap-3 py-1.5 lg:grid lg:min-h-[78px] lg:grid-cols-[minmax(200px,1fr)_minmax(640px,1.5fr)_minmax(200px,1fr)] lg:grid-rows-[78px] lg:gap-x-3 lg:py-0">
+          <div className="relative flex min-h-[96px] flex-wrap items-center justify-between gap-3 py-1.5 lg:grid lg:min-h-[112px] lg:grid-cols-[minmax(200px,1fr)_minmax(640px,1.5fr)_minmax(200px,1fr)] lg:grid-rows-[112px] lg:gap-x-3 lg:py-0">
 
             {/* Logo */}
             <Link
