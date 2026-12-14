@@ -45,9 +45,15 @@
   --brand-text: #30271B;
   --brand-muted: #81786B;
   --brand-success: #16A34A;
+  --brand-success-rgb: 22, 163, 74;
   --brand-warning: #F59E0B;
   --brand-danger: #DC2626;
+  --brand-danger-rgb: 220, 38, 38;
   --brand-info: #3B82F6;
+  --brand-info-rgb: 59, 130, 246;
+  --brand-surface-rgb: 255, 255, 255;
+  --brand-text-rgb: 48, 39, 27;
+  --brand-muted-rgb: 129, 120, 107;
 }
 
 /* Global Styles */
