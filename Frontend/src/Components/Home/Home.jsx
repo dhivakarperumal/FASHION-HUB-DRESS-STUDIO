@@ -20,7 +20,7 @@ const Home = () => {
         <form
           onSubmit={handleSearch}
           role="search"
-          className="mx-auto flex max-w-2xl items-center overflow-hidden rounded-full border-2 border-[#d4a017] bg-gradient-to-r from-[#4a0f35] to-[#351027] p-1.5 shadow-[0_8px_24px_rgba(53,16,39,0.25)] ring-2 ring-white transition focus-within:shadow-[0_10px_28px_rgba(53,16,39,0.32)]"
+          className="mx-auto flex max-w-2xl items-center overflow-hidden rounded-full border border-[var(--brand-border)] bg-white p-1 shadow-[0_5px_18px_rgba(53,16,39,0.12)] transition focus-within:border-[var(--brand-gold)] focus-within:ring-2 focus-within:ring-[var(--brand-gold)]/20"
         >
           <label htmlFor="homepage-product-search" className="sr-only">
             Search dresses and styles
@@ -31,7 +31,7 @@ const Home = () => {
             value={search}
             onChange={(event) => setSearch(event.target.value)}
             placeholder="Search for dresses..."
-            className="min-w-0 flex-1 bg-transparent px-4 py-2.5 text-sm text-[#fff7e8] outline-none placeholder:text-[#fff7e8]/70 sm:px-5"
+            className="min-w-0 flex-1 bg-transparent px-4 py-2.5 text-sm text-[var(--brand-primary-dark)] outline-none placeholder:text-[var(--brand-muted)] sm:px-5"
           />
           <button
             type="submit"
