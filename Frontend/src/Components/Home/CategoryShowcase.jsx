@@ -114,14 +114,16 @@ const categoryCollections = [
 const getImageUrl = (image) =>
   `https://images.unsplash.com/${image}?auto=format&fit=crop&w=420&h=360&q=80`;
 
-const allCategories = categoryCollections.flatMap((group) =>
-  group.categories.map((category) => ({
-    ...category,
-    groupId: group.id,
-    groupLabel: group.label,
-    groupName: group.name,
-  }))
-);
+const allCategories = Array.from(
+  { length: Math.max(...categoryCollections.map((group) => group.categories.length)) },
+  (_, index) =>
+    categoryCollections.map((group) => ({
+      ...group.categories[index],
+      groupId: group.id,
+      groupLabel: group.label,
+      groupName: group.name,
+    }))
+).flat();
 
 const getCategoryLink = (category) => {
   const params = new URLSearchParams({
@@ -147,12 +149,12 @@ const CategoryShowcase = () => {
   };
 
   return (
-    <section className="relative overflow-hidden border-y border-[#e6c46e] bg-[#fffdf8] py-8 sm:py-10">
-      <div className="pointer-events-none absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-[#4a0f35] via-[#d4a017] to-[#4a0f35]" />
+    <section className="relative overflow-hidden border-y border-[var(--brand-gold)] bg-[var(--brand-background)] py-8 sm:py-10">
+      <div className="pointer-events-none absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-[var(--brand-primary-dark)] via-[var(--brand-gold)] to-[var(--brand-primary-dark)]" />
       <PageContainer className="relative z-10">
         <div className="relative mb-5 flex justify-center">
-          <span className="absolute left-0 right-0 top-1/2 h-px bg-gradient-to-r from-transparent via-[#d4a017] to-transparent" />
-          <h2 className="relative rounded-full border-2 border-[#e7c566] bg-gradient-to-b from-[#7a1f5c] to-[#4a0f35] px-7 py-1.5 font-serif text-xl font-bold text-white shadow-[0_4px_12px_rgba(74,15,53,0.2)] sm:px-9 sm:text-2xl">
+          <span className="absolute left-0 right-0 top-1/2 h-px bg-gradient-to-r from-transparent via-[var(--brand-gold)] to-transparent" />
+          <h2 className="relative rounded-full border-2 border-[var(--brand-gold)] bg-gradient-to-b from-[var(--brand-primary)] to-[var(--brand-primary-dark)] px-7 py-1.5 font-serif text-xl font-bold text-[var(--brand-surface)] shadow-[0_4px_12px_rgba(var(--brand-primary-rgb),0.2)] sm:px-9 sm:text-2xl">
             Shop by Category
           </h2>
         </div>
@@ -162,7 +164,7 @@ const CategoryShowcase = () => {
             type="button"
             aria-label="Previous category"
             onClick={() => scrollCategories(-1)}
-            className="flex h-8 w-8 items-center justify-center rounded-full border border-[#d6a64c] bg-white text-[#4a0f35] transition hover:bg-[#fff3d4] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7a1f5c]"
+            className="flex h-8 w-8 items-center justify-center rounded-full border border-[var(--brand-gold)] bg-[var(--brand-surface)] text-[var(--brand-primary-dark)] transition hover:bg-[var(--brand-gold-light)]/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-primary)]"
           >
             <ChevronLeft size={18} aria-hidden="true" />
           </button>
@@ -170,7 +172,7 @@ const CategoryShowcase = () => {
             type="button"
             aria-label="Next category"
             onClick={() => scrollCategories(1)}
-            className="flex h-8 w-8 items-center justify-center rounded-full border border-[#d6a64c] bg-white text-[#4a0f35] transition hover:bg-[#fff3d4] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7a1f5c]"
+            className="flex h-8 w-8 items-center justify-center rounded-full border border-[var(--brand-gold)] bg-[var(--brand-surface)] text-[var(--brand-primary-dark)] transition hover:bg-[var(--brand-gold-light)]/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-primary)]"
           >
             <ChevronRight size={18} aria-hidden="true" />
           </button>
@@ -186,20 +188,20 @@ const CategoryShowcase = () => {
             <Link
               key={`${category.groupId}-${category.label}`}
               to={getCategoryLink(category)}
-              className="group min-w-[145px] flex-[1_0_145px] snap-start overflow-hidden rounded-[18px] border-[1.5px] border-[#d6a64c] bg-white text-center shadow-[0_3px_10px_rgba(74,15,53,0.06)] transition duration-300 hover:-translate-y-1 hover:border-[#7a1f5c] hover:shadow-[0_10px_22px_rgba(74,15,53,0.14)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7a1f5c] focus-visible:ring-offset-2 xl:flex-[0_0_calc((100%-6rem)/7)]"
+              className="group min-w-[145px] flex-[1_0_145px] snap-start overflow-hidden rounded-[18px] border-[1.5px] border-[var(--brand-gold)] bg-[var(--brand-surface)] text-center shadow-[0_3px_10px_rgba(var(--brand-primary-rgb),0.06)] transition duration-300 hover:-translate-y-1 hover:border-[var(--brand-primary)] hover:shadow-[0_10px_22px_rgba(var(--brand-primary-rgb),0.14)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-primary)] focus-visible:ring-offset-2 xl:flex-[0_0_calc((100%-6rem)/7)]"
             >
-              <span className="relative block h-32 overflow-hidden bg-[#fbf6ef] sm:h-36 lg:h-32 xl:h-36">
+              <span className="relative block h-32 overflow-hidden bg-[var(--brand-background)] sm:h-36 lg:h-32 xl:h-36">
                 <img
                   src={getImageUrl(category.image)}
                   alt=""
                   loading="lazy"
                   className="h-full w-full object-cover object-top transition duration-500 group-hover:scale-105"
                 />
-                <span className="absolute left-2 top-2 rounded-full bg-white/90 px-2 py-0.5 text-[9px] font-bold uppercase tracking-wide text-[#4a0f35]">
+                <span className="absolute left-2 top-2 rounded-full bg-[var(--brand-surface)]/90 px-2 py-0.5 text-[9px] font-bold uppercase tracking-wide text-[var(--brand-primary-dark)]">
                   {category.groupLabel}
                 </span>
               </span>
-              <span className="flex min-h-11 items-center justify-center border-t border-[#eadfce] px-2 py-2 text-sm font-bold text-[#30271b] transition group-hover:text-[#7a1f5c]">
+              <span className="flex min-h-11 items-center justify-center border-t border-[var(--brand-border)] px-2 py-2 text-sm font-bold text-[var(--brand-text)] transition group-hover:text-[var(--brand-primary)]">
                 {category.label}
               </span>
             </Link>
