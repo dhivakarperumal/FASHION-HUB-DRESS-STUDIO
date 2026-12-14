@@ -21,6 +21,8 @@ import api from "../../api";
 
 const INFO_PAGES = [
   { label: "About Us", to: "/about" },
+  { label: "Offers", to: "/explore?offer=true" },
+  { label: "Reviews", to: "/explore?tab=reviews" },
   { label: "Contact Us", to: "/contactus" },
   { label: "Privacy Policy", to: "/privacy-policy" },
 ];
@@ -115,7 +117,7 @@ const Navbar = () => {
   }, []);
 
   const getDesktopNavItemClass = (isActive) =>
-    `relative flex items-center justify-center gap-1.5 whitespace-nowrap rounded-full px-4 py-2 text-[14px] font-semibold tracking-[0.01em] transition-all duration-200 xl:px-5 ${
+    `relative flex items-center justify-center gap-1 whitespace-nowrap rounded-full px-3 py-2 text-[13px] font-semibold tracking-[0.01em] transition-all duration-200 xl:px-4 ${
       isActive
         ? "bg-gradient-to-r from-[#d29a2e] to-[#f5d17c] text-[#351027] shadow-[0_2px_10px_rgba(var(--brand-gold-rgb), 0.22)]"
         : "text-[#fff7e8]/90 hover:bg-white/10 hover:text-[#f5c45e]"
@@ -188,7 +190,7 @@ const Navbar = () => {
         }`}
       >
         <PageContainer>
-          <div className="relative flex min-h-[68px] flex-wrap items-center justify-between gap-3 py-1.5 lg:grid lg:min-h-[78px] lg:grid-cols-[minmax(220px,1fr)_minmax(520px,1.4fr)_minmax(220px,1fr)] lg:grid-rows-[78px] lg:gap-x-4 lg:py-0">
+          <div className="relative flex min-h-[68px] flex-wrap items-center justify-between gap-3 py-1.5 lg:grid lg:min-h-[78px] lg:grid-cols-[minmax(200px,1fr)_minmax(640px,1.5fr)_minmax(200px,1fr)] lg:grid-rows-[78px] lg:gap-x-3 lg:py-0">
 
             {/* Logo */}
             <Link
@@ -206,7 +208,7 @@ const Navbar = () => {
 
             {/* Desktop navigation */}
             <div className="hidden min-w-0 items-center justify-center lg:col-start-2 lg:row-start-1 lg:flex">
-              <div className="flex items-center gap-1 rounded-full border border-[var(--brand-gold-light)]/35 bg-white/5 p-1.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]">
+              <div className="flex items-center gap-0.5 rounded-full border border-[var(--brand-gold-light)]/35 bg-white/5 p-1.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]">
 
                 <NavLink to="/" end className={navLinkClass}>
                   Home
@@ -238,7 +240,7 @@ const Navbar = () => {
                     aria-expanded={openDropdown === "categories"}
                     className={getDesktopNavItemClass(openDropdown === "categories" || hasCategoryFilter)}
                   >
-                    Category
+                    Categories
                     <ChevronDown
                       size={16}
                       className={`transition-transform duration-300 ${
@@ -321,47 +323,16 @@ const Navbar = () => {
                   )}
                 </div>
 
-                <div
-                  className="relative"
-                  onMouseEnter={() => setOpenDropdown("pages")}
-                  onMouseLeave={() => setOpenDropdown(null)}
-                >
-                  <button
-                    type="button"
-                    onClick={() => setOpenDropdown(openDropdown === "pages" ? null : "pages")}
-                    aria-expanded={openDropdown === "pages"}
-                    aria-haspopup="true"
-                    className={getDesktopNavItemClass(openDropdown === "pages" || isInfoPageActive)}
+                {INFO_PAGES.map((page) => (
+                  <NavLink
+                    key={page.to}
+                    to={page.to}
+                    onClick={closeMenus}
+                    className={navLinkClass}
                   >
-                    Pages
-                    <ChevronDown
-                      size={16}
-                      className={`transition-transform duration-300 ${
-                        openDropdown === "pages" ? "rotate-180" : ""
-                      }`}
-                    />
-                  </button>
-                  {openDropdown === "pages" && (
-                    <div className={`absolute left-0 top-full z-50 w-[210px] rounded-2xl p-2 ${glassDropdownClass}`}>
-                      {INFO_PAGES.map((page) => (
-                        <NavLink
-                          key={page.to}
-                          to={page.to}
-                          onClick={closeMenus}
-                          className={({ isActive }) =>
-                            `block rounded-xl px-3 py-2.5 text-sm font-medium transition ${
-                              isActive
-                                ? "bg-[var(--brand-surface)] text-[var(--brand-gold-dark)]"
-                                : "text-[var(--brand-gold-dark)] hover:bg-[var(--brand-surface)] hover:text-[var(--brand-gold-dark)]"
-                            }`
-                          }
-                        >
-                          {page.label}
-                        </NavLink>
-                      ))}
-                    </div>
-                  )}
-                </div>
+                    {page.label}
+                  </NavLink>
+                ))}
 
               </div>
             </div>
@@ -585,7 +556,7 @@ const Navbar = () => {
                   hasCategoryFilter ? "bg-[var(--brand-surface)] text-primary ring-1 ring-[var(--brand-gold)]/45" : "text-primary"
                 }`}
               >
-                Category
+                Categories
                 <ChevronDown
                   size={17}
                   className={`transition ${
@@ -612,41 +583,22 @@ const Navbar = () => {
                 </div>
               )}
 
-              <button
-                type="button"
-                onClick={() => setOpenDropdown(openDropdown === "pages" ? null : "pages")}
-                aria-expanded={openDropdown === "pages"}
-                className={`flex w-full items-center justify-between rounded-xl px-4 py-3 text-sm font-semibold transition hover:bg-[var(--brand-surface)] ${
-                  isInfoPageActive ? "bg-[var(--brand-surface)] text-primary ring-1 ring-[var(--brand-gold)]/45" : "text-primary"
-                }`}
-              >
-                Pages
-                <ChevronDown
-                  size={17}
-                  className={`transition ${openDropdown === "pages" ? "rotate-180" : ""}`}
-                />
-              </button>
-
-              {openDropdown === "pages" && (
-                <div className="ml-4 border-l-2 border-[var(--brand-gold)] pl-3">
-                  {INFO_PAGES.map((page) => (
-                    <NavLink
-                      key={page.to}
-                      to={page.to}
-                      onClick={closeMenus}
-                      className={({ isActive }) =>
-                        `block rounded-xl px-3 py-2.5 text-sm transition ${
-                          isActive
-                            ? "bg-[var(--brand-surface)] font-semibold text-primary"
-                            : "text-primary hover:bg-[var(--brand-surface)]"
-                        }`
-                      }
-                    >
-                      {page.label}
-                    </NavLink>
-                  ))}
-                </div>
-              )}
+              {INFO_PAGES.map((page) => (
+                <NavLink
+                  key={page.to}
+                  to={page.to}
+                  onClick={closeMenus}
+                  className={({ isActive }) =>
+                    `block rounded-xl px-4 py-3 text-sm font-semibold transition ${
+                      isActive
+                        ? "bg-[var(--brand-surface)] text-primary ring-1 ring-[var(--brand-gold)]/45"
+                        : "text-primary hover:bg-[var(--brand-surface)]"
+                    }`
+                  }
+                >
+                  {page.label}
+                </NavLink>
+              ))}
 
               <button
                 type="button"
