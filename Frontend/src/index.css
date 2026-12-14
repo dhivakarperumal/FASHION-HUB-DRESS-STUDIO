@@ -13,44 +13,47 @@
 @import "tailwindcss";
 
 @theme {
-  /* Primary Brand Colors */
-  --color-primary: #000000;
-  --color-primary-light: #1A1A1A;
-  --color-primary-dark: #000000;
+  --color-primary: var(--brand-primary);
+  --color-primary-light: var(--brand-primary-light);
+  --color-primary-dark: var(--brand-primary-dark);
+  --color-secondary: var(--brand-gold);
+  --color-secondary-light: var(--brand-gold-light);
+  --color-secondary-dark: var(--brand-gold-dark);
+  --color-accent: var(--brand-accent);
+  --color-background: var(--brand-background);
+  --color-surface: var(--brand-surface);
+  --color-border: var(--brand-border);
+  --color-text: var(--brand-text);
+  --color-muted: var(--brand-muted);
+  --color-success: var(--brand-success);
+  --color-warning: var(--brand-warning);
+  --color-danger: var(--brand-danger);
+  --color-info: var(--brand-info);
+}
 
-  /* Luxury Gold */
-  --color-secondary: #EBC06F;
-  --color-secondary-light: #F9E097;
-  --color-secondary-dark: #D69B48;
-
-  /* Royal Pink */
-  --color-accent: #F05BBB;
-  --color-accent-light: #F78ACB;
-  --color-accent-dark: #CF2996;
-
-  /* Purple */
-  --color-purple: #600648;
-  --color-purple-light: #910E6B;
-
-  /* Background */
-  --color-background: #FFF9FC;
-  --color-surface: #FFFFFF;
-  --color-border: #F0DCE8;
-
-  /* Text */
-  --color-text: #171017;
-  --color-muted: #827580;
-
-  /* Status */
-  --color-success: #16A34A;
-  --color-warning: #FACC15;
-  --color-danger: #DC2626;
+:root {
+  --brand-primary: #7A1F5C;
+  --brand-primary-light: #A83A72;
+  --brand-primary-dark: #4A0F35;
+  --brand-gold: #D4A017;
+  --brand-gold-light: #F5C45E;
+  --brand-gold-dark: #9A6B16;
+  --brand-accent: #A83A72;
+  --brand-background: #FFFDF7;
+  --brand-surface: #FFFFFF;
+  --brand-border: #EADFCE;
+  --brand-text: #30271B;
+  --brand-muted: #81786B;
+  --brand-success: #16A34A;
+  --brand-warning: #F59E0B;
+  --brand-danger: #DC2626;
+  --brand-info: #3B82F6;
 }
 
 /* Global Styles */
 body {
-  background: #FFF9FC;
-  color: #171017;
+  background: var(--brand-background);
+  color: var(--brand-text);
   font-family: Arial, sans-serif;
 }
 
@@ -58,9 +61,9 @@ body {
 .luxury-gradient {
   background: linear-gradient(
     135deg,
-    #000000,
-    #600648,
-    #CF2996
+    var(--brand-primary-dark),
+    var(--brand-primary),
+    var(--brand-accent)
   );
 }
 
@@ -68,9 +71,9 @@ body {
 .gold-text {
   background: linear-gradient(
     90deg,
-    #D69B48,
-    #F9E097,
-    #EBC06F
+    var(--brand-gold-dark),
+    var(--brand-gold-light),
+    var(--brand-gold)
   );
   -webkit-background-clip: text;
   color: transparent;
@@ -80,10 +83,10 @@ body {
 .btn-primary {
   background: linear-gradient(
     135deg,
-    #D69B48,
-    #F9E097
+    var(--brand-gold-dark),
+    var(--brand-gold-light)
   );
-  color: #000000;
+  color: var(--brand-primary-dark);
   border-radius: 8px;
   padding: 12px 24px;
 }
