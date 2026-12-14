@@ -1,0 +1,38 @@
+export const HOME_PRODUCTS = [
+  {
+    id: 1,
+    name: "Royal Rose Lehenga",
+    category: "Lehenga",
+    image: "https://images.unsplash.com/photo-1583391733981-8491c5a0a0a6?auto=format&fit=crop&w=700&q=85",
+    mrp: 12999,
+    offerPrice: 8999,
+    rating: 4.8,
+  },
+  {
+    id: 2,
+    name: "Midnight Silk Saree",
+    category: "Saree",
+    image: "https://images.unsplash.com/photo-1610030469983-98e550d6193c?auto=format&fit=crop&w=700&q=85",
+    mrp: 8499,
+    offerPrice: 6299,
+    rating: 4.6,
+  },
+  {
+    id: 3,
+    name: "Champagne Party Gown",
+    category: "Gown",
+    image: "https://images.unsplash.com/photo-1566174053879-31528523f8ae?auto=format&fit=crop&w=700&q=85",
+    mrp: 6999,
+    offerPrice: 4999,
+    rating: 4.9,
+  },
+  {
+    id: 4,
+    name: "Ivory Embroidered Kurti",
+    category: "Kurti",
+    image: "https://images.unsplash.com/photo-1594633312681-425c7b97ccd1?auto=format&fit=crop&w=700&q=85",
+    mrp: 3999,
+    offerPrice: 2799,
+    rating: 4.7,
+  },
+];

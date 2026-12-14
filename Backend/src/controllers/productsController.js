@@ -106,6 +106,27 @@ export async function getProductCategories(_request, response) {
   }
 }
 
+export async function getPublicCategories(_request, response) {
+  try {
+    const [rows] = await db.execute(
+      `SELECT id, name, description, subcategories, images
+       FROM categories WHERE status = 'Active' ORDER BY name`,
+    );
+    return response.json(rows.map((row) => ({
+      id: row.id,
+      name: row.name,
+      cname: row.name,
+      description: row.description || "",
+      subcategories: parseJsonArray(row.subcategories),
+      images: parseJsonArray(row.images),
+      status: "Active",
+    })));
+  } catch (error) {
+    console.error("Could not load public categories:", error);
+    return response.status(500).json({ message: "Could not load categories." });
+  }
+}
+
 export async function getProduct(request, response) {
   const id = Number(request.params.id);
   if (!Number.isSafeInteger(id) || id < 1) {
@@ -172,6 +193,18 @@ export async function getProducts(request, response) {
     });
   } catch (error) {
     console.error("Could not load products:", error);
+    return response.status(500).json({ message: "Could not load products." });
+  }
+}
+
+export async function getPublicProducts(_request, response) {
+  try {
+    const [rows] = await db.execute(
+      "SELECT * FROM products WHERE status = 'Active' ORDER BY created_at DESC, id DESC LIMIT 100",
+    );
+    return response.json({ products: rows.map(parseProduct) });
+  } catch (error) {
+    console.error("Could not load public products:", error);
     return response.status(500).json({ message: "Could not load products." });
   }
 }

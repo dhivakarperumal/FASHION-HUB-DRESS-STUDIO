@@ -12,10 +12,12 @@ import {
   deleteProduct,
   getCategories,
   getLatestCode,
+  getPublicCategories,
   getProduct,
   getProductCategories,
   getProductOptions,
   getProducts,
+  getPublicProducts,
   updateCategory,
   updateProduct,
   updateProductStock,
@@ -61,6 +63,8 @@ function handleUploadError(error, _request, response, next) {
   return response.status(status).json({ message: error.message || "Image upload failed." });
 }
 
+productsRouter.get("/public", getPublicProducts);
+
 productsRouter.use(requireAdmin);
 productsRouter.get("/options", getProductOptions);
 productsRouter.get("/categories", getProductCategories);
@@ -75,6 +79,7 @@ productsRouter.patch("/:id/stock", updateProductStock);
 productsRouter.put("/:id", updateProduct);
 productsRouter.delete("/:id", deleteProduct);
 
+categoriesRouter.get("/categories", getPublicCategories);
 categoriesRouter.use(requireAdmin);
 categoriesRouter.get("/categories/manage", getCategories);
 categoriesRouter.post("/categories", upload.array("images", 20), handleUploadError, createCategory);
