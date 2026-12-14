@@ -24,8 +24,10 @@ const Home = React.lazy(() => import("./Components/Home/Home.jsx"));
 // Lazy Load Admin Components
 const AdminPanel = React.lazy(() => import("./Admin/AdminPanel.jsx"));
 const Dashboard = React.lazy(() => import("./Admin/Dashboard.jsx"));
-const SuperAdminPanel = React.lazy(() => import("./SuperAdmin/SuperAdminPanel.jsx"));
-const SuperDashboard = React.lazy(() => import("./SuperAdmin/SuperDashboard.jsx"));
+const AddProducts = React.lazy(() => import("./Admin/Products/AddProducts.jsx"));
+const DressCatalog = React.lazy(() => import("./Admin/Products/DressCatalog.jsx"));
+const Category = React.lazy(() => import("./Admin/Categery/Category.jsx"));
+
 
 const ErrorPage = React.lazy(() => import("./Admin/Pages/ErrorPage.jsx"));
 
@@ -42,27 +44,11 @@ const router = createHashRouter([
     errorElement: <ErrorPage />,
     children: [
       { index: true, element: <Home /> },
-      
     ],
   },
   { path: "/login", element: <Login /> },
   { path: "/register", element: <Register /> },
 
-   {
-    path: "/superadmin",
-    element: (
-      <PrivateRoute allowedRoles={["superadmin"]}>
-        <AdminProvider>
-          <SuperAdminPanel />
-        </AdminProvider>
-      </PrivateRoute>
-    ),
-    errorElement: <ErrorPage />,
-    children: [
-      { index: true, element: <SuperDashboard /> },
-
-    ],
-  },
   {
     path: "/admin",
     element: (
@@ -75,7 +61,10 @@ const router = createHashRouter([
     errorElement: <ErrorPage />,
     children: [
       { index: true, element: <Dashboard /> },
-      
+      { path: "products/all", element: <DressCatalog /> },
+      { path: "products/add", element: <AddProducts /> },
+      { path: "products/edit/:id", element: <AddProducts /> },
+      { path: "products/category", element: <Category /> },
     ],
   },
 ]);

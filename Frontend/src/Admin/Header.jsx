@@ -53,50 +53,32 @@ const getHeaderProductImage = (product) => {
 
 const pageTitles = {
   "/admin": "Dashboard",
-  "/admin/customer-view-products": "Customer View Product",
-  "/admin/products/all": "All Products",
-  "/admin/products/add": "Add Product",
-  "/admin/products/edit": "Edit Product",
-  "/admin/metals": "Add Metal",
-  "/admin/products/stock": "Stock Details",
-  "/admin/products/stock/add": "Add Stock",
-  "/admin/products": "Inventory",
+  "/admin/customer-view-products": "Customer View Dresses",
+  "/admin/products/all": "All Dresses",
+  "/admin/products/add": "Add Dress",
+  "/admin/products/edit": "Edit Dress",
+  "/admin/metals": "Fabrics & Materials",
+  "/admin/products/stock": "Dress Stock",
+  "/admin/products/stock/add": "Add Dress Stock",
+  "/admin/products": "Dress Inventory",
   "/admin/billings": "Billing",
-  "/admin/tack-orders": "Take Orders",
-  "/admin/tackAllOrders": "All Take Orders",
-  "/admin/loans/customermanagement": "Customer Management",
-  "/admin/loans/customers": "Customer Management",
-  "/admin/loans/allloans": "All Loans",
-  "/admin/loans/stickerprint": "Sticker Print",
-  "/admin/loans/createloan": "All Loans",
-  "/admin/loans/edit": "All Loans",
-  "/admin/loans/details": "All Loans",
-  "/admin/loans/interestmanagement": "All Loans",
-  "/admin/loans/overdueloans": "Overdue Loans",
-  "/admin/loans/loanreniwel": "Loan Renewal",
-  "/admin/loans/goldrelease": "Gold Release",
-  "/admin/loans/completeloan": "Complete Loan",
+  "/admin/tack-orders": "Take Order",
+  "/admin/tackAllOrders": "All Orders",
   "/admin/products/category": "Categories",
   "/admin/orders/billing": "Billing",
   "/admin/orders/shop-create": "Create Billing",
- 
+  "/admin/users/management": "User Management",
   "/admin/users/all": "Customers",
   "/admin/users/new": "New Users",
-  
-  "/admin/banners": "Banners",
+  "/admin/banners": "Offers & Banners",
   "/admin/videos": "Showcase Videos",
   "/admin/reviews": "Reviews",
   "/admin/enquiries": "Enquiries",
   "/admin/enquiries/new": "Add Enquiry",
   "/admin/enquiries/edit": "Edit Enquiry",
-  "/admin/dealers": "Dealer Management",
-  "/admin/dealers/purchases": "Dealer Purchases & Payables",
-  "/admin/dealers/jobs": "Goldsmith Job Work",
-  "/admin/dealers/refining": "Old Gold & Refining",
   "/admin/reports": "Reports",
   "/admin/settings": "Settings",
   "/admin/funds": "Fund Management",
-  "/admin/settings/daily-gold-rate": "Daily Gold Rate",
   "/admin/settings/receipt": "Receipt Settings",
   "/admin/settings/codes": "Code Generation",
   "/admin/profile": "Profile",
@@ -262,10 +244,9 @@ const Header = ({
 
   const fetchNotifications = useCallback(async () => {
     try {
-      const response = await api.get("/loans");
-      const loans = Array.isArray(response.data) ? response.data : (response.data?.loans || []);
-
-      const activeLoans = loans.filter(l => l.loan_status === "Active" || l.loan_status === "Processing" || l.loan_status === "Pending");
+      const response = await api.get("/dashboard");
+      const orders = Array.isArray(response.data?.recentOrders) ? response.data.recentOrders : [];
+      const activeOrders = orders.filter((order) => ["Pending", "Processing", "Shipped"].includes(order.status));
 
       const nowLocal = new Date();
       const todayY = nowLocal.getFullYear();
@@ -283,54 +264,52 @@ const Header = ({
         );
       };
 
-      const categorized = activeLoans.reduce((acc, loan) => {
-        const dateVal = loan.loan_date || loan.created_at || null;
-        if (isSameDay(dateVal)) {
-          acc.today.push(loan);
+      const categorized = activeOrders.reduce((acc, order) => {
+        if (isSameDay(order.date)) {
+          acc.today.push(order);
         } else {
-          acc.earlier.push(loan);
+          acc.earlier.push(order);
         }
         return acc;
       }, { today: [], earlier: [] });
 
       setNotifications(categorized);
-      setUnreadCount(activeLoans.length || 3);
+      setUnreadCount(activeOrders.length);
     } catch (error) {
       console.error("Failed to fetch notifications:", error);
     }
   }, []);
 
-  // Pre-fetch products & loans for search on mount
+  // Pre-fetch dresses & categories for search on mount
   useEffect(() => {
     if (location.pathname === "/admin/tack-orders") return;
 
     const loadSearchItems = async () => {
       try {
-        const [prodRes, loanRes] = await Promise.allSettled([
+        const [prodRes, catRes] = await Promise.allSettled([
           api.get("/products/mine"),
-          api.get("/loans")
+          api.get("/categories/manage")
         ]);
 
         const items = [];
         if (prodRes.status === "fulfilled" && Array.isArray(prodRes.value.data?.products)) {
-          prodRes.value.data.products.forEach(p => items.push({
-            type: "product",
+          prodRes.value.data.products.forEach((p) => items.push({
+            type: "dress",
             id: p.id,
             title: p.name,
-            subtitle: p.category || "Jewellery",
-            meta: formatCurrency(p.mrp || p.offer_price || 0),
+            subtitle: [p.category, p.gender].filter(Boolean).join(" · ") || "Dress",
+            meta: formatCurrency(p.sellingPrice || p.mrp || 0),
             path: `/admin/products/${p.id}`
           }));
         }
-        if (loanRes.status === "fulfilled") {
-          const loans = Array.isArray(loanRes.value.data) ? loanRes.value.data : (loanRes.value.data?.loans || []);
-          loans.forEach(l => items.push({
-            type: "loan",
-            id: l.id,
-            title: l.loan_number || `Loan #${l.id}`,
-            subtitle: l.jewellery_type || "Gold Loan",
-            meta: formatCurrency(l.principal_amount || 0),
-            path: `/admin/loans/details/${l.id}`
+        if (catRes.status === "fulfilled" && Array.isArray(catRes.value.data)) {
+          catRes.value.data.forEach((c) => items.push({
+            type: "category",
+            id: c.id,
+            title: c.name,
+            subtitle: "Dress Category",
+            meta: `${c.totalProducts ?? 0} dresses`,
+            path: "/admin/products/category"
           }));
         }
         setAllSearchItems(items);
@@ -547,7 +526,7 @@ const Header = ({
                   value={searchQuery}
                   onChange={handleSearchInput}
                   onFocus={() => searchQuery && setShowSearchResults(true)}
-                  placeholder="Search products, loans, customers..."
+                  placeholder="Search dresses, categories..."
                   className="w-full bg-white border border-slate-200 rounded-xl pl-9 pr-8 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#008577]/20 focus:border-[#008577] text-slate-700 transition-all"
                 />
                 {searchQuery && (
@@ -572,8 +551,8 @@ const Header = ({
                             onClick={() => handleSearchResultClick(item)}
                             className="w-full px-4 py-3 flex items-center gap-3 hover:bg-emerald-50/50 transition-all text-left group"
                           >
-                            <div className={`w-9 h-9 rounded-xl ${item.type === 'product' ? 'bg-amber-100 text-amber-700' : 'bg-emerald-100 text-emerald-700'} flex items-center justify-center text-xs font-black shrink-0 shadow-sm`}>
-                              {item.type === 'product' ? 'PR' : 'LN'}
+                            <div className={`w-9 h-9 rounded-xl ${item.type === 'dress' ? 'bg-amber-100 text-amber-700' : 'bg-emerald-100 text-emerald-700'} flex items-center justify-center text-xs font-black shrink-0 shadow-sm`}>
+                              {item.type === 'dress' ? 'DR' : 'CT'}
                             </div>
                             <div className="flex-1 min-w-0">
                               <div className="flex items-center justify-between gap-2">
@@ -593,7 +572,7 @@ const Header = ({
                       <div className="px-4 py-6 text-center">
                         <Search className="w-6 h-6 text-slate-200 mx-auto mb-2" />
                         <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">No results found</p>
-                        <p className="text-[9px] text-slate-300 mt-1">Try product name or loan number</p>
+                        <p className="text-[9px] text-slate-300 mt-1">Try dress name or category</p>
                       </div>
                     )}
                   </div>
@@ -755,28 +734,28 @@ const Header = ({
                         {notifications.today?.length > 0 && (
                           <>
                             <div className="px-5 py-2 bg-slate-50/50 sticky top-0 z-10 backdrop-blur-sm">
-                              <p className="text-[9px] font-black text-[#008577] uppercase tracking-[0.2em]">Today's Loans</p>
+                              <p className="text-[9px] font-black text-[#008577] uppercase tracking-[0.2em]">Today&apos;s Orders</p>
                             </div>
-                            {notifications.today.map((loan) => (
+                            {notifications.today.map((order) => (
                               <button
-                                key={loan.id}
-                                onClick={() => { navigate(`/admin/loans/details/${loan.id}`); setShowNotifications(false); }}
+                                key={order.id}
+                                onClick={() => { navigate("/admin/tackAllOrders"); setShowNotifications(false); }}
                                 className="w-full px-5 py-4 flex items-start gap-4 hover:bg-emerald-50/30 transition-all text-left group"
                               >
                                 <div className="w-10 h-10 rounded-xl bg-amber-100/60 flex items-center justify-center text-amber-700 shrink-0 group-hover:scale-110 transition-transform shadow-sm">
-                                  <Package className="w-5 h-5" />
+                                  <ShoppingBag className="w-5 h-5" />
                                 </div>
                                 <div className="flex-1 min-w-0">
                                   <div className="flex items-center justify-between mb-0.5">
-                                    <p className="text-sm font-black text-slate-800 tracking-tight">{loan.loan_number || `#GL-${loan.id}`}</p>
-                                    <p className="text-[12px] text-[#008577] font-black">{formatCurrency(loan.principal_amount || 0)}</p>
+                                    <p className="text-sm font-black text-slate-800 tracking-tight">{order.id}</p>
+                                    <p className="text-[12px] text-[#008577] font-black">{formatCurrency(order.amount || 0)}</p>
                                   </div>
                                   <div className="flex items-center justify-between">
                                     <p className="text-[10px] text-slate-500 font-bold truncate">
-                                      {loan.jewellery_type || "Gold Loan"}
+                                      {order.customer || "Dress Order"}
                                     </p>
                                     <span className="text-[9px] bg-emerald-50 text-emerald-700 font-black px-1.5 py-0.5 rounded uppercase">
-                                      {loan.loan_status || "Active"}
+                                      {order.status || "Pending"}
                                     </span>
                                   </div>
                                 </div>
@@ -789,28 +768,28 @@ const Header = ({
                         {notifications.earlier?.length > 0 && (
                           <>
                             <div className="px-5 py-2 bg-slate-50/50 sticky top-0 z-10 backdrop-blur-sm">
-                              <p className="text-[9px] font-black text-slate-400 uppercase tracking-[0.2em]">Active Records</p>
+                              <p className="text-[9px] font-black text-slate-400 uppercase tracking-[0.2em]">Active Orders</p>
                             </div>
-                            {notifications.earlier.map((loan) => (
+                            {notifications.earlier.map((order) => (
                               <button
-                                key={loan.id}
-                                onClick={() => { navigate(`/admin/loans/details/${loan.id}`); setShowNotifications(false); }}
+                                key={order.id}
+                                onClick={() => { navigate("/admin/tackAllOrders"); setShowNotifications(false); }}
                                 className="w-full px-5 py-4 flex items-start gap-4 hover:bg-slate-50 transition-all text-left group opacity-80 hover:opacity-100"
                               >
                                 <div className="w-10 h-10 rounded-xl bg-slate-100 flex items-center justify-center text-slate-400 shrink-0 group-hover:scale-110 transition-transform">
-                                  <Package className="w-5 h-5" />
+                                  <ShoppingBag className="w-5 h-5" />
                                 </div>
                                 <div className="flex-1 min-w-0">
                                   <div className="flex items-center justify-between mb-0.5">
-                                    <p className="text-sm font-black text-slate-800 tracking-tight">{loan.loan_number || `#GL-${loan.id}`}</p>
-                                    <p className="text-[12px] text-slate-600 font-black">{formatCurrency(loan.principal_amount || 0)}</p>
+                                    <p className="text-sm font-black text-slate-800 tracking-tight">{order.id}</p>
+                                    <p className="text-[12px] text-slate-600 font-black">{formatCurrency(order.amount || 0)}</p>
                                   </div>
                                   <div className="flex items-center justify-between">
                                     <p className="text-[10px] text-slate-400 font-bold truncate">
-                                      {loan.jewellery_type || "Gold Loan"}
+                                      {order.customer || "Dress Order"}
                                     </p>
                                     <span className="text-[9px] bg-slate-100 text-slate-500 font-black px-1.5 py-0.5 rounded uppercase">
-                                      {loan.loan_status || "Active"}
+                                      {order.status || "Pending"}
                                     </span>
                                   </div>
                                 </div>
@@ -821,20 +800,20 @@ const Header = ({
                       </div>
                     ) : (
                       <div className="px-6 py-12 text-center text-slate-400">
-                        <Package className="mx-auto w-12 h-12 opacity-10 mb-3" />
+                        <ShoppingBag className="mx-auto w-12 h-12 opacity-10 mb-3" />
                         <p className="text-[10px] font-black uppercase tracking-[0.2em] opacity-50">
-                          No pending notifications
+                          No pending dress orders
                         </p>
                       </div>
                     )}
                   </div>
 
                   <Link
-                    to="/admin/loans/allloans"
+                    to="/admin/tackAllOrders"
                     onClick={() => setShowNotifications(false)}
                     className="block w-full py-3.5 text-center text-[10px] font-black text-[#004D40] uppercase tracking-[0.2em] bg-emerald-50/60 hover:bg-emerald-50 transition-colors border-t border-slate-50"
                   >
-                    View All Loans →
+                    View All Orders →
                   </Link>
                 </div>
             )}

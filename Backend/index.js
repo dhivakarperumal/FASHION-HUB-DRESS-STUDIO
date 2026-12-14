@@ -1,9 +1,14 @@
 import cors from "cors";
 import dotenv from "dotenv";
 import express from "express";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 import { connectDatabase } from "./src/config/db.js";
 import authRouter from "./src/routers/authRoutes.js";
+import dashboardRouter from "./src/routers/dashboardRoutes.js";
+import { categoriesRouter, productsRouter } from "./src/routers/productsRoutes.js";
 import storeRouter from "./src/routers/storeRoutes.js";
+import { initializeProductsModule } from "./src/modules/productsModule.js";
 
 dotenv.config();
 
@@ -15,8 +20,12 @@ const origins = process.env.CORS_ORIGINS
 
 app.use(cors({ origin: origins.includes("*") ? "*" : origins }));
 app.use(express.json());
+app.use("/uploads", express.static(path.join(path.dirname(fileURLToPath(import.meta.url)), "uploads")));
 app.use("/api/auth", authRouter);
+app.use("/api/dashboard", dashboardRouter);
 app.use("/api", storeRouter);
+app.use("/api", categoriesRouter);
+app.use("/api/products", productsRouter);
 
 app.get("/", (_request, response) => {
   response.json({ name: "Fashion Hub & Dress Studio API", status: "running" });
@@ -31,6 +40,7 @@ app.get("/api/health", (_request, response) => {
 
 async function startServer() {
   await connectDatabase();
+  await initializeProductsModule();
   app.listen(port, () => {
     console.log(`Backend server running at http://localhost:${port}`);
   });
