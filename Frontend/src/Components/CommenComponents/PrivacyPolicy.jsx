@@ -1,15 +1,20 @@
 import { useEffect, useState } from "react";
 import {
   ArrowRight,
+  Baby,
   CalendarDays,
   ChevronRight,
   ClipboardList,
   Cookie,
   Database,
   Eye,
+  ExternalLink,
   FileCheck2,
   Headphones,
+  History,
   LockKeyhole,
+  Mail,
+  Share2,
   ShieldCheck,
   UserRound,
 } from "lucide-react";
@@ -39,14 +44,13 @@ const policySections = [
     ],
   },
   {
-    id: "protection",
+    id: "sharing",
     num: "03",
-    title: "How Your Information Is Protected",
-    icon: LockKeyhole,
+    title: "Sharing Your Information",
+    icon: Share2,
     bullets: [
       "We do not sell or share your personal information with third parties.",
-      "We take reasonable steps to protect information handled through our website and limit access to people who need it to support store operations.",
-      "No website or electronic storage method can be guaranteed completely secure. Please keep your account credentials private and contact us if you suspect unauthorized use.",
+      "Information is used for store operations such as account management, order processing, delivery, and customer support.",
     ],
   },
   {
@@ -60,22 +64,81 @@ const policySections = [
     ],
   },
   {
-    id: "choices",
+    id: "security",
     num: "05",
-    title: "Your Choices",
+    title: "How Your Information Is Protected",
+    icon: LockKeyhole,
+    bullets: [
+      "We take reasonable steps to protect information handled through our website and limit access to people who need it to support store operations.",
+      "No website or electronic storage method can be guaranteed completely secure. Please keep your account credentials private and contact us if you suspect unauthorized use.",
+    ],
+  },
+  {
+    id: "retention",
+    num: "06",
+    title: "Data Retention",
+    icon: History,
+    bullets: [
+      "We retain information as needed to manage your account and orders, provide support, resolve issues, and meet applicable legal or operational requirements.",
+      "When information is no longer needed for these purposes, it may be deleted or de-identified where appropriate.",
+    ],
+  },
+  {
+    id: "account",
+    num: "07",
+    title: "Managing Your Account",
     icon: UserRound,
     bullets: [
-      "You can review and update account details from your profile. Contact us if you need help correcting or removing information associated with your account.",
+      "You can review and update your account details from your profile.",
+      "Keep your account credentials private and contact us if you suspect someone has used your account without permission.",
+    ],
+  },
+  {
+    id: "choices",
+    num: "08",
+    title: "Your Privacy Choices",
+    icon: ShieldCheck,
+    bullets: [
+      "You may contact us to request help correcting or removing personal information associated with your account.",
       "Some information may need to be retained where required to complete an order, resolve a dispute, or meet legal obligations.",
     ],
   },
   {
+    id: "children",
+    num: "09",
+    title: "Children's Privacy",
+    icon: Baby,
+    bullets: [
+      "Our website is intended for customers and general audiences. A parent or guardian should supervise a child's use of the website.",
+      "If you believe a child has provided personal information to us, please contact our team so we can review the concern.",
+    ],
+  },
+  {
+    id: "external-links",
+    num: "10",
+    title: "External Links",
+    icon: ExternalLink,
+    bullets: [
+      "Our website may link to external websites or social platforms. Those services have their own privacy practices and policies.",
+      "Please review the privacy information of an external service before sharing personal information with it.",
+    ],
+  },
+  {
     id: "updates",
-    num: "06",
+    num: "11",
     title: "Changes to This Policy",
     icon: FileCheck2,
     bullets: [
       "We may update this policy as our website or services change. The latest version will be published on this page; please review it from time to time.",
+    ],
+  },
+  {
+    id: "contact",
+    num: "12",
+    title: "Contact Us",
+    icon: Mail,
+    bullets: [
+      "For questions about this policy or your personal information, contact Fashion Hub & Dress Studio at info@fashionhub.com or call +91 98765 43210.",
     ],
   },
 ];
@@ -92,6 +155,19 @@ const PrivacyPolicy = () => {
     mediaQuery.addEventListener("change", updateLayout);
     return () => mediaQuery.removeEventListener("change", updateLayout);
   }, []);
+
+  const navigateToSection = (event, id) => {
+    event.preventDefault();
+    setActiveSection(id);
+
+    const target = document.getElementById(`privacy-${id}`);
+    if (!target) return;
+
+    window.scrollTo({
+      top: target.getBoundingClientRect().top + window.scrollY - 96,
+      behavior: "smooth",
+    });
+  };
 
   return (
     <main className="bg-[var(--brand-background)] pb-8">
@@ -130,12 +206,17 @@ const PrivacyPolicy = () => {
             <nav
               aria-label="Privacy policy sections"
               className="mt-2 grid max-h-56 grid-cols-1 gap-y-1 overflow-y-auto sm:max-h-none"
+              style={
+                isWideLayout
+                  ? { maxHeight: "min(45vh, 360px)" }
+                  : undefined
+              }
             >
               {policySections.map(({ id, num, title }) => (
                 <a
                   key={id}
                   href={`#privacy-${id}`}
-                  onClick={() => setActiveSection(id)}
+                  onClick={(event) => navigateToSection(event, id)}
                   aria-current={activeSection === id ? "location" : undefined}
                   className={`flex min-w-0 items-center gap-2 rounded-lg border-b border-[var(--brand-border)] px-2 py-2.5 text-[11px] transition sm:text-xs ${
                     activeSection === id
