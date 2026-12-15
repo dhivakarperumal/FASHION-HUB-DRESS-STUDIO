@@ -394,7 +394,14 @@ const Navbar = () => {
               <div className="relative" data-navbar-account>
                 <button
                   type="button"
-                  onClick={() => setAccountOpen(!accountOpen)}
+                  onClick={() => {
+                    if (!user) {
+                      closeMenus();
+                      navigate("/login");
+                      return;
+                    }
+                    setAccountOpen(!accountOpen);
+                  }}
                   aria-expanded={accountOpen}
                   className="group flex min-w-[46px] flex-col items-center gap-0.5 text-[var(--brand-primary-dark)] transition hover:text-[var(--brand-primary)]"
                 >
@@ -412,66 +419,53 @@ const Navbar = () => {
                   </span>
                 </button>
 
-                {accountOpen && (
+                {accountOpen && user && (
                   <div className={`absolute right-0 top-full z-50 mt-3 w-52 rounded-2xl p-2 text-[var(--brand-primary-dark)] ${glassDropdownClass}`}>
-                    {user ? (
-                      <>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setAccountOpen(false);
-                            navigate("/profile");
-                          }}
-                          className="w-full rounded-xl px-3 py-2.5 text-left text-sm font-medium transition hover:bg-[var(--brand-surface)]"
-                        >
-                          My Profile
-                        </button>
-
-                        {isSuperAdmin && (
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setAccountOpen(false);
-                              navigate("/superadmin");
-                            }}
-                            className="w-full rounded-xl px-3 py-2.5 text-left text-sm font-semibold text-[var(--brand-primary-dark)] transition hover:bg-[var(--brand-surface)]"
-                          >
-                            Super Admin Panel
-                          </button>
-                        )}
-                        {isAdmin && (
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setAccountOpen(false);
-                              navigate("/admin");
-                            }}
-                            className="w-full rounded-xl px-3 py-2.5 text-left text-sm font-semibold text-[var(--brand-primary-dark)] transition hover:bg-[var(--brand-surface)]"
-                          >
-                            Admin Panel
-                          </button>
-                        )}
-                        <button
-                          type="button"
-                          onClick={handleLogout}
-                          className="flex w-full items-center gap-2 rounded-xl px-3 py-2.5 text-left text-sm text-[var(--brand-danger)] transition hover:bg-[var(--brand-danger)]"
-                        >
-                          <LogOut size={16} />
-                          Logout
-                        </button>
-                      </>
-                    ) : (
+                    <>
                       <button
                         type="button"
                         onClick={() => {
                           setAccountOpen(false);
-                          navigate("/login");
+                          navigate("/profile");
                         }}
-                        className="w-full rounded-xl bg-primary px-3 py-2.5 text-sm font-semibold text-[var(--brand-surface)] transition hover:bg-secondary"
+                        className="w-full rounded-xl px-3 py-2.5 text-left text-sm font-medium transition hover:bg-[var(--brand-surface)]"
                       >
-                        Login / Register
+                        My Profile
                       </button>
-                    )}
+
+                      {isSuperAdmin && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setAccountOpen(false);
+                            navigate("/superadmin");
+                          }}
+                          className="w-full rounded-xl px-3 py-2.5 text-left text-sm font-semibold text-[var(--brand-primary-dark)] transition hover:bg-[var(--brand-surface)]"
+                        >
+                          Super Admin Panel
+                        </button>
+                      )}
+                      {isAdmin && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setAccountOpen(false);
+                            navigate("/admin");
+                          }}
+                          className="w-full rounded-xl px-3 py-2.5 text-left text-sm font-semibold text-[var(--brand-primary-dark)] transition hover:bg-[var(--brand-surface)]"
+                        >
+                          Admin Panel
+                        </button>
+                      )}
+                      <button
+                        type="button"
+                        onClick={handleLogout}
+                        className="flex w-full items-center gap-2 rounded-xl px-3 py-2.5 text-left text-sm text-[var(--brand-danger)] transition hover:bg-[var(--brand-danger)]"
+                      >
+                        <LogOut size={16} />
+                        Logout
+                      </button>
+                    </>
                   </div>
                 )}
               </div>
