@@ -21,7 +21,7 @@ import api from "../../api";
 
 const INFO_PAGES = [
   { label: "About Us", to: "/about" },
-  { label: "Offers", to: "/explore?offer=true" },
+  { label: "Offers", to: "/offers" },
   { label: "Contact Us", to: "/contactus" },
   { label: "Privacy Policy", to: "/privacy-policy" },
 ];
