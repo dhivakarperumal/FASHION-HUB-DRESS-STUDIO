@@ -23,6 +23,7 @@ function normalizeProduct(product) {
     name: product.name || "Untitled Style",
     category: product.category || "Collection",
     subcategory: product.subcategory || "",
+    gender: product.gender || "",
     image:
       typeof product.image === "string" && /^https?:\/\//i.test(product.image)
         ? product.image
@@ -50,6 +51,7 @@ const Shop = () => {
   const searchQuery = searchParams.get("search") || "";
   const categoryParam = searchParams.get("category") || "";
   const subcategoryParam = searchParams.get("subcategory") || "";
+  const genderParam = searchParams.get("gender") || "";
   const offerOnly = searchParams.get("offer") === "true";
 
   useEffect(() => {
@@ -101,9 +103,19 @@ const Shop = () => {
     const term = searchQuery.trim().toLowerCase();
     const catTerm = singularizeTerm(categoryParam);
     const subTerm = singularizeTerm(subcategoryParam);
+    const genderTerm = genderParam.trim().toLowerCase();
 
     const list = products.filter((product) => {
       const haystack = `${product.name} ${product.category} ${product.subcategory || ""}`.toLowerCase();
+      const productGender = String(product.gender || "").trim().toLowerCase();
+
+      if (genderTerm) {
+        const genderMatches =
+          genderTerm === "kids"
+            ? ["girls", "boys", "kids"].includes(productGender)
+            : productGender === genderTerm;
+        if (!genderMatches) return false;
+      }
 
       if (term && !haystack.includes(term)) {
         return false;
@@ -148,7 +160,7 @@ const Shop = () => {
     }
 
     return sorted;
-  }, [products, searchQuery, categoryParam, subcategoryParam, offerOnly, sortBy]);
+  }, [products, searchQuery, categoryParam, subcategoryParam, genderParam, offerOnly, sortBy]);
 
   const toggleWishlist = (product) => {
     setWishlist((current) =>
