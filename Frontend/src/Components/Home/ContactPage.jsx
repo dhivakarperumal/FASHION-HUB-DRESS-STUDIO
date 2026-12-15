@@ -279,13 +279,13 @@ const ContactPage = () => {
 
       <section className="pb-8 sm:pb-10">
         <PageContainer>
-          <div className="relative overflow-hidden rounded-[22px] border border-[var(--brand-gold)]/80 bg-white shadow-[0_10px_30px_rgba(74,15,53,0.08)]">
+          <div className="relative rounded-[22px] border border-[var(--brand-gold)]/80 bg-white shadow-[0_10px_30px_rgba(74,15,53,0.08)]">
             <div className="absolute left-1/2 top-0 z-10 -translate-x-1/2 -translate-y-1/2 whitespace-nowrap rounded-full bg-gradient-to-r from-[var(--brand-primary-dark)] to-[var(--brand-primary)] px-7 py-2.5 text-center font-serif text-base font-bold text-white shadow-[0_8px_18px_rgba(74,15,53,0.18)] sm:text-lg">
               Find Us Easily
             </div>
 
-            <div className="grid min-h-[110px] grid-cols-[0.9fr_1.1fr] sm:grid-cols-[1fr_1.1fr] lg:min-h-[110px] lg:grid-cols-[1.15fr_1fr_0.72fr]">
-              <div className="relative min-h-[110px] overflow-hidden border-r border-[var(--brand-gold)]/40">
+            <div className="grid h-[110px] grid-cols-[0.9fr_1.1fr] overflow-hidden rounded-[21px] sm:grid-cols-[1fr_1.1fr] lg:grid-cols-[1.15fr_1fr_0.72fr]">
+              <div className="relative min-h-0 overflow-hidden border-r border-[var(--brand-gold)]/40">
                 <iframe
                   title="Fashion Hub and Dress Studio location"
                   src="https://www.openstreetmap.org/export/embed.html?bbox=77.3300%2C11.0800%2C77.3600%2C11.1200&amp;layer=mapnik&amp;marker=11.1085%2C77.3411"
@@ -294,7 +294,7 @@ const ContactPage = () => {
                 />
               </div>
 
-              <div className="flex min-h-[110px] flex-col justify-center border-r border-[var(--brand-gold)]/40 px-3 py-2 sm:px-4">
+              <div className="flex min-h-0 flex-col justify-center border-r border-[var(--brand-gold)]/40 px-3 py-2 sm:px-4">
                   <h3 className="text-[11px] font-black leading-tight text-[var(--brand-primary-dark)] sm:text-xs">
                     Fashion Hub &amp; Dress Studio
                   </h3>
@@ -317,11 +317,11 @@ const ContactPage = () => {
                   </a>
               </div>
 
-              <div className="relative hidden min-h-[110px] overflow-hidden lg:block">
+              <div className="relative hidden min-h-0 overflow-hidden lg:block">
                 <img
                   src={locationImage}
                   alt="Fashion dress displayed at the studio"
-                  className="h-full w-full object-cover object-[center_30%]"
+                  className="absolute inset-0 h-full w-full object-cover object-[center_30%]"
                   loading="lazy"
                 />
               </div>
