@@ -24,6 +24,7 @@ const getFirstStoredImage = (images) => {
 export const StoreProvider = ({ children }) => {
     const { user } = useContext(AuthContext);
     const [cart, setCart] = useState([]);
+    const [cartOpen, setCartOpen] = useState(false);
     const [wishlist, setWishlist] = useState([]);
     const [loadingCart, setLoadingCart] = useState(false);
     const [loadingWishlist, setLoadingWishlist] = useState(false);
@@ -228,7 +229,7 @@ export const StoreProvider = ({ children }) => {
 
     return (
         <StoreContext.Provider value={{
-            cart, wishlist,
+        cart, cartOpen, setCartOpen, wishlist,
             addToCart, removeFromCart, updateCartQuantity, clearCart,
             toggleWishlist,
             loadingCart, loadingWishlist,

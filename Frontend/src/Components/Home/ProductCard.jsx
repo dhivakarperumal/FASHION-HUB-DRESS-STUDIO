@@ -1,6 +1,7 @@
 import React from "react";
 import { Heart, ShoppingCart, Zap } from "lucide-react";
 import { toast } from "react-hot-toast";
+import { Link } from "react-router-dom";
 import { formatCurrency } from "../../utils/currency";
 
 const ProductCard = ({ product, isWishlisted = false, onToggleWishlist }) => {
@@ -13,12 +14,14 @@ const ProductCard = ({ product, isWishlisted = false, onToggleWishlist }) => {
   return (
     <article className="group overflow-hidden rounded-[18px] border border-[var(--brand-border)] bg-[var(--brand-surface)] shadow-[0_8px_22px_rgba(74,15,53,0.07)] transition duration-300 hover:-translate-y-1 hover:border-[var(--brand-gold)] hover:shadow-[0_14px_30px_rgba(74,15,53,0.13)]">
       <div className="relative aspect-[4/3] overflow-hidden bg-[var(--brand-background)]">
-        <img
-          src={product.image}
-          alt={product.name}
-          loading="lazy"
-          className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-        />
+        <Link to={`/product/${product.id}`} aria-label={`View ${product.name} details`} className="block h-full w-full">
+          <img
+            src={product.image}
+            alt={product.name}
+            loading="lazy"
+            className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+          />
+        </Link>
         {product.category && (
           <span className="absolute left-2.5 top-2.5 rounded-full bg-[var(--brand-primary-dark)] px-2.5 py-1 text-[9px] font-bold uppercase tracking-wide text-white shadow-md">
             {product.category}
@@ -47,7 +50,9 @@ const ProductCard = ({ product, isWishlisted = false, onToggleWishlist }) => {
           className="truncate text-sm font-bold leading-5 text-[var(--brand-text)]"
           title={product.name}
         >
-          {product.name}
+          <Link to={`/product/${product.id}`} className="transition hover:text-[var(--brand-primary)]">
+            {product.name}
+          </Link>
         </h3>
 
         {discount > 0 && (

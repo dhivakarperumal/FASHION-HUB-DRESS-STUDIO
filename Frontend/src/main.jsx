@@ -20,6 +20,7 @@ const Register = React.lazy(() => import("./Components/Auth/Register.jsx"));
 const Storefront = React.lazy(() => import("./App.jsx"));
 const Home = React.lazy(() => import("./Components/Home/Home.jsx"));
 const Shop = React.lazy(() => import("./Components/Shop/Shop.jsx"));
+const ProductDetail = React.lazy(() => import("./Components/Shop/ProductDetail.jsx"));
 const AboutPage = React.lazy(() => import("./Components/Home/AboutPage.jsx"));
 const ContactPage = React.lazy(() => import("./Components/Home/ContactPage.jsx"));
 const PrivacyPolicy = React.lazy(() => import("./Components/CommenComponents/PrivacyPolicy.jsx"));
@@ -58,6 +59,7 @@ const router = createHashRouter([
       { index: true, element: <Home /> },
       { path: "explore", element: <Shop /> },
       { path: "shop", element: <Shop /> },
+      { path: "product/:id", element: <ProductDetail /> },
       { path: "about", element: <AboutPage /> },
       { path: "contactus", element: <ContactPage /> },
       { path: "privacy-policy", element: <PrivacyPolicy /> },

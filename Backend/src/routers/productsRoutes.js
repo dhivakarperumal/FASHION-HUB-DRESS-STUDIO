@@ -17,6 +17,7 @@ import {
   getProductCategories,
   getProductOptions,
   getProducts,
+  getPublicProduct,
   getPublicProducts,
   updateCategory,
   updateProduct,
@@ -64,6 +65,7 @@ function handleUploadError(error, _request, response, next) {
 }
 
 productsRouter.get("/public", getPublicProducts);
+productsRouter.get("/public/:id", getPublicProduct);
 
 productsRouter.use(requireAdmin);
 productsRouter.get("/options", getProductOptions);

@@ -209,6 +209,24 @@ export async function getPublicProducts(_request, response) {
   }
 }
 
+export async function getPublicProduct(request, response) {
+  const id = Number(request.params.id);
+  if (!Number.isSafeInteger(id) || id < 1) {
+    return response.status(400).json({ message: "Product id is invalid." });
+  }
+  try {
+    const [rows] = await db.execute(
+      "SELECT * FROM products WHERE id = ? AND status = 'Active' LIMIT 1",
+      [id],
+    );
+    if (!rows[0]) return response.status(404).json({ message: "Product not found." });
+    return response.json(parseProduct(rows[0]));
+  } catch (error) {
+    console.error("Could not load public product:", error);
+    return response.status(500).json({ message: "Could not load this product." });
+  }
+}
+
 export async function getLatestCode(_request, response) {
   try {
     const [[row]] = await db.execute("SELECT COALESCE(MAX(id), 0) + 1 AS next_id FROM products");
