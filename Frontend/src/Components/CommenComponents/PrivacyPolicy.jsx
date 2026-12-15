@@ -76,7 +76,7 @@ const PrivacyPolicy = () => {
     const panel = contentRef.current;
     const target = panel?.querySelector(`#${sectionId}`);
 
-    if (!panel || !target || !window.matchMedia("(min-width: 1024px)").matches) {
+    if (!panel || !target || !window.matchMedia("(min-width: 640px)").matches) {
       return;
     }
 
@@ -117,8 +117,8 @@ const PrivacyPolicy = () => {
             </div>
           </div>
 
-          <div className="mt-7 grid items-start gap-6 lg:grid-cols-[260px_minmax(0,1fr)] lg:gap-8">
-            <aside className="h-fit rounded-[20px] border border-[var(--brand-gold)]/50 bg-white p-5 shadow-[0_8px_24px_rgba(74,15,53,0.06)] lg:sticky lg:top-6">
+          <div className="mt-7 grid items-start gap-6 sm:grid-cols-[minmax(180px,0.3fr)_minmax(0,0.7fr)] sm:gap-6 lg:gap-8">
+            <aside className="h-fit rounded-[20px] border border-[var(--brand-gold)]/50 bg-white p-5 shadow-[0_8px_24px_rgba(74,15,53,0.06)] sm:sticky sm:top-6">
               <h2 className="font-serif text-xl font-bold text-[var(--brand-primary-dark)]">
                 On this page
               </h2>
@@ -159,7 +159,7 @@ const PrivacyPolicy = () => {
 
             <div
               ref={contentRef}
-              className="space-y-4 lg:h-[min(60vh,600px)] lg:min-h-[360px] lg:overflow-y-auto lg:overscroll-contain lg:pr-3"
+              className="space-y-4 sm:h-[min(60vh,600px)] sm:min-h-[360px] sm:overflow-y-auto sm:overscroll-contain sm:pr-3"
             >
               {policySections.map((section, index) => {
                 const Icon = section.icon;
