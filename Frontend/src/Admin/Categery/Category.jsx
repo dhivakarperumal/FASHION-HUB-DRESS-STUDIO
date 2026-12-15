@@ -463,9 +463,9 @@ const Category = () => {
                                 <col className="w-[14%]" />
                             </colgroup>
                             <thead>
-                                <tr className="bg-gradient-to-r from-[var(--brand-gold-light)] via-[var(--brand-gold)] to-[var(--brand-gold-light)]">
+                                <tr className="bg-[var(--brand-primary-dark)]">
                                     {["S.No.", "Category", "Subcategories", "Status", "Actions"].map((heading) => (
-                                        <th key={heading} scope="col" className="whitespace-nowrap border-b border-[var(--brand-gold-dark)]/25 px-5 py-4 text-[11px] font-extrabold uppercase tracking-[0.14em] text-[var(--brand-primary-dark)]">{heading}</th>
+                                        <th key={heading} scope="col" className="whitespace-nowrap border-b border-[var(--brand-gold)]/40 px-5 py-4 text-[11px] font-extrabold uppercase tracking-[0.14em] text-[var(--brand-gold-light)]">{heading}</th>
                                     ))}
                                 </tr>
                             </thead>

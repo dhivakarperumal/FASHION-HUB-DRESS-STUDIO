@@ -17,4 +17,24 @@ api.interceptors.request.use((config) => {
   return config;
 });
 
+const authenticationErrors = new Set([
+  "Please log in to access the admin dashboard.",
+  "Please log in to access your cart or wishlist.",
+  "Please log in to continue.",
+  "Your session has expired. Please log in again.",
+]);
+
+api.interceptors.response.use(
+  (response) => response,
+  (error) => {
+    if (
+      error.response?.status === 401 &&
+      authenticationErrors.has(error.response.data?.message)
+    ) {
+      window.dispatchEvent(new Event("auth:session-expired"));
+    }
+    return Promise.reject(error);
+  },
+);
+
 export default api;

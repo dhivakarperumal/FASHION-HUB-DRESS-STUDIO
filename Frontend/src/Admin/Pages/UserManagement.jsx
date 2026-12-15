@@ -4,11 +4,9 @@ import {
   ChevronLeft,
   ChevronRight,
   FileText,
-  Gem,
   Eye,
   LayoutGrid,
   List,
-  RefreshCw,
   Search,
   ShoppingBag,
   UsersRound
@@ -20,44 +18,37 @@ import { resolveDatePreset } from "../Components/dateRange";
 
 const CATEGORIES = [
   { key: "users", label: "Registered Users", icon: UsersRound },
-  { key: "loans", label: "Loan Customers", icon: Gem },
   { key: "orders", label: "Take Order Customers", icon: ShoppingBag },
   { key: "bills", label: "Billing Customers", icon: FileText }
 ];
 
 const ALL_CUSTOMERS = { key: "all", label: "All Customers", icon: UsersRound };
-const EMPTY_LISTS = { users: [], loans: [], orders: [], bills: [] };
+const EMPTY_LISTS = { users: [], orders: [], bills: [] };
 const PAGE_SIZE = 8;
-const CATEGORY_CARD_THEMES = {
+const CATEGORY_CARD_STYLES = {
   all: {
-    card: "border-[var(--brand-primary)] border-t-teal-500 from-[var(--brand-primary)]/80",
-    icon: "bg-[var(--brand-primary)] shadow-teal-600/20",
-    note: "text-[var(--brand-primary)]",
-    dot: "bg-[var(--brand-primary)]"
+    gradient: "linear-gradient(135deg, #7A1F5C 0%, #52113C 55%, #340825 100%)",
+    glowColor: "#F472B6",
+    accentColor: "#F9A8D4",
+    borderColor: "rgba(249, 168, 212, 0.28)"
   },
   users: {
-    card: "border-[var(--brand-primary)] border-t-emerald-500 from-[var(--brand-primary)]/80",
-    icon: "bg-[var(--brand-primary)] shadow-emerald-600/20",
-    note: "text-[var(--brand-primary)]",
-    dot: "bg-[var(--brand-primary)]"
-  },
-  loans: {
-    card: "border-[var(--brand-primary)] border-t-sky-500 from-[var(--brand-primary)]/80",
-    icon: "bg-[var(--brand-primary)] shadow-sky-600/20",
-    note: "text-[var(--brand-primary)]",
-    dot: "bg-[var(--brand-primary)]"
+    gradient: "linear-gradient(135deg, #047857 0%, #065F46 55%, #023B2B 100%)",
+    glowColor: "#34D399",
+    accentColor: "#6EE7B7",
+    borderColor: "rgba(110, 231, 183, 0.28)"
   },
   orders: {
-    card: "border-[var(--brand-primary)] border-t-cyan-500 from-[var(--brand-primary)]/80",
-    icon: "bg-[var(--brand-primary)] shadow-cyan-600/20",
-    note: "text-[var(--brand-primary)]",
-    dot: "bg-[var(--brand-primary)]"
+    gradient: "linear-gradient(135deg, #0F766E 0%, #115E59 55%, #083B38 100%)",
+    glowColor: "#2DD4BF",
+    accentColor: "#5EEAD4",
+    borderColor: "rgba(94, 234, 212, 0.28)"
   },
   bills: {
-    card: "border-[var(--brand-gold)] border-t-amber-500 from-[var(--brand-gold)]/80",
-    icon: "bg-[var(--brand-gold)] shadow-amber-500/20",
-    note: "text-[var(--brand-gold)]",
-    dot: "bg-[var(--brand-gold)]"
+    gradient: "linear-gradient(135deg, #B45309 0%, #854D0E 55%, #4A2804 100%)",
+    glowColor: "#FBBF24",
+    accentColor: "#FDE68A",
+    borderColor: "rgba(253, 230, 138, 0.30)"
   }
 };
 
@@ -113,7 +104,6 @@ function getUniqueCustomers(lists) {
         orders: [],
         bills: [],
         userAudit: [],
-        customerIds: [],
         totalAmount: 0,
         paidAmount: 0,
         balanceDue: 0,
@@ -122,9 +112,6 @@ function getUniqueCustomers(lists) {
         to: source === "bills" ? "/admin/billings" : record.to
       });
       sourceRecords.count += 1;
-      if (source === "loans" && record.id != null && !sourceRecords.customerIds.includes(record.id)) {
-        sourceRecords.customerIds.push(record.id);
-      }
       if (record.status && !sourceRecords.status.includes(record.status)) {
         sourceRecords.status.push(record.status);
       }
@@ -179,8 +166,7 @@ function getUniqueCustomers(lists) {
 }
 
 function belongsToCategory(customer, category) {
-  return Boolean(customer.sources[category])
-    && !(["orders", "bills"].includes(category) && Boolean(customer.sources.loans));
+  return Boolean(customer.sources[category]);
 }
 
 function getRecords(data, label) {
@@ -229,19 +215,6 @@ function normalizeUsers(data) {
     createdBy: user.created_by || "",
     updatedBy: user.updated_by || "",
     to: "/admin/users/all"
-  }));
-}
-
-function normalizeLoans(data) {
-  return getRecords(data, "Loan customers").map((customer) => ({
-    id: customer.id,
-    name: customer.full_name || "Customer",
-    phone: customer.mobile || "",
-    email: customer.email || "",
-    record: customer.customer_code || `Customer #${customer.id ?? "—"}`,
-    status: customer.kyc_status || "Pending KYC",
-    date: customer.created_at,
-    to: customer.id ? `/admin/loans/customers/${customer.id}` : "/admin/loans/customermanagement"
   }));
 }
 
@@ -315,7 +288,6 @@ function normalizeBills(data) {
 
 const LIST_LOADERS = [
   ["users", "/auth/users", normalizeUsers, "Registered users"],
-  ["loans", "/loan-customers", normalizeLoans, "Loan customers"],
   ["orders", "/tack-orders", normalizeOrders, "Take orders"],
   ["bills", "/billings", normalizeBills, "Billing"]
 ];
@@ -330,7 +302,6 @@ export default function UserManagement() {
   const [viewMode, setViewMode] = useState("table");
   const [currentPage, setCurrentPage] = useState(1);
   const [loading, setLoading] = useState(true);
-  const [refreshing, setRefreshing] = useState(false);
 
   const loadCustomers = useCallback(async () => {
     await Promise.all(LIST_LOADERS.map(async ([key, path, normalize, label]) => {
@@ -362,18 +333,11 @@ export default function UserManagement() {
     }));
 
     setLoading(false);
-    setRefreshing(false);
   }, [dateRange]);
 
   useEffect(() => {
     void loadCustomers();
   }, [loadCustomers]);
-
-  const refreshCustomers = () => {
-    setErrors({});
-    setRefreshing(true);
-    void loadCustomers();
-  };
 
   const uniqueCustomers = useMemo(() => getUniqueCustomers(lists), [lists]);
   const currentCategory = activeCategory === "all"
@@ -406,28 +370,11 @@ export default function UserManagement() {
   const customerCount = (key) => uniqueCustomers.filter((customer) => belongsToCategory(customer, key)).length;
 
   return (
-    <section className="min-h-full space-y-5 bg-[var(--brand-surface)]/70 p-3 sm:p-5">
-      <header className="flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-gradient-to-r from-[var(--brand-primary-dark)] via-[var(--brand-primary-dark)] to-[var(--brand-primary)] px-5 py-6 text-[var(--brand-surface)] shadow-lg sm:px-7">
-        <div>
-          <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-[var(--brand-primary)]">Customer directory</p>
-          <h1 className="mt-1 text-2xl font-black sm:text-3xl">Users Management</h1>
-          <p className="mt-2 text-sm text-[var(--brand-surface)]/75">View registered users and customers from loans, take orders, and billing.</p>
-        </div>
-        <button
-          type="button"
-          onClick={refreshCustomers}
-          disabled={refreshing}
-          className="inline-flex h-11 items-center gap-2 rounded-xl bg-[var(--brand-surface)] px-4 text-sm font-bold text-[var(--brand-primary-dark)] transition hover:bg-[var(--brand-primary)] disabled:cursor-wait disabled:opacity-70"
-        >
-          <RefreshCw size={17} className={refreshing ? "animate-spin" : ""} aria-hidden="true" />
-          {refreshing ? "Refreshing..." : "Refresh"}
-        </button>
-      </header>
-
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-5">
+    <section className="min-h-full space-y-5 bg-[var(--brand-surface)]/70 p-2 sm:p-2">
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
         {[ALL_CUSTOMERS, ...CATEGORIES].map((category) => {
           const Icon = category.icon;
-          const theme = CATEGORY_CARD_THEMES[category.key];
+          const style = CATEGORY_CARD_STYLES[category.key];
           const count = loading && uniqueCustomers.length === 0
             ? "—"
             : category.key === "all" ? uniqueCustomers.length : customerCount(category.key);
@@ -444,28 +391,56 @@ export default function UserManagement() {
                 setCurrentPage(1);
               }}
               aria-pressed={activeCategory === category.key}
-              className={`relative flex min-h-[142px] min-w-0 items-center justify-between overflow-hidden rounded-2xl border border-t-4 bg-gradient-to-br to-[var(--brand-surface)] px-5 py-5 text-left shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-primary)] focus-visible:ring-offset-2 ${theme.card} ${
-                activeCategory === category.key ? "ring-2 ring-[var(--brand-primary)]" : ""
+              style={{ background: style.gradient, borderColor: style.borderColor, color: "#fff" }}
+              className={`group relative flex min-h-[188px] min-w-0 w-full flex-col justify-between overflow-hidden rounded-[22px] border p-4 text-left text-white shadow-[0_14px_30px_rgba(var(--brand-text-rgb),0.16)] transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_22px_42px_rgba(var(--brand-text-rgb),0.26)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-gold-light)] sm:p-5 ${
+                activeCategory === category.key ? "ring-2 ring-[var(--brand-gold-light)]" : ""
               }`}
             >
-              <span className="min-w-0">
-                <span className="block truncate text-xs font-black uppercase tracking-[0.12em] text-[var(--brand-muted)]">{category.label}</span>
-                <span className="mt-2 block text-3xl font-black tracking-tight text-[var(--brand-text)]">{count}</span>
-                <span className={`mt-3 inline-flex items-center gap-2 text-[11px] font-bold leading-snug ${theme.note}`}>
-                  <span className={`h-2 w-2 shrink-0 rounded-full ${theme.dot}`} />
-                  {note}
-                </span>
-              </span>
-              <span className={`ml-3 flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl text-[var(--brand-surface)] shadow-lg ${theme.icon}`}>
-                <Icon size={22} aria-hidden="true" />
-              </span>
+              <div aria-hidden="true" className="pointer-events-none absolute inset-x-6 top-0 h-px bg-gradient-to-r from-transparent via-white/55 to-transparent" />
+              <span
+                aria-hidden="true"
+                style={{ background: `radial-gradient(circle, ${style.glowColor} 0%, transparent 70%)` }}
+                className="pointer-events-none absolute -right-10 -top-10 h-36 w-36 opacity-35 blur-2xl transition-all duration-500 group-hover:scale-125 group-hover:opacity-55"
+              />
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute -bottom-3 -right-2 text-[74px] leading-none text-white/[0.08] transition-transform duration-500 group-hover:scale-110"
+              >
+                <Icon size={74} aria-hidden="true" />
+              </div>
+
+              <div className="relative z-10 flex min-w-0 w-full items-center justify-between gap-3">
+                <div className="flex min-w-0 items-center gap-3">
+                  <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-white/25 bg-white/[0.15] text-lg text-white shadow-inner shadow-white/15 backdrop-blur-md transition-transform duration-300 group-hover:scale-105">
+                    <Icon size={21} aria-hidden="true" />
+                  </span>
+                  <p className="truncate text-[11px] font-extrabold uppercase tracking-[0.13em] text-white/90">{category.label}</p>
+                </div>
+                <span aria-hidden="true" className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-white/20 bg-white/[0.12] text-sm text-white/90 backdrop-blur-sm transition-all group-hover:translate-x-0.5 group-hover:bg-white/25">›</span>
+              </div>
+
+              <div className="relative z-10 mt-5 min-w-0 w-full">
+                <p className="truncate text-[32px] font-black leading-none tracking-tight text-white tabular-nums drop-shadow-sm">{count}</p>
+                <div className="mt-3 inline-flex max-w-full items-center gap-1.5 rounded-full border border-white/15 bg-black/25 px-2.5 py-1 text-[10px] font-bold text-white/95 backdrop-blur-sm">
+                  <span
+                    style={{ backgroundColor: style.accentColor }}
+                    className={`h-1.5 w-1.5 shrink-0 rounded-full ${loading ? "" : "animate-pulse"}`}
+                  />
+                  <span className="truncate text-white">{note}</span>
+                </div>
+              </div>
+
+              <div className="relative z-10 mt-4 flex w-full items-center justify-between border-t border-white/15 pt-2.5 text-[10px] font-medium text-white/75">
+                <span>{activeCategory === category.key ? "Currently selected" : "Filter customer list"}</span>
+                <span style={{ color: style.accentColor }} className="font-bold opacity-100 transition-opacity">View →</span>
+              </div>
             </button>
           );
         })}
       </div>
 
-      <div className="flex flex-col gap-3 rounded-2xl border border-[var(--brand-border)] bg-[var(--brand-surface)] p-3 shadow-sm xl:flex-row xl:flex-nowrap xl:items-end">
-        <label className="relative min-w-[220px] flex-1">
+      <div className="flex flex-col gap-3 rounded-2xl border border-[var(--brand-border)] bg-[var(--brand-surface)] p-2 shadow-sm xl:flex-row xl:flex-nowrap xl:items-end">
+        <label className="relative min-w-[180px] w-full xl:w-[280px] xl:flex-none">
           <Search size={17} aria-hidden="true" className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--brand-muted)]" />
           <input
             type="search"
@@ -479,22 +454,7 @@ export default function UserManagement() {
             className="h-11 w-full rounded-xl border border-[var(--brand-border)] bg-[var(--brand-surface)] pl-10 pr-3 text-sm outline-none focus:border-[var(--brand-primary)] focus:ring-2 focus:ring-[var(--brand-primary)]"
           />
         </label>
-        <div className="grid gap-2 sm:grid-cols-2 xl:flex xl:flex-nowrap">
-          <label>
-            <span className="sr-only">Filter by source</span>
-            <CustomSelect
-              value={activeCategory}
-              onChange={(event) => {
-                setActiveCategory(event.target.value);
-                setCurrentPage(1);
-              }}
-              aria-label="Filter by source"
-              className="min-h-12 w-full min-w-[165px] px-4 py-3 text-sm font-semibold text-[var(--brand-text)] shadow-sm"
-            >
-              <option value="all">All Sources</option>
-              {CATEGORIES.map((category) => <option key={category.key} value={category.key}>{category.label}</option>)}
-            </CustomSelect>
-          </label>
+        <div className="grid gap-2 sm:grid-cols-2 xl:ml-auto xl:flex xl:flex-nowrap">
           <label>
             <span className="sr-only">Filter by status</span>
             <CustomSelect
@@ -504,7 +464,7 @@ export default function UserManagement() {
                 setCurrentPage(1);
               }}
               aria-label="Filter by status"
-              className="min-h-12 w-full min-w-[165px] px-4 py-3 text-sm font-semibold text-[var(--brand-text)] shadow-sm"
+              className="h-12 min-h-12 w-full min-w-[165px] px-4 py-0 text-sm font-semibold text-[var(--brand-text)] shadow-sm"
             >
               <option value="all">All Statuses</option>
               {statusOptions.map((status) => <option key={status} value={status}>{status}</option>)}
@@ -518,10 +478,11 @@ export default function UserManagement() {
             }}
             compact
             className="w-full xl:w-auto"
+            controlClassName="h-12 min-h-12"
           />
         </div>
         <div className="flex items-center justify-between gap-2 xl:justify-end">
-          <div className="flex h-11 shrink-0 items-center rounded-xl border border-[var(--brand-border)] bg-[var(--brand-surface)] p-1" role="group" aria-label="Customer view options">
+          <div className="flex h-12 shrink-0 items-center rounded-xl border border-[var(--brand-border)] bg-[var(--brand-surface)] p-1" role="group" aria-label="Customer view options">
             <button
               type="button"
               onClick={() => setViewMode("table")}
@@ -556,14 +517,13 @@ export default function UserManagement() {
         {viewMode === "table" ? (
           <div className="overflow-x-auto">
             <table className="w-full min-w-[800px] text-left text-sm">
-              <thead className="bg-gradient-to-r from-[var(--brand-primary-dark)] to-[var(--brand-primary)] text-[10px] font-bold uppercase tracking-wide text-[var(--brand-surface)]">
+              <thead className="bg-gradient-to-r from-[var(--brand-primary-dark)] via-[var(--brand-primary)] to-[var(--brand-primary)] text-[11px] font-extrabold uppercase tracking-[0.14em] text-[var(--brand-surface)]">
                 <tr>
-                  <th className="rounded-tl-xl px-4 py-4">S No</th>
-                  <th className="px-4 py-4">Customer</th>
-                  <th className="px-4 py-4">Contact</th>
-                  <th className="px-4 py-4">Customer Type</th>
-                  <th className="px-4 py-4">Latest Activity</th>
-                  <th className="rounded-tr-xl px-4 py-4 text-right">Open</th>
+                  <th className="rounded-tl-xl border-b border-[var(--brand-surface)]/15 px-4 py-4">S No</th>
+                  <th className="border-b border-[var(--brand-surface)]/15 px-4 py-4">Customer</th>
+                  <th className="border-b border-[var(--brand-surface)]/15 px-4 py-4">Contact</th>
+                  <th className="border-b border-[var(--brand-surface)]/15 px-4 py-4">Latest Activity</th>
+                  <th className="rounded-tr-xl border-b border-[var(--brand-surface)]/15 px-4 py-4 text-right">Open</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-[var(--brand-surface)]">
@@ -575,15 +535,6 @@ export default function UserManagement() {
                       {customer.email && <p className="mt-0.5 text-xs text-[var(--brand-muted)]">{customer.email}</p>}
                     </td>
                     <td className="px-5 py-4 text-[var(--brand-text)]">{customer.phone || "—"}</td>
-                    <td className="px-5 py-4">
-                      <div className="flex flex-wrap gap-1.5">
-                        {CATEGORIES.filter((category) => customer.sources[category.key]).map((category) => (
-                          <span key={category.key} className="inline-flex rounded-full bg-[var(--brand-primary)] px-2.5 py-1 text-xs font-semibold text-[var(--brand-primary)]">
-                            {category.label.replace(/s$/, "")}
-                          </span>
-                        ))}
-                      </div>
-                    </td>
                     <td className="px-5 py-4 text-[var(--brand-text)]">{formatDate(customer.date)}</td>
                     <td className="px-5 py-4 text-right">
                       <CustomerLinks customer={customer} />
@@ -592,7 +543,7 @@ export default function UserManagement() {
                 ))}
                 {!loading && filteredCustomers.length === 0 && (
                   <tr>
-                    <td colSpan={6} className="px-5 py-12 text-center">
+                    <td colSpan={5} className="px-5 py-12 text-center">
                       <EmptyState category={currentCategory.label} search={search} />
                     </td>
                   </tr>
@@ -677,7 +628,7 @@ function CustomerLinks({ customer }) {
         state={{ customer }}
         aria-label={`View details for ${customer.name}`}
         title="View customer details"
-        className="inline-flex items-center gap-1 rounded-lg px-2 py-2 text-xs font-bold text-[var(--brand-primary)] transition hover:bg-[var(--brand-primary)]"
+        className="inline-flex items-center gap-1 rounded-lg px-2 py-2 text-xs font-bold text-[var(--brand-primary)] transition-colors hover:bg-[var(--brand-primary)] hover:text-[var(--brand-surface)]"
       >
         <Eye size={16} aria-hidden="true" />
         View
