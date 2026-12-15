@@ -98,6 +98,7 @@ const ProfilePage = () => {
   const [editingAddressId, setEditingAddressId] = useState(null);
   const [addressToDelete, setAddressToDelete] = useState(null);
   const [selectedOrder, setSelectedOrder] = useState(null);
+  const [logoutConfirmOpen, setLogoutConfirmOpen] = useState(false);
   const [activeSection, setActiveSection] = useState("profile");
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState("");
@@ -342,7 +343,7 @@ const ProfilePage = () => {
                     {label}
                   </button>
                 ))}
-                <button type="button" onClick={handleLogout} className="flex min-h-12 w-full items-center gap-3 rounded-xl border border-pink-200 bg-pink-50 px-4 text-sm font-semibold text-[var(--brand-primary)] transition hover:bg-pink-100">
+                <button type="button" onClick={() => setLogoutConfirmOpen(true)} className="flex min-h-12 w-full items-center gap-3 rounded-xl border border-pink-200 bg-pink-50 px-4 text-sm font-semibold text-[var(--brand-primary)] transition hover:bg-pink-100">
                   <LogOut size={18} /> Logout
                 </button>
               </nav>
@@ -737,6 +738,29 @@ const ProfilePage = () => {
               </button>
               <button type="button" onClick={deleteMockAddress} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[var(--brand-primary)] px-5 text-sm font-bold text-white shadow-sm transition hover:bg-[var(--brand-primary-dark)]">
                 <Trash2 size={16} /> Delete Address
+              </button>
+            </div>
+          </section>
+        </div>
+      )}
+      {logoutConfirmOpen && (
+        <div className="fixed inset-0 z-[140] flex items-center justify-center bg-[var(--brand-primary-dark)]/55 p-4 backdrop-blur-sm">
+          <section role="alertdialog" aria-modal="true" aria-labelledby="logout-confirm-title" aria-describedby="logout-confirm-description" className="w-full max-w-md overflow-hidden rounded-2xl border border-[var(--brand-primary)]/15 bg-white shadow-2xl">
+            <div className="bg-gradient-to-br from-[var(--brand-primary)]/10 to-white px-6 py-6">
+              <span className="mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-[var(--brand-primary)]/10 text-[var(--brand-primary)]">
+                <LogOut size={22} />
+              </span>
+              <h2 id="logout-confirm-title" className="text-lg font-extrabold text-[var(--brand-primary-dark)]">Log out of your account?</h2>
+              <p id="logout-confirm-description" className="mt-2 text-sm leading-6 text-[var(--brand-muted)]">
+                You’ll be signed out of Fashion Hub on this device.
+              </p>
+            </div>
+            <div className="flex flex-col-reverse gap-3 border-t border-[var(--brand-primary)]/10 px-6 py-4 sm:flex-row sm:justify-end">
+              <button type="button" onClick={() => setLogoutConfirmOpen(false)} className="min-h-11 rounded-xl border border-[var(--brand-primary)]/25 px-5 text-sm font-bold text-[var(--brand-primary-dark)] transition hover:bg-[var(--brand-primary)]/5">
+                Stay Signed In
+              </button>
+              <button type="button" onClick={handleLogout} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[var(--brand-primary)] px-5 text-sm font-bold text-white shadow-sm transition hover:bg-[var(--brand-primary-dark)]">
+                <LogOut size={16} /> Log Out
               </button>
             </div>
           </section>
