@@ -88,30 +88,25 @@ export async function addCartItem(request, response) {
   const ratings = nonNegativeNumber(body.ratings ?? body.rating);
   const category = text(body.category, 150);
   const totalPrice = Math.round(offerPrice * quantity * 100) / 100;
+  const duplicateMessage = "This product with the selected color and size is already in your cart.";
 
   try {
+    const [existingItems] = await db.execute(
+      `SELECT id FROM cart_items
+       WHERE user_id = ? AND product_id = ? AND variant_color = ? AND variant_size = ?
+       LIMIT 1`,
+      [userId, productId, color, size],
+    );
+    if (existingItems.length > 0) {
+      return response.status(409).json({ message: duplicateMessage });
+    }
+
     await db.execute(
       `INSERT INTO cart_items
          (user_id, product_id, name, mrp, offer_price, offer_percentage, images, image,
           category, ratings, size, color, variant_color, variant_size, price, total_price,
           quantity, created_by, updated_by)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-       ON DUPLICATE KEY UPDATE
-         name = VALUES(name),
-         mrp = VALUES(mrp),
-         offer_price = VALUES(offer_price),
-         offer_percentage = VALUES(offer_percentage),
-         images = VALUES(images),
-         image = VALUES(image),
-         category = VALUES(category),
-         ratings = VALUES(ratings),
-         size = VALUES(size),
-         color = VALUES(color),
-         price = VALUES(price),
-         total_price = total_price + VALUES(total_price),
-         quantity = quantity + VALUES(quantity),
-         updated_by = VALUES(updated_by),
-         updated_at = CURRENT_TIMESTAMP`,
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       [
         userId, productId, text(body.name, 255), mrp, offerPrice, offerPercentage,
         JSON.stringify(images), image, category, ratings, size, color, color, size,
@@ -120,6 +115,9 @@ export async function addCartItem(request, response) {
     );
     return response.status(201).json({ message: "Added to cart." });
   } catch (error) {
+    if (error.code === "ER_DUP_ENTRY") {
+      return response.status(409).json({ message: duplicateMessage });
+    }
     console.error("Could not add cart item:", error);
     return response.status(500).json({ message: "Could not add this item to your cart." });
   }

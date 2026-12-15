@@ -392,7 +392,7 @@ const Shop = ({ offersOnly = false }) => {
                   product={product}
                   isWishlisted={wishlist.includes(product.id) || storeWishlist.some((item) => String(item.product_id ?? item.productId ?? item.id) === String(product.id))}
                   onToggleWishlist={toggleWishlist}
-                  onAddToCart={(item) => void addToCart(item)}
+                  onAddToCart={(item, variant, size) => addToCart(item, variant, size)}
                   onBuyNow={async (item) => {
                     if (await addToCart(item)) setCartOpen(true);
                   }}

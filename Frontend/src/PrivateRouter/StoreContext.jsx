@@ -118,6 +118,16 @@ export const StoreProvider = ({ children }) => {
             ?? product.stock
             ?? 0;
         const availableStock = Math.max(0, Number.parseInt(stock, 10) || 0);
+        const variantColor = selectedVariant?.colorName || selectedVariant?.color || "Default";
+        const duplicateExists = cart.some((item) =>
+            String(item.product_id) === String(productId)
+            && String(item.color ?? item.variant_color ?? "Default") === String(variantColor)
+            && String(item.size ?? item.variant_size ?? "Free Size") === String(selectedSize)
+        );
+        if (duplicateExists) {
+            toast.error(`${product.name || "This product"} with this color and size is already in your cart`);
+            return false;
+        }
         if (availableStock < 1) {
             toast.error("This product is out of stock");
             return false;
@@ -126,8 +136,6 @@ export const StoreProvider = ({ children }) => {
             toast.error(`Only ${availableStock} item${availableStock === 1 ? "" : "s"} available`);
             return false;
         }
-        const variantColor = selectedVariant?.colorName || selectedVariant?.color || "Default";
-        
         // Correctly parse images if they are stored as JSON strings
         const variantImages = getStoredImageList(selectedVariant?.images);
         const productImages = variantImages.length ? variantImages : getStoredImageList(product.images);
@@ -162,14 +170,7 @@ export const StoreProvider = ({ children }) => {
                 quantity: qty,
             });
             toast.success(`${product.name || "Product"} added to cart!`);
-            const alreadyInCart = cart.some((item) =>
-                String(item.product_id) === String(productId)
-                && String(item.color ?? item.variant_color ?? "Default") === String(variantColor)
-                && String(item.size ?? item.variant_size ?? "Free Size") === String(selectedSize)
-            );
-            if (!alreadyInCart) {
-                setCartCount((currentCount) => currentCount + 1);
-            }
+            setCartCount((currentCount) => currentCount + 1);
             await fetchCart(); // Refresh from backend to get image + full details
             return true;
         } catch (err) {

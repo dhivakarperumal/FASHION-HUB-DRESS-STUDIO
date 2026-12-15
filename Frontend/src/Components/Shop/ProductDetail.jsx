@@ -852,9 +852,9 @@ const ProductDetail = () => {
           product={product}
           wishlist={wishlist}
           onToggleWishlist={toggleWishlist}
-          onAddToCart={(item) => void addToCart(item)}
-          onBuyNow={async (item) => {
-            if (await addToCart(item)) setCartOpen(true);
+          onAddToCart={(item, variant, size) => addToCart(item, variant, size)}
+          onBuyNow={async (item, variant, size) => {
+            if (await addToCart(item, variant, size)) setCartOpen(true);
           }}
         />
       </PageContainer>

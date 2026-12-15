@@ -29,7 +29,7 @@ const Home = () => {
   const carouselProps = {
     wishlist,
     onToggleWishlist: toggleWishlist,
-    onAddToCart: (product) => void addToCart(product),
+    onAddToCart: (product, variant, size) => addToCart(product, variant, size),
     onBuyNow: async (product) => {
       if (await addToCart(product)) setCartOpen(true);
     },
