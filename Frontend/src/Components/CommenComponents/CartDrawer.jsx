@@ -199,7 +199,7 @@ const CartDrawer = ({ isOpen, onClose }) => {
 
       {itemToRemove && (
         <div
-          className="fixed inset-0 z-[70] flex items-center justify-center bg-[var(--brand-primary-dark)]/60 p-4 backdrop-blur-sm"
+          className="fixed inset-0 z-[70] flex items-center justify-center bg-[var(--brand-primary-dark)]/30 p-4 backdrop-blur-[1px]"
           onClick={(event) => {
             if (event.target === event.currentTarget && !removingItem) setItemToRemove(null);
           }}
