@@ -91,7 +91,7 @@ const CategoryShowcase = () => {
         <div
           ref={categoriesTrackRef}
           aria-label="All clothing categories"
-          className="flex snap-x snap-mandatory gap-3 overflow-x-auto scroll-smooth pb-2 sm:gap-4"
+          className="flex snap-x snap-mandatory gap-3 overflow-x-auto scroll-smooth pb-2 pt-2 sm:gap-4"
           role="region"
         >
           {categories.map((category) => {
@@ -99,12 +99,6 @@ const CategoryShowcase = () => {
               Array.isArray(category.images) ? category.images[0] : "",
               "/Images/logo.png"
             );
-            const firstSubcategory = Array.isArray(category.subcategories)
-              ? category.subcategories[0]
-              : "";
-            const subcategory = typeof firstSubcategory === "string"
-              ? firstSubcategory
-              : firstSubcategory?.name || "";
 
             return (
               <Link
@@ -122,9 +116,6 @@ const CategoryShowcase = () => {
                     }}
                     className="h-full w-full object-cover object-top transition duration-500 group-hover:scale-105"
                   />
-                  <span className="absolute left-2 top-2 rounded-full bg-[var(--brand-surface)]/90 px-2 py-0.5 text-[9px] font-bold uppercase tracking-wide text-[var(--brand-primary-dark)]">
-                    {subcategory || "Collection"}
-                  </span>
                 </span>
                 <span className="flex min-h-11 items-center justify-center border-t border-[var(--brand-border)] px-2 py-2 text-sm font-bold text-[var(--brand-text)] transition group-hover:text-[var(--brand-primary)]">
                   {category.name}
