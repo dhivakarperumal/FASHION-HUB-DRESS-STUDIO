@@ -263,30 +263,6 @@ const Category = () => {
         <div className="space-y-5 pb-10 font-sans">
             <Toaster position="top-right" />
 
-            <section className="relative isolate overflow-hidden rounded-[28px] bg-gradient-to-r from-[var(--brand-primary-dark)] via-[var(--brand-primary)] to-[var(--brand-primary)] px-6 py-7 text-[var(--brand-surface)] shadow-[0_20px_45px_rgba(var(--brand-primary-rgb),0.18)] sm:px-9 sm:py-8">
-                <div aria-hidden="true" className="pointer-events-none absolute -right-8 -top-28 -z-10 h-80 w-80 rounded-full border border-[var(--brand-surface)]/10">
-                    <div className="absolute inset-8 rounded-full border border-[var(--brand-surface)]/10" />
-                </div>
-                <div className="relative flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
-                    <div className="max-w-3xl">
-                        <p className="mb-3 text-[11px] font-extrabold uppercase tracking-[0.2em] text-[var(--brand-gold-light)]">
-                            Dress Studio <span className="mx-1.5 text-[var(--brand-surface)]/50">·</span> Categories
-                        </p>
-                        <h1 className="text-3xl font-black tracking-tight sm:text-4xl">Categories</h1>
-                        <p className="mt-2 max-w-2xl text-sm leading-6 text-[var(--brand-surface)]/85 sm:text-base">
-                            Organize dress collections by style, occasion, and customer.
-                        </p>
-                    </div>
-                    <button
-                        type="button"
-                        onClick={openAddModal}
-                        className="inline-flex min-h-14 shrink-0 items-center justify-center gap-2.5 self-start rounded-2xl bg-[var(--brand-surface)] px-6 py-3 text-sm font-extrabold text-[var(--brand-primary-dark)] shadow-lg shadow-black/10 transition hover:-translate-y-0.5 hover:bg-[var(--brand-gold-light)] focus:outline-none focus:ring-4 focus:ring-[var(--brand-surface)]/30 sm:self-center"
-                    >
-                        <FiPlus size={18} /> Add New Category
-                    </button>
-                </div>
-            </section>
-
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
                 {[
                     {
@@ -463,9 +439,9 @@ const Category = () => {
                                 <col className="w-[14%]" />
                             </colgroup>
                             <thead>
-                                <tr className="bg-gradient-to-r from-[var(--brand-gold-light)] via-[var(--brand-gold)] to-[var(--brand-gold-light)]">
+                                <tr className="bg-[var(--brand-primary-dark)]">
                                     {["S.No.", "Category", "Subcategories", "Status", "Actions"].map((heading) => (
-                                        <th key={heading} scope="col" className="whitespace-nowrap border-b border-[var(--brand-gold-dark)]/25 px-5 py-4 text-[11px] font-extrabold uppercase tracking-[0.14em] text-[var(--brand-primary-dark)]">{heading}</th>
+                                        <th key={heading} scope="col" className="whitespace-nowrap border-b border-[var(--brand-gold)]/40 px-5 py-4 text-[11px] font-extrabold uppercase tracking-[0.14em] text-[var(--brand-gold-light)]">{heading}</th>
                                     ))}
                                 </tr>
                             </thead>

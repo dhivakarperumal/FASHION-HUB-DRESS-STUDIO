@@ -2,20 +2,18 @@ import React, { useState } from "react";
 import { createPortal } from "react-dom";
 import api from "../../api";
 import useAdminCachedList from "../useAdminCachedList";
-import StatCardGrid from "../Components/StatCardGrid";
+import ManagementToolbar from "../Components/ManagementToolbar";
 import {
-    FiPlus,
-    FiSearch,
+    FiChevronRight,
     FiEdit2,
+    FiRefreshCw,
     FiTrash2,
     FiVideo,
     FiX,
     FiPlay,
     FiUploadCloud,
-    FiGrid,
-    FiList,
     FiCheck,
-    FiSlash
+    FiSlash,
 } from "react-icons/fi";
 import { toast } from "react-hot-toast";
 import { useAuth } from "../../PrivateRouter/AuthContext";
@@ -179,74 +177,153 @@ const VideoManagement = () => {
     const inactiveVideos = videos.filter((video) => video.active === false).length;
 
     return (
-        <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-700 min-h-[600px]">
-            <StatCardGrid
-                gridClassName="grid grid-cols-1 gap-x-2 gap-y-[20px] md:grid-cols-3"
-                cards={[
+        <div className="space-y-5 animate-in fade-in slide-in-from-bottom-4 duration-700 min-h-[600px]">
+            {/* Summary Cards (Dashboard style) */}
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+                {[
                     {
                         id: "total_videos",
                         label: "Total Videos",
-                        value: totalVideos.toLocaleString("en-IN"),
+                        value: totalVideos,
                         trend: "All uploaded videos",
-                        sub: "Media library",
-                        icon: <FiVideo />,
-                        iconStyle: { backgroundColor: "#006D50", color: "#FFFFFF" },
-                        cardStyle: { backgroundColor: "#123B32", borderColor: "#2C6A55" },
-                        trendColor: "#86EFAC",
-                        pulse: true,
-                        chartColor: "#6EE7B7",
-                        onAction: () => setStatusFilter("all"),
+                        icon: FiVideo,
+                        gradient: "linear-gradient(135deg, #7A1F5C 0%, #52113C 55%, #340825 100%)",
+                        glowColor: "#F472B6",
+                        accentColor: "#F9A8D4",
+                        borderColor: "rgba(249, 168, 212, 0.28)",
+                        filterStatus: "all",
                     },
                     {
                         id: "active_videos",
                         label: "Active Videos",
-                        value: activeVideos.toLocaleString("en-IN"),
+                        value: activeVideos,
                         trend: "Available in showcase",
-                        sub: "Published reels",
-                        icon: <FiCheck />,
-                        iconStyle: { background: "linear-gradient(145deg, #F7C84B, #B87500)", color: "#FFFFFF" },
-                        cardStyle: { backgroundColor: "#3D3019", borderColor: "#8B6D2E" },
-                        trendColor: "#86EFAC",
-                        pulse: true,
-                        chartColor: "#FCD36B",
-                        onAction: () => setStatusFilter((prev) => (prev === "active" ? "all" : "active")),
+                        icon: FiCheck,
+                        gradient: "linear-gradient(135deg, #047857 0%, #065F46 55%, #023B2B 100%)",
+                        glowColor: "#34D399",
+                        accentColor: "#6EE7B7",
+                        borderColor: "rgba(110, 231, 183, 0.28)",
+                        filterStatus: "active",
                     },
                     {
                         id: "inactive_videos",
                         label: "Inactive Videos",
-                        value: inactiveVideos.toLocaleString("en-IN"),
+                        value: inactiveVideos,
                         trend: "Currently hidden",
-                        sub: "Paused showcase items",
-                        icon: <FiSlash />,
-                        iconStyle: { backgroundColor: "#006D50", color: "#FFFFFF" },
-                        cardStyle: { backgroundColor: "#14324A", borderColor: "#35719A" },
-                        trendColor: "#FCD34D",
-                        pulse: false,
-                        chartColor: "#7DD3FC",
-                        onAction: () => setStatusFilter((prev) => (prev === "inactive" ? "all" : "inactive")),
+                        icon: FiSlash,
+                        gradient: "linear-gradient(135deg, #B45309 0%, #854D0E 55%, #4A2804 100%)",
+                        glowColor: "#FBBF24",
+                        accentColor: "#FDE68A",
+                        borderColor: "rgba(253, 230, 138, 0.30)",
+                        filterStatus: "inactive",
+                    },
+                ].map((card) => {
+                    const Icon = card.icon;
+                    const isSelected = card.filterStatus !== "all" && statusFilter === card.filterStatus;
+
+                    return (
+                        <button
+                            key={card.id}
+                            type="button"
+                            onClick={() =>
+                                setStatusFilter((prev) =>
+                                    card.filterStatus === "all"
+                                        ? "all"
+                                        : prev === card.filterStatus
+                                            ? "all"
+                                            : card.filterStatus
+                                )
+                            }
+                            style={{
+                                background: card.gradient,
+                                borderColor: isSelected ? "#F5C45E" : card.borderColor,
+                            }}
+                            className={`group relative flex min-h-[188px] min-w-0 w-full flex-col justify-between overflow-hidden rounded-[22px] border p-4 text-left text-white shadow-[0_14px_30px_rgba(var(--brand-text-rgb),0.16)] transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_22px_42px_rgba(var(--brand-text-rgb),0.26)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-gold-light)] sm:p-5 ${
+                                isSelected ? "ring-2 ring-[var(--brand-gold-light)]/75" : ""
+                            }`}
+                        >
+                            <div aria-hidden="true" className="pointer-events-none absolute inset-x-6 top-0 h-px bg-gradient-to-r from-transparent via-white/55 to-transparent" />
+                            <div
+                                aria-hidden="true"
+                                style={{ background: `radial-gradient(circle, ${card.glowColor} 0%, transparent 70%)` }}
+                                className="pointer-events-none absolute -right-10 -top-10 h-36 w-36 opacity-35 blur-2xl transition-all duration-500 group-hover:scale-125 group-hover:opacity-55"
+                            />
+                            <span
+                                aria-hidden="true"
+                                className="pointer-events-none absolute -bottom-3 -right-2 text-[74px] leading-none text-white/[0.08] transition-transform duration-500 group-hover:scale-110"
+                            >
+                                <Icon />
+                            </span>
+
+                            <div className="relative z-10 flex min-w-0 w-full items-center justify-between gap-3">
+                                <div className="flex min-w-0 items-center gap-3">
+                                    <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-white/25 bg-white/[0.15] text-lg text-white shadow-inner shadow-white/15 backdrop-blur-md transition-transform duration-300 group-hover:scale-105">
+                                        <Icon size={19} />
+                                    </span>
+                                    <p className="truncate text-[11px] font-extrabold uppercase tracking-[0.13em] text-white/90">
+                                        {card.label}
+                                    </p>
+                                </div>
+                                <span
+                                    aria-hidden="true"
+                                    className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-white/20 bg-white/[0.12] text-white/90 backdrop-blur-sm transition-all duration-200 group-hover:translate-x-0.5 group-hover:bg-white/25"
+                                >
+                                    <FiChevronRight />
+                                </span>
+                            </div>
+
+                            <div className="relative z-10 mt-5 min-w-0 w-full">
+                                <p className="truncate text-[32px] font-black leading-none tracking-tight text-white tabular-nums drop-shadow-sm">
+                                    {Number(card.value || 0).toLocaleString("en-IN")}
+                                </p>
+                                <div className="mt-3 inline-flex max-w-full items-center gap-1.5 rounded-full border border-white/15 bg-black/25 px-2.5 py-1 text-[10px] font-bold text-white/95 backdrop-blur-sm">
+                                    <span
+                                        style={{ backgroundColor: loadError ? "#FDA4AF" : card.accentColor }}
+                                        className={`h-1.5 w-1.5 shrink-0 rounded-full ${!loadError ? "animate-pulse" : ""}`}
+                                    />
+                                    <span className="truncate">{card.trend}</span>
+                                </div>
+                            </div>
+
+                            <div className="relative z-10 mt-4 flex w-full items-center justify-between border-t border-white/15 pt-2.5 text-[10px] font-medium text-white/75">
+                                <span className="flex items-center gap-1.5">
+                                    <FiRefreshCw size={10} className={loading || refreshing ? "animate-spin" : ""} />
+                                    {loadError ? "Load error" : loading ? "Loading…" : "Live videos"}
+                                </span>
+                                <span style={{ color: card.accentColor }} className="font-bold opacity-85 transition-opacity group-hover:opacity-100">
+                                    {isSelected ? "Filtered" : "View →"}
+                                </span>
+                            </div>
+                        </button>
+                    );
+                })}
+            </div>
+
+            {/* Toolbar outside table/card container */}
+            <ManagementToolbar
+                searchQuery={searchTerm}
+                onSearchChange={setSearchTerm}
+                searchPlaceholder="Search..."
+                filters={{ status: statusFilter }}
+                defaultFilters={{ status: "all" }}
+                filterGroups={[
+                    {
+                        key: "status",
+                        label: "Status",
+                        options: [
+                            { label: "All", value: "all" },
+                            { label: "Active", value: "active" },
+                            { label: "Inactive", value: "inactive" },
+                        ],
                     },
                 ]}
+                onFilterChange={(nextFilters) => setStatusFilter(nextFilters.status || "all")}
+                onClearFilters={() => setStatusFilter("all")}
+                viewMode={viewMode}
+                onViewModeChange={setViewMode}
+                onAddNew={() => handleOpenModal()}
+                addNewLabel="Add New"
             />
-            {/* Header Section */}
-            <div className="bg-white rounded-xl border border-gray-100 shadow-sm p-4 flex flex-col xl:flex-row xl:items-center justify-between gap-4">
-                <div className="relative w-full xl:max-w-md">
-                    <FiSearch className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400" />
-                    <input
-                        type="text"
-                        placeholder="Search videos by title..."
-                        className="w-full pl-12 pr-4 py-2.5 bg-gray-50 border border-gray-100 rounded-lg outline-none focus:bg-white focus:border-[#008577] transition-all text-sm font-bold"
-                        value={searchTerm}
-                        onChange={(e) => setSearchTerm(e.target.value)}
-                    />
-                </div>
-                <div className="flex flex-col sm:flex-row sm:items-center gap-3">
-                    <div className="flex items-center gap-1 rounded-lg border border-gray-200 bg-gray-50 p-1">
-                        <button type="button" onClick={() => setViewMode("table")} className={`p-2 rounded-md transition-colors ${viewMode === "table" ? "bg-white text-[#003B3B] shadow-sm" : "text-gray-500 hover:text-[#003B3B]"}`} aria-label="Table mode" title="Table mode"><FiList size={16} /></button>
-                        <button type="button" onClick={() => setViewMode("card")} className={`p-2 rounded-md transition-colors ${viewMode === "card" ? "bg-white text-[#003B3B] shadow-sm" : "text-gray-500 hover:text-[#003B3B]"}`} aria-label="Card mode" title="Card mode"><FiGrid size={16} /></button>
-                    </div>
-                    <button onClick={() => handleOpenModal()} className="flex items-center justify-center gap-2 bg-[#003B3B] hover:bg-[#008577] text-white px-6 py-2.5 rounded-lg font-bold transition-all shadow-lg shadow-emerald-900/10 active:scale-95"><FiPlus /> Add New Video</button>
-                </div>
-            </div>
 
             {loadError && (
                 <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-800">
@@ -256,27 +333,27 @@ const VideoManagement = () => {
             )}
 
             {loading && videos.length === 0 ? (
-                <div className="flex flex-col items-center justify-center py-20 bg-white rounded-3xl border border-gray-100 shadow-sm text-slate-800">
-                    <div className="w-12 h-12 border-4 border-[#008577]/20 border-t-[#008577] rounded-full animate-spin mb-4"></div>
-                    <p className="text-gray-500 font-bold">Loading videos...</p>
+                <div className="flex flex-col items-center justify-center py-20 bg-[var(--brand-surface)] rounded-2xl border border-[var(--brand-border)]/80 shadow-sm text-[var(--brand-text)]">
+                    <div className="w-12 h-12 border-4 border-[var(--brand-primary)]/20 border-t-[var(--brand-primary)] rounded-full animate-spin mb-4"></div>
+                    <p className="text-[var(--brand-muted)] font-bold">Loading videos...</p>
                 </div>
             ) : (
-                <div className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden text-slate-800">
+                <div className="bg-[var(--brand-surface)] rounded-2xl border border-[var(--brand-border)]/80 shadow-sm overflow-hidden text-[var(--brand-text)]">
                     {viewMode === "table" ? <div className="overflow-x-auto">
                         <table className="w-full text-left border-collapse block md:table">
                             <thead className="hidden md:table-header-group">
-                                <tr className="bg-gradient-to-r from-[#003B3B] to-[#008577]">
-                                    <th className="text-xs font-black text-white uppercase tracking-wider text-center px-4 py-4">S No</th>
-                                    <th className="text-xs font-black text-white uppercase tracking-wider px-4 py-4">Preview</th>
-                                    <th className="text-xs font-black text-white uppercase tracking-wider px-4 py-4">Title</th>
-                                    <th className="text-xs font-black text-white uppercase tracking-wider px-4 py-4">Source</th>
-                                    <th className="text-xs font-black text-white uppercase tracking-wider px-4 py-4">Status</th>
-                                    <th className="text-xs font-black text-white uppercase tracking-wider text-right px-4 py-4">Actions</th>
+                                <tr className="bg-gradient-to-r from-[var(--brand-gold-light)] via-[var(--brand-gold)] to-[var(--brand-gold-light)] text-[var(--brand-primary-dark)]">
+                                    <th className="border-b border-[var(--brand-gold-dark)]/25 text-[11px] font-extrabold uppercase tracking-[0.12em] text-center px-4 py-4">S No</th>
+                                    <th className="border-b border-[var(--brand-gold-dark)]/25 text-[11px] font-extrabold uppercase tracking-[0.12em] px-4 py-4">Preview</th>
+                                    <th className="border-b border-[var(--brand-gold-dark)]/25 text-[11px] font-extrabold uppercase tracking-[0.12em] px-4 py-4">Title</th>
+                                    <th className="border-b border-[var(--brand-gold-dark)]/25 text-[11px] font-extrabold uppercase tracking-[0.12em] px-4 py-4">Source</th>
+                                    <th className="border-b border-[var(--brand-gold-dark)]/25 text-[11px] font-extrabold uppercase tracking-[0.12em] px-4 py-4">Status</th>
+                                    <th className="border-b border-[var(--brand-gold-dark)]/25 text-[11px] font-extrabold uppercase tracking-[0.12em] text-right px-4 py-4">Actions</th>
                                 </tr>
                             </thead>
-                            <tbody className="block md:table-row-group divide-y divide-gray-50 text-slate-800 px-3 py-4 md:p-0">
+                            <tbody className="block md:table-row-group divide-y divide-[var(--brand-border)]/50 text-[var(--brand-text)] px-3 py-4 md:p-0">
                                 {filteredVideos.map((video, index) => (
-                                        <tr key={video.id} className="hover:bg-emerald-50/40 transition-colors group block md:table-row bg-white md:bg-transparent border border-gray-100 md:border-0 rounded-2xl md:rounded-none mb-4 md:mb-0 shadow-sm md:shadow-none">
+                                        <tr key={video.id} className="hover:bg-[var(--brand-background)]/70 transition-colors group block md:table-row bg-[var(--brand-surface)] md:bg-transparent border border-[var(--brand-border)]/70 md:border-0 rounded-2xl md:rounded-none mb-4 md:mb-0 shadow-sm md:shadow-none">
                                             <td className="block md:table-cell border-b border-gray-50 md:border-b-0 text-center px-4 py-4"><span className="md:hidden text-[10px] font-black text-gray-400 uppercase tracking-widest mr-3">S No</span><span className="text-sm font-bold text-gray-400">{index + 1}</span></td>
                                             <td className="block md:table-cell border-b border-gray-50 md:border-b-0 px-4 py-4">
                                                 <div className="flex md:block items-center justify-between w-full">
@@ -336,7 +413,7 @@ const VideoManagement = () => {
                                                         <button
                                                             disabled={refreshing}
                                                             onClick={() => handleOpenModal(video)}
-                                                            className="p-2 border border-[#003B3B] bg-[#003B3B] text-white rounded-lg hover:bg-[#008577] hover:border-[#008577] transition-all shadow-sm md:shadow-none"
+                                                            className="p-2 border border-[var(--brand-primary)]/25 bg-[var(--brand-primary)]/10 text-[var(--brand-primary-dark)] rounded-lg hover:bg-[var(--brand-primary)] hover:border-[var(--brand-primary)] hover:text-white transition-all shadow-sm md:shadow-none"
                                                             title="Edit"
                                                         >
                                                             <FiEdit2 size={16} />
@@ -344,7 +421,7 @@ const VideoManagement = () => {
                                                         <button
                                                             disabled={refreshing}
                                                             onClick={() => handleDelete(video.id)}
-                                                            className="p-2 border border-[#003B3B] bg-[#003B3B] text-white rounded-lg hover:bg-[#008577] hover:border-[#008577] transition-all shadow-sm md:shadow-none"
+                                                            className="p-2 border border-rose-200 bg-rose-50 text-rose-600 rounded-lg hover:bg-rose-600 hover:border-rose-600 hover:text-white transition-all shadow-sm md:shadow-none"
                                                             title="Delete"
                                                         >
                                                             <FiTrash2 size={16} />
@@ -362,10 +439,10 @@ const VideoManagement = () => {
                             </div>
                         )}
                     </div> : <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 p-4">
-                        {filteredVideos.length === 0 ? <div className="col-span-full text-center py-16 text-gray-400 font-bold">No videos found.</div> : filteredVideos.map((video, index) => (
-                            <article key={video.id} className="border border-gray-100 rounded-xl overflow-hidden bg-white shadow-sm hover:shadow-md transition-shadow">
-                                <div className="h-40 bg-gray-100 relative">{video.thumbnail ? <img src={resolveMediaUrl(video.thumbnail)} alt={video.title} className="w-full h-full object-cover" /> : video.type === "youtube" ? <img src={`https://img.youtube.com/vi/${getYoutubeId(video.videoId)}/hqdefault.jpg`} alt={video.title} className="w-full h-full object-cover" /> : <div className="w-full h-full flex items-center justify-center text-gray-400"><FiVideo size={32} /></div>}<span className="absolute top-3 left-3 bg-white/90 text-[10px] px-2 py-1 rounded font-black text-[#003B3B]">S No. {index + 1}</span></div>
-                                <div className="p-4 space-y-3"><div><h3 className="font-black text-slate-800 truncate">{video.title || "Untitled Video"}</h3><p className="text-xs text-gray-400 truncate">{video.type === "youtube" ? video.videoId : "Uploaded File"}</p></div><div className="flex gap-2"><button disabled={refreshing} onClick={() => handleOpenModal(video)} className="flex-1 py-2 rounded-lg bg-[#003B3B] text-white text-xs font-bold hover:bg-[#008577] disabled:cursor-not-allowed disabled:opacity-50"><FiEdit2 className="inline mr-1" />Edit</button><button disabled={refreshing} onClick={() => handleDelete(video.id)} className="flex-1 py-2 rounded-lg bg-[#003B3B] text-white text-xs font-bold hover:bg-[#008577] disabled:cursor-not-allowed disabled:opacity-50"><FiTrash2 className="inline mr-1" />Delete</button></div></div>
+                        {filteredVideos.length === 0 ? <div className="col-span-full text-center py-16 text-[var(--brand-muted)] font-bold">No videos found.</div> : filteredVideos.map((video, index) => (
+                            <article key={video.id} className="border border-[var(--brand-border)]/80 rounded-2xl overflow-hidden bg-[var(--brand-surface)] shadow-sm hover:shadow-md transition-all">
+                                <div className="h-40 bg-[var(--brand-background)] relative">{video.thumbnail ? <img src={resolveMediaUrl(video.thumbnail)} alt={video.title} className="w-full h-full object-cover" /> : video.type === "youtube" ? <img src={`https://img.youtube.com/vi/${getYoutubeId(video.videoId)}/hqdefault.jpg`} alt={video.title} className="w-full h-full object-cover" /> : <div className="w-full h-full flex items-center justify-center text-[var(--brand-muted)]"><FiVideo size={32} /></div>}<span className="absolute top-3 left-3 bg-[var(--brand-surface)]/95 text-[10px] px-2.5 py-1 rounded-full font-black text-[var(--brand-primary-dark)] shadow-sm">S No. {index + 1}</span></div>
+                                <div className="p-4 space-y-3"><div><h3 className="font-black text-[var(--brand-text)] truncate">{video.title || "Untitled Video"}</h3><p className="text-xs text-[var(--brand-muted)] truncate">{video.type === "youtube" ? video.videoId : "Uploaded File"}</p></div><div className="flex gap-2"><button disabled={refreshing} onClick={() => handleOpenModal(video)} className="flex-1 py-2 rounded-lg bg-gradient-to-r from-[var(--brand-primary-dark)] to-[var(--brand-primary)] text-white text-xs font-bold hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50"><FiEdit2 className="inline mr-1" />Edit</button><button disabled={refreshing} onClick={() => handleDelete(video.id)} className="flex-1 py-2 rounded-lg border border-rose-200 bg-rose-50 text-rose-600 text-xs font-bold hover:bg-rose-600 hover:border-rose-600 hover:text-white disabled:cursor-not-allowed disabled:opacity-50"><FiTrash2 className="inline mr-1" />Delete</button></div></div>
                             </article>
                         ))}
                     </div>}
@@ -382,7 +459,7 @@ const VideoManagement = () => {
                     >
                         <div className="p-8 border-b border-gray-50 flex items-center justify-between bg-slate-50/50 sticky top-0 z-10 backdrop-blur-sm">
                             <div className="flex items-center gap-4">
-                                <div className="w-12 h-12 bg-[#003B3B] rounded-2xl flex items-center justify-center text-white shadow-xl shadow-emerald-900/20">
+                                <div className="w-12 h-12 bg-gradient-to-br from-[var(--brand-primary-dark)] to-[var(--brand-primary)] rounded-2xl flex items-center justify-center text-white shadow-lg">
                                     <FiVideo size={24} />
                                 </div>
                                 <div>
@@ -538,7 +615,7 @@ const VideoManagement = () => {
                             <button
                                 type="submit"
                                 disabled={uploading || thumbUploading || saving || !currentVideo.videoId}
-                                className={`w-full py-5 rounded-[1.5rem] font-black text-sm uppercase tracking-[0.3em] transition-all shadow-2xl active:scale-[0.98] ${uploading || thumbUploading || saving || !currentVideo.videoId ? 'bg-gray-100 text-gray-400 cursor-not-allowed' : 'bg-[#003B3B] hover:bg-[#008577] text-white shadow-emerald-900/10'}`}
+                                className={`w-full py-5 rounded-[1.5rem] font-black text-sm uppercase tracking-[0.3em] transition-all shadow-2xl active:scale-[0.98] ${uploading || thumbUploading || saving || !currentVideo.videoId ? 'bg-gray-100 text-gray-400 cursor-not-allowed' : 'bg-gradient-to-r from-[var(--brand-primary-dark)] to-[var(--brand-primary)] hover:brightness-110 text-white'}`}
                             >
                                 {uploading || thumbUploading || saving ? "Processing..." : isEditing ? "Save Refinements" : "Launch Showcase"}
                             </button>

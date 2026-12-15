@@ -3,10 +3,9 @@ import { createPortal } from "react-dom";
 import imageCompression from "browser-image-compression";
 import api from "../../api";
 import useAdminCachedList from "../useAdminCachedList";
-import StatCardGrid from "../Components/StatCardGrid";
+import ManagementToolbar from "../Components/ManagementToolbar";
 import {
-    FiPlus,
-    FiSearch,
+    FiChevronRight,
     FiEdit2,
     FiTrash2,
     FiImage,
@@ -14,9 +13,7 @@ import {
     FiUploadCloud,
     FiLink,
     FiFileText,
-    FiGrid,
-    FiList,
-    FiFilter
+    FiRefreshCw,
 } from "react-icons/fi";
 import { toast } from "react-hot-toast";
 import { useAuth } from "../../PrivateRouter/AuthContext";
@@ -202,111 +199,188 @@ const BannerManagement = () => {
     const heroBanners = banners.filter((banner) => banner.type === "hero").length;
 
     return (
-        <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-700 min-h-[600px]">
-            {/* Header Section */}
-            <StatCardGrid
-                gridClassName="grid grid-cols-1 gap-x-2 gap-y-[20px] md:grid-cols-3"
-                cards={[
+        <div className="space-y-5 animate-in fade-in slide-in-from-bottom-4 duration-700 min-h-[600px]">
+            {/* Summary Cards (Dashboard style) */}
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+                {[
                     {
                         id: "total_banners",
                         label: "Total Banners",
-                        value: totalBanners.toLocaleString("en-IN"),
+                        value: totalBanners,
                         trend: "All uploaded banners",
-                        sub: "Storefront visuals",
-                        icon: <FiImage />,
-                        iconStyle: { backgroundColor: "#006D50", color: "#FFFFFF" },
-                        cardStyle: { backgroundColor: "#123B32", borderColor: "#2C6A55" },
-                        trendColor: "#86EFAC",
-                        pulse: true,
-                        chartColor: "#6EE7B7",
-                        onAction: () => {
-                            setTypeFilter("all");
-                            setActiveFilter("all");
-                        },
+                        icon: FiImage,
+                        gradient: "linear-gradient(135deg, #7A1F5C 0%, #52113C 55%, #340825 100%)",
+                        glowColor: "#F472B6",
+                        accentColor: "#F9A8D4",
+                        borderColor: "rgba(249, 168, 212, 0.28)",
+                        filterType: "all",
                     },
                     {
                         id: "offer_banners",
                         label: "Offer Banners",
-                        value: offerBanners.toLocaleString("en-IN"),
+                        value: offerBanners,
                         trend: "Promotional sections",
-                        sub: "Campaign placements",
-                        icon: <FiFileText />,
-                        iconStyle: { background: "linear-gradient(145deg, #F7C84B, #B87500)", color: "#FFFFFF" },
-                        cardStyle: { backgroundColor: "#3D3019", borderColor: "#8B6D2E" },
-                        trendColor: "#86EFAC",
-                        pulse: true,
-                        chartColor: "#FCD36B",
-                        onAction: () => setTypeFilter((prev) => (prev === "offer" ? "all" : "offer")),
+                        icon: FiFileText,
+                        gradient: "linear-gradient(135deg, #B45309 0%, #854D0E 55%, #4A2804 100%)",
+                        glowColor: "#FBBF24",
+                        accentColor: "#FDE68A",
+                        borderColor: "rgba(253, 230, 138, 0.30)",
+                        filterType: "offer",
                     },
                     {
                         id: "hero_banners",
                         label: "Hero Section",
-                        value: heroBanners.toLocaleString("en-IN"),
+                        value: heroBanners,
                         trend: "Primary page banners",
-                        sub: "Homepage hero slides",
-                        icon: <FiLink />,
-                        iconStyle: { backgroundColor: "#006D50", color: "#FFFFFF" },
-                        cardStyle: { backgroundColor: "#14324A", borderColor: "#35719A" },
-                        trendColor: "#7DD3FC",
-                        pulse: false,
-                        chartColor: "#7DD3FC",
-                        onAction: () => setTypeFilter((prev) => (prev === "hero" ? "all" : "hero")),
+                        icon: FiLink,
+                        gradient: "linear-gradient(135deg, #0369A1 0%, #075985 55%, #082F49 100%)",
+                        glowColor: "#38BDF8",
+                        accentColor: "#7DD3FC",
+                        borderColor: "rgba(125, 211, 252, 0.28)",
+                        filterType: "hero",
+                    },
+                ].map((card) => {
+                    const Icon = card.icon;
+                    const isSelected = card.filterType !== "all" && typeFilter === card.filterType;
+
+                    return (
+                        <button
+                            key={card.id}
+                            type="button"
+                            onClick={() => {
+                                if (card.filterType === "all") {
+                                    setTypeFilter("all");
+                                    setActiveFilter("all");
+                                } else {
+                                    setTypeFilter((prev) => (prev === card.filterType ? "all" : card.filterType));
+                                }
+                            }}
+                            style={{
+                                background: card.gradient,
+                                borderColor: isSelected ? "#F5C45E" : card.borderColor,
+                            }}
+                            className={`group relative flex min-h-[188px] min-w-0 w-full flex-col justify-between overflow-hidden rounded-[22px] border p-4 text-left text-white shadow-[0_14px_30px_rgba(var(--brand-text-rgb),0.16)] transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_22px_42px_rgba(var(--brand-text-rgb),0.26)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-gold-light)] sm:p-5 ${
+                                isSelected ? "ring-2 ring-[var(--brand-gold-light)]/75" : ""
+                            }`}
+                        >
+                            <div aria-hidden="true" className="pointer-events-none absolute inset-x-6 top-0 h-px bg-gradient-to-r from-transparent via-white/55 to-transparent" />
+                            <div
+                                aria-hidden="true"
+                                style={{ background: `radial-gradient(circle, ${card.glowColor} 0%, transparent 70%)` }}
+                                className="pointer-events-none absolute -right-10 -top-10 h-36 w-36 opacity-35 blur-2xl transition-all duration-500 group-hover:scale-125 group-hover:opacity-55"
+                            />
+                            <span
+                                aria-hidden="true"
+                                className="pointer-events-none absolute -bottom-3 -right-2 text-[74px] leading-none text-white/[0.08] transition-transform duration-500 group-hover:scale-110"
+                            >
+                                <Icon />
+                            </span>
+
+                            <div className="relative z-10 flex min-w-0 w-full items-center justify-between gap-3">
+                                <div className="flex min-w-0 items-center gap-3">
+                                    <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-white/25 bg-white/[0.15] text-lg text-white shadow-inner shadow-white/15 backdrop-blur-md transition-transform duration-300 group-hover:scale-105">
+                                        <Icon size={19} />
+                                    </span>
+                                    <p className="truncate text-[11px] font-extrabold uppercase tracking-[0.13em] text-white/90">
+                                        {card.label}
+                                    </p>
+                                </div>
+                                <span
+                                    aria-hidden="true"
+                                    className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-white/20 bg-white/[0.12] text-white/90 backdrop-blur-sm transition-all duration-200 group-hover:translate-x-0.5 group-hover:bg-white/25"
+                                >
+                                    <FiChevronRight />
+                                </span>
+                            </div>
+
+                            <div className="relative z-10 mt-5 min-w-0 w-full">
+                                <p className="truncate text-[32px] font-black leading-none tracking-tight text-white tabular-nums drop-shadow-sm">
+                                    {Number(card.value || 0).toLocaleString("en-IN")}
+                                </p>
+                                <div className="mt-3 inline-flex max-w-full items-center gap-1.5 rounded-full border border-white/15 bg-black/25 px-2.5 py-1 text-[10px] font-bold text-white/95 backdrop-blur-sm">
+                                    <span
+                                        style={{ backgroundColor: bannersError ? "#FDA4AF" : card.accentColor }}
+                                        className={`h-1.5 w-1.5 shrink-0 rounded-full ${!bannersError ? "animate-pulse" : ""}`}
+                                    />
+                                    <span className="truncate">{card.trend}</span>
+                                </div>
+                            </div>
+
+                            <div className="relative z-10 mt-4 flex w-full items-center justify-between border-t border-white/15 pt-2.5 text-[10px] font-medium text-white/75">
+                                <span className="flex items-center gap-1.5">
+                                    <FiRefreshCw size={10} className={loading || refreshing ? "animate-spin" : ""} />
+                                    {bannersError ? "Load error" : loading ? "Loading…" : "Live banners"}
+                                </span>
+                                <span style={{ color: card.accentColor }} className="font-bold opacity-85 transition-opacity group-hover:opacity-100">
+                                    {isSelected ? "Filtered" : "View →"}
+                                </span>
+                            </div>
+                        </button>
+                    );
+                })}
+            </div>
+
+            {/* Toolbar outside table/card container */}
+            <ManagementToolbar
+                searchQuery={searchTerm}
+                onSearchChange={setSearchTerm}
+                searchPlaceholder="Search..."
+                filters={{ type: typeFilter, status: activeFilter }}
+                defaultFilters={{ type: "all", status: "all" }}
+                filterGroups={[
+                    {
+                        key: "type",
+                        label: "Section Type",
+                        options: [
+                            { label: "All", value: "all" },
+                            { label: "Hero", value: "hero" },
+                            { label: "Offers", value: "offer" },
+                        ],
+                    },
+                    {
+                        key: "status",
+                        label: "Status",
+                        options: [
+                            { label: "All", value: "all" },
+                            { label: "Published", value: "active" },
+                            { label: "Draft", value: "inactive" },
+                        ],
                     },
                 ]}
+                onFilterChange={(nextFilters) => {
+                    setTypeFilter(nextFilters.type || "all");
+                    setActiveFilter(nextFilters.status || "all");
+                }}
+                onClearFilters={() => {
+                    setTypeFilter("all");
+                    setActiveFilter("all");
+                }}
+                viewMode={viewMode}
+                onViewModeChange={setViewMode}
+                onAddNew={() => handleOpenModal()}
+                addNewLabel="Add New"
             />
-            <div className="bg-white rounded-xl border border-gray-100 shadow-sm p-4 flex flex-col xl:flex-row xl:items-center justify-between gap-4">
-                <div className="relative w-full xl:max-w-md">
-                    <FiSearch className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400" />
-                    <input
-                        type="text"
-                        placeholder="Search banners by title..."
-                        className="w-full pl-12 pr-4 py-2.5 bg-gray-50 border border-gray-100 rounded-lg outline-none focus:bg-white focus:border-[#008577] transition-all text-sm font-bold"
-                        value={searchTerm}
-                        onChange={(e) => setSearchTerm(e.target.value)}
-                    />
-                </div>
-                <div className="flex flex-col sm:flex-row sm:items-center gap-3">
-                    <div className="relative">
-                        <FiFilter className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none" size={15} />
-                        <select value={typeFilter} onChange={(e) => setTypeFilter(e.target.value)} className="appearance-none pl-9 pr-8 py-2.5 w-full sm:w-32 bg-white border border-gray-200 rounded-lg text-sm font-medium outline-none focus:border-[#008577]">
-                            <option value="all">All Types</option>
-                            <option value="hero">Hero</option>
-                            <option value="offer">Offers</option>
-                        </select>
-                    </div>
-                    <select value={activeFilter} onChange={(e) => setActiveFilter(e.target.value)} className="appearance-none px-4 py-2.5 w-full sm:w-32 bg-white border border-gray-200 rounded-lg text-sm font-medium outline-none focus:border-[#008577]">
-                        <option value="all">All Status</option>
-                        <option value="active">Published</option>
-                        <option value="inactive">Draft</option>
-                    </select>
-                    <div className="flex items-center gap-1 rounded-lg border border-gray-200 bg-gray-50 p-1">
-                        <button type="button" onClick={() => setViewMode("table")} className={`p-2 rounded-md transition-colors ${viewMode === "table" ? "bg-white text-[#008577] shadow-sm" : "text-gray-500 hover:text-[#008577]"}`} aria-label="Table mode" title="Table mode"><FiList size={16} /></button>
-                        <button type="button" onClick={() => setViewMode("card")} className={`p-2 rounded-md transition-colors ${viewMode === "card" ? "bg-white text-[#008577] shadow-sm" : "text-gray-500 hover:text-[#008577]"}`} aria-label="Card mode" title="Card mode"><FiGrid size={16} /></button>
-                    </div>
-                    <button onClick={() => handleOpenModal()} className="flex items-center justify-center gap-2 bg-[#003B3B] hover:bg-[#008577] text-white px-5 py-2.5 rounded-lg font-bold transition-all shadow-lg shadow-emerald-900/20 active:scale-95"><FiPlus /> New Promotion</button>
-                </div>
-            </div>
 
             {bannersError && (
                 <p className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800" role="alert">
                     Banner data could not be refreshed. {banners.length > 0 ? "Showing the saved banner data." : "Try refreshing the page."}
                 </p>
             )}
-            <div className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden text-slate-800">
+            <div className="bg-[var(--brand-surface)] rounded-2xl border border-[var(--brand-border)]/80 shadow-sm overflow-hidden text-[var(--brand-text)]">
                     {viewMode === "table" ? <div className="overflow-x-auto hide-scrollbar">
                         <table className="w-full text-left border-collapse block md:table">
                             <thead className="hidden md:table-header-group">
-                                <tr className="bg-gradient-to-r from-[#003B3B] to-[#008577]">
-                                    <th className="text-xs font-black text-white uppercase tracking-wider text-center px-4 py-4">S No</th>
-                                    <th className="text-xs font-black text-white uppercase tracking-wider px-4 py-4">Visual Assets</th>
-                                    <th className="text-xs font-black text-white uppercase tracking-wider px-4 py-4">Promotion Details</th>
-                                    <th className="text-xs font-black text-white uppercase tracking-wider px-4 py-4">Configuration</th>
-                                    <th className="text-xs font-black text-white uppercase tracking-wider text-right px-4 py-4">Actions</th>
+                                <tr className="bg-gradient-to-r from-[var(--brand-gold-light)] via-[var(--brand-gold)] to-[var(--brand-gold-light)] text-[var(--brand-primary-dark)]">
+                                    <th className="border-b border-[var(--brand-gold-dark)]/25 text-[11px] font-extrabold uppercase tracking-[0.12em] text-center px-4 py-4">S No</th>
+                                    <th className="border-b border-[var(--brand-gold-dark)]/25 text-[11px] font-extrabold uppercase tracking-[0.12em] px-4 py-4">Visual Assets</th>
+                                    <th className="border-b border-[var(--brand-gold-dark)]/25 text-[11px] font-extrabold uppercase tracking-[0.12em] px-4 py-4">Promotion Details</th>
+                                    <th className="border-b border-[var(--brand-gold-dark)]/25 text-[11px] font-extrabold uppercase tracking-[0.12em] px-4 py-4">Configuration</th>
+                                    <th className="border-b border-[var(--brand-gold-dark)]/25 text-[11px] font-extrabold uppercase tracking-[0.12em] text-right px-4 py-4">Actions</th>
                                 </tr>
                             </thead>
-                            <tbody className="block md:table-row-group divide-y divide-gray-50 text-slate-800 px-3 py-4 md:p-0">
+                            <tbody className="block md:table-row-group divide-y divide-[var(--brand-border)]/50 text-[var(--brand-text)] px-3 py-4 md:p-0">
                                 {filteredBanners.map((banner, index) => (
-                                        <tr key={banner.id} className="hover:bg-emerald-50/30 transition-colors group block md:table-row bg-white md:bg-transparent border border-gray-100 md:border-0 rounded-2xl md:rounded-none mb-4 md:mb-0 shadow-sm md:shadow-none">
+                                        <tr key={banner.id} className="hover:bg-[var(--brand-background)]/70 transition-colors group block md:table-row bg-[var(--brand-surface)] md:bg-transparent border border-[var(--brand-border)]/70 md:border-0 rounded-2xl md:rounded-none mb-4 md:mb-0 shadow-sm md:shadow-none">
                                             <td className="block md:table-cell border-b border-gray-50 md:border-b-0 text-center px-4 py-4"><span className="md:hidden text-[10px] font-black text-gray-400 uppercase tracking-widest mr-3">S No</span><span className="text-sm font-bold text-gray-400">{index + 1}</span></td>
                                             <td className="block md:table-cell border-b border-gray-50 md:border-b-0 px-4 py-4">
                                                 <div className="flex md:block items-center justify-between w-full">
@@ -355,7 +429,7 @@ const BannerManagement = () => {
                                                         <button
                                                             disabled={refreshing}
                                                             onClick={() => handleOpenModal(banner)}
-                                                            className="p-2 border border-[#008577] bg-[#008577] text-white rounded-lg hover:bg-[#003B3B] hover:border-[#003B3B] transition-all shadow-sm md:shadow-none"
+                                                            className="p-2 border border-[var(--brand-primary)]/25 bg-[var(--brand-primary)]/10 text-[var(--brand-primary-dark)] rounded-lg hover:bg-[var(--brand-primary)] hover:border-[var(--brand-primary)] hover:text-white transition-all shadow-sm md:shadow-none"
                                                             title="Edit"
                                                         >
                                                             <FiEdit2 size={16} />
@@ -363,7 +437,7 @@ const BannerManagement = () => {
                                                         <button
                                                             disabled={refreshing}
                                                             onClick={() => handleDelete(banner.id)}
-                                                            className="p-2 border border-rose-600 bg-rose-600 text-white rounded-lg hover:bg-rose-700 hover:border-rose-700 transition-all shadow-sm md:shadow-none"
+                                                            className="p-2 border border-rose-200 bg-rose-50 text-rose-600 rounded-lg hover:bg-rose-600 hover:border-rose-600 hover:text-white transition-all shadow-sm md:shadow-none"
                                                             title="Delete"
                                                         >
                                                             <FiTrash2 size={16} />
@@ -451,7 +525,7 @@ const BannerManagement = () => {
                                             type="button"
                                             disabled={refreshing}
                                             onClick={() => handleOpenModal(banner)}
-                                            className="flex flex-1 items-center justify-center gap-2 rounded-lg bg-[#008577] px-3 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#003B3B] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#008577] focus-visible:ring-offset-2"
+                                            className="flex flex-1 items-center justify-center gap-2 rounded-lg bg-gradient-to-r from-[var(--brand-primary-dark)] to-[var(--brand-primary)] px-3 py-2.5 text-sm font-semibold text-white transition-all hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-primary)] focus-visible:ring-offset-2"
                                         >
                                             <FiEdit2 aria-hidden="true" /> Edit
                                         </button>
@@ -480,7 +554,7 @@ const BannerManagement = () => {
                     >
                         <div className="p-8 border-b border-gray-50 flex items-center justify-between bg-slate-50/50 sticky top-0 z-10 backdrop-blur-sm">
                             <div className="flex items-center gap-4">
-                                <div className="w-12 h-12 bg-[#008577] rounded-2xl flex items-center justify-center text-white shadow-xl shadow-emerald-900/20">
+                                <div className="w-12 h-12 bg-gradient-to-br from-[var(--brand-primary-dark)] to-[var(--brand-primary)] rounded-2xl flex items-center justify-center text-white shadow-lg">
                                     <FiImage size={24} />
                                 </div>
                                 <div>
@@ -650,7 +724,7 @@ const BannerManagement = () => {
                                         type="button"
                                         disabled={uploading || mobileUploading || !currentBanner.image}
                                         onClick={(e) => handleSubmit(e, true)}
-                                        className={`flex-1 py-5 rounded-[1.5rem] font-black text-[10px] uppercase tracking-[0.2em] transition-all border-2 active:scale-[0.98] ${uploading || mobileUploading || !currentBanner.image ? 'bg-gray-50 text-gray-300 border-transparent cursor-not-allowed' : 'bg-white text-[#008577] border-emerald-100 hover:bg-emerald-50 hover:border-emerald-200'}`}
+                                        className={`flex-1 py-5 rounded-[1.5rem] font-black text-[10px] uppercase tracking-[0.2em] transition-all border-2 active:scale-[0.98] ${uploading || mobileUploading || !currentBanner.image ? 'bg-gray-50 text-gray-300 border-transparent cursor-not-allowed' : 'bg-white text-[var(--brand-primary-dark)] border-[var(--brand-border)] hover:bg-[var(--brand-background)] hover:border-[var(--brand-primary)]'}`}
                                     >
                                         Save & Add Another
                                     </button>
@@ -658,7 +732,7 @@ const BannerManagement = () => {
                                 <button
                                     type="submit"
                                     disabled={uploading || mobileUploading || !currentBanner.image}
-                                    className={`flex-[1.5] py-5 rounded-[1.5rem] font-black text-[10px] uppercase tracking-[0.2em] transition-all shadow-2xl active:scale-[0.98] ${uploading || mobileUploading || !currentBanner.image ? 'bg-gray-100 text-gray-400 cursor-not-allowed' : 'bg-[#003B3B] hover:bg-[#008577] text-white shadow-emerald-900/20'}`}
+                                    className={`flex-[1.5] py-5 rounded-[1.5rem] font-black text-[10px] uppercase tracking-[0.2em] transition-all shadow-2xl active:scale-[0.98] ${uploading || mobileUploading || !currentBanner.image ? 'bg-gray-100 text-gray-400 cursor-not-allowed' : 'bg-gradient-to-r from-[var(--brand-primary-dark)] to-[var(--brand-primary)] hover:brightness-110 text-white'}`}
                                 >
                                     {uploading || mobileUploading ? "Processing..." : isEditing ? "Save Changes" : "Save & Close"}
                                 </button>
