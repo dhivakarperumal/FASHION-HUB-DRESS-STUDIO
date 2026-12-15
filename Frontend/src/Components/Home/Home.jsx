@@ -25,12 +25,13 @@ const Home = () => {
     [products]
   );
   const carouselProps = { wishlist, onToggleWishlist: toggleWishlist };
+  const productsReady = !loading && !error && products.length > 0;
 
   return (
     <main>
       <Hero />
       <CategoryShowcase />
-      {loading ? (
+      {loading && (
         <section className="bg-[var(--brand-background)] py-12">
           <PageContainer>
             <div className="flex items-center justify-center gap-2 text-sm text-[var(--brand-muted)]" role="status">
@@ -39,7 +40,8 @@ const Home = () => {
             </div>
           </PageContainer>
         </section>
-      ) : error ? (
+      )}
+      {!loading && error && (
         <section className="bg-[var(--brand-background)] py-8">
           <PageContainer>
             <div className="text-center" role="alert">
@@ -55,7 +57,8 @@ const Home = () => {
             </div>
           </PageContainer>
         </section>
-      ) : products.length === 0 ? (
+      )}
+      {!loading && !error && products.length === 0 && (
         <section className="bg-[var(--brand-background)] py-8">
           <PageContainer>
             <p className="text-center text-sm text-[var(--brand-muted)]">
@@ -63,14 +66,11 @@ const Home = () => {
             </p>
           </PageContainer>
         </section>
-      ) : (
-        <>
-          <FeaturedStyles {...carouselProps} products={products.slice(0, 12)} />
-          <GenderShowcase />
-          <TrendingStyles {...carouselProps} products={trendingProducts} />
-          <NewArrivals {...carouselProps} products={products.slice(0, 12)} />
-        </>
       )}
+      {productsReady && <FeaturedStyles {...carouselProps} products={products.slice(0, 12)} />}
+      {productsReady && <GenderShowcase />}
+      {productsReady && <TrendingStyles {...carouselProps} products={trendingProducts} />}
+      {productsReady && <NewArrivals {...carouselProps} products={products.slice(0, 12)} />}
       <AboutUs />
       <HomeReviews />
     </main>
