@@ -1,18 +1,78 @@
-import React from "react";
+import React, { useMemo } from "react";
+import { LoaderCircle, RefreshCw } from "lucide-react";
 import Hero from "./Hero";
 import GenderShowcase from "./GenderShowcase";
 import CategoryShowcase from "./CategoryShowcase";
-import ProductCards from "./ProductCards";
+import FeaturedStyles from "./FeaturedStyles";
+import TrendingStyles from "./TrendingStyles";
+import NewArrivals from "./NewArrivals";
 import AboutUs from "./AboutUs";
+import PageContainer from "../CommenComponents/PageContainer";
+import useHomeProducts from "./useHomeProducts";
 
-const Home = () => (
-  <main>
-    <Hero />
-    <GenderShowcase />
-    <CategoryShowcase />
-    <ProductCards />
-    <AboutUs />
-  </main>
-);
+const Home = () => {
+  const { products, loading, error, retry, wishlist, toggleWishlist } = useHomeProducts();
+  const trendingProducts = useMemo(
+    () =>
+      [...products]
+        .sort((first, second) => {
+          const ratingDifference = second.rating - first.rating;
+          if (ratingDifference !== 0) return ratingDifference;
+          return new Date(second.created_at || 0) - new Date(first.created_at || 0);
+        })
+        .slice(0, 12),
+    [products]
+  );
+  const carouselProps = { wishlist, onToggleWishlist: toggleWishlist };
+
+  return (
+    <main>
+      <Hero />
+      <CategoryShowcase />
+      {loading ? (
+        <section className="bg-[var(--brand-background)] py-12">
+          <PageContainer>
+            <div className="flex items-center justify-center gap-2 text-sm text-[var(--brand-muted)]" role="status">
+              <LoaderCircle size={18} className="animate-spin" aria-hidden="true" />
+              Loading styles…
+            </div>
+          </PageContainer>
+        </section>
+      ) : error ? (
+        <section className="bg-[var(--brand-background)] py-8">
+          <PageContainer>
+            <div className="text-center" role="alert">
+              <p className="text-sm text-[var(--brand-danger)]">{error}</p>
+              <button
+                type="button"
+                onClick={retry}
+                className="mt-3 inline-flex items-center gap-2 rounded-lg border border-[var(--brand-primary)] px-4 py-2 text-sm font-bold text-[var(--brand-primary)] transition hover:bg-[var(--brand-primary)] hover:text-white"
+              >
+                <RefreshCw size={15} aria-hidden="true" />
+                Try again
+              </button>
+            </div>
+          </PageContainer>
+        </section>
+      ) : products.length === 0 ? (
+        <section className="bg-[var(--brand-background)] py-8">
+          <PageContainer>
+            <p className="text-center text-sm text-[var(--brand-muted)]">
+              No active products are available right now.
+            </p>
+          </PageContainer>
+        </section>
+      ) : (
+        <>
+          <FeaturedStyles {...carouselProps} products={products.slice(0, 12)} />
+          <GenderShowcase />
+          <TrendingStyles {...carouselProps} products={trendingProducts} />
+          <NewArrivals {...carouselProps} products={products.slice(0, 12)} />
+        </>
+      )}
+      <AboutUs />
+    </main>
+  );
+};
 
 export default Home;
