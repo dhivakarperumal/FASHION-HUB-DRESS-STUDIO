@@ -4,6 +4,7 @@ import { createPortal } from "react-dom";
 import { Link } from "react-router-dom";
 import { toast } from "react-hot-toast";
 import { formatCurrency } from "../../utils/currency";
+import { resolveBackendImageUrl } from "./productDisplay";
 
 function parseOptions(value) {
   if (Array.isArray(value)) return value;
@@ -11,10 +12,24 @@ function parseOptions(value) {
   try {
     const parsed = JSON.parse(value);
     if (Array.isArray(parsed)) return parsed;
+    if (parsed && typeof parsed === "object") return [parsed];
+    if (typeof parsed === "string") return [parsed];
   } catch {
     // Product options may also be comma-separated text.
   }
   return value.split(",").map((option) => option.trim()).filter(Boolean);
+}
+
+function getImageSources(images) {
+  return parseOptions(images)
+    .map((image) => (
+      typeof image === "string"
+        ? image
+        : image?.url || image?.path || image?.src || ""
+    ))
+    .filter(Boolean)
+    .map((image) => resolveBackendImageUrl(image, ""))
+    .filter(Boolean);
 }
 
 function getColorVariants(product) {
@@ -63,10 +78,44 @@ const ProductCard = ({
   const [quickViewMode, setQuickViewMode] = useState("add");
   const [selectedVariantIndex, setSelectedVariantIndex] = useState(-1);
   const [selectedSize, setSelectedSize] = useState("");
+  const [selectedQuickImage, setSelectedQuickImage] = useState(0);
   const [submitting, setSubmitting] = useState(false);
   const colorVariants = getColorVariants(product);
   const selectedVariant = colorVariants[selectedVariantIndex];
   const sizeOptions = selectedVariant ? getSizes(selectedVariant, product) : [];
+  const productImages = getImageSources(product.images);
+  const allVariantImages = colorVariants.flatMap((variant) => getImageSources(variant.images));
+  const selectedVariantImages = selectedVariant ? getImageSources(selectedVariant.images) : [];
+  const quickViewImages = [...new Set(
+    selectedVariant
+      ? selectedVariantImages.length ? selectedVariantImages : productImages
+      : [...allVariantImages, ...productImages],
+  )];
+  if (quickViewImages.length === 0 && product.image) {
+    quickViewImages.push(resolveBackendImageUrl(product.image));
+  }
+  const quickViewImage = quickViewImages[selectedQuickImage] || quickViewImages[0] || product.image;
+  const descriptionData = product.description && typeof product.description === "object"
+    ? product.description
+    : {};
+  const descriptionValue = product.full_description
+    || descriptionData.about
+    || (typeof product.description === "string" ? product.description : "");
+  const description = typeof descriptionValue === "string" ? descriptionValue.trim() : "";
+  const productDetails = descriptionData.product_details
+    && typeof descriptionData.product_details === "object"
+    ? Object.entries(descriptionData.product_details)
+    : [];
+  const sizeFitDetails = descriptionData.size_fit
+    && typeof descriptionData.size_fit === "object"
+    ? Object.entries(descriptionData.size_fit)
+    : [];
+  const additionalDetails = [
+    ...productDetails,
+    ...sizeFitDetails,
+  ]
+    .filter(([, value]) => ["string", "number", "boolean"].includes(typeof value) && String(value).trim())
+    .slice(0, 6);
   const mrp = Number(product.mrp || 0);
   const offerPrice = Number(product.offerPrice || mrp || 0);
   const discount =
@@ -86,6 +135,7 @@ const ProductCard = ({
     setQuickViewMode(mode);
     setSelectedVariantIndex(-1);
     setSelectedSize("");
+    setSelectedQuickImage(0);
     setQuickViewOpen(true);
   };
 
@@ -265,11 +315,40 @@ const ProductCard = ({
             </header>
 
             <div className="grid gap-5 p-5 sm:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] sm:p-6">
-              <img
-                src={product.image}
-                alt={product.name}
-                className="aspect-[4/3] w-full rounded-xl bg-[var(--brand-background)] object-cover"
-              />
+              <div className="space-y-2 self-start">
+                <div className="relative aspect-[4/5] max-h-[360px] overflow-hidden rounded-xl bg-[var(--brand-background)]">
+                  <img
+                    src={quickViewImage}
+                    alt={`${product.name} image ${selectedQuickImage + 1}`}
+                    className="h-full w-full object-contain"
+                  />
+                  {quickViewImages.length > 1 && (
+                    <span className="absolute bottom-2 right-2 rounded-full bg-white/90 px-2 py-1 text-[10px] font-bold text-[var(--brand-primary-dark)]">
+                      {selectedQuickImage + 1} / {quickViewImages.length}
+                    </span>
+                  )}
+                </div>
+                {quickViewImages.length > 1 && (
+                  <div className="flex gap-2 overflow-x-auto pb-1" aria-label="Product images">
+                    {quickViewImages.map((image, index) => (
+                      <button
+                        key={`${image}-${index}`}
+                        type="button"
+                        onClick={() => setSelectedQuickImage(index)}
+                        aria-label={`Show product image ${index + 1}`}
+                        aria-pressed={selectedQuickImage === index}
+                        className={`h-14 w-12 shrink-0 overflow-hidden rounded-lg border-2 bg-[var(--brand-background)] ${
+                          selectedQuickImage === index
+                            ? "border-[var(--brand-primary)]"
+                            : "border-[var(--brand-border)]"
+                        }`}
+                      >
+                        <img src={image} alt="" className="h-full w-full object-cover" />
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
               <div>
                 {product.category && (
                   <p className="text-xs font-bold uppercase tracking-wide text-[var(--brand-muted)]">{product.category}</p>
@@ -288,6 +367,31 @@ const ProductCard = ({
                   )}
                 </div>
 
+                {description && (
+                  <p className="mt-4 line-clamp-4 text-sm leading-6 text-[var(--brand-muted)]">
+                    {description}
+                  </p>
+                )}
+                {additionalDetails.length > 0 && (
+                  <div className="mt-4 rounded-xl border border-[var(--brand-border)] bg-[var(--brand-background)]/60 p-3">
+                    <h3 className="text-xs font-extrabold uppercase tracking-wide text-[var(--brand-primary-dark)]">
+                      Product details
+                    </h3>
+                    <dl className="mt-2 grid grid-cols-2 gap-x-3 gap-y-2">
+                      {additionalDetails.map(([label, value]) => (
+                        <div key={label} className="min-w-0">
+                          <dt className="truncate text-[10px] font-semibold text-[var(--brand-muted)]">
+                            {label.replace(/([A-Z])/g, " $1").trim()}
+                          </dt>
+                          <dd className="truncate text-xs font-bold text-[var(--brand-text)]">
+                            {String(value)}
+                          </dd>
+                        </div>
+                      ))}
+                    </dl>
+                  </div>
+                )}
+
                 <fieldset className="mt-5">
                   <legend className="mb-2 text-sm font-bold text-[var(--brand-text)]">Choose color</legend>
                   <div className="flex flex-wrap gap-2">
@@ -301,6 +405,7 @@ const ProductCard = ({
                           onClick={() => {
                             setSelectedVariantIndex(index);
                             setSelectedSize("");
+                            setSelectedQuickImage(0);
                           }}
                           className={`inline-flex min-h-10 items-center gap-2 rounded-full border px-3 text-xs font-bold transition ${
                             selectedVariantIndex === index
