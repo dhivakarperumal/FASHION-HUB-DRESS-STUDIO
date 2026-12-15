@@ -321,7 +321,7 @@ const ProfilePage = () => {
           </section>
         ) : (
           <div className="grid items-start gap-6 lg:grid-cols-[270px_minmax(0,1fr)]">
-            <aside className="overflow-hidden rounded-2xl border border-[#edcbb9] bg-[#fffaf6] shadow-[0_8px_24px_rgba(74,15,53,0.08)]">
+            <aside className="overflow-hidden rounded-2xl border border-[#edcbb9] bg-[#fffaf6] shadow-[0_8px_24px_rgba(74,15,53,0.08)] lg:sticky lg:top-28 lg:self-start">
               <div className="bg-gradient-to-br from-[var(--brand-primary-dark)] to-[var(--brand-primary)] px-5 py-4 text-center text-white">
                 <h2 className="truncate font-serif text-xl font-bold">{displayName}</h2>
                 <p className="mt-1 truncate text-sm text-white/80">{profile.email}</p>
