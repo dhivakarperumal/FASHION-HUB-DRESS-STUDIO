@@ -1,5 +1,5 @@
 import { useCallback, useContext, useEffect, useRef, useState } from "react";
-import { AlertTriangle, ArrowRight, Box, CalendarDays, Camera, Check, Clock3, CircleX, CreditCard, KeyRound, LogOut, Mail, MapPin, Pencil, Phone, Plus, ShoppingBag, Trash2, Truck, UserRound, X } from "lucide-react";
+import { AlertTriangle, ArrowRight, Box, CalendarDays, Camera, Check, Clock3, CircleX, CreditCard, Eye, EyeOff, KeyRound, LogOut, Mail, MapPin, Pencil, Phone, Plus, ShoppingBag, Trash2, Truck, UserRound, X } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { toast } from "react-hot-toast";
 import { AuthContext } from "../../PrivateRouter/AuthContext";
@@ -104,6 +104,7 @@ const ProfilePage = () => {
   const [saving, setSaving] = useState(false);
   const [uploadingPhoto, setUploadingPhoto] = useState(false);
   const [passwords, setPasswords] = useState({ current: "", next: "", confirm: "" });
+  const [visiblePasswords, setVisiblePasswords] = useState({ current: false, next: false, confirm: false });
   const [changingPassword, setChangingPassword] = useState(false);
 
   const loadProfile = useCallback(async () => {
@@ -356,19 +357,34 @@ const ProfilePage = () => {
               </div>
 
               {activeSection === "password" ? (
-                <form onSubmit={changePassword} className="space-y-5 p-5 sm:p-8">
-                  <label className="block text-sm font-bold text-[var(--brand-primary-dark)]">
-                    Current Password
-                    <input className={inputClass} type="password" autoComplete="current-password" value={passwords.current} onChange={(event) => setPasswords((current) => ({ ...current, current: event.target.value }))} required />
-                  </label>
-                  <label className="block text-sm font-bold text-[var(--brand-primary-dark)]">
-                    New Password
-                    <input className={inputClass} type="password" autoComplete="new-password" value={passwords.next} onChange={(event) => setPasswords((current) => ({ ...current, next: event.target.value }))} required />
-                  </label>
-                  <label className="block text-sm font-bold text-[var(--brand-primary-dark)]">
-                    Confirm New Password
-                    <input className={inputClass} type="password" autoComplete="new-password" value={passwords.confirm} onChange={(event) => setPasswords((current) => ({ ...current, confirm: event.target.value }))} required />
-                  </label>
+                <form onSubmit={changePassword} className="mx-auto max-w-2xl space-y-5 p-5 sm:p-8">
+                  {[
+                    ["current", "Current Password", "current-password"],
+                    ["next", "New Password", "new-password"],
+                    ["confirm", "Confirm New Password", "new-password"],
+                  ].map(([field, label, autoComplete]) => (
+                    <label key={field} className="block text-sm font-bold text-[var(--brand-primary-dark)]">
+                      {label}
+                      <span className="relative block">
+                        <input
+                          className={`${inputClass} pr-12`}
+                          type={visiblePasswords[field] ? "text" : "password"}
+                          autoComplete={autoComplete}
+                          value={passwords[field]}
+                          onChange={(event) => setPasswords((current) => ({ ...current, [field]: event.target.value }))}
+                          required
+                        />
+                        <button
+                          type="button"
+                          aria-label={`${visiblePasswords[field] ? "Hide" : "Show"} ${label.toLowerCase()}`}
+                          onClick={() => setVisiblePasswords((current) => ({ ...current, [field]: !current[field] }))}
+                          className="absolute right-3 top-1/2 -translate-y-1/2 rounded-md p-1.5 text-[var(--brand-muted)] transition hover:bg-[var(--brand-primary)]/10 hover:text-[var(--brand-primary)]"
+                        >
+                          {visiblePasswords[field] ? <EyeOff size={17} /> : <Eye size={17} />}
+                        </button>
+                      </span>
+                    </label>
+                  ))}
                   <div className="flex justify-end border-t border-[#f0dfd4] pt-5">
                     <button type="submit" disabled={changingPassword} className="inline-flex min-h-12 items-center gap-2 rounded-xl bg-gradient-to-r from-[var(--brand-primary-dark)] to-[var(--brand-primary)] px-6 text-sm font-bold text-white shadow-md disabled:opacity-60">
                       <Check size={17} /> {changingPassword ? "Saving…" : "Update Password"}
