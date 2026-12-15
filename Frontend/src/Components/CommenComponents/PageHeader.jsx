@@ -17,13 +17,14 @@ const PageHeader = ({ title, background, breadcrumbs = [], breadcrumbTitle = tit
   return (
     <div
       className="relative flex h-[180px] w-full items-center overflow-hidden sm:h-[190px] lg:h-[220px]"
-      style={{
-        backgroundImage: `url(${bgImage})`,
-        backgroundSize: "cover",
-        backgroundPosition: "center",
-      }}
     >
-      <div className="relative mx-auto w-full max-w-[1500px] px-6 sm:px-10 lg:px-14">
+      <img
+        src={bgImage}
+        alt=""
+        aria-hidden="true"
+        className="absolute inset-0 h-full w-full object-cover object-top"
+      />
+      <div className="relative z-10 mx-auto w-full max-w-[1500px] px-6 sm:px-10 lg:px-14">
         <div className="w-full max-w-[760px] text-center sm:w-[58%] sm:text-center">
           <div className="mx-auto mb-3 flex max-w-[250px] items-center justify-center gap-3 text-[var(--brand-gold)] sm:mb-4">
             <span className="h-px flex-1 bg-[var(--brand-gold)]/70" />
