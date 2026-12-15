@@ -1,4 +1,4 @@
-import { useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   ArrowUpRight,
   ChevronRight,
@@ -71,12 +71,22 @@ const policySections = [
 
 const PrivacyPolicy = () => {
   const contentRef = useRef(null);
+  const [isWideLayout, setIsWideLayout] = useState(false);
+
+  useEffect(() => {
+    const mediaQuery = window.matchMedia("(min-width: 640px)");
+    const updateLayout = () => setIsWideLayout(mediaQuery.matches);
+
+    updateLayout();
+    mediaQuery.addEventListener("change", updateLayout);
+    return () => mediaQuery.removeEventListener("change", updateLayout);
+  }, []);
 
   const scrollToSection = (event, sectionId) => {
     const panel = contentRef.current;
     const target = panel?.querySelector(`#${sectionId}`);
 
-    if (!panel || !target || !window.matchMedia("(min-width: 640px)").matches) {
+    if (!panel || !target || !isWideLayout) {
       return;
     }
 
@@ -94,7 +104,7 @@ const PrivacyPolicy = () => {
 
     <section className="py-8 sm:py-12">
       <PageContainer>
-        <div className="mx-auto max-w-6xl">
+        <div className="w-full">
           <div className="relative overflow-hidden rounded-[24px] border border-[var(--brand-gold)]/55 bg-gradient-to-br from-white via-white to-[var(--brand-gold-light)]/15 p-5 shadow-[0_12px_34px_rgba(74,15,53,0.08)] sm:p-8">
             <div className="pointer-events-none absolute -right-10 -top-12 h-48 w-48 rounded-full border border-[var(--brand-gold)]/20" />
             <div className="relative flex flex-col gap-5 sm:flex-row sm:items-center">
@@ -117,8 +127,18 @@ const PrivacyPolicy = () => {
             </div>
           </div>
 
-          <div className="mt-7 grid items-start gap-6 sm:grid-cols-[minmax(180px,0.3fr)_minmax(0,0.7fr)] sm:gap-6 lg:gap-8">
-            <aside className="h-fit rounded-[20px] border border-[var(--brand-gold)]/50 bg-white p-5 shadow-[0_8px_24px_rgba(74,15,53,0.06)] sm:sticky sm:top-6">
+          <div
+            className="mt-7 grid items-start gap-6 lg:gap-8"
+            style={
+              isWideLayout
+                ? { gridTemplateColumns: "minmax(180px, 0.3fr) minmax(0, 0.7fr)" }
+                : undefined
+            }
+          >
+            <aside
+              className="h-fit rounded-[20px] border border-[var(--brand-gold)]/50 bg-white p-5 shadow-[0_8px_24px_rgba(74,15,53,0.06)]"
+              style={isWideLayout ? { position: "sticky", top: "1.5rem" } : undefined}
+            >
               <h2 className="font-serif text-xl font-bold text-[var(--brand-primary-dark)]">
                 On this page
               </h2>
@@ -159,7 +179,18 @@ const PrivacyPolicy = () => {
 
             <div
               ref={contentRef}
-              className="space-y-4 sm:h-[min(60vh,600px)] sm:min-h-[360px] sm:overflow-y-auto sm:overscroll-contain sm:pr-3"
+              className="space-y-4"
+              style={
+                isWideLayout
+                  ? {
+                      height: "min(60vh, 600px)",
+                      minHeight: "360px",
+                      overflowY: "auto",
+                      overscrollBehavior: "contain",
+                      paddingRight: "0.75rem",
+                    }
+                  : undefined
+              }
             >
               {policySections.map((section, index) => {
                 const Icon = section.icon;
