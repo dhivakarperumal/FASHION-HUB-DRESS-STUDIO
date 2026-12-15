@@ -284,7 +284,7 @@ const ContactPage = () => {
               Find Us Easily
             </div>
 
-            <div className="grid h-[110px] grid-cols-[0.9fr_1.1fr] overflow-hidden rounded-[21px] sm:grid-cols-[1fr_1.1fr] lg:grid-cols-[1.15fr_1fr_0.72fr]">
+            <div className="grid h-[220px] grid-cols-[0.9fr_1.1fr] overflow-hidden rounded-[21px] sm:grid-cols-[1fr_1.1fr] lg:grid-cols-[2fr_1fr_1fr]">
               <div className="relative min-h-0 overflow-hidden border-r border-[var(--brand-gold)]/40">
                 <iframe
                   title="Fashion Hub and Dress Studio location"
@@ -332,7 +332,7 @@ const ContactPage = () => {
 
       <section className="pb-10 sm:pb-12">
         <PageContainer>
-          <div className="relative rounded-[18px] border border-[var(--brand-gold)]/80 bg-[var(--brand-background)] px-3 pb-3 pt-5 shadow-[0_10px_30px_rgba(74,15,53,0.08)] sm:px-5 sm:pb-3 sm:pt-5">
+          <div className="relative rounded-[18px] border border-[var(--brand-gold)]/80 bg-[var(--brand-background)] px-3 pb-6 pt-10 shadow-[0_10px_30px_rgba(74,15,53,0.08)] sm:px-5">
             <div className="absolute left-1/2 top-0 -translate-x-1/2 -translate-y-1/2 whitespace-nowrap rounded-full bg-gradient-to-r from-[var(--brand-primary-dark)] to-[var(--brand-primary)] px-7 py-2.5 text-center font-serif text-base font-bold text-white shadow-[0_8px_18px_rgba(74,15,53,0.18)] sm:text-lg">
               Frequently Asked Questions
             </div>
@@ -376,7 +376,7 @@ const ContactPage = () => {
                       type="button"
                       onClick={() => setOpenFaq(isOpen ? -1 : index)}
                       aria-expanded={isOpen}
-                      className="flex min-h-6 w-full items-center justify-between gap-3 px-3 py-1 text-left text-[10px] font-bold leading-tight text-[var(--brand-primary-dark)] sm:text-[11px]"
+                      className="flex min-h-10 w-full items-center justify-between gap-3 px-3 py-2 text-left text-[10px] font-bold leading-tight text-[var(--brand-primary-dark)] sm:text-[11px]"
                     >
                       {item.question}
                       <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[var(--brand-primary)]">
