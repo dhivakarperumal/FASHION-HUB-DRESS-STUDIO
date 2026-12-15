@@ -151,7 +151,7 @@ const ProductCard = ({
               ? `Remove ${product.name} from wishlist`
               : `Add ${product.name} to wishlist`
           }
-          className={`absolute right-2.5 top-11 flex h-8 w-8 items-center justify-center rounded-full shadow-md backdrop-blur transition ${
+          className={`absolute right-2.5 top-2.5 flex h-8 w-8 items-center justify-center rounded-full shadow-md backdrop-blur transition ${
             isWishlisted
               ? "bg-[var(--brand-primary)] text-white"
               : "bg-white/90 text-[var(--brand-primary-dark)] hover:bg-white"
