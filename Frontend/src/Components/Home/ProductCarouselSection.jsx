@@ -10,6 +10,8 @@ const ProductCarouselSection = ({
   products,
   wishlist,
   onToggleWishlist,
+  onAddToCart,
+  onBuyNow,
   surfaceClass = "bg-[var(--brand-background)]",
 }) => {
   const carouselRef = useRef(null);
@@ -101,6 +103,8 @@ const ProductCarouselSection = ({
                 product={product}
                 isWishlisted={wishlist.includes(product.id)}
                 onToggleWishlist={onToggleWishlist}
+                onAddToCart={onAddToCart}
+                onBuyNow={onBuyNow}
               />
             </div>
           ))}

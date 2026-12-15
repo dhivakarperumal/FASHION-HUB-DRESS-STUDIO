@@ -21,6 +21,7 @@ function normalizeProduct(product) {
     .find((price) => Number.isFinite(price) && price > 0);
 
   return {
+    ...product,
     id: product.id ?? product.productId,
     name: product.name || "Untitled Style",
     category: product.category || "Collection",
@@ -393,8 +394,7 @@ const Shop = ({ offersOnly = false }) => {
                   onToggleWishlist={toggleWishlist}
                   onAddToCart={(item) => void addToCart(item)}
                   onBuyNow={async (item) => {
-                    await addToCart(item);
-                    setCartOpen(true);
+                    if (await addToCart(item)) setCartOpen(true);
                   }}
                 />
               ))}

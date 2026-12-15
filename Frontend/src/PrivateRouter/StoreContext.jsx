@@ -87,7 +87,7 @@ export const StoreProvider = ({ children }) => {
     const addToCart = async (product, variant = null, size = null, qty = 1) => {
         if (!user?.user_id) {
             toast.error("Please login to add items to cart");
-            return;
+            return false;
         }
 
         const productId = [product?.id, product?.product_id, product?.productId]
@@ -95,7 +95,11 @@ export const StoreProvider = ({ children }) => {
         if (!productId) {
             console.error("Add to cart skipped: product has no valid id", product);
             toast.error("Unable to add this product to cart");
-            return;
+            return false;
+        }
+        if (!Number.isSafeInteger(qty) || qty < 1) {
+            toast.error("Please select a valid quantity");
+            return false;
         }
 
         const selectedVariant = variant || product.variants?.[0] || null;
@@ -109,11 +113,11 @@ export const StoreProvider = ({ children }) => {
         const availableStock = Math.max(0, Number.parseInt(stock, 10) || 0);
         if (availableStock < 1) {
             toast.error("This product is out of stock");
-            return;
+            return false;
         }
         if (qty > availableStock) {
             toast.error(`Only ${availableStock} item${availableStock === 1 ? "" : "s"} available`);
-            return;
+            return false;
         }
         const variantColor = selectedVariant?.colorName || selectedVariant?.color || "Default";
         
@@ -126,7 +130,7 @@ export const StoreProvider = ({ children }) => {
             ? Number(product.final_selling_price)
             : Number(product.offer_price) > 0
                 ? Number(product.offer_price)
-                : Number(product.sellingPrice ?? product.mrp ?? product.price ?? 0);
+                : Number(product.offerPrice ?? product.sellingPrice ?? product.mrp ?? product.price ?? 0);
         const mrp = Number(product.mrp ?? product.price ?? 0);
         const offerPercentage = Number(product.offer_percentage ?? product.discountPercentage ?? 0)
             || (mrp > 0 ? Math.max(0, ((mrp - price) / mrp) * 100) : 0);
@@ -152,9 +156,11 @@ export const StoreProvider = ({ children }) => {
             });
             toast.success("Added to cart!");
             await fetchCart(); // Refresh from backend to get image + full details
+            return true;
         } catch (err) {
             console.error("Add to cart error:", err);
             toast.error(err.response?.data?.message || "Failed to add to cart");
+            return false;
         }
     };
 

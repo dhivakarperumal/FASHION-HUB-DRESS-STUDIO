@@ -1,10 +1,15 @@
 import React from "react";
 import { Heart, ShoppingCart, Zap } from "lucide-react";
-import { toast } from "react-hot-toast";
 import { Link } from "react-router-dom";
 import { formatCurrency } from "../../utils/currency";
 
-const ProductCard = ({ product, isWishlisted = false, onToggleWishlist }) => {
+const ProductCard = ({
+  product,
+  isWishlisted = false,
+  onToggleWishlist,
+  onAddToCart,
+  onBuyNow,
+}) => {
   const mrp = Number(product.mrp || 0);
   const offerPrice = Number(product.offerPrice || mrp || 0);
   const discount =
@@ -97,7 +102,7 @@ const ProductCard = ({ product, isWishlisted = false, onToggleWishlist }) => {
         <div className="mt-2.5 grid grid-cols-2 gap-2">
           <button
             type="button"
-            onClick={() => toast.success(`${product.name} added to cart`)}
+            onClick={() => onAddToCart?.(product)}
             className="flex min-h-9 items-center justify-center gap-1 rounded-lg border border-[var(--brand-primary)] bg-[var(--brand-primary)] px-1.5 text-[11px] font-bold text-white transition hover:border-[var(--brand-primary-dark)] hover:bg-[var(--brand-primary-dark)]"
           >
             <ShoppingCart size={14} />
@@ -105,7 +110,7 @@ const ProductCard = ({ product, isWishlisted = false, onToggleWishlist }) => {
           </button>
           <button
             type="button"
-            onClick={() => toast(`${product.name} — Buy Now`, { icon: "🛍️" })}
+            onClick={() => onBuyNow?.(product)}
             className="flex min-h-9 items-center justify-center gap-1 rounded-lg bg-[var(--brand-gold)] px-1.5 text-[11px] font-bold text-[var(--brand-primary-dark)] transition hover:bg-[var(--brand-gold-light)]"
           >
             <Zap size={14} fill="currentColor" />

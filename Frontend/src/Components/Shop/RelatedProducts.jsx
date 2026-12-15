@@ -5,7 +5,7 @@ import api from "../../api";
 import ProductCard from "../Home/ProductCard";
 import { getProductImageUrl } from "../Home/productDisplay";
 
-const RelatedProducts = ({ product, wishlist, onToggleWishlist }) => {
+const RelatedProducts = ({ product, wishlist, onToggleWishlist, onAddToCart, onBuyNow }) => {
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -105,6 +105,8 @@ const RelatedProducts = ({ product, wishlist, onToggleWishlist }) => {
                 product={relatedProduct}
                 isWishlisted={isWishlisted}
                 onToggleWishlist={onToggleWishlist}
+                onAddToCart={onAddToCart}
+                onBuyNow={onBuyNow}
               />
             );
           })}

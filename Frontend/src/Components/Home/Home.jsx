@@ -1,4 +1,4 @@
-import React, { useMemo } from "react";
+import React, { useContext, useMemo } from "react";
 import { LoaderCircle, RefreshCw } from "lucide-react";
 import Hero from "./Hero";
 import GenderShowcase from "./GenderShowcase";
@@ -9,9 +9,11 @@ import NewArrivals from "./NewArrivals";
 import AboutUs from "./AboutUs";
 import HomeReviews from "./HomeReviews";
 import PageContainer from "../CommenComponents/PageContainer";
+import { StoreContext } from "../../PrivateRouter/StoreContext";
 import useHomeProducts from "./useHomeProducts";
 
 const Home = () => {
+  const { addToCart, setCartOpen } = useContext(StoreContext);
   const { products, loading, error, retry, wishlist, toggleWishlist } = useHomeProducts();
   const trendingProducts = useMemo(
     () =>
@@ -24,7 +26,14 @@ const Home = () => {
         .slice(0, 12),
     [products]
   );
-  const carouselProps = { wishlist, onToggleWishlist: toggleWishlist };
+  const carouselProps = {
+    wishlist,
+    onToggleWishlist: toggleWishlist,
+    onAddToCart: (product) => void addToCart(product),
+    onBuyNow: async (product) => {
+      if (await addToCart(product)) setCartOpen(true);
+    },
+  };
   const productsReady = !loading && !error && products.length > 0;
 
   return (

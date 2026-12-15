@@ -297,12 +297,8 @@ const ProductDetail = () => {
       toast.error("This style is currently out of stock.");
       return;
     }
-    if (!user?.user_id) {
-      void addToCart(product, selectedVariant, selectedSize);
-      return;
-    }
-    await addToCart(product, selectedVariant, selectedSize);
-    setCartOpen(true);
+    const added = await addToCart(product, selectedVariant, selectedSize);
+    if (added) setCartOpen(true);
   };
 
   const handleWishlist = () => {
@@ -856,6 +852,10 @@ const ProductDetail = () => {
           product={product}
           wishlist={wishlist}
           onToggleWishlist={toggleWishlist}
+          onAddToCart={(item) => void addToCart(item)}
+          onBuyNow={async (item) => {
+            if (await addToCart(item)) setCartOpen(true);
+          }}
         />
       </PageContainer>
     </main>
