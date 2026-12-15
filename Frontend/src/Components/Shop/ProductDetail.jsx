@@ -388,8 +388,8 @@ const ProductDetail = () => {
         breadcrumbTitle={productName}
       />
       <PageContainer className="py-5 sm:py-8">
-        <section className="grid gap-6 lg:grid-cols-[fit-content(55%)_minmax(0,1fr)] lg:gap-9">
-          <div className={`grid w-fit min-w-0 max-w-full gap-3 ${galleryImages.length > 1 ? "sm:grid-cols-[76px_minmax(0,1fr)]" : ""}`}>
+        <section className="grid gap-6 lg:grid-cols-[minmax(0,1.05fr)_minmax(360px,0.95fr)] lg:gap-9">
+          <div className={`grid min-w-0 gap-3 ${galleryImages.length > 1 ? "sm:grid-cols-[76px_minmax(0,1fr)]" : ""}`}>
             {galleryImages.length > 1 && (
               <div className="order-2 flex gap-2 overflow-x-auto sm:order-1 sm:flex-col sm:overflow-y-auto">
                 {galleryImages.map((image, index) => (
@@ -408,12 +408,18 @@ const ProductDetail = () => {
                 ))}
               </div>
             )}
-            <div className="relative order-1 w-fit min-w-0 max-w-full overflow-hidden rounded-[26px] border border-[var(--brand-gold)]/35 bg-white shadow-[0_14px_38px_rgba(74,15,53,0.1)] sm:order-2">
-              <div className="relative w-fit max-w-full overflow-hidden">
+            <div className="relative order-1 min-w-0 overflow-hidden rounded-[26px] border border-[var(--brand-gold)]/35 bg-white shadow-[0_14px_38px_rgba(74,15,53,0.1)] sm:order-2">
+              <div className="relative aspect-[4/5] w-full max-h-[600px] overflow-hidden">
+                <img
+                  src={galleryImages[activeImage] || getProductImageUrl(product)}
+                  alt=""
+                  aria-hidden="true"
+                  className="absolute inset-0 h-full w-full scale-110 object-cover opacity-30 blur-xl"
+                />
                 <img
                   src={galleryImages[activeImage] || getProductImageUrl(product)}
                   alt={productName}
-                  className="block max-h-[600px] max-w-full object-contain"
+                  className="relative z-10 h-full w-full object-contain"
                 />
                 {discount > 0 && (
                   <span className="absolute left-4 top-4 rounded-full bg-[var(--brand-primary)] px-3 py-1.5 text-xs font-black text-white shadow">
