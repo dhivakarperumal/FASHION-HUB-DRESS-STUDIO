@@ -31,10 +31,10 @@ const ProfilePage = () => {
   const [changingPassword, setChangingPassword] = useState(false);
 
   const loadProfile = useCallback(async () => {
-    setLoadError("");
     try {
       const { data } = await api.get("/auth/me");
       setProfile({ ...EMPTY_PROFILE, ...data.user });
+      setLoadError("");
     } catch (error) {
       setLoadError(error.response?.data?.message || "Unable to load your profile.");
     } finally {
@@ -133,6 +133,7 @@ const ProfilePage = () => {
 
   const retryProfileLoad = () => {
     setLoading(true);
+    setLoadError("");
     void loadProfile();
   };
 
