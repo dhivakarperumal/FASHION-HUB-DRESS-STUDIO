@@ -25,9 +25,9 @@ const ProductCard = ({ product, isWishlisted = false, onToggleWishlist }) => {
   };
 
   return (
-    <article className="group relative flex h-full flex-col rounded-[34px_34px_30px_30px] border-2 border-[var(--brand-gold)] bg-[var(--brand-surface)] p-2 shadow-[0_10px_28px_rgba(74,15,53,0.11)] transition duration-300 hover:-translate-y-1 hover:border-[var(--brand-gold)] hover:shadow-[0_18px_38px_rgba(74,15,53,0.17)]">
-      <div className="relative aspect-[4/4.15] overflow-hidden rounded-[28px_28px_24px_24px] border-2 border-[var(--brand-gold)] bg-[var(--brand-background)]">
-        <div className="absolute inset-[7px] z-[2] rounded-[21px_21px_18px_18px] border border-[var(--brand-gold)]/75" />
+    <article className="group relative flex h-full flex-col rounded-[26px] border-2 border-[var(--brand-gold)]/75 bg-[var(--brand-surface)] p-2 shadow-[0_10px_28px_rgba(74,15,53,0.11)] transition duration-300 hover:-translate-y-1 hover:border-[var(--brand-gold)] hover:shadow-[0_18px_38px_rgba(74,15,53,0.17)]">
+      <div className="relative aspect-[4/4.15] overflow-hidden rounded-[20px] border border-[var(--brand-gold)]/70 bg-[var(--brand-background)]">
+        <div className="absolute inset-2 rounded-[16px] border border-[var(--brand-gold)]/45" />
         <img
           src={product.image}
           alt={product.name}
@@ -37,11 +37,9 @@ const ProductCard = ({ product, isWishlisted = false, onToggleWishlist }) => {
         <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[var(--brand-primary-dark)]/10 via-transparent to-transparent" />
 
         {discount > 0 && (
-          <div className="absolute left-3 top-3 z-20 h-[74px] w-[76px] bg-[var(--brand-gold)] text-center text-white shadow-[0_5px_12px_rgba(74,15,53,0.22)] [clip-path:polygon(0_0,100%_0,100%_76%,50%_100%,0_76%)]">
-            <div className="absolute inset-[3px] flex flex-col items-center justify-center bg-[var(--brand-primary)] pt-1 [clip-path:polygon(0_0,100%_0,100%_76%,50%_100%,0_76%)]">
-              <strong className="block font-serif text-[23px] leading-5">{discount}%</strong>
-              <span className="mt-1 block text-[11px] font-black tracking-wide text-[var(--brand-gold-light)]">OFF</span>
-            </div>
+          <div className="absolute left-0 top-5 z-10 min-w-[72px] rounded-r-sm bg-[var(--brand-primary)] px-3 py-2 text-center text-white shadow-[0_5px_12px_rgba(74,15,53,0.22)] [clip-path:polygon(0_0,100%_0,100%_100%,50%_82%,0_100%)]">
+            <strong className="block font-serif text-[22px] leading-5">{discount}%</strong>
+            <span className="mt-1 block text-[10px] font-black tracking-wide text-[var(--brand-gold-light)]">OFF</span>
           </div>
         )}
 
@@ -75,15 +73,6 @@ const ProductCard = ({ product, isWishlisted = false, onToggleWishlist }) => {
             <span className="text-[10px] text-[var(--brand-muted)]">({reviewCount})</span>
           )}
         </div>
-
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute bottom-0 left-1/2 z-[3] h-7 w-[96%] -translate-x-1/2 rounded-[50%_50%_22px_22px] border-b-2 border-[var(--brand-gold)]"
-        />
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute bottom-[-5px] left-1/2 z-[3] h-3 w-[78%] -translate-x-1/2 rounded-[50%] border-t-2 border-[var(--brand-gold)]"
-        />
       </div>
 
       <div className="flex flex-1 flex-col px-2 pb-1 pt-3 text-center">
