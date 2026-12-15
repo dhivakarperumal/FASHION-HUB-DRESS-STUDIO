@@ -11,7 +11,7 @@ const PageHeader = ({ title, background, breadcrumbs = [], breadcrumbTitle = tit
   };
   const words = title.trim().split(/\s+/);
   const accentWord = words.pop();
-  const bgImage = background || "/images/banner/pageheader.png";
+  const bgImage = background || "/Images/pageheader.png";
   const breadcrumbLabels = [...breadcrumbs, breadcrumbTitle];
 
   return (

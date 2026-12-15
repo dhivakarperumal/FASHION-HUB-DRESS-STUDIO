@@ -1,8 +1,9 @@
 import React, { useEffect, useMemo, useState } from "react";
-import { Link, useSearchParams } from "react-router-dom";
+import { useSearchParams } from "react-router-dom";
 import { Search, SlidersHorizontal, X } from "lucide-react";
 import api from "../../api";
 import PageContainer from "../CommenComponents/PageContainer";
+import PageHeader from "../CommenComponents/PageHeader";
 import ProductCard from "../Home/ProductCard";
 import { HOME_PRODUCTS } from "../Home/homeProducts";
 import { getProductImageUrl } from "../Home/productDisplay";
@@ -196,32 +197,9 @@ const Shop = () => {
   );
 
   return (
-    <main className="min-h-[70vh] bg-[var(--brand-background)] py-8 sm:py-10">
-      <PageContainer>
-        {/* Breadcrumb */}
-        <nav
-          aria-label="Breadcrumb"
-          className="mb-4 flex items-center justify-center gap-2 text-xs font-medium text-[var(--brand-muted)]"
-        >
-          <Link to="/" className="transition hover:text-[var(--brand-primary)]">
-            Home
-          </Link>
-          <span aria-hidden="true">/</span>
-          <span className="font-bold text-[var(--brand-primary-dark)]">Shop</span>
-        </nav>
-
-        {/* Signature Section Heading matching Home Page */}
-        <div className="mb-6 text-center">
-          <div className="relative flex justify-center">
-            <span className="absolute left-0 right-0 top-1/2 h-px bg-gradient-to-r from-transparent via-[var(--brand-gold)] to-transparent" />
-            <h1 className="relative rounded-full border-2 border-[var(--brand-gold)] bg-gradient-to-b from-[var(--brand-primary)] to-[var(--brand-primary-dark)] px-7 py-1.5 font-serif text-xl font-bold text-[var(--brand-surface)] shadow-[0_4px_12px_rgba(var(--brand-primary-rgb),0.2)] sm:px-9 sm:text-2xl">
-              Shop Collection
-            </h1>
-          </div>
-          <p className="mt-2 text-xs font-medium tracking-wide text-[var(--brand-text)] sm:text-sm">
-            Discover handpicked favorites at a price you’ll love.
-          </p>
-        </div>
+    <main className="min-h-[70vh] bg-[var(--brand-background)]">
+      <PageHeader title="Explore" breadcrumbTitle="Shop" />
+      <PageContainer className="py-8 sm:py-10">
 
         {/* Search, Categories & Sort Controls */}
         <div className="mb-6 flex flex-col gap-3 rounded-2xl border border-[var(--brand-border)] bg-[var(--brand-surface)] p-3.5 shadow-[0_6px_18px_rgba(74,15,53,0.05)] sm:p-4">

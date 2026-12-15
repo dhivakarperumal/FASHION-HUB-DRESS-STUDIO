@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import { FaInstagram, FaLinkedinIn } from "react-icons/fa";
 import PageContainer from "../CommenComponents/PageContainer";
+import PageHeader from "../CommenComponents/PageHeader";
 
 const storyImage =
   "https://images.unsplash.com/photo-1595777457583-95e059d581b8?auto=format&fit=crop&w=1100&q=88";
@@ -54,54 +55,7 @@ const reasons = [
 
 const AboutPage = () => (
   <main className="overflow-hidden bg-[var(--brand-background)]">
-    <section className="relative isolate min-h-[260px] overflow-hidden border-b border-[var(--brand-gold)]/40 sm:min-h-[320px] lg:min-h-[360px]">
-      <div className="absolute inset-0">
-        <img
-          src="https://images.unsplash.com/photo-1469334031218-e382a71b716b?auto=format&fit=crop&w=1800&q=88"
-          alt=""
-          className="h-full w-full object-cover object-[center_35%]"
-        />
-        <div className="absolute inset-0 bg-gradient-to-r from-white via-white/95 to-white/15" />
-      </div>
-
-      <div
-        aria-hidden="true"
-        className="absolute bottom-0 left-0 h-20 w-full bg-[var(--brand-primary-dark)] [clip-path:polygon(0_75%,22%_100%,100%_20%,100%_100%,0_100%)]"
-      />
-      <div
-        aria-hidden="true"
-        className="absolute bottom-0 right-0 h-10 w-[65%] bg-[var(--brand-gold)] [clip-path:polygon(0_80%,100%_100%,100%_100%,0_100%)]"
-      />
-
-      <PageContainer className="relative z-10 flex min-h-[260px] items-center sm:min-h-[320px] lg:min-h-[360px]">
-        <div className="w-full max-w-[780px] text-center sm:w-[58%]">
-          <div className="mx-auto mb-4 flex w-44 items-center gap-3 text-[var(--brand-gold)]">
-            <span className="h-px flex-1 bg-[var(--brand-gold)]" />
-            <Crown size={22} fill="currentColor" />
-            <span className="h-px flex-1 bg-[var(--brand-gold)]" />
-          </div>
-          <p className="font-serif text-3xl italic text-[var(--brand-primary)] sm:text-4xl">
-            About Us
-          </p>
-          <h1 className="mt-1 font-serif text-3xl font-bold leading-tight text-[var(--brand-primary-dark)] sm:text-5xl">
-            Fashion Hub &amp; Dress Studio
-          </h1>
-          <p className="mt-4 text-base font-semibold text-[var(--brand-primary-dark)] sm:text-xl">
-            Where Fashion Meets Elegance
-          </p>
-          <nav
-            aria-label="Breadcrumb"
-            className="mt-5 flex justify-center gap-2 text-xs font-semibold text-[var(--brand-muted)]"
-          >
-            <Link to="/" className="hover:text-[var(--brand-primary)]">
-              Home
-            </Link>
-            <span>/</span>
-            <span className="text-[var(--brand-primary)]">About Us</span>
-          </nav>
-        </div>
-      </PageContainer>
-    </section>
+    <PageHeader title="About Us" />
 
     <section className="py-10 sm:py-14">
       <PageContainer>

@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
 import toast from "react-hot-toast";
 import {
   ChevronDown,
@@ -11,7 +10,6 @@ import {
   Phone,
   Send,
   UserRound,
-  Crown,
   Sparkles,
   Plus,
   Minus,
@@ -23,9 +21,7 @@ import {
   FaYoutube,
 } from "react-icons/fa";
 import PageContainer from "../CommenComponents/PageContainer";
-
-const heroImage =
-  "https://images.unsplash.com/photo-1595777457583-95e059d581b8?auto=format&fit=crop&w=1800&q=90";
+import PageHeader from "../CommenComponents/PageHeader";
 
 const locationImage =
   "https://images.unsplash.com/photo-1566174053879-31528523f8ae?auto=format&fit=crop&w=700&q=88";
@@ -82,48 +78,7 @@ const ContactPage = () => {
 
   return (
     <main className="overflow-hidden bg-[var(--brand-background)]">
-      <section className="relative isolate min-h-[250px] overflow-hidden border-b border-[var(--brand-gold)]/35 sm:min-h-[300px] lg:min-h-[330px]">
-        <img
-          src={heroImage}
-          alt=""
-          className="absolute inset-0 h-full w-full object-cover object-[center_28%]"
-        />
-        <div className="absolute inset-0 bg-gradient-to-r from-[#fffaf0]/95 via-[#fffaf0]/80 to-[#fffaf0]/10" />
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_82%_38%,rgba(212,160,23,0.12),transparent_22%)]" />
-
-        <PageContainer className="relative z-10 flex min-h-[250px] items-center sm:min-h-[300px] lg:min-h-[330px]">
-          <div className="w-full max-w-[690px] text-center sm:w-[58%]">
-            <div className="mx-auto mb-3 flex max-w-44 items-center gap-3 text-[var(--brand-gold)]">
-              <span className="h-px flex-1 bg-[var(--brand-gold)]" />
-              <Crown size={22} fill="currentColor" />
-              <span className="h-px flex-1 bg-[var(--brand-gold)]" />
-            </div>
-            <p className="font-serif text-2xl italic text-[var(--brand-primary)] sm:text-3xl">
-              Get in Touch
-            </p>
-            <h1 className="mt-1 font-serif text-4xl font-bold leading-none text-[var(--brand-primary-dark)] sm:text-5xl lg:text-6xl">
-              Contact Us
-            </h1>
-            <p className="mt-3 font-serif text-lg italic text-[var(--brand-primary-dark)] sm:text-xl">
-              We&apos;d love to hear from you!
-            </p>
-            <div className="mt-5 inline-flex items-center rounded-full border border-[var(--brand-gold)]/50 bg-white/80 px-5 py-2 text-xs font-semibold text-[var(--brand-primary)] shadow-sm backdrop-blur">
-              <Sparkles size={14} className="mr-2 text-[var(--brand-gold)]" />
-              Reach out for any queries, support or feedback
-            </div>
-            <nav aria-label="Breadcrumb" className="mt-4 flex justify-center gap-2 text-xs font-semibold text-[var(--brand-muted)]">
-              <Link to="/" className="hover:text-[var(--brand-primary)]">Home</Link>
-              <span>/</span>
-              <span className="text-[var(--brand-primary)]">Contact Us</span>
-            </nav>
-          </div>
-        </PageContainer>
-
-        <div
-          aria-hidden="true"
-          className="absolute bottom-0 left-0 h-8 w-full bg-[var(--brand-gold)]/25 [clip-path:polygon(0_70%,30%_30%,58%_60%,100%_0,100%_100%,0_100%)]"
-        />
-      </section>
+      <PageHeader title="Contact Us" />
 
       <section className="py-8 sm:py-10 lg:py-12">
         <PageContainer>
