@@ -1,14 +1,17 @@
 import React, { useContext, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { FiMinus, FiPlus, FiShoppingCart, FiTrash2, FiX } from "react-icons/fi";
+import { toast } from "react-hot-toast";
 import { StoreContext } from "../../PrivateRouter/StoreContext";
 import { formatCurrency } from "../../utils/currency";
 
 const CartDrawer = ({ isOpen, onClose }) => {
-  const { cart, loadingCart, removeFromCart, updateCartQuantity } = useContext(StoreContext);
+  const { cart, loadingCart, removeFromCart, updateCartQuantity, clearCart } = useContext(StoreContext);
   const navigate = useNavigate();
   const [itemToRemove, setItemToRemove] = useState(null);
   const [removingItem, setRemovingItem] = useState(false);
+  const [confirmClearAll, setConfirmClearAll] = useState(false);
+  const [clearingCart, setClearingCart] = useState(false);
 
   const totalItems = cart.reduce((total, item) => total + Number(item.quantity || 0), 0);
   const totalAmount = cart.reduce(
@@ -22,7 +25,9 @@ const CartDrawer = ({ isOpen, onClose }) => {
     const handleKeyDown = (event) => {
       if (event.key !== "Escape") return;
       if (itemToRemove) {
-        setItemToRemove(null);
+        if (!removingItem) setItemToRemove(null);
+      } else if (confirmClearAll) {
+        if (!clearingCart) setConfirmClearAll(false);
       } else {
         onClose();
       }
@@ -30,7 +35,7 @@ const CartDrawer = ({ isOpen, onClose }) => {
 
     document.addEventListener("keydown", handleKeyDown);
     return () => document.removeEventListener("keydown", handleKeyDown);
-  }, [isOpen, itemToRemove, onClose]);
+  }, [isOpen, itemToRemove, removingItem, confirmClearAll, clearingCart, onClose]);
 
   const goTo = (path) => {
     onClose();
@@ -45,6 +50,21 @@ const CartDrawer = ({ isOpen, onClose }) => {
       if (removed) setItemToRemove(null);
     } finally {
       setRemovingItem(false);
+    }
+  };
+
+  const handleClearAll = async () => {
+    if (clearingCart) return;
+    setClearingCart(true);
+    try {
+      await clearCart();
+      setConfirmClearAll(false);
+      toast.success("Cart cleared");
+    } catch (error) {
+      console.error("Could not clear cart:", error);
+      toast.error("Failed to clear cart");
+    } finally {
+      setClearingCart(false);
     }
   };
 
@@ -74,14 +94,25 @@ const CartDrawer = ({ isOpen, onClose }) => {
               <p className="text-xs text-[var(--brand-muted)]">{totalItems} {totalItems === 1 ? "item" : "items"}</p>
             </div>
           </div>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Close cart"
-            className="rounded-full p-2 text-[var(--brand-muted)] transition hover:bg-[var(--brand-surface)] hover:text-primary"
-          >
-            <FiX size={22} />
-          </button>
+          <div className="flex items-center gap-1">
+            {cart.length > 0 && !loadingCart && (
+              <button
+                type="button"
+                onClick={() => setConfirmClearAll(true)}
+                className="rounded-full px-3 py-2 text-xs font-bold text-[var(--brand-primary)] transition hover:bg-[var(--brand-primary)]/5"
+              >
+                Clear All
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label="Close cart"
+              className="rounded-full p-2 text-[var(--brand-muted)] transition hover:bg-[var(--brand-surface)] hover:text-primary"
+            >
+              <FiX size={22} />
+            </button>
+          </div>
         </div>
 
         <div className="flex-1 overflow-y-auto px-5 py-4">
@@ -239,6 +270,54 @@ const CartDrawer = ({ isOpen, onClose }) => {
               >
                 <FiTrash2 size={15} />
                 {removingItem ? "Removing..." : "Remove Item"}
+              </button>
+            </div>
+          </section>
+        </div>
+      )}
+
+      {confirmClearAll && (
+        <div
+          className="fixed inset-0 z-[70] flex items-center justify-center bg-[var(--brand-primary-dark)]/30 p-4 backdrop-blur-[1px]"
+          onClick={(event) => {
+            if (event.target === event.currentTarget && !clearingCart) setConfirmClearAll(false);
+          }}
+        >
+          <section
+            role="alertdialog"
+            aria-modal="true"
+            aria-labelledby="clear-cart-title"
+            aria-describedby="clear-cart-description"
+            className="w-full max-w-sm overflow-hidden rounded-2xl border border-[var(--brand-primary)]/20 bg-white shadow-2xl"
+          >
+            <div className="bg-gradient-to-br from-[var(--brand-primary)]/10 to-white px-6 py-6">
+              <span className="mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-[var(--brand-primary)]/10 text-[var(--brand-primary)]">
+                <FiTrash2 size={21} />
+              </span>
+              <h2 id="clear-cart-title" className="text-lg font-extrabold text-[var(--brand-primary-dark)]">
+                Clear your cart?
+              </h2>
+              <p id="clear-cart-description" className="mt-2 text-sm leading-6 text-[var(--brand-muted)]">
+                Remove all {cart.length} {cart.length === 1 ? "item" : "items"} from your cart? This cannot be undone.
+              </p>
+            </div>
+            <div className="flex flex-col-reverse gap-3 border-t border-[var(--brand-primary)]/10 px-6 py-4 sm:flex-row sm:justify-end">
+              <button
+                type="button"
+                onClick={() => setConfirmClearAll(false)}
+                disabled={clearingCart}
+                className="min-h-11 rounded-xl border border-[var(--brand-primary)]/25 px-5 text-sm font-bold text-[var(--brand-primary-dark)] transition hover:bg-[var(--brand-primary)]/5 disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                Keep Items
+              </button>
+              <button
+                type="button"
+                onClick={handleClearAll}
+                disabled={clearingCart}
+                className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[var(--brand-primary)] px-5 text-sm font-bold text-white shadow-sm transition hover:bg-[var(--brand-primary-dark)] disabled:cursor-not-allowed disabled:opacity-60"
+              >
+                <FiTrash2 size={15} />
+                {clearingCart ? "Clearing..." : "Clear All"}
               </button>
             </div>
           </section>

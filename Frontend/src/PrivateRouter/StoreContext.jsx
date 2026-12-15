@@ -32,6 +32,43 @@ const getStoredImageList = (images) => {
     }
 };
 
+const parseStoredOptions = (value) => {
+    if (Array.isArray(value)) return value;
+    if (typeof value !== "string" || !value.trim()) return [];
+    try {
+        const parsed = JSON.parse(value);
+        if (Array.isArray(parsed)) return parsed;
+    } catch {
+        // Product options can also be stored as comma-separated text.
+    }
+    return value.split(",").map((option) => option.trim()).filter(Boolean);
+};
+
+const getProductVariants = (product) => {
+    let variants = product.variants;
+    if (typeof variants === "string") {
+        try {
+            variants = JSON.parse(variants);
+        } catch {
+            variants = [];
+        }
+    }
+    const storedVariants = Array.isArray(variants)
+        ? variants.filter((variant) => variant && typeof variant === "object")
+        : [];
+    if (storedVariants.length) return storedVariants;
+
+    const colors = parseStoredOptions(product.selectedColors ?? product.colors ?? product.color);
+    return (colors.length ? colors : ["Default"]).map((color) => (
+        typeof color === "object"
+            ? {
+                ...color,
+                colorName: color.colorName || color.name || color.color || "Color",
+            }
+            : { colorName: String(color), color: String(color) }
+    ));
+};
+
 export const StoreProvider = ({ children }) => {
     const { user } = useContext(AuthContext);
     const [cart, setCart] = useState([]);
@@ -126,9 +163,13 @@ export const StoreProvider = ({ children }) => {
 
     // ─── CART ACTIONS ────────────────────────────────────────────
 
-    const addToCart = async (product, variant = null, size = null, qty = 1) => {
+    const addToCart = async (product, variant = null, size = null, qty = 1, options = {}) => {
+        const { silent = false, refresh = true } = options;
+        const notify = (type, message) => {
+            if (!silent) toast[type](message);
+        };
         if (!user?.user_id) {
-            toast.error("Please login to add items to cart");
+            notify("error", "Please login to add items to cart");
             return false;
         }
 
@@ -136,20 +177,20 @@ export const StoreProvider = ({ children }) => {
             .find((id) => id && Number.isSafeInteger(Number(id)) && Number(id) > 0);
         if (!productId) {
             console.error("Add to cart skipped: product has no valid id", product);
-            toast.error("Unable to add this product to cart");
+            notify("error", "Unable to add this product to cart");
             return false;
         }
         if (!Number.isSafeInteger(qty) || qty < 1) {
-            toast.error("Please select a valid quantity");
+            notify("error", "Please select a valid quantity");
             return false;
         }
 
         if (!variant) {
-            toast.error("Please choose a color before adding this product");
+            notify("error", "Please choose a color before adding this product");
             return false;
         }
         if (typeof size !== "string" || !size.trim()) {
-            toast.error("Please choose a size before adding this product");
+            notify("error", "Please choose a size before adding this product");
             return false;
         }
         const selectedVariant = variant;
@@ -168,15 +209,15 @@ export const StoreProvider = ({ children }) => {
             && String(item.size ?? item.variant_size ?? "Free Size") === String(selectedSize)
         );
         if (duplicateExists) {
-            toast.error(`${product.name || "This product"} with this color and size is already in your cart`);
+            notify("error", `${product.name || "This product"} with this color and size is already in your cart`);
             return false;
         }
         if (availableStock < 1) {
-            toast.error("This product is out of stock");
+            notify("error", "This product is out of stock");
             return false;
         }
         if (qty > availableStock) {
-            toast.error(`Only ${availableStock} item${availableStock === 1 ? "" : "s"} available`);
+            notify("error", `Only ${availableStock} item${availableStock === 1 ? "" : "s"} available`);
             return false;
         }
         // Correctly parse images if they are stored as JSON strings
@@ -212,16 +253,79 @@ export const StoreProvider = ({ children }) => {
                 total_price: price * qty,
                 quantity: qty,
             });
-            toast.success(`${product.name || "Product"} added to cart!`);
-            if (currentUserId.current === user.user_id) {
+            notify("success", `${product.name || "Product"} added to cart!`);
+            if (refresh && currentUserId.current === user.user_id) {
                 await fetchCart(); // Refresh from backend to get image + full details
             }
             return true;
         } catch (err) {
             console.error("Add to cart error:", err);
-            toast.error(err.response?.data?.message || "Failed to add to cart");
+            notify("error", err.response?.data?.message || "Failed to add to cart");
             return false;
         }
+    };
+
+    const addWishlistToCart = async () => {
+        if (!user?.user_id) {
+            toast.error("Please login to add wishlist items to cart");
+            return { addedCount: 0, failedCount: userWishlist.length };
+        }
+
+        let addedCount = 0;
+        let failedCount = 0;
+        for (const item of userWishlist) {
+            if (currentUserId.current !== user.user_id) break;
+            const productId = Number(item.product_id ?? item.productId ?? item.id);
+            const color = String(item.color ?? item.variant_color ?? item.colorName ?? "").trim().toLowerCase();
+            const size = String(item.size ?? item.variant_size ?? "").trim();
+            if (!Number.isSafeInteger(productId) || productId < 1 || !color || !size) {
+                failedCount += 1;
+                continue;
+            }
+
+            try {
+                const { data: productData } = await api.get(`/products/public/${productId}`);
+                if (!productData || typeof productData !== "object" || Array.isArray(productData)) {
+                    throw new TypeError("Product details response is invalid.");
+                }
+                const product = {
+                    ...productData,
+                    id: productData.id ?? productData.product_id ?? productId,
+                };
+                const variant = getProductVariants(product).find((option) =>
+                    String(option.colorName ?? option.color ?? "").trim().toLowerCase() === color
+                );
+                if (!variant) {
+                    failedCount += 1;
+                    continue;
+                }
+                const variantSizes = parseStoredOptions(variant.selectedSizes);
+                const optionSizes = variantSizes.length ? variantSizes : parseStoredOptions(variant.sizes);
+                const stockSizes = Object.keys(variant.sizesStock || {});
+                const availableSizes = optionSizes.length
+                    ? optionSizes
+                    : stockSizes.length
+                        ? stockSizes
+                        : parseStoredOptions(product.available_sizes);
+                if (availableSizes.length && !availableSizes.map(String).includes(size)) {
+                    failedCount += 1;
+                    continue;
+                }
+                if (await addToCart(product, variant, size, 1, { silent: true, refresh: false })) {
+                    addedCount += 1;
+                } else {
+                    failedCount += 1;
+                }
+            } catch (error) {
+                console.error(`Could not add wishlist product ${productId} to cart:`, error);
+                failedCount += 1;
+            }
+        }
+
+        if (currentUserId.current === user.user_id && addedCount > 0) {
+            await fetchCart();
+        }
+        return { addedCount, failedCount };
     };
 
     const removeFromCart = async (cartItemId) => {
@@ -284,14 +388,14 @@ export const StoreProvider = ({ children }) => {
     const toggleWishlist = async (product, variant = null, size = null) => {
         if (!user?.user_id) {
             toast.error("Please login to manage wishlist");
-            return;
+            return false;
         }
 
         const productId = [product?.product_id, product?.id, product?.productId]
             .find((id) => id && Number.isSafeInteger(Number(id)) && Number(id) > 0);
         if (!productId) {
             toast.error("Unable to update this product in your wishlist");
-            return;
+            return false;
         }
         const isAlready = userWishlist.some(w =>
             String(w.product_id ?? w.id ?? w.productId) === String(productId)
@@ -300,8 +404,8 @@ export const StoreProvider = ({ children }) => {
         try {
             if (isAlready) {
                 await api.delete(`/wishlist/${user.user_id}/${productId}`);
-                if (currentUserId.current !== user.user_id) return;
-                toast.error("Removed from favorites");
+                if (currentUserId.current !== user.user_id) return false;
+                toast.success("Removed from favorites");
             } else {
                 let variants = product.variants;
                 if (typeof variants === "string") {
@@ -362,20 +466,22 @@ export const StoreProvider = ({ children }) => {
                     email: user.email || "",
                     price,
                 });
-                if (currentUserId.current !== user.user_id) return;
+                if (currentUserId.current !== user.user_id) return false;
                 toast.success("Added to favorites!");
             }
             await fetchWishlist();
+            return true;
         } catch (err) {
             console.error("Toggle wishlist error:", err);
             toast.error("Failed to update wishlist");
+            return false;
         }
     };
 
     return (
         <StoreContext.Provider value={{
         cart: userCart, cartCount, cartOpen, setCartOpen, wishlist: userWishlist,
-            addToCart, removeFromCart, updateCartQuantity, clearCart,
+            addToCart, addWishlistToCart, removeFromCart, updateCartQuantity, clearCart,
             toggleWishlist,
             loadingCart, loadingWishlist,
             fetchCart, fetchWishlist,
