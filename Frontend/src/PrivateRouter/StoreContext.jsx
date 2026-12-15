@@ -161,7 +161,7 @@ export const StoreProvider = ({ children }) => {
                 total_price: price * qty,
                 quantity: qty,
             });
-            toast.success("Added to cart!");
+            toast.success(`${product.name || "Product"} added to cart!`);
             const alreadyInCart = cart.some((item) =>
                 String(item.product_id) === String(productId)
                 && String(item.color ?? item.variant_color ?? "Default") === String(variantColor)
@@ -170,7 +170,6 @@ export const StoreProvider = ({ children }) => {
             if (!alreadyInCart) {
                 setCartCount((currentCount) => currentCount + 1);
             }
-            setCartOpen(true);
             await fetchCart(); // Refresh from backend to get image + full details
             return true;
         } catch (err) {
