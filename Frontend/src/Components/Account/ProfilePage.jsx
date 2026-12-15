@@ -1,5 +1,5 @@
 import { useCallback, useContext, useEffect, useRef, useState } from "react";
-import { Camera, Check, KeyRound, LogOut, Mail, MapPin, Phone, Plus, UserRound, X } from "lucide-react";
+import { AlertTriangle, Camera, Check, KeyRound, LogOut, Mail, MapPin, Pencil, Phone, Plus, Trash2, UserRound, X } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { toast } from "react-hot-toast";
 import { AuthContext } from "../../PrivateRouter/AuthContext";
@@ -17,21 +17,23 @@ const EMPTY_PROFILE = {
   profile_image: "",
 };
 
+const EMPTY_DELIVERY_ADDRESS = {
+  name: "",
+  email: "",
+  phone: "",
+  street: "",
+  city: "",
+  state: "",
+  country: "India",
+  pinCode: "",
+};
+
 const ProfilePage = () => {
   const { user, login, logout } = useContext(AuthContext);
   const navigate = useNavigate();
   const photoInput = useRef(null);
   const [profile, setProfile] = useState(EMPTY_PROFILE);
-  const [deliveryAddress, setDeliveryAddress] = useState({
-    name: "",
-    email: "",
-    phone: "",
-    street: "",
-    city: "",
-    state: "",
-    country: "India",
-    pinCode: "",
-  });
+  const [deliveryAddress, setDeliveryAddress] = useState(EMPTY_DELIVERY_ADDRESS);
   const [savedAddresses, setSavedAddresses] = useState([
     {
       id: "mock-address-1",
@@ -47,6 +49,8 @@ const ProfilePage = () => {
     },
   ]);
   const [addressModalOpen, setAddressModalOpen] = useState(false);
+  const [editingAddressId, setEditingAddressId] = useState(null);
+  const [addressToDelete, setAddressToDelete] = useState(null);
   const [activeSection, setActiveSection] = useState("profile");
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState("");
@@ -86,23 +90,62 @@ const ProfilePage = () => {
   };
 
   const openAddressModal = () => {
-    setDeliveryAddress((current) => ({
-      ...current,
+    setEditingAddressId(null);
+    setDeliveryAddress({
+      ...EMPTY_DELIVERY_ADDRESS,
       name: profile.name || "",
       email: profile.email || "",
       phone: profile.phone || "",
-    }));
+    });
     setAddressModalOpen(true);
   };
 
-  const addMockAddress = (event) => {
+  const openEditAddressModal = (address) => {
+    setEditingAddressId(address.id);
+    setDeliveryAddress({
+      name: address.name,
+      email: address.email,
+      phone: address.phone,
+      street: address.street,
+      city: address.city,
+      state: address.state,
+      country: address.country,
+      pinCode: address.pinCode,
+    });
+    setAddressModalOpen(true);
+  };
+
+  const saveMockAddress = (event) => {
     event.preventDefault();
-    setSavedAddresses((current) => [
-      ...current,
-      { ...deliveryAddress, id: `mock-address-${Date.now()}`, isDefault: false },
-    ]);
+    if (editingAddressId) {
+      setSavedAddresses((current) => current.map((address) => (
+        address.id === editingAddressId
+          ? { ...address, ...deliveryAddress }
+          : address
+      )));
+      toast.success("Address updated for this session.");
+    } else {
+      setSavedAddresses((current) => [
+        ...current,
+        { ...deliveryAddress, id: `mock-address-${Date.now()}`, isDefault: false },
+      ]);
+      toast.success("Address added for this session.");
+    }
     setAddressModalOpen(false);
-    toast.success("Address added for this session.");
+    setEditingAddressId(null);
+  };
+
+  const deleteMockAddress = () => {
+    if (!addressToDelete) return;
+    setSavedAddresses((current) => {
+      const remaining = current.filter((address) => address.id !== addressToDelete.id);
+      if (remaining.length && !remaining.some((address) => address.isDefault)) {
+        remaining[0] = { ...remaining[0], isDefault: true };
+      }
+      return remaining;
+    });
+    setAddressToDelete(null);
+    toast.success("Address removed from this session.");
   };
 
   const saveProfile = async (event) => {
@@ -288,6 +331,11 @@ const ProfilePage = () => {
                     </button>
                   </div>
                   <div className="mt-5 grid gap-4 md:grid-cols-2">
+                    {savedAddresses.length === 0 && (
+                      <p className="rounded-xl border border-dashed border-[#edcbb9] bg-white px-5 py-8 text-center text-sm text-[var(--brand-muted)] md:col-span-2">
+                        No saved addresses yet. Add an address to see it here.
+                      </p>
+                    )}
                     {savedAddresses.map((address) => (
                       <article key={address.id} className="rounded-2xl border border-[#edcbb9] bg-white p-5 shadow-sm">
                         <div className="flex items-start justify-between gap-3">
@@ -301,6 +349,14 @@ const ProfilePage = () => {
                           {address.street}, {address.city}, {address.state}, {address.country} - {address.pinCode}
                         </p>
                         <p className="mt-2 text-xs text-[var(--brand-muted)]">{address.phone} <span className="px-1">·</span> {address.email}</p>
+                        <div className="mt-4 flex justify-end gap-2 border-t border-[#f0dfd4] pt-3">
+                          <button type="button" onClick={() => openEditAddressModal(address)} className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-[#e8cbbd] px-3 text-xs font-bold text-[var(--brand-primary-dark)] transition hover:bg-[#fff4ea]">
+                            <Pencil size={14} /> Edit
+                          </button>
+                          <button type="button" onClick={() => setAddressToDelete(address)} className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-rose-200 bg-rose-50 px-3 text-xs font-bold text-rose-700 transition hover:bg-rose-100">
+                            <Trash2 size={14} /> Delete
+                          </button>
+                        </div>
                       </article>
                     ))}
                   </div>
@@ -360,11 +416,11 @@ const ProfilePage = () => {
       </PageContainer>
       {addressModalOpen && (
         <div className="fixed inset-0 z-[120] flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm">
-          <form onSubmit={addMockAddress} role="dialog" aria-modal="true" aria-labelledby="add-address-title" className="max-h-[92vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-[#edcbb9] bg-[#fffdfb] shadow-2xl">
+          <form onSubmit={saveMockAddress} role="dialog" aria-modal="true" aria-labelledby="add-address-title" className="max-h-[92vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-[#edcbb9] bg-[#fffdfb] shadow-2xl">
             <div className="flex items-start justify-between gap-4 border-b border-[#f0dfd4] px-5 py-4 sm:px-7">
               <div>
                 <p className="text-[11px] font-extrabold uppercase tracking-[0.16em] text-[var(--brand-primary)]">Delivery details</p>
-                <h2 id="add-address-title" className="mt-1 font-serif text-2xl font-bold text-[var(--brand-primary-dark)]">Add New Address</h2>
+                <h2 id="add-address-title" className="mt-1 font-serif text-2xl font-bold text-[var(--brand-primary-dark)]">{editingAddressId ? "Edit Address" : "Add New Address"}</h2>
                 <p className="mt-1 text-sm text-[var(--brand-muted)]">Enter the address for your orders.</p>
               </div>
               <button type="button" onClick={() => setAddressModalOpen(false)} aria-label="Close address form" className="rounded-full p-2 text-[var(--brand-muted)] transition hover:bg-[#f8e9df] hover:text-[var(--brand-primary)]">
@@ -414,9 +470,34 @@ const ProfilePage = () => {
             </div>
             <div className="flex justify-end gap-3 border-t border-[#f0dfd4] px-5 py-4 sm:px-7">
               <button type="button" onClick={() => setAddressModalOpen(false)} className="min-h-11 rounded-xl border border-[#e8cbbd] px-5 text-sm font-bold text-[var(--brand-primary-dark)] transition hover:bg-[#fff4ea]">Cancel</button>
-              <button type="submit" className="min-h-11 rounded-xl bg-gradient-to-r from-[var(--brand-primary-dark)] to-[var(--brand-primary)] px-5 text-sm font-bold text-white shadow-sm">Save Address</button>
+              <button type="submit" className="min-h-11 rounded-xl bg-gradient-to-r from-[var(--brand-primary-dark)] to-[var(--brand-primary)] px-5 text-sm font-bold text-white shadow-sm">{editingAddressId ? "Save Changes" : "Save Address"}</button>
             </div>
           </form>
+        </div>
+      )}
+      {addressToDelete && (
+        <div className="fixed inset-0 z-[130] flex items-center justify-center bg-black/55 p-4 backdrop-blur-sm">
+          <section role="alertdialog" aria-modal="true" aria-labelledby="delete-address-title" aria-describedby="delete-address-description" className="w-full max-w-md overflow-hidden rounded-2xl border border-rose-100 bg-white shadow-2xl">
+            <div className="flex items-start gap-4 bg-gradient-to-br from-rose-50 to-white px-6 py-6">
+              <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-rose-100 text-rose-700">
+                <AlertTriangle size={23} />
+              </span>
+              <div>
+                <h2 id="delete-address-title" className="text-lg font-extrabold text-slate-900">Delete this address?</h2>
+                <p id="delete-address-description" className="mt-2 text-sm leading-6 text-slate-600">
+                  The address for <strong>{addressToDelete.name}</strong> will be removed from this session. This can’t be undone.
+                </p>
+              </div>
+            </div>
+            <div className="flex flex-col-reverse gap-3 border-t border-slate-100 bg-white px-6 py-4 sm:flex-row sm:justify-end">
+              <button type="button" onClick={() => setAddressToDelete(null)} className="min-h-11 rounded-xl border border-slate-200 px-5 text-sm font-bold text-slate-700 transition hover:bg-slate-50">
+                Keep Address
+              </button>
+              <button type="button" onClick={deleteMockAddress} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-rose-700 px-5 text-sm font-bold text-white shadow-sm transition hover:bg-rose-800">
+                <Trash2 size={16} /> Delete Address
+              </button>
+            </div>
+          </section>
         </div>
       )}
     </main>
