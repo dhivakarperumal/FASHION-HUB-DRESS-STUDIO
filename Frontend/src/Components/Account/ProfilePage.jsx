@@ -1,0 +1,291 @@
+import { useCallback, useContext, useEffect, useRef, useState } from "react";
+import { Camera, Check, KeyRound, LogOut, Mail, MapPin, Phone, UserRound } from "lucide-react";
+import { useNavigate } from "react-router-dom";
+import { toast } from "react-hot-toast";
+import { AuthContext } from "../../PrivateRouter/AuthContext";
+import api from "../../api";
+import PageContainer from "../CommenComponents/PageContainer";
+import PageHeader from "../CommenComponents/PageHeader";
+import { resolveBackendImageUrl } from "../Home/productDisplay";
+
+const EMPTY_PROFILE = {
+  username: "",
+  name: "",
+  email: "",
+  phone: "",
+  address: "",
+  profile_image: "",
+};
+
+const ProfilePage = () => {
+  const { user, login, logout } = useContext(AuthContext);
+  const navigate = useNavigate();
+  const photoInput = useRef(null);
+  const [profile, setProfile] = useState(EMPTY_PROFILE);
+  const [activeSection, setActiveSection] = useState("profile");
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState("");
+  const [saving, setSaving] = useState(false);
+  const [uploadingPhoto, setUploadingPhoto] = useState(false);
+  const [passwords, setPasswords] = useState({ current: "", next: "", confirm: "" });
+  const [changingPassword, setChangingPassword] = useState(false);
+
+  const loadProfile = useCallback(async () => {
+    setLoadError("");
+    try {
+      const { data } = await api.get("/auth/me");
+      setProfile({ ...EMPTY_PROFILE, ...data.user });
+    } catch (error) {
+      setLoadError(error.response?.data?.message || "Unable to load your profile.");
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    void loadProfile();
+  }, [loadProfile]);
+
+  const updateField = (field, value) => {
+    setProfile((current) => ({ ...current, [field]: value }));
+  };
+
+  const saveProfile = async (event) => {
+    event.preventDefault();
+    setSaving(true);
+    try {
+      const { data } = await api.put("/auth/me", {
+        name: profile.name,
+        email: profile.email,
+        phone: profile.phone,
+        address: profile.address,
+      });
+      setProfile((current) => ({ ...current, ...data.user }));
+      const token = localStorage.getItem("token");
+      if (token) login({ ...user, ...data.user }, token);
+      toast.success("Profile saved.");
+    } catch (error) {
+      toast.error(error.response?.data?.message || "Unable to save your profile.");
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const uploadPhoto = async (event) => {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+    if (!file) return;
+    if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+      toast.error("Choose a JPG, PNG, or WEBP image.");
+      return;
+    }
+    if (file.size > 2 * 1024 * 1024) {
+      toast.error("Profile photos must be 2 MB or smaller.");
+      return;
+    }
+
+    const formData = new FormData();
+    formData.append("image", file);
+    setUploadingPhoto(true);
+    try {
+      const { data } = await api.post("/auth/me/photo", formData);
+      setProfile((current) => ({ ...current, ...data.user }));
+      const token = localStorage.getItem("token");
+      if (token) login({ ...user, ...data.user }, token);
+      toast.success("Profile photo updated.");
+    } catch (error) {
+      toast.error(error.response?.data?.message || "Unable to upload your photo.");
+    } finally {
+      setUploadingPhoto(false);
+    }
+  };
+
+  const changePassword = async (event) => {
+    event.preventDefault();
+    if (passwords.next.length < 8) {
+      toast.error("New password must be at least 8 characters.");
+      return;
+    }
+    if (passwords.next !== passwords.confirm) {
+      toast.error("The new passwords do not match.");
+      return;
+    }
+
+    setChangingPassword(true);
+    try {
+      await api.put("/auth/me/password", {
+        currentPassword: passwords.current,
+        newPassword: passwords.next,
+      });
+      setPasswords({ current: "", next: "", confirm: "" });
+      toast.success("Password updated.");
+    } catch (error) {
+      toast.error(error.response?.data?.message || "Unable to update your password.");
+    } finally {
+      setChangingPassword(false);
+    }
+  };
+
+  const handleLogout = () => {
+    logout();
+    navigate("/login", { replace: true });
+  };
+
+  const retryProfileLoad = () => {
+    setLoading(true);
+    void loadProfile();
+  };
+
+  const displayName = profile.name || profile.username || "My Account";
+  const initials = displayName.trim().split(/\s+/).slice(0, 2).map((part) => part[0]).join("").toUpperCase();
+  const inputClass = "mt-2 min-h-12 w-full rounded-xl border border-[#e8cbbd] bg-white/70 px-4 text-sm text-[var(--brand-text)] outline-none transition focus:border-[var(--brand-primary)] focus:ring-4 focus:ring-[var(--brand-primary)]/10";
+  const sideNav = [
+    ["profile", UserRound, "My Profile"],
+    ["address", MapPin, "My Addresses"],
+    ["password", KeyRound, "Change Password"],
+  ];
+
+  return (
+    <main className="min-h-screen bg-[var(--brand-background)] pb-10">
+      <PageHeader title="My Account" />
+      <PageContainer className="py-6 sm:py-8">
+        {loading ? (
+          <div className="flex min-h-72 items-center justify-center gap-3 text-sm font-semibold text-[var(--brand-muted)]" role="status">
+            <span className="h-6 w-6 animate-spin rounded-full border-2 border-[var(--brand-primary)] border-t-transparent" />
+            Loading your account…
+          </div>
+        ) : loadError ? (
+          <section className="rounded-2xl border border-[var(--brand-danger)] bg-white p-6 text-center shadow-sm" role="alert">
+            <p className="font-semibold text-[var(--brand-danger)]">{loadError}</p>
+            <button type="button" onClick={retryProfileLoad} className="mt-4 rounded-lg bg-[var(--brand-primary)] px-4 py-2 text-sm font-bold text-white">
+              Try again
+            </button>
+          </section>
+        ) : (
+          <div className="grid items-start gap-6 lg:grid-cols-[270px_minmax(0,1fr)]">
+            <aside className="overflow-hidden rounded-2xl border border-[#edcbb9] bg-[#fffaf6] shadow-[0_8px_24px_rgba(74,15,53,0.08)]">
+              <div className="bg-gradient-to-br from-[var(--brand-primary-dark)] to-[var(--brand-primary)] px-5 py-6 text-center text-white">
+                <div className="mx-auto flex h-28 w-28 items-center justify-center overflow-hidden rounded-full border-4 border-[#f6d8b8] bg-white/15 text-3xl font-bold">
+                  {profile.profile_image
+                    ? <img src={resolveBackendImageUrl(profile.profile_image)} alt={`${displayName}'s profile`} className="h-full w-full object-cover" />
+                    : initials}
+                </div>
+                <h2 className="mt-3 truncate font-serif text-xl font-bold">{displayName}</h2>
+                <p className="mt-1 truncate text-sm text-white/80">{profile.email}</p>
+              </div>
+              <nav aria-label="Account sections" className="space-y-2 p-3">
+                {sideNav.map(([id, Icon, label]) => (
+                  <button
+                    key={id}
+                    type="button"
+                    onClick={() => setActiveSection(id)}
+                    aria-current={activeSection === id ? "page" : undefined}
+                    className={`flex min-h-12 w-full items-center gap-3 rounded-xl px-4 text-left text-sm font-semibold transition ${
+                      activeSection === id
+                        ? "bg-gradient-to-r from-[var(--brand-primary-dark)] to-[var(--brand-primary)] text-white shadow-sm"
+                        : "text-[var(--brand-primary-dark)] hover:bg-[#f8e9df]"
+                    }`}
+                  >
+                    <Icon size={18} />
+                    {label}
+                  </button>
+                ))}
+                <button type="button" onClick={handleLogout} className="flex min-h-12 w-full items-center gap-3 rounded-xl border border-pink-200 bg-pink-50 px-4 text-sm font-semibold text-[var(--brand-primary)] transition hover:bg-pink-100">
+                  <LogOut size={18} /> Logout
+                </button>
+              </nav>
+            </aside>
+
+            <section className="overflow-hidden rounded-2xl border border-[#edcbb9] bg-[#fffdfb] shadow-[0_8px_24px_rgba(74,15,53,0.08)]">
+              <div className="flex items-center gap-3 bg-gradient-to-r from-[var(--brand-primary-dark)] to-[var(--brand-primary)] px-5 py-4 text-white sm:px-7">
+                {activeSection === "password" ? <KeyRound size={22} /> : activeSection === "address" ? <MapPin size={22} /> : <UserRound size={22} />}
+                <h2 className="font-serif text-xl font-bold">
+                  {activeSection === "password" ? "Change Password" : activeSection === "address" ? "My Addresses" : "Profile Information"}
+                </h2>
+              </div>
+
+              {activeSection === "password" ? (
+                <form onSubmit={changePassword} className="space-y-5 p-5 sm:p-8">
+                  <label className="block text-sm font-bold text-[var(--brand-primary-dark)]">
+                    Current Password
+                    <input className={inputClass} type="password" autoComplete="current-password" value={passwords.current} onChange={(event) => setPasswords((current) => ({ ...current, current: event.target.value }))} required />
+                  </label>
+                  <label className="block text-sm font-bold text-[var(--brand-primary-dark)]">
+                    New Password
+                    <input className={inputClass} type="password" autoComplete="new-password" value={passwords.next} onChange={(event) => setPasswords((current) => ({ ...current, next: event.target.value }))} required />
+                  </label>
+                  <label className="block text-sm font-bold text-[var(--brand-primary-dark)]">
+                    Confirm New Password
+                    <input className={inputClass} type="password" autoComplete="new-password" value={passwords.confirm} onChange={(event) => setPasswords((current) => ({ ...current, confirm: event.target.value }))} required />
+                  </label>
+                  <div className="flex justify-end border-t border-[#f0dfd4] pt-5">
+                    <button type="submit" disabled={changingPassword} className="inline-flex min-h-12 items-center gap-2 rounded-xl bg-gradient-to-r from-[var(--brand-primary-dark)] to-[var(--brand-primary)] px-6 text-sm font-bold text-white shadow-md disabled:opacity-60">
+                      <Check size={17} /> {changingPassword ? "Saving…" : "Update Password"}
+                    </button>
+                  </div>
+                </form>
+              ) : (
+                <form onSubmit={saveProfile} className="p-5 sm:p-7">
+                  <div className="grid gap-6 lg:grid-cols-[170px_minmax(0,1fr)]">
+                    <div className="flex flex-col items-center gap-3">
+                      <div className="flex h-40 w-40 items-center justify-center overflow-hidden rounded-2xl border border-[#e8cbbd] bg-[#f9eee5] text-4xl font-bold text-[var(--brand-primary)]">
+                        {profile.profile_image
+                          ? <img src={resolveBackendImageUrl(profile.profile_image)} alt={`${displayName}'s profile`} className="h-full w-full object-cover" />
+                          : initials}
+                      </div>
+                      <input ref={photoInput} type="file" accept="image/png,image/jpeg,image/webp" className="sr-only" onChange={uploadPhoto} />
+                      <button type="button" disabled={uploadingPhoto} onClick={() => photoInput.current?.click()} className="inline-flex min-h-10 items-center gap-2 rounded-full border border-[#e8cbbd] bg-[#fff4ea] px-4 text-xs font-bold text-[var(--brand-primary-dark)] transition hover:bg-[#f8e5d7] disabled:opacity-60">
+                        <Camera size={15} /> {uploadingPhoto ? "Uploading…" : "Change Photo"}
+                      </button>
+                    </div>
+                    {activeSection === "address" ? (
+                      <label className="block text-sm font-bold text-[var(--brand-primary-dark)]">
+                        Shipping / Contact Address
+                        <textarea className={`${inputClass} min-h-40 resize-y py-3`} value={profile.address || ""} onChange={(event) => updateField("address", event.target.value)} placeholder="Enter your address" />
+                      </label>
+                    ) : (
+                      <div className="grid content-start gap-x-6 gap-y-5 sm:grid-cols-2">
+                        <label className="block text-sm font-bold text-[var(--brand-primary-dark)]">
+                          Full Name <span className="text-red-600">*</span>
+                          <input className={`${inputClass} pl-4`} value={profile.name || ""} onChange={(event) => updateField("name", event.target.value)} autoComplete="name" required minLength={2} />
+                        </label>
+                        <label className="block text-sm font-bold text-[var(--brand-primary-dark)]">
+                          Email Address <span className="text-red-600">*</span>
+                          <span className="relative block">
+                            <Mail size={17} className="absolute left-4 top-[27px] text-[var(--brand-primary-dark)]" aria-hidden="true" />
+                            <input className={`${inputClass} pl-11`} type="email" value={profile.email || ""} onChange={(event) => updateField("email", event.target.value)} autoComplete="email" required />
+                          </span>
+                        </label>
+                        <label className="block text-sm font-bold text-[var(--brand-primary-dark)]">
+                          Phone Number
+                          <span className="relative block">
+                            <Phone size={17} className="absolute left-4 top-[27px] text-[var(--brand-primary-dark)]" aria-hidden="true" />
+                            <input className={`${inputClass} pl-11`} type="tel" value={profile.phone || ""} onChange={(event) => updateField("phone", event.target.value)} autoComplete="tel" />
+                          </span>
+                        </label>
+                        <label className="block text-sm font-bold text-[var(--brand-primary-dark)]">
+                          Username
+                          <span className="relative block">
+                            <UserRound size={17} className="absolute left-4 top-[27px] text-[var(--brand-primary-dark)]" aria-hidden="true" />
+                            <input className={`${inputClass} bg-[#faf2ec] pl-11 text-[var(--brand-muted)]`} value={profile.username || ""} readOnly />
+                          </span>
+                        </label>
+                      </div>
+                    )}
+                  </div>
+                  <div className="mt-6 flex justify-end border-t border-[#f0dfd4] pt-5">
+                    <button type="submit" disabled={saving} className="inline-flex min-h-12 items-center gap-2 rounded-xl bg-gradient-to-r from-[var(--brand-primary-dark)] to-[var(--brand-primary)] px-6 text-sm font-bold text-white shadow-md transition hover:shadow-lg disabled:opacity-60">
+                      <Check size={17} /> {saving ? "Saving…" : "Save Changes"}
+                    </button>
+                  </div>
+                </form>
+              )}
+            </section>
+          </div>
+        )}
+      </PageContainer>
+    </main>
+  );
+};
+
+export default ProfilePage;
