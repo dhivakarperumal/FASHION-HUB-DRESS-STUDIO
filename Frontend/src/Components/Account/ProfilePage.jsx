@@ -1,5 +1,5 @@
 import { useCallback, useContext, useEffect, useRef, useState } from "react";
-import { AlertTriangle, Camera, Check, KeyRound, LogOut, Mail, MapPin, Pencil, Phone, Plus, Trash2, UserRound, X } from "lucide-react";
+import { AlertTriangle, ArrowRight, Box, Camera, Check, Clock3, CircleX, KeyRound, LogOut, Mail, MapPin, Pencil, Phone, Plus, ShoppingBag, Trash2, Truck, UserRound, X } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { toast } from "react-hot-toast";
 import { AuthContext } from "../../PrivateRouter/AuthContext";
@@ -28,6 +28,52 @@ const EMPTY_DELIVERY_ADDRESS = {
   pinCode: "",
 };
 
+const MOCK_ORDERS = [
+  {
+    id: "ORD12345",
+    date: "14 Apr 2025",
+    status: "Delivered",
+    itemName: "Royal Rose Lehenga",
+    itemCount: 1,
+    total: 12999,
+    image: "/uploads/products/37307045-131b-417c-9d1b-ded576c0452e.png",
+  },
+  {
+    id: "ORD12346",
+    date: "10 Apr 2025",
+    status: "Shipped",
+    itemName: "Midnight Silk Saree",
+    itemCount: 1,
+    total: 8499,
+    image: "/uploads/products/385fb199-1c8f-4507-9500-66fc23804d67.png",
+  },
+  {
+    id: "ORD12347",
+    date: "05 Apr 2025",
+    status: "Processing",
+    itemName: "Champagne Party Gown",
+    itemCount: 1,
+    total: 10499,
+    image: "/uploads/products/45dc729d-43ad-4551-b09e-8b794ec68584.png",
+  },
+  {
+    id: "ORD12348",
+    date: "28 Mar 2025",
+    status: "Cancelled",
+    itemName: "Ivory Embroidered Kurti",
+    itemCount: 1,
+    total: 7999,
+    image: "/uploads/products/5d352480-ce93-4410-9d5b-ec71c6fef928.png",
+  },
+];
+
+const ORDER_STATUS_STYLES = {
+  Delivered: { Icon: Box, className: "bg-emerald-50 text-emerald-700" },
+  Shipped: { Icon: Truck, className: "bg-blue-50 text-blue-700" },
+  Processing: { Icon: Clock3, className: "bg-amber-50 text-amber-700" },
+  Cancelled: { Icon: CircleX, className: "bg-rose-50 text-rose-700" },
+};
+
 const ProfilePage = () => {
   const { user, login, logout } = useContext(AuthContext);
   const navigate = useNavigate();
@@ -51,6 +97,7 @@ const ProfilePage = () => {
   const [addressModalOpen, setAddressModalOpen] = useState(false);
   const [editingAddressId, setEditingAddressId] = useState(null);
   const [addressToDelete, setAddressToDelete] = useState(null);
+  const [selectedOrder, setSelectedOrder] = useState(null);
   const [activeSection, setActiveSection] = useState("profile");
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState("");
@@ -240,9 +287,12 @@ const ProfilePage = () => {
   const inputClass = "mt-2 min-h-12 w-full rounded-xl border border-[#e8cbbd] bg-white/70 px-4 text-sm text-[var(--brand-text)] outline-none transition focus:border-[var(--brand-primary)] focus:ring-4 focus:ring-[var(--brand-primary)]/10";
   const sideNav = [
     ["profile", UserRound, "My Profile"],
+    ["orders", ShoppingBag, "My Orders"],
     ["address", MapPin, "My Addresses"],
     ["password", KeyRound, "Change Password"],
   ];
+  const selectedOrderStatus = selectedOrder ? ORDER_STATUS_STYLES[selectedOrder.status] : null;
+  const SelectedOrderStatusIcon = selectedOrderStatus?.Icon;
 
   return (
     <main className="min-h-screen bg-[var(--brand-background)] pb-10">
@@ -292,9 +342,9 @@ const ProfilePage = () => {
 
             <section className="overflow-hidden rounded-2xl border border-[#edcbb9] bg-[#fffdfb] shadow-[0_8px_24px_rgba(74,15,53,0.08)]">
               <div className="flex items-center gap-3 bg-gradient-to-r from-[var(--brand-primary-dark)] to-[var(--brand-primary)] px-5 py-4 text-white sm:px-7">
-                {activeSection === "password" ? <KeyRound size={22} /> : activeSection === "address" ? <MapPin size={22} /> : <UserRound size={22} />}
+                {activeSection === "password" ? <KeyRound size={22} /> : activeSection === "address" ? <MapPin size={22} /> : activeSection === "orders" ? <ShoppingBag size={22} /> : <UserRound size={22} />}
                 <h2 className="font-serif text-xl font-bold">
-                  {activeSection === "password" ? "Change Password" : activeSection === "address" ? "My Addresses" : "Profile Information"}
+                  {activeSection === "password" ? "Change Password" : activeSection === "address" ? "My Addresses" : activeSection === "orders" ? "My Orders" : "Profile Information"}
                 </h2>
               </div>
 
@@ -318,6 +368,49 @@ const ProfilePage = () => {
                     </button>
                   </div>
                 </form>
+              ) : activeSection === "orders" ? (
+                <div className="p-5 sm:p-7">
+                  <div className="mb-5 border-b border-[#f0dfd4] pb-5">
+                    <p className="text-[11px] font-extrabold uppercase tracking-[0.16em] text-[var(--brand-primary)]">Order history</p>
+                    <h3 className="mt-1 font-serif text-2xl font-bold text-[var(--brand-primary-dark)]">Track and manage your orders</h3>
+                  </div>
+                  <div className="grid gap-4 xl:grid-cols-2">
+                    {MOCK_ORDERS.map((order) => {
+                      const status = ORDER_STATUS_STYLES[order.status];
+                      const StatusIcon = status.Icon;
+                      return (
+                        <article key={order.id} className="flex min-w-0 flex-col gap-4 rounded-2xl border border-[#f0dfd4] bg-white p-3.5 shadow-[0_5px_16px_rgba(74,15,53,0.06)] sm:flex-row sm:items-center sm:p-4">
+                          <img
+                            src={resolveBackendImageUrl(order.image)}
+                            alt={order.itemName}
+                            className="h-36 w-full shrink-0 rounded-xl bg-[#f9eee5] object-cover sm:h-32 sm:w-28"
+                          />
+                          <div className="min-w-0 flex-1">
+                            <h3 className="truncate font-serif text-lg font-bold text-[var(--brand-primary-dark)]">Order #{order.id}</h3>
+                            <p className="mt-1 text-sm text-[var(--brand-muted)]">Placed on: {order.date}</p>
+                            <span className={`mt-3 inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-bold ${status.className}`}>
+                              <StatusIcon size={14} /> {order.status}
+                            </span>
+                            <p className="mt-3 truncate text-sm font-bold text-[var(--brand-primary-dark)]">
+                              {order.itemCount} {order.itemCount === 1 ? "Item" : "Items"} <span className="px-1">·</span> ₹{order.total.toLocaleString("en-IN")}
+                            </p>
+                            <p className="mt-1 truncate text-xs text-[var(--brand-muted)]">{order.itemName}</p>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => setSelectedOrder(order)}
+                            className="inline-flex min-h-10 shrink-0 items-center justify-center gap-2 rounded-full border border-[var(--brand-primary)]/50 px-4 text-xs font-bold text-[var(--brand-primary-dark)] transition hover:bg-[var(--brand-primary)] hover:text-white"
+                          >
+                            View Details <ArrowRight size={15} />
+                          </button>
+                        </article>
+                      );
+                    })}
+                  </div>
+                  <p className="mt-5 text-sm font-medium text-[var(--brand-muted)]">
+                    Showing 1–{MOCK_ORDERS.length} of {MOCK_ORDERS.length} orders
+                  </p>
+                </div>
               ) : activeSection === "address" ? (
                 <div className="p-5 sm:p-7">
                   <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#f0dfd4] pb-5">
@@ -430,6 +523,39 @@ const ProfilePage = () => {
           </div>
         )}
       </PageContainer>
+      {selectedOrder && (
+        <div className="fixed inset-0 z-[120] flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm">
+          <section role="dialog" aria-modal="true" aria-labelledby="order-details-title" className="w-full max-w-lg overflow-hidden rounded-2xl border border-[var(--brand-primary)]/15 bg-[#fffdfb] shadow-2xl">
+            <div className="flex items-start justify-between gap-4 bg-gradient-to-r from-[var(--brand-primary-dark)] to-[var(--brand-primary)] px-5 py-4 text-white">
+              <div>
+                <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-white/75">Order details</p>
+                <h2 id="order-details-title" className="mt-1 font-serif text-xl font-bold">Order #{selectedOrder.id}</h2>
+              </div>
+              <button type="button" onClick={() => setSelectedOrder(null)} aria-label="Close order details" className="rounded-full p-2 text-white/80 transition hover:bg-white/10 hover:text-white">
+                <X size={19} />
+              </button>
+            </div>
+            <div className="grid gap-4 p-5 sm:grid-cols-[112px_minmax(0,1fr)]">
+              <img src={resolveBackendImageUrl(selectedOrder.image)} alt={selectedOrder.itemName} className="h-36 w-full rounded-xl bg-[#f9eee5] object-cover sm:h-32" />
+              <div className="min-w-0">
+                <h3 className="font-bold text-[var(--brand-primary-dark)]">{selectedOrder.itemName}</h3>
+                <p className="mt-1 text-sm text-[var(--brand-muted)]">Placed on {selectedOrder.date}</p>
+                <span className={`mt-3 inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-bold ${selectedOrderStatus.className}`}>
+                  {SelectedOrderStatusIcon && <SelectedOrderStatusIcon size={14} />}
+                  {selectedOrder.status}
+                </span>
+                <dl className="mt-4 space-y-2 border-t border-[#f0dfd4] pt-3 text-sm">
+                  <div className="flex justify-between gap-4"><dt className="text-[var(--brand-muted)]">Items</dt><dd className="font-semibold text-[var(--brand-text)]">{selectedOrder.itemCount}</dd></div>
+                  <div className="flex justify-between gap-4"><dt className="text-[var(--brand-muted)]">Order total</dt><dd className="font-bold text-[var(--brand-primary-dark)]">₹{selectedOrder.total.toLocaleString("en-IN")}</dd></div>
+                </dl>
+              </div>
+            </div>
+            <div className="flex justify-end border-t border-[#f0dfd4] px-5 py-4">
+              <button type="button" onClick={() => setSelectedOrder(null)} className="min-h-10 rounded-xl bg-[var(--brand-primary)] px-5 text-sm font-bold text-white transition hover:bg-[var(--brand-primary-dark)]">Close</button>
+            </div>
+          </section>
+        </div>
+      )}
       {addressModalOpen && (
         <div className="fixed inset-0 z-[120] flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm">
           <form onSubmit={saveMockAddress} role="dialog" aria-modal="true" aria-labelledby="add-address-title" className="max-h-[92vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-[#edcbb9] bg-[#fffdfb] shadow-2xl">
