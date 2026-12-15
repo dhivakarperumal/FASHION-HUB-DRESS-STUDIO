@@ -477,7 +477,7 @@ const Category = () => {
                                     const imageUrl = getCategoryImageUrl(cat.images);
 
                                     return (
-                                        <tr key={cat.catId} className="group h-[82px] odd:bg-[var(--brand-surface)] even:bg-[var(--brand-surface)]/60 transition-colors hover:bg-[var(--brand-primary)]/5">
+                                        <tr key={cat.catId} className="group odd:bg-[var(--brand-surface)] even:bg-[var(--brand-surface)]/60 transition-colors hover:bg-[var(--brand-primary)]/5">
                                             <td className="border-b border-[var(--brand-surface)] px-5 py-4 text-sm font-semibold tabular-nums text-[var(--brand-muted)]">{serialNumber}</td>
                                             <td className="border-b border-[var(--brand-surface)] px-5 py-4">
                                                 <div className="flex min-w-0 items-center gap-3">
@@ -495,13 +495,10 @@ const Category = () => {
                                                 </div>
                                             </td>
                                             <td className="border-b border-[var(--brand-surface)] px-5 py-3">
-                                                <div className="flex max-h-14 flex-wrap gap-1 overflow-hidden" title={subcategoryNames.join(", ")}>
-                                                    {subcategoryNames.slice(0, 4).map((subcategory) => (
+                                                <div className="flex flex-wrap gap-1" title={subcategoryNames.join(", ")}>
+                                                    {subcategoryNames.map((subcategory) => (
                                                         <span key={subcategory} className="rounded-md bg-[var(--brand-primary)]/10 px-2 py-1 text-[10px] font-semibold text-[var(--brand-primary-dark)]">{subcategory}</span>
                                                     ))}
-                                                    {subcategoryNames.length > 4 && (
-                                                        <span className="rounded-md bg-[var(--brand-surface)] px-2 py-1 text-[10px] font-semibold text-[var(--brand-text)]">+{subcategoryNames.length - 4}</span>
-                                                    )}
                                                     {subcategoryNames.length === 0 && <span className="text-xs text-[var(--brand-muted)]">No subcategories</span>}
                                                 </div>
                                             </td>
@@ -551,13 +548,10 @@ const Category = () => {
                                         </div>
                                         <div className="mt-3">
                                             <p className="mb-2 text-[11px] font-medium text-[var(--brand-muted)]">Subcategories</p>
-                                            <div className="flex max-h-20 flex-wrap gap-1.5 overflow-hidden" title={subcategoryNames.join(", ")}>
-                                                {subcategoryNames.slice(0, 8).map((subcategory) => (
+                                            <div className="flex flex-wrap gap-1.5" title={subcategoryNames.join(", ")}>
+                                                {subcategoryNames.map((subcategory) => (
                                                     <span key={subcategory} className="rounded-md bg-[var(--brand-primary)]/10 px-2 py-1 text-[10px] font-semibold text-[var(--brand-primary-dark)]">{subcategory}</span>
                                                 ))}
-                                                {subcategoryNames.length > 8 && (
-                                                    <span className="rounded-md bg-[var(--brand-surface)] px-2 py-1 text-[10px] font-semibold text-[var(--brand-text)]">+{subcategoryNames.length - 8} more</span>
-                                                )}
                                                 {subcategoryNames.length === 0 && <span className="text-xs text-[var(--brand-muted)]">No subcategories</span>}
                                             </div>
                                         </div>
