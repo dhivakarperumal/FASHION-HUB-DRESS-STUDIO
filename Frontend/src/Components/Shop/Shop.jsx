@@ -74,13 +74,13 @@ const FilterCheckbox = ({ label, checked, count, onChange }) => (
   </label>
 );
 
-const Shop = () => {
+const Shop = ({ offersOnly = false }) => {
   const [searchParams, setSearchParams] = useSearchParams();
   const { addToCart, setCartOpen, toggleWishlist: toggleStoreWishlist, wishlist: storeWishlist } = useContext(StoreContext);
   const [products, setProducts] = useState(HOME_PRODUCTS);
   const [loading, setLoading] = useState(true);
   const [wishlist, setWishlist] = useState([]);
-  const [sortBy, setSortBy] = useState("featured");
+  const [sortBy, setSortBy] = useState(offersOnly ? "discount" : "featured");
   const [priceLimit, setPriceLimit] = useState(50000);
   const [brandFilters, setBrandFilters] = useState([]);
   const [sizeFilters, setSizeFilters] = useState([]);
@@ -90,7 +90,7 @@ const Shop = () => {
   const categoryParam = searchParams.get("category") || "";
   const subcategoryParam = searchParams.get("subcategory") || "";
   const genderParam = searchParams.get("gender") || "";
-  const offerOnly = searchParams.get("offer") === "true";
+  const offerOnly = offersOnly || searchParams.get("offer") === "true";
 
   useEffect(() => {
     const controller = new AbortController();
@@ -253,7 +253,7 @@ const Shop = () => {
   };
 
   const clearFilters = () => {
-    setSortBy("featured");
+    setSortBy(offersOnly ? "discount" : "featured");
     setPriceLimit(maxProductPrice);
     setBrandFilters([]);
     setSizeFilters([]);
@@ -262,19 +262,21 @@ const Shop = () => {
   };
 
   const hasActiveFilters = Boolean(
-    searchQuery || categoryParam || subcategoryParam || offerOnly || sortBy !== "featured"
+    searchQuery || categoryParam || subcategoryParam || (offerOnly && !offersOnly)
+    || sortBy !== (offersOnly ? "discount" : "featured")
     || priceLimit < maxProductPrice || brandFilters.length || sizeFilters.length || colorFilters.length
   );
+  const pageTitle = offersOnly ? "Offers" : "Shop";
 
   return (
     <main className="min-h-[70vh] bg-[var(--brand-background)]">
-      <PageHeader title="Shop" breadcrumbTitle="Shop" />
+      <PageHeader title={pageTitle} breadcrumbTitle={pageTitle} />
       <PageContainer className="py-5 sm:py-6">
         <div className="mb-5 grid items-center gap-4 lg:grid-cols-[260px_minmax(0,1fr)]">
           <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-xs text-[var(--brand-muted)]">
             <span>🏠</span>
             <span>/</span>
-            <span className="font-semibold text-[var(--brand-primary-dark)]">Shop</span>
+            <span className="font-semibold text-[var(--brand-primary-dark)]">{pageTitle}</span>
           </nav>
           <div className="flex items-center gap-3">
             <p className="hidden text-xs font-semibold text-[var(--brand-primary-dark)] sm:block" aria-live="polite">
