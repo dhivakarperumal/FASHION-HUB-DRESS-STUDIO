@@ -59,14 +59,21 @@ const CategoryShowcase = () => {
     if (!track || loading || error || autoScrollPaused || categories.length < 2) return undefined;
 
     const intervalId = window.setInterval(() => {
-      const maxScrollLeft = track.scrollWidth - track.clientWidth;
-      if (maxScrollLeft <= 1) return;
-
-      if (track.scrollLeft >= maxScrollLeft - 1) {
-        track.scrollTo({ left: 0, behavior: "smooth" });
-      } else {
-        scrollCategories(1);
+      const loopPointElement = track.querySelector("[data-category-loop-point]");
+      if (loopPointElement) {
+        const loopPoint =
+          loopPointElement.getBoundingClientRect().left
+          - track.getBoundingClientRect().left
+          + track.scrollLeft;
+        if (track.scrollLeft >= loopPoint - 1) {
+          const previousScrollBehavior = track.style.scrollBehavior;
+          track.style.scrollBehavior = "auto";
+          track.scrollLeft -= loopPoint;
+          track.style.scrollBehavior = previousScrollBehavior;
+        }
       }
+
+      scrollCategories(1);
     }, 3500);
 
     return () => window.clearInterval(intervalId);
@@ -121,7 +128,9 @@ const CategoryShowcase = () => {
             }
           }}
         >
-          {categories.map((category) => {
+          {(categories.length > 1 ? [...categories, ...categories] : categories).map((category, index) => {
+            const isDuplicate = index >= categories.length;
+            const categoryIndex = index % categories.length;
             const image = resolveBackendImageUrl(
               Array.isArray(category.images) ? category.images[0] : "",
               "/Images/logo.png"
@@ -129,8 +138,11 @@ const CategoryShowcase = () => {
 
             return (
               <Link
-                key={category.id}
+                key={`${isDuplicate ? "duplicate-" : ""}${category.id}`}
                 to={getCategoryLink(category)}
+                data-category-loop-point={isDuplicate && categoryIndex === 0 ? "" : undefined}
+                aria-hidden={isDuplicate}
+                tabIndex={isDuplicate ? -1 : undefined}
                 className="group min-w-[145px] flex-[1_0_145px] snap-start overflow-hidden rounded-[18px] border-[1.5px] border-[var(--brand-gold)] bg-[var(--brand-surface)] text-center shadow-[0_3px_10px_rgba(var(--brand-primary-rgb),0.06)] transition duration-300 hover:-translate-y-1 hover:border-[var(--brand-primary)] hover:shadow-[0_10px_22px_rgba(var(--brand-primary-rgb),0.14)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-primary)] focus-visible:ring-offset-2 xl:flex-[0_0_calc((100%-6rem)/7)]"
               >
                 <span className="relative block h-36 overflow-hidden bg-[var(--brand-background)] sm:h-40 lg:h-36 xl:h-40">
