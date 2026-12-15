@@ -297,6 +297,14 @@ const ProductDetail = () => {
   }
 
   const productName = product.name || "Fashion Hub style";
+  const descriptionData = product.description && typeof product.description === "object"
+    ? product.description
+    : {};
+  const aboutValue = product.full_description
+    || descriptionData.about
+    || (typeof product.description === "string" ? product.description : "");
+  const productDetails = descriptionData.product_details || {};
+  const sizeFitDetails = descriptionData.size_fit || {};
   const reviewLabel = `${productReviews.length} ${productReviews.length === 1 ? "review" : "reviews"}`;
   const sections = [
     { id: "details", label: "Product Details" },
@@ -609,9 +617,9 @@ const ProductDetail = () => {
 
             <div className="mt-5 grid grid-cols-3 gap-2 rounded-2xl border border-[var(--brand-gold)]/25 bg-[var(--brand-background)] p-3">
               {[
-                { icon: Truck, label: "Dispatch", value: product.dispatchTime || "Fast dispatch" },
+                { icon: Truck, label: "Dispatch", value: printable(product.dispatchTime) || "Fast dispatch" },
                 { icon: ShieldCheck, label: "Secure", value: "Safe payment" },
-                { icon: PackageCheck, label: "Exchange", value: product.exchangePolicy || "See policy" },
+                { icon: PackageCheck, label: "Exchange", value: printable(product.exchangePolicy) || "See policy" },
               ].map(({ icon: Icon, label, value }) => (
                 <div key={label} className="text-center">
                   <Icon size={18} className="mx-auto text-[var(--brand-primary)]" aria-hidden="true" />
@@ -651,7 +659,7 @@ const ProductDetail = () => {
                 <div>
                   <h2 className="font-serif text-lg font-bold text-[var(--brand-primary-dark)]">About this style</h2>
                   <p className="mt-3 whitespace-pre-line text-sm leading-6 text-[var(--brand-text)]">
-                    {product.full_description || product.description || "A thoughtfully selected style from Fashion Hub Dress Studio."}
+                    {printable(aboutValue) || "A thoughtfully selected style from Fashion Hub Dress Studio."}
                   </p>
                   {product.highlights && (
                     <ul className="mt-4 flex flex-wrap gap-2">
@@ -666,21 +674,22 @@ const ProductDetail = () => {
                 <DetailGroup
                   title="Product details"
                   fields={[
-                    ["Fabric", product.fabric || product.material],
-                    ["Color", selectedVariant?.colorName || selectedVariant?.color || product.color],
-                    ["Neckline", product.neckline || product.neck_type],
-                    ["Bottom type", product.bottom_type],
+                    ["Fabric", product.fabric || product.material || productDetails.Fabric],
+                    ["Color", selectedVariant?.colorName || selectedVariant?.color || product.color || productDetails.Color],
+                    ["Neckline", product.neckline || product.neck_type || productDetails.Neckline],
+                    ["Bottom type", product.bottom_type || productDetails.BottomType],
                     ["Work", product.work_type],
-                    ["Material", product.material],
+                    ["Material", product.material || productDetails.material],
                   ]}
                 />
                 <DetailGroup
                   title="Style & fit"
                   fields={[
-                    ["Fit type", product.fit_type],
+                    ["Fit type", product.fit_type || sizeFitDetails.FitType],
                     ["Sleeve", product.sleeve_type],
-                    ["Model height", product.modelHeight],
-                    ["Model wears", product.modelWears],
+                    ["Model height", product.modelHeight || sizeFitDetails.ModelHeight],
+                    ["Model wears", product.modelWears || sizeFitDetails.ModelWears],
+                    ["Size on model", sizeFitDetails.SizeOnModel],
                     ["Product length", product.gown_length || product.top_length || product.length],
                   ]}
                 />
@@ -692,11 +701,12 @@ const ProductDetail = () => {
                 <DetailGroup
                   title="Size & fit"
                   fields={[
-                    ["Fit type", product.fit_type],
+                    ["Fit type", product.fit_type || sizeFitDetails.FitType],
                     ["Available sizes", availableSizes],
                     ["Product size", product.product_size],
-                    ["Model height", product.modelHeight],
-                    ["Model wears", product.modelWears],
+                    ["Model height", product.modelHeight || sizeFitDetails.ModelHeight],
+                    ["Model wears", product.modelWears || sizeFitDetails.ModelWears],
+                    ["Size on model", sizeFitDetails.SizeOnModel],
                     ["Length", product.gown_length || product.top_length || product.length],
                   ]}
                 />
