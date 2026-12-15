@@ -1,5 +1,5 @@
 import { useContext, useEffect, useMemo, useState } from "react";
-import { Link, useNavigate, useParams } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 import {
   ArrowLeft,
   BadgeCheck,
@@ -22,6 +22,7 @@ import api from "../../api";
 import { StoreContext } from "../../PrivateRouter/StoreContext";
 import { useAuth } from "../../PrivateRouter/AuthContext";
 import PageContainer from "../CommenComponents/PageContainer";
+import PageHeader from "../CommenComponents/PageHeader";
 import RelatedProducts from "./RelatedProducts";
 import { getProductImageUrl, resolveBackendImageUrl } from "../Home/productDisplay";
 import { formatCurrency } from "../../utils/currency";
@@ -216,8 +217,9 @@ const ProductDetail = () => {
 
   if (productLoading) {
     return (
-      <main className="min-h-[60vh] bg-[var(--brand-background)] py-20">
-        <PageContainer>
+      <main className="min-h-[60vh] bg-[var(--brand-background)]">
+        <PageHeader title="Product Details" breadcrumbTitle="Shop" />
+        <PageContainer className="py-20">
           <div className="flex items-center justify-center gap-2 text-sm text-[var(--brand-muted)]" role="status">
             <LoaderCircle size={18} className="animate-spin" aria-hidden="true" />
             Loading product details…
@@ -229,8 +231,9 @@ const ProductDetail = () => {
 
   if (!product) {
     return (
-      <main className="min-h-[60vh] bg-[var(--brand-background)] py-16">
-        <PageContainer>
+      <main className="min-h-[60vh] bg-[var(--brand-background)]">
+        <PageHeader title="Product Details" breadcrumbTitle="Shop" />
+        <PageContainer className="py-16">
           <div className="mx-auto max-w-xl rounded-3xl border border-[var(--brand-gold)]/30 bg-white p-8 text-center shadow-lg">
             <h1 className="font-serif text-2xl font-bold text-[var(--brand-primary-dark)]">Product details unavailable</h1>
             <p className="mt-2 text-sm text-[var(--brand-muted)]" role="alert">
@@ -340,22 +343,16 @@ const ProductDetail = () => {
   };
 
   return (
-    <main className="min-h-screen bg-[var(--brand-background)] py-5 sm:py-8">
-      <PageContainer>
-        <nav aria-label="Breadcrumb" className="mb-5 flex flex-wrap items-center gap-2 text-xs text-[var(--brand-muted)]">
-          <Link to="/" className="hover:text-[var(--brand-primary)]">Home</Link>
-          <span aria-hidden="true">›</span>
-          <Link to="/explore" className="hover:text-[var(--brand-primary)]">{product.category || "Shop"}</Link>
-          {product.subcategory && (
-            <>
-              <span aria-hidden="true">›</span>
-              <span>{product.subcategory}</span>
-            </>
-          )}
-          <span aria-hidden="true">›</span>
-          <span className="font-semibold text-[var(--brand-primary-dark)]">{productName}</span>
-        </nav>
-
+    <main className="min-h-screen bg-[var(--brand-background)]">
+      <PageHeader
+        title={productName}
+        breadcrumbs={[
+          product.category || "Shop",
+          ...(product.subcategory ? [product.subcategory] : []),
+        ]}
+        breadcrumbTitle={productName}
+      />
+      <PageContainer className="py-5 sm:py-8">
         <section className="grid gap-6 lg:grid-cols-[minmax(0,1.05fr)_minmax(360px,0.95fr)] lg:gap-9">
           <div className="grid min-w-0 gap-3 sm:grid-cols-[76px_minmax(0,1fr)]">
             {galleryImages.length > 1 && (
