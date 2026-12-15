@@ -32,9 +32,6 @@ const getStoredImageList = (images) => {
     }
 };
 
-const countCartItems = (items) =>
-    items.reduce((total, item) => total + Number(item.quantity || 0), 0);
-
 export const StoreProvider = ({ children }) => {
     const { user } = useContext(AuthContext);
     const [cart, setCart] = useState([]);
@@ -64,7 +61,7 @@ export const StoreProvider = ({ children }) => {
                 image: resolveStoredImage(item.image || getFirstStoredImage(item.images)),
             }));
             setCart(items);
-            setCartCount(countCartItems(items));
+            setCartCount(items.length);
         } catch (err) {
             console.error("Fetch cart error:", err);
         } finally {
@@ -165,7 +162,14 @@ export const StoreProvider = ({ children }) => {
                 quantity: qty,
             });
             toast.success("Added to cart!");
-            setCartCount((currentCount) => currentCount + qty);
+            const alreadyInCart = cart.some((item) =>
+                String(item.product_id) === String(productId)
+                && String(item.color ?? item.variant_color ?? "Default") === String(variantColor)
+                && String(item.size ?? item.variant_size ?? "Free Size") === String(selectedSize)
+            );
+            if (!alreadyInCart) {
+                setCartCount((currentCount) => currentCount + 1);
+            }
             setCartOpen(true);
             await fetchCart(); // Refresh from backend to get image + full details
             return true;
@@ -182,7 +186,7 @@ export const StoreProvider = ({ children }) => {
             const removedItem = cart.find((item) => String(item.id) === String(cartItemId));
             if (removedItem) {
                 setCartCount((currentCount) =>
-                    Math.max(0, currentCount - Number(removedItem.quantity || 0))
+                    Math.max(0, currentCount - 1)
                 );
             }
             toast.success("Removed from cart");
@@ -203,9 +207,6 @@ export const StoreProvider = ({ children }) => {
                 quantity: qty,
                 price: targetItem.price
             });
-            setCartCount((currentCount) =>
-                Math.max(0, currentCount - Number(targetItem.quantity || 0) + qty)
-            );
             setCart(prev => prev.map(item =>
                 String(item.id) === String(cartItemId) ? {
                     ...item,
