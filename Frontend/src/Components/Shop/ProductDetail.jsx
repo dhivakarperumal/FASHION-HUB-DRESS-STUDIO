@@ -22,7 +22,7 @@ import api from "../../api";
 import { StoreContext } from "../../PrivateRouter/StoreContext";
 import { useAuth } from "../../PrivateRouter/AuthContext";
 import PageContainer from "../CommenComponents/PageContainer";
-import ProductCard from "../Home/ProductCard";
+import RelatedProducts from "./RelatedProducts";
 import { getProductImageUrl, resolveBackendImageUrl } from "../Home/productDisplay";
 import { formatCurrency } from "../../utils/currency";
 import { getDiscountPercentage } from "../../utils/productPricing";
@@ -96,8 +96,6 @@ const ProductDetail = () => {
   const [loadedProductId, setLoadedProductId] = useState(null);
   const [error, setError] = useState("");
   const [retryKey, setRetryKey] = useState(0);
-  const [relatedProducts, setRelatedProducts] = useState([]);
-  const [relatedError, setRelatedError] = useState("");
   const [reviews, setReviews] = useState([]);
   const [reviewsLoading, setReviewsLoading] = useState(true);
   const [loadedReviewsFor, setLoadedReviewsFor] = useState(null);
@@ -148,26 +146,6 @@ const ProductDetail = () => {
       controller.abort();
     };
   }, [id, retryKey]);
-
-  useEffect(() => {
-    const controller = new AbortController();
-    const loadRelated = async () => {
-      try {
-        const response = await api.get("/products/public", { signal: controller.signal });
-        if (!Array.isArray(response.data?.products)) {
-          throw new TypeError("The products response must contain a products array.");
-        }
-        setRelatedProducts(response.data.products);
-        setRelatedError("");
-      } catch (requestError) {
-        if (controller.signal.aborted) return;
-        console.error("Could not load related products:", requestError);
-        setRelatedError("Related styles are unavailable right now.");
-      }
-    };
-    void loadRelated();
-    return () => controller.abort();
-  }, []);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -235,17 +213,6 @@ const ProductDetail = () => {
     ? productReviews.reduce((total, review) => total + (Number(review.rating) || 0), 0) / productReviews.length
     : 0;
   const rating = Number(product?.rating) > 0 ? Number(product.rating) : averageReviewRating;
-
-  const related = useMemo(() => {
-    if (!product) return [];
-    const otherProducts = relatedProducts.filter(
-      (item) => String(item.id ?? item.productId) !== String(product.id)
-    );
-    const sameCategory = otherProducts.filter(
-      (item) => item.category && item.category === product.category
-    );
-    return (sameCategory.length >= 5 ? sameCategory : otherProducts).slice(0, 5);
-  }, [product, relatedProducts]);
 
   if (productLoading) {
     return (
@@ -888,44 +855,11 @@ const ProductDetail = () => {
           </div>
         </section>
 
-        <section className="mt-10">
-          <div className="mb-5 flex items-center justify-between gap-3">
-            <h2 className="font-serif text-2xl font-bold text-[var(--brand-primary-dark)] sm:text-3xl">You may also like</h2>
-            <Link to="/explore" className="text-xs font-bold text-[var(--brand-primary)] underline underline-offset-2">
-              View all
-            </Link>
-          </div>
-          {relatedError ? (
-            <p className="rounded-xl bg-white p-4 text-sm text-[var(--brand-muted)]" role="status">{relatedError}</p>
-          ) : related.length > 0 ? (
-            <div className="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-5 lg:gap-4">
-              {related.map((item) => {
-                const normalized = {
-                  ...item,
-                  id: item.id ?? item.productId,
-                  image: getProductImageUrl(item),
-                  mrp: Number(item.mrp) || 0,
-                  offerPrice: Number(item.offer_price ?? item.final_selling_price ?? item.sellingPrice ?? item.mrp ?? 0),
-                  rating: Number(item.rating) || 0,
-                };
-                return (
-                  <ProductCard
-                    key={normalized.id}
-                    product={normalized}
-                    isWishlisted={wishlist.some(
-                      (wish) => String(wish.product_id ?? wish.productId ?? wish.id) === String(normalized.id)
-                    )}
-                    onToggleWishlist={toggleWishlist}
-                  />
-                );
-              })}
-            </div>
-          ) : (
-            <p className="rounded-xl bg-white p-4 text-sm text-[var(--brand-muted)]" role="status">
-              More styles will be here soon.
-            </p>
-          )}
-        </section>
+        <RelatedProducts
+          product={product}
+          wishlist={wishlist}
+          onToggleWishlist={toggleWishlist}
+        />
       </PageContainer>
     </main>
   );
