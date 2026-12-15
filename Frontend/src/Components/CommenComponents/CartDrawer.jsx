@@ -10,7 +10,7 @@ const CartDrawer = ({ isOpen, onClose }) => {
 
   const totalItems = cart.reduce((total, item) => total + Number(item.quantity || 0), 0);
   const totalAmount = cart.reduce(
-    (total, item) => total + Number(item.price || 0) * Number(item.quantity || 0),
+    (total, item) => total + Number(item.offer_price ?? item.price ?? 0) * Number(item.quantity || 0),
     0,
   );
 
@@ -85,7 +85,8 @@ const CartDrawer = ({ isOpen, onClose }) => {
           ) : (
             <div className="space-y-4">
               {cart.map((item) => {
-                const itemSubtotal = Number(item.price || 0) * Number(item.quantity || 0);
+                const itemPrice = Number(item.offer_price ?? item.price ?? 0);
+                const itemSubtotal = itemPrice * Number(item.quantity || 0);
                 return (
                   <div key={item.id} className="flex gap-3 rounded-lg border border-[var(--brand-border)] p-3">
                     <img
@@ -105,7 +106,7 @@ const CartDrawer = ({ isOpen, onClose }) => {
                           <FiTrash2 size={16} />
                         </button>
                       </div>
-                      <p className="mt-1 text-sm font-semibold text-primary">{formatCurrency(item.price || 0)}</p>
+                      <p className="mt-1 text-sm font-semibold text-primary">{formatCurrency(itemPrice)}</p>
                       <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-[var(--brand-muted)]">
                         {item.colorName && (
                           <span className="flex items-center gap-1.5">
@@ -133,8 +134,9 @@ const CartDrawer = ({ isOpen, onClose }) => {
                           <button
                             type="button"
                             onClick={() => updateCartQuantity(item.id, Number(item.quantity || 0) + 1)}
+                            disabled={Number(item.quantity || 0) >= 999}
                             aria-label="Increase quantity"
-                            className="p-1.5 text-[var(--brand-text)] transition hover:bg-[var(--brand-surface)]"
+                            className="p-1.5 text-[var(--brand-text)] transition hover:bg-[var(--brand-surface)] disabled:cursor-not-allowed disabled:opacity-40"
                           >
                             <FiPlus size={14} />
                           </button>

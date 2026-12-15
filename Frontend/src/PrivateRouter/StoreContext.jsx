@@ -61,7 +61,7 @@ export const StoreProvider = ({ children }) => {
             const res = await api.get(`/cart/${user.user_id}`);
             const items = (Array.isArray(res.data) ? res.data : []).map(item => ({
                 ...item,
-                image: resolveStoredImage(item.image),
+                image: resolveStoredImage(item.image || getFirstStoredImage(item.images)),
             }));
             setCart(items);
             setCartCount(countCartItems(items));
@@ -166,6 +166,7 @@ export const StoreProvider = ({ children }) => {
             });
             toast.success("Added to cart!");
             setCartCount((currentCount) => currentCount + qty);
+            setCartOpen(true);
             await fetchCart(); // Refresh from backend to get image + full details
             return true;
         } catch (err) {
@@ -184,7 +185,7 @@ export const StoreProvider = ({ children }) => {
                     Math.max(0, currentCount - Number(removedItem.quantity || 0))
                 );
             }
-            toast.error("Removed from cart");
+            toast.success("Removed from cart");
             await fetchCart();
         } catch (err) {
             console.error("Remove cart error:", err);
