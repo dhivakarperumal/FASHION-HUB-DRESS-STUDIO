@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight, LoaderCircle } from "lucide-react";
 import { Link } from "react-router-dom";
 import api from "../../api";
@@ -15,6 +15,7 @@ const CategoryShowcase = () => {
   const [categories, setCategories] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [autoScrollPaused, setAutoScrollPaused] = useState(false);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -41,7 +42,7 @@ const CategoryShowcase = () => {
     return () => controller.abort();
   }, []);
 
-  const scrollCategories = (direction) => {
+  const scrollCategories = useCallback((direction) => {
     const track = categoriesTrackRef.current;
     const firstCard = track?.firstElementChild;
     if (!track || !firstCard) return;
@@ -51,7 +52,25 @@ const CategoryShowcase = () => {
       left: direction * (firstCard.getBoundingClientRect().width + gap),
       behavior: "smooth",
     });
-  };
+  }, []);
+
+  useEffect(() => {
+    const track = categoriesTrackRef.current;
+    if (!track || loading || error || autoScrollPaused || categories.length < 2) return undefined;
+
+    const intervalId = window.setInterval(() => {
+      const maxScrollLeft = track.scrollWidth - track.clientWidth;
+      if (maxScrollLeft <= 1) return;
+
+      if (track.scrollLeft >= maxScrollLeft - 1) {
+        track.scrollTo({ left: 0, behavior: "smooth" });
+      } else {
+        scrollCategories(1);
+      }
+    }, 3500);
+
+    return () => window.clearInterval(intervalId);
+  }, [autoScrollPaused, categories.length, error, loading, scrollCategories]);
 
   return (
     <section className="relative overflow-hidden border-y border-[var(--brand-gold)] bg-[var(--brand-background)] py-8 sm:py-10">
@@ -93,6 +112,14 @@ const CategoryShowcase = () => {
           aria-label="All clothing categories"
           className="flex snap-x snap-mandatory gap-3 overflow-x-auto scroll-smooth pb-2 pt-2 sm:gap-4"
           role="region"
+          onMouseEnter={() => setAutoScrollPaused(true)}
+          onMouseLeave={() => setAutoScrollPaused(false)}
+          onFocusCapture={() => setAutoScrollPaused(true)}
+          onBlurCapture={(event) => {
+            if (!event.currentTarget.contains(event.relatedTarget)) {
+              setAutoScrollPaused(false);
+            }
+          }}
         >
           {categories.map((category) => {
             const image = resolveBackendImageUrl(
@@ -104,9 +131,9 @@ const CategoryShowcase = () => {
               <Link
                 key={category.id}
                 to={getCategoryLink(category)}
-                className="group min-w-[145px] flex-[1_0_145px] snap-start overflow-hidden rounded-[18px] border-[1.5px] border-[var(--brand-gold)] bg-[var(--brand-surface)] text-center shadow-[0_3px_10px_rgba(var(--brand-primary-rgb),0.06)] transition duration-300 hover:-translate-y-1 hover:border-[var(--brand-primary)] hover:shadow-[0_10px_22px_rgba(var(--brand-primary-rgb),0.14)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-primary)] focus-visible:ring-offset-2 xl:flex-[0_0_calc((100%-6rem)/7)]"
+                className="group min-w-[145px] flex-[1_0_145px] snap-start overflow-hidden rounded-[18px] border-[1.5px] border-[var(--brand-gold)] bg-[var(--brand-surface)] text-center shadow-[0_3px_10px_rgba(var(--brand-primary-rgb),0.06)] transition duration-300 hover:-translate-y-1 hover:border-[var(--brand-primary)] hover:shadow-[0_10px_22px_rgba(var(--brand-primary-rgb),0.14)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-primary)] focus-visible:ring-offset-2 xl:flex-[0_0_calc((100%-5rem)/6)]"
               >
-                <span className="relative block h-32 overflow-hidden bg-[var(--brand-background)] sm:h-36 lg:h-32 xl:h-36">
+                <span className="relative block h-36 overflow-hidden bg-[var(--brand-background)] sm:h-40 lg:h-36 xl:h-40">
                   <img
                     src={image}
                     alt={category.name}
