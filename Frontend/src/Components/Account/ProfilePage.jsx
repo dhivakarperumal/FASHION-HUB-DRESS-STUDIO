@@ -220,13 +220,8 @@ const ProfilePage = () => {
         ) : (
           <div className="grid items-start gap-6 lg:grid-cols-[270px_minmax(0,1fr)]">
             <aside className="overflow-hidden rounded-2xl border border-[#edcbb9] bg-[#fffaf6] shadow-[0_8px_24px_rgba(74,15,53,0.08)]">
-              <div className="bg-gradient-to-br from-[var(--brand-primary-dark)] to-[var(--brand-primary)] px-5 py-6 text-center text-white">
-                <div className="mx-auto flex h-28 w-28 items-center justify-center overflow-hidden rounded-full border-4 border-[#f6d8b8] bg-white/15 text-3xl font-bold">
-                  {profile.profile_image
-                    ? <img src={resolveBackendImageUrl(profile.profile_image)} alt={`${displayName}'s profile`} className="h-full w-full object-cover" />
-                    : initials}
-                </div>
-                <h2 className="mt-3 truncate font-serif text-xl font-bold">{displayName}</h2>
+              <div className="bg-gradient-to-br from-[var(--brand-primary-dark)] to-[var(--brand-primary)] px-5 py-4 text-center text-white">
+                <h2 className="truncate font-serif text-xl font-bold">{displayName}</h2>
                 <p className="mt-1 truncate text-sm text-white/80">{profile.email}</p>
               </div>
               <nav aria-label="Account sections" className="space-y-2 p-3">
