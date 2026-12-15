@@ -1,5 +1,4 @@
 import { db } from "../config/db.js";
-import { dressCategories } from "./dressCategories.js";
 
 export async function initializeProductsModule() {
   const [legacyRows] = await db.query("SHOW TABLES LIKE 'product_categories'");
@@ -42,25 +41,4 @@ export async function initializeProductsModule() {
       INDEX products_status_idx (status)
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
   `);
-
-  for (const category of dressCategories) {
-    const [[existing]] = await db.execute(
-      "SELECT id FROM categories WHERE id = ? OR name = ? LIMIT 1",
-      [category.categoryCode, category.name],
-    );
-    if (existing) continue;
-
-    await db.execute(
-      `INSERT INTO categories (id, name, description, subcategories, images, status)
-       VALUES (?, ?, ?, ?, ?, ?)`,
-      [
-        category.categoryCode,
-        category.name,
-        category.description,
-        JSON.stringify(category.subcategories),
-        JSON.stringify(category.images),
-        category.status,
-      ],
-    );
-  }
 }
