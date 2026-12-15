@@ -7,11 +7,14 @@ import {
   Mail,
   MapPin,
   MessageSquare,
+  Navigation,
   Phone,
   Send,
   UserRound,
   Crown,
   Sparkles,
+  Plus,
+  Minus,
 } from "lucide-react";
 import {
   FaFacebookF,
@@ -24,6 +27,9 @@ import PageContainer from "../CommenComponents/PageContainer";
 const heroImage =
   "https://images.unsplash.com/photo-1595777457583-95e059d581b8?auto=format&fit=crop&w=1800&q=90";
 
+const locationImage =
+  "https://images.unsplash.com/photo-1566174053879-31528523f8ae?auto=format&fit=crop&w=700&q=88";
+
 const ContactPage = () => {
   const [form, setForm] = useState({
     name: "",
@@ -32,6 +38,7 @@ const ContactPage = () => {
     subject: "",
     message: "",
   });
+  const [openFaq, setOpenFaq] = useState(0);
 
   const updateField = (event) => {
     const { name, value } = event.target;
