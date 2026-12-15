@@ -7,6 +7,7 @@ import FeaturedStyles from "./FeaturedStyles";
 import TrendingStyles from "./TrendingStyles";
 import NewArrivals from "./NewArrivals";
 import AboutUs from "./AboutUs";
+import HomeReviews from "./HomeReviews";
 import PageContainer from "../CommenComponents/PageContainer";
 import useHomeProducts from "./useHomeProducts";
 
@@ -71,6 +72,7 @@ const Home = () => {
         </>
       )}
       <AboutUs />
+      <HomeReviews />
     </main>
   );
 };
