@@ -284,8 +284,8 @@ const ContactPage = () => {
               Find Us Easily
             </div>
 
-            <div className="grid min-h-[210px] lg:grid-cols-[1.35fr_0.65fr]">
-              <div className="relative min-h-[210px] overflow-hidden border-b border-[var(--brand-gold)]/40 lg:border-b-0 lg:border-r">
+            <div className="grid min-h-[72px] lg:min-h-[80px] lg:grid-cols-[1.35fr_0.65fr]">
+              <div className="relative min-h-[72px] overflow-hidden border-b border-[var(--brand-gold)]/40 lg:min-h-[80px] lg:border-b-0 lg:border-r">
                 <iframe
                   title="Fashion Hub and Dress Studio location"
                   src="https://www.openstreetmap.org/export/embed.html?bbox=77.3300%2C11.0800%2C77.3600%2C11.1200&amp;layer=mapnik&amp;marker=11.1085%2C77.3411"
@@ -316,7 +316,7 @@ const ContactPage = () => {
                 </div>
               </div>
 
-              <div className="relative hidden min-h-[210px] overflow-hidden lg:block">
+              <div className="relative hidden min-h-[80px] overflow-hidden lg:block">
                 <img
                   src={locationImage}
                   alt="Fashion dress displayed at the studio"
