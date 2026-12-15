@@ -343,20 +343,32 @@ const ProfilePage = () => {
                             <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#f8e9df] text-[var(--brand-primary)]"><MapPin size={17} /></span>
                             <h4 className="font-bold text-[var(--brand-primary-dark)]">{address.name}</h4>
                           </div>
-                          {address.isDefault && <span className="rounded-full bg-emerald-50 px-2.5 py-1 text-[10px] font-bold text-emerald-700">Default</span>}
+                          <div className="flex items-center gap-1.5">
+                            {address.isDefault && <span className="rounded-full bg-emerald-50 px-2.5 py-1 text-[10px] font-bold text-emerald-700">Default</span>}
+                            <button
+                              type="button"
+                              onClick={() => openEditAddressModal(address)}
+                              aria-label={`Edit address for ${address.name}`}
+                              title="Edit address"
+                              className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#e8cbbd] text-[var(--brand-primary-dark)] transition hover:bg-[#fff4ea]"
+                            >
+                              <Pencil size={15} />
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setAddressToDelete(address)}
+                              aria-label={`Delete address for ${address.name}`}
+                              title="Delete address"
+                              className="flex h-8 w-8 items-center justify-center rounded-lg border border-rose-200 bg-rose-50 text-rose-700 transition hover:bg-rose-100"
+                            >
+                              <Trash2 size={15} />
+                            </button>
+                          </div>
                         </div>
                         <p className="mt-3 text-sm leading-6 text-[var(--brand-text)]">
                           {address.street}, {address.city}, {address.state}, {address.country} - {address.pinCode}
                         </p>
                         <p className="mt-2 text-xs text-[var(--brand-muted)]">{address.phone} <span className="px-1">·</span> {address.email}</p>
-                        <div className="mt-4 flex justify-end gap-2 border-t border-[#f0dfd4] pt-3">
-                          <button type="button" onClick={() => openEditAddressModal(address)} className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-[#e8cbbd] px-3 text-xs font-bold text-[var(--brand-primary-dark)] transition hover:bg-[#fff4ea]">
-                            <Pencil size={14} /> Edit
-                          </button>
-                          <button type="button" onClick={() => setAddressToDelete(address)} className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-rose-200 bg-rose-50 px-3 text-xs font-bold text-rose-700 transition hover:bg-rose-100">
-                            <Trash2 size={14} /> Delete
-                          </button>
-                        </div>
                       </article>
                     ))}
                   </div>
