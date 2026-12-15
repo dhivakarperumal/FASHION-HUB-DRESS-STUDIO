@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from "react";
 import {
-  ArrowUpRight,
   ChevronRight,
   Cookie,
   Database,
@@ -11,7 +10,6 @@ import {
   ShieldCheck,
   UserRound,
 } from "lucide-react";
-import { Link } from "react-router-dom";
 import PageContainer from "./PageContainer";
 import PageHeader from "./PageHeader";
 
@@ -131,13 +129,21 @@ const PrivacyPolicy = () => {
             className="mt-7 grid items-start gap-6 lg:gap-8"
             style={
               isWideLayout
-                ? { gridTemplateColumns: "minmax(180px, 0.3fr) minmax(0, 0.7fr)" }
+                ? {
+                    gridTemplateColumns: "minmax(220px, 0.38fr) minmax(0, 0.62fr)",
+                    height: "min(60vh, 600px)",
+                    minHeight: "360px",
+                  }
                 : undefined
             }
           >
             <aside
-              className="h-fit rounded-[20px] border border-[var(--brand-gold)]/50 bg-white p-5 shadow-[0_8px_24px_rgba(74,15,53,0.06)]"
-              style={isWideLayout ? { position: "sticky", top: "1.5rem" } : undefined}
+              className="h-fit rounded-[20px] border border-[var(--brand-gold)]/50 bg-white p-4 shadow-[0_8px_24px_rgba(74,15,53,0.06)]"
+              style={
+                isWideLayout
+                  ? { position: "sticky", top: "1.5rem", alignSelf: "start" }
+                  : undefined
+              }
             >
               <h2 className="font-serif text-xl font-bold text-[var(--brand-primary-dark)]">
                 On this page
@@ -149,7 +155,7 @@ const PrivacyPolicy = () => {
                     key={section.id}
                     href={`#${section.id}`}
                     onClick={(event) => scrollToSection(event, section.id)}
-                    className="group flex items-center gap-2 rounded-lg px-2.5 py-2 text-sm font-medium text-[var(--brand-text)] transition hover:bg-[var(--brand-background)] hover:text-[var(--brand-primary)]"
+                    className="group flex items-center gap-2 rounded-lg px-2.5 py-1.5 text-xs font-medium leading-4 text-[var(--brand-text)] transition hover:bg-[var(--brand-background)] hover:text-[var(--brand-primary)]"
                   >
                     <span className="text-xs font-bold text-[var(--brand-gold-dark)]">
                       {String(index + 1).padStart(2, "0")}
@@ -163,18 +169,6 @@ const PrivacyPolicy = () => {
                 ))}
               </nav>
 
-              <div className="mt-5 rounded-xl border border-[var(--brand-gold)]/35 bg-[var(--brand-background)] p-4">
-                <p className="text-sm font-bold text-[var(--brand-primary-dark)]">
-                  Have a privacy question?
-                </p>
-                <Link
-                  to="/contactus"
-                  className="mt-2 inline-flex items-center gap-1 text-sm font-bold text-[var(--brand-primary)] hover:text-[var(--brand-gold-dark)]"
-                >
-                  Contact our team
-                  <ArrowUpRight size={14} />
-                </Link>
-              </div>
             </aside>
 
             <div
