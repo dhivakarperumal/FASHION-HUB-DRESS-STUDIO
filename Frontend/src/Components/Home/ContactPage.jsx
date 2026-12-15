@@ -38,7 +38,7 @@ const ContactPage = () => {
     subject: "",
     message: "",
   });
-  const [openFaq, setOpenFaq] = useState(0);
+  const [openFaq, setOpenFaq] = useState(-1);
 
   const updateField = (event) => {
     const { name, value } = event.target;
@@ -284,49 +284,46 @@ const ContactPage = () => {
               Find Us Easily
             </div>
 
-            <div className="grid min-h-[72px] lg:min-h-[80px] lg:grid-cols-[1.35fr_0.65fr]">
-              <div className="relative min-h-[72px] overflow-hidden border-b border-[var(--brand-gold)]/40 lg:min-h-[80px] lg:border-b-0 lg:border-r">
+            <div className="grid min-h-[110px] grid-cols-[0.9fr_1.1fr] sm:grid-cols-[1fr_1.1fr] lg:min-h-[110px] lg:grid-cols-[1.15fr_1fr_0.72fr]">
+              <div className="relative min-h-[110px] overflow-hidden border-r border-[var(--brand-gold)]/40">
                 <iframe
                   title="Fashion Hub and Dress Studio location"
                   src="https://www.openstreetmap.org/export/embed.html?bbox=77.3300%2C11.0800%2C77.3600%2C11.1200&amp;layer=mapnik&amp;marker=11.1085%2C77.3411"
                   className="absolute inset-0 h-full w-full border-0"
                   loading="lazy"
                 />
-                <div className="absolute bottom-4 left-4 right-4 rounded-[14px] border border-[var(--brand-gold)]/55 bg-white/95 px-4 py-3 shadow-lg backdrop-blur sm:right-auto sm:max-w-[330px]">
-                  <h3 className="text-sm font-black text-[var(--brand-primary-dark)]">
+              </div>
+
+              <div className="flex min-h-[110px] flex-col justify-center border-r border-[var(--brand-gold)]/40 px-3 py-2 sm:px-4">
+                  <h3 className="text-[11px] font-black leading-tight text-[var(--brand-primary-dark)] sm:text-xs">
                     Fashion Hub &amp; Dress Studio
                   </h3>
-                  <p className="mt-1 text-xs leading-5 text-[var(--brand-text)]">
+                  <p className="mt-1 text-[10px] leading-[1.35] text-[var(--brand-text)] sm:text-[11px]">
                     78/3 Cherry Street,
                     <br />
                     Tiruppur - 641601
                   </p>
-                  <p className="mt-1 text-xs text-[var(--brand-muted)]">
+                  <p className="mt-1 hidden text-[10px] leading-tight text-[var(--brand-muted)] sm:block">
                     Visit our store and explore latest fashion collections.
                   </p>
                   <a
                     href="https://maps.google.com/?q=Fashion+Hub+Dress+Studio+Tiruppur"
                     target="_blank"
                     rel="noreferrer"
-                    className="mt-2 inline-flex items-center gap-2 rounded-full bg-[var(--brand-primary)] px-3 py-1.5 text-xs font-bold text-white transition hover:bg-[var(--brand-primary-dark)]"
+                    className="mt-1.5 inline-flex w-fit items-center gap-1 rounded-full bg-[var(--brand-primary)] px-2 py-1 text-[9px] font-bold text-white transition hover:bg-[var(--brand-primary-dark)] sm:text-[10px]"
                   >
-                    <Navigation size={12} />
+                    <Navigation size={10} />
                     Get Directions
                   </a>
-                </div>
               </div>
 
-              <div className="relative hidden min-h-[80px] overflow-hidden lg:block">
+              <div className="relative hidden min-h-[110px] overflow-hidden lg:block">
                 <img
                   src={locationImage}
                   alt="Fashion dress displayed at the studio"
                   className="h-full w-full object-cover object-[center_30%]"
                   loading="lazy"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-[var(--brand-primary-dark)]/35 via-transparent to-white/10" />
-                <div className="absolute bottom-4 right-4 rounded-full border border-white/60 bg-white/90 px-4 py-2 font-serif text-sm font-bold italic text-[var(--brand-primary-dark)]">
-                  Style &amp; Elegance
-                </div>
               </div>
             </div>
           </div>
@@ -335,12 +332,22 @@ const ContactPage = () => {
 
       <section className="pb-10 sm:pb-12">
         <PageContainer>
-          <div className="relative rounded-[22px] border border-[var(--brand-gold)]/80 bg-[var(--brand-background)] px-5 py-7 shadow-[0_10px_30px_rgba(74,15,53,0.08)] sm:px-7">
+          <div className="relative rounded-[18px] border border-[var(--brand-gold)]/80 bg-[var(--brand-background)] px-3 pb-3 pt-5 shadow-[0_10px_30px_rgba(74,15,53,0.08)] sm:px-5 sm:pb-3 sm:pt-5">
             <div className="absolute left-1/2 top-0 -translate-x-1/2 -translate-y-1/2 whitespace-nowrap rounded-full bg-gradient-to-r from-[var(--brand-primary-dark)] to-[var(--brand-primary)] px-7 py-2.5 text-center font-serif text-base font-bold text-white shadow-[0_8px_18px_rgba(74,15,53,0.18)] sm:text-lg">
               Frequently Asked Questions
             </div>
 
-            <div className="mt-3 space-y-2">
+            <div className="grid items-center gap-3 sm:grid-cols-[0.25fr_0.75fr]">
+              <div aria-hidden="true" className="hidden items-center justify-center sm:flex">
+                <span className="relative flex h-12 w-12 items-center justify-center rounded-xl bg-[var(--brand-primary)] text-[var(--brand-gold-light)] shadow-md">
+                  <MessageSquare size={25} fill="currentColor" />
+                  <span className="absolute -bottom-2 -right-2 flex h-8 w-8 items-center justify-center rounded-xl border border-[var(--brand-gold)] bg-[var(--brand-gold-light)] text-[var(--brand-primary-dark)] shadow">
+                    <span className="text-xl font-black leading-none">?</span>
+                  </span>
+                </span>
+              </div>
+
+            <div className="space-y-1">
               {[
                 {
                   question: "What are your store timings?",
@@ -363,27 +370,28 @@ const ContactPage = () => {
                 return (
                   <div
                     key={item.question}
-                    className="overflow-hidden rounded-[14px] border border-[var(--brand-gold)]/25 bg-white"
+                    className="overflow-hidden rounded-full border border-[var(--brand-gold)]/25 bg-white"
                   >
                     <button
                       type="button"
                       onClick={() => setOpenFaq(isOpen ? -1 : index)}
                       aria-expanded={isOpen}
-                      className="flex min-h-12 w-full items-center justify-between gap-4 px-4 py-3 text-left text-sm font-bold text-[var(--brand-primary-dark)]"
+                      className="flex min-h-6 w-full items-center justify-between gap-3 px-3 py-1 text-left text-[10px] font-bold leading-tight text-[var(--brand-primary-dark)] sm:text-[11px]"
                     >
                       {item.question}
-                      <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-[var(--brand-gold)]/60 text-[var(--brand-primary)]">
-                        {isOpen ? <Minus size={15} /> : <Plus size={15} />}
+                      <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[var(--brand-primary)]">
+                        {isOpen ? <Minus size={13} /> : <Plus size={13} />}
                       </span>
                     </button>
                     {isOpen && (
-                      <p className="border-t border-[var(--brand-gold)]/20 px-4 py-3 text-sm leading-6 text-[var(--brand-muted)]">
+                      <p className="border-t border-[var(--brand-gold)]/20 px-3 py-2 text-xs leading-5 text-[var(--brand-muted)]">
                         {item.answer}
                       </p>
                     )}
                   </div>
                 );
               })}
+            </div>
             </div>
           </div>
         </PageContainer>
