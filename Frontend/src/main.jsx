@@ -36,6 +36,9 @@ const Settings = React.lazy(() => import("./Admin/Pages/Settings.jsx"));
 const ReceiptSettings = React.lazy(() => import("./Admin/Pages/ReceiptSettings.jsx"));
 const CodeSettings = React.lazy(() => import("./Admin/Pages/CodeSettings.jsx"));
 const Orders = React.lazy(() => import("./Admin/Pages/Orders.jsx"));
+const UserManagement = React.lazy(() => import("./Admin/Pages/UserManagement.jsx"));
+const UserManagementDetails = React.lazy(() => import("./Admin/Pages/UserManagementDetails.jsx"));
+const Users = React.lazy(() => import("./Admin/Pages/Users.jsx"));
 
 const ErrorPage = React.lazy(() => import("./Admin/Pages/ErrorPage.jsx"));
 
@@ -90,6 +93,10 @@ const router = createHashRouter([
       { path: "settings/profile", element: <Profile /> },
       { path: "settings/receipt", element: <ReceiptSettings /> },
       { path: "settings/codes", element: <CodeSettings /> },
+      { path: "users/management", element: <UserManagement /> },
+      { path: "users/management/details", element: <UserManagementDetails /> },
+      { path: "users/all", element: <Users /> },
+      { path: "users/new", element: <Users /> },
       { path: "catalog", element: <DressCatalog /> },
     ],
   },

@@ -6,16 +6,21 @@ import { Router } from "express";
 import multer from "multer";
 import {
   changePassword,
+  createAdminUser,
   deactivateAccount,
+  deleteAdminUser,
   getMe,
+  getUsers,
   login,
   register,
   removeProfilePhoto,
   requireAuth,
+  updateAdminUserById,
   updateMe,
   updateNotifications,
   uploadProfilePhoto,
 } from "../controllers/authController.js";
+import { requireAdmin } from "../middleware/requireAdmin.js";
 
 const authRouter = Router();
 const uploadDirectory = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../uploads/profiles");
@@ -63,5 +68,10 @@ authRouter.post("/me/photo", requireAuth, upload.single("image"), handleUploadEr
 authRouter.delete("/me/photo", requireAuth, removeProfilePhoto);
 authRouter.put("/me/notifications", requireAuth, updateNotifications);
 authRouter.post("/me/deactivate", requireAuth, deactivateAccount);
+
+authRouter.get("/users", requireAdmin, getUsers);
+authRouter.post("/users", requireAdmin, createAdminUser);
+authRouter.put("/users/:id", requireAdmin, updateAdminUserById);
+authRouter.delete("/users/:id", requireAdmin, deleteAdminUser);
 
 export default authRouter;

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import {
   ArrowLeft,
   ArrowUpRight,
@@ -7,29 +7,22 @@ import {
   Clock3,
   Eye,
   FileText,
-  Gem,
   Mail,
   Phone,
   ShoppingBag,
-  TriangleAlert,
   UserRound
 } from "lucide-react";
 import { Link, useLocation } from "react-router-dom";
-import api from "../../api";
 import { formatCurrency } from "../../utils/currency";
-import { getLoanCustomerSummary } from "../Loanmanagements/loanCustomerSummary";
-import { isLoanOverdue } from "../Loanmanagements/loanPolicy";
 
 const TABS = [
   { key: "overview", label: "Overview", icon: UserRound },
-  { key: "loans", label: "Loan Customer", icon: Gem, source: "Loan Customers" },
   { key: "orders", label: "Take Order", icon: ShoppingBag, source: "Take Order Customers" },
   { key: "bills", label: "Billing", icon: FileText, source: "Billing Customers" }
 ];
 
 const SOURCE_LABELS = {
   users: "Registered Users",
-  loans: "Loan Customers",
   orders: "Take Order Customers",
   bills: "Billing Customers"
 };
@@ -38,35 +31,6 @@ export default function UserDetails() {
   const { state } = useLocation();
   const customer = state?.customer;
   const [activeTab, setActiveTab] = useState("overview");
-  const [loanData, setLoanData] = useState({ key: "", loans: [], error: "" });
-
-  useEffect(() => {
-    let active = true;
-    const loanCustomerIds = getLoanCustomerIds(customer);
-    const key = loanCustomerIds.join(",");
-    if (!key) return () => { active = false; };
-
-    Promise.all(loanCustomerIds.map(async (id) => {
-      const { data } = await api.get(`/customers/${id}/loans`);
-      if (!Array.isArray(data)) throw new Error("The server returned an invalid customer loan list.");
-      return data;
-    }))
-      .then((loanLists) => {
-        if (active) setLoanData({ key, loans: loanLists.flat(), error: "" });
-      })
-      .catch((error) => {
-        console.error("Failed to load customer loan summary:", error);
-        if (active) {
-          setLoanData({
-            key,
-            loans: [],
-            error: error.response?.data?.message || error.message || "Could not load this customer's loan summary."
-          });
-        }
-      });
-
-    return () => { active = false; };
-  }, [customer]);
 
   if (!customer) {
     return (
@@ -81,17 +45,8 @@ export default function UserDetails() {
     );
   }
 
-  const loanCustomerIds = getLoanCustomerIds(customer);
-  const loanKey = loanCustomerIds.join(",");
-  const currentLoanData = loanData.key === loanKey ? loanData : null;
-  const loans = currentLoanData?.loans || [];
-  const loanLoading = Boolean(loanKey && !currentLoanData);
-  const loanError = currentLoanData?.error || "";
-  const loanSummary = getLoanCustomerSummary(loans);
   const customerBills = (customer.sources?.bills?.bills || [])
     .filter((bill) => billBelongsToCustomer(bill, customer));
-  const overdueLoans = loans.filter((loan) => isLoanOverdue(loan)).length;
-  const cardValue = (value) => loanLoading ? "Loading..." : loanError ? "Unavailable" : value;
   const orderSummary = customer.sources?.orders;
   const billingSummary = customerBills.reduce((summary, bill) => {
     summary.totalAmount += Number(bill.totalAmount) || 0;
@@ -100,12 +55,11 @@ export default function UserDetails() {
     if (Number(bill.balanceDue) <= 0) summary.paidCount += 1;
     return summary;
   }, { totalAmount: 0, paidAmount: 0, balanceDue: 0, paidCount: 0 });
-  const isLoanSummary = activeTab === "overview" || activeTab === "loans";
   const summaryTitle = activeTab === "orders"
     ? "Take Order Summary"
     : activeTab === "bills"
       ? "Billing Summary"
-      : "Loan Summary";
+      : "Customer Summary";
   const summaryCards = activeTab === "orders"
     ? [
       {
@@ -170,32 +124,32 @@ export default function UserDetails() {
       ]
       : [
         {
-          label: "Total Paid",
-          value: cardValue(formatCurrency(loanSummary.amountPaidCents / 100)),
-          detail: "Recorded loan repayments",
+          label: "Take Orders",
+          value: (orderSummary?.count || 0).toLocaleString("en-IN"),
+          detail: "Orders linked to this customer",
+          icon: ShoppingBag,
+          color: "sky"
+        },
+        {
+          label: "Order Value",
+          value: formatCurrency(orderSummary?.totalAmount || 0),
+          detail: "Total value of take orders",
           icon: CircleDollarSign,
           color: "emerald"
         },
         {
-          label: "Loan Pending",
-          value: cardValue(formatCurrency(loanSummary.pendingAmountCents / 100)),
-          detail: "Outstanding loan principal",
-          icon: Clock3,
+          label: "Invoices",
+          value: customerBills.length.toLocaleString("en-IN"),
+          detail: "Bills linked to this customer",
+          icon: FileText,
           color: "amber"
         },
         {
-          label: "Overdue",
-          value: cardValue(overdueLoans.toLocaleString("en-IN")),
-          detail: "Loans past maturity and grace period",
-          icon: TriangleAlert,
+          label: "Billing Total",
+          value: formatCurrency(billingSummary.totalAmount),
+          detail: "Total linked invoice value",
+          icon: CircleDollarSign,
           color: "rose"
-        },
-        {
-          label: "Completed",
-          value: cardValue(loanSummary.completedLoans.toLocaleString("en-IN")),
-          detail: "Completed or released loans",
-          icon: CircleCheck,
-          color: "sky"
         }
       ];
 
@@ -221,13 +175,8 @@ export default function UserDetails() {
       <section aria-label={`${summaryTitle} for ${customer.name || "customer"}`}>
         <div className="mb-3">
           <h2 className="text-lg font-extrabold text-[var(--brand-text)]">{summaryTitle}</h2>
-          <p className="text-xs text-[var(--brand-muted)]">Amounts update to match the selected customer tab.</p>
+          <p className="text-xs text-[var(--brand-muted)]">Summary of orders and billing linked to this customer.</p>
         </div>
-        {isLoanSummary && loanError && (
-          <p role="alert" className="mb-3 rounded-xl border border-[var(--brand-danger)] bg-[var(--brand-danger)] px-4 py-3 text-sm text-[var(--brand-danger)]">
-            Loan summary unavailable: {loanError}
-          </p>
-        )}
         <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
           {summaryCards.map((card) => <SummaryCard key={card.label} {...card} />)}
         </div>
@@ -245,10 +194,8 @@ export default function UserDetails() {
             const selected = activeTab === tab.key;
             const count = !tab.source
               ? null
-              : tab.key === "loans"
-                ? loanLoading ? "…" : loanError ? "!" : loans.length
-                : tab.key === "bills"
-                  ? customerBills.length
+              : tab.key === "bills"
+                ? customerBills.length
                 : customer.sources?.[tab.key]?.count || 0;
             return (
               <button
@@ -285,8 +232,6 @@ export default function UserDetails() {
         >
           {activeTab === "overview" ? (
             <Overview customer={customer} />
-          ) : activeTab === "loans" ? (
-            <CustomerLoanHistory loans={loans} loading={loanLoading} error={loanError} />
           ) : activeTab === "orders" ? (
             <CustomerTakeOrderHistory orders={customer.sources?.orders?.orders || []} />
           ) : activeTab === "bills" ? (
@@ -298,14 +243,6 @@ export default function UserDetails() {
       </div>
     </section>
   );
-}
-
-function getLoanCustomerIds(customer) {
-  const loanSource = customer?.sources?.loans;
-  const ids = Array.isArray(loanSource?.customerIds) ? loanSource.customerIds : [];
-  if (ids.length) return [...new Set(ids.map(String).filter(Boolean))];
-  const match = String(loanSource?.to || "").match(/\/admin\/loans\/customers\/([^/]+)$/);
-  return match ? [match[1]] : [];
 }
 
 function SummaryCard({ label, value, detail, icon: Icon, color }) {
@@ -354,81 +291,6 @@ function SummaryCard({ label, value, detail, icon: Icon, color }) {
         ))}
       </span>
     </article>
-  );
-}
-
-function CustomerLoanHistory({ loans, loading, error }) {
-  return (
-    <div className="space-y-4">
-      <header className="flex flex-wrap items-end justify-between gap-2">
-        <div>
-          <p className="text-xs font-bold uppercase tracking-[0.16em] text-[var(--brand-primary)]">Loan history</p>
-          <h2 className="mt-1 text-xl font-black text-[var(--brand-text)]">Customer Loans</h2>
-        </div>
-        <p className="text-sm font-semibold text-[var(--brand-muted)]">
-          {loading ? "Loading loans..." : `${loans.length} loan${loans.length === 1 ? "" : "s"}`}
-        </p>
-      </header>
-
-      {error && (
-        <p role="alert" className="rounded-xl border border-[var(--brand-danger)] bg-[var(--brand-danger)] px-4 py-3 text-sm text-[var(--brand-danger)]">
-          Could not load this customer's loans: {error}
-        </p>
-      )}
-
-      {loading ? (
-        <p className="rounded-xl border border-[var(--brand-border)] bg-[var(--brand-surface)] p-6 text-center text-sm text-[var(--brand-muted)]">Loading loan records...</p>
-      ) : !error && loans.length === 0 ? (
-        <p className="rounded-xl border border-[var(--brand-border)] bg-[var(--brand-surface)] p-6 text-center text-sm text-[var(--brand-muted)]">No loans found for this customer.</p>
-      ) : !error && (
-        <div className="overflow-x-auto rounded-xl border border-[var(--brand-border)]">
-          <table className="w-full min-w-[920px] text-left text-sm">
-            <thead className="bg-gradient-to-r from-[var(--brand-primary-dark)] via-[var(--brand-primary-dark)] to-[var(--brand-primary-dark)] text-xs font-bold uppercase tracking-wide text-[var(--brand-surface)]">
-              <tr>
-                <th className="px-4 py-3">Loan</th>
-                <th className="px-4 py-3 text-right">Principal</th>
-                <th className="px-4 py-3 text-right">Paid</th>
-                <th className="px-4 py-3 text-right">Balance</th>
-                <th className="px-4 py-3">Status</th>
-                <th className="px-4 py-3">Maturity</th>
-                <th className="px-4 py-3 text-right">Action</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-[var(--brand-surface)]">
-              {loans.map((loan) => (
-                <tr key={loan.id} className="hover:bg-[var(--brand-primary)]/30">
-                  <td className="px-4 py-3">
-                    <p className="font-bold text-[var(--brand-text)]">{loan.loan_number || `Loan #${loan.id}`}</p>
-                    <p className="mt-0.5 text-xs text-[var(--brand-muted)]">{loan.manual_bill_no || loan.gold_pledge_number || "—"}</p>
-                  </td>
-                  <td className="px-4 py-3 text-right font-medium text-[var(--brand-text)]">{formatCurrency(loan.principal_amount || 0)}</td>
-                  <td className="px-4 py-3 text-right font-medium text-[var(--brand-primary)]">{formatCurrency(loan.amount_paid || 0)}</td>
-                  <td className="px-4 py-3 text-right font-medium text-[var(--brand-danger)]">
-                    {formatCurrency(loan.outstanding_principal ?? loan.principal_amount ?? 0)}
-                  </td>
-                  <td className="px-4 py-3">
-                    <span className="inline-flex rounded-full bg-[var(--brand-surface)] px-2.5 py-1 text-xs font-semibold text-[var(--brand-text)]">
-                      {loan.release_status === "Released" ? "Completed" : loan.loan_status || "Unknown"}
-                    </span>
-                  </td>
-                  <td className="px-4 py-3 text-[var(--brand-text)]">{formatDate(loan.maturity_date)}</td>
-                  <td className="px-4 py-3 text-right">
-                    {loan.id ? (
-                      <Link
-                        to={`/admin/loans/details/${encodeURIComponent(String(loan.id))}`}
-                        className="inline-flex items-center gap-1 rounded-lg px-2.5 py-2 text-xs font-bold text-[var(--brand-primary)] hover:bg-[var(--brand-primary)]"
-                      >
-                        <Eye size={15} aria-hidden="true" /> View
-                      </Link>
-                    ) : "—"}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      )}
-    </div>
   );
 }
 

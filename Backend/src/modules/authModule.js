@@ -81,18 +81,19 @@ export async function initializeAuthModule() {
   }
 }
 
-export async function createUser({ userId, username, email, phone, passwordHash }) {
+export async function createUser({ userId, username, name = username, email, phone, passwordHash, role = "user" }) {
   const [result] = await db.execute(
-    `INSERT INTO users (user_id, username, name, email, phone, password_hash, notification_preferences)
-     VALUES (?, ?, ?, ?, ?, ?, ?)`,
+    `INSERT INTO users (user_id, username, name, email, phone, password_hash, notification_preferences, role)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
     [
       userId,
       username,
-      username,
+      name,
       email,
       phone,
       passwordHash,
       JSON.stringify(DEFAULT_NOTIFICATION_PREFERENCES),
+      role,
     ],
   );
   return result.insertId;
@@ -163,4 +164,51 @@ export async function deactivateUserAccount(userId) {
     "UPDATE users SET status = 'Inactive' WHERE user_id = ?",
     [userId],
   );
+}
+
+export async function listUsers({ startDate, endDate } = {}) {
+  let query = `SELECT id, user_id, username, name, shop_name, email, phone, address, profile_image,
+                      notification_preferences, role, status, created_at, updated_at
+               FROM users`;
+  const parameters = [];
+  const conditions = [];
+
+  if (startDate) {
+    conditions.push("DATE(created_at) >= ?");
+    parameters.push(startDate);
+  }
+  if (endDate) {
+    conditions.push("DATE(created_at) <= ?");
+    parameters.push(endDate);
+  }
+  if (conditions.length) query += ` WHERE ${conditions.join(" AND ")}`;
+  query += " ORDER BY created_at DESC, id DESC";
+
+  const [users] = await db.execute(query, parameters);
+  return users.map(formatSafeUser);
+}
+
+export async function findUserByNumericId(id) {
+  const [users] = await db.execute(
+    `SELECT id, user_id, username, name, shop_name, email, phone, address, profile_image,
+            notification_preferences, role, status, created_at, updated_at
+     FROM users WHERE id = ? LIMIT 1`,
+    [id],
+  );
+  return users[0] ? formatSafeUser(users[0]) : null;
+}
+
+export async function updateAdminUser(id, { username, name, email, phone, role, status }) {
+  await db.execute(
+    `UPDATE users
+     SET username = ?, name = ?, email = ?, phone = ?, role = ?, status = ?
+     WHERE id = ?`,
+    [username, name, email, phone, role, status, id],
+  );
+  return findUserByNumericId(id);
+}
+
+export async function deleteUserByNumericId(id) {
+  const [result] = await db.execute("DELETE FROM users WHERE id = ?", [id]);
+  return result.affectedRows > 0;
 }
