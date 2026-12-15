@@ -348,7 +348,7 @@ const ProfilePage = () => {
               </nav>
             </aside>
 
-            <section className={`mx-auto w-full overflow-hidden rounded-2xl border border-[#edcbb9] bg-[#fffdfb] shadow-[0_8px_24px_rgba(74,15,53,0.08)] ${activeSection === "password" ? "max-w-xl" : ""}`}>
+            <section className={`w-full overflow-hidden rounded-2xl border border-[#edcbb9] bg-[#fffdfb] shadow-[0_8px_24px_rgba(74,15,53,0.08)] ${activeSection === "password" ? "max-w-xl" : ""}`}>
               <div className="flex items-center gap-3 bg-gradient-to-r from-[var(--brand-primary-dark)] to-[var(--brand-primary)] px-5 py-4 text-white sm:px-7">
                 {activeSection === "password" ? <KeyRound size={22} /> : activeSection === "address" ? <MapPin size={22} /> : activeSection === "orders" ? <ShoppingBag size={22} /> : <UserRound size={22} />}
                 <h2 className="font-serif text-xl font-bold">
