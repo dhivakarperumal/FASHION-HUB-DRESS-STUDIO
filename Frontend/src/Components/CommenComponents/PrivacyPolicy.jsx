@@ -1,3 +1,4 @@
+import { useRef } from "react";
 import {
   ArrowUpRight,
   ChevronRight,
@@ -68,8 +69,27 @@ const policySections = [
   },
 ];
 
-const PrivacyPolicy = () => (
-  <main className="bg-[var(--brand-background)]">
+const PrivacyPolicy = () => {
+  const contentRef = useRef(null);
+
+  const scrollToSection = (event, sectionId) => {
+    const panel = contentRef.current;
+    const target = panel?.querySelector(`#${sectionId}`);
+
+    if (!panel || !target || !window.matchMedia("(min-width: 1024px)").matches) {
+      return;
+    }
+
+    event.preventDefault();
+    const top =
+      target.getBoundingClientRect().top -
+      panel.getBoundingClientRect().top +
+      panel.scrollTop;
+    panel.scrollTo({ top: top - 8, behavior: "smooth" });
+  };
+
+  return (
+    <main className="bg-[var(--brand-background)]">
     <PageHeader title="Privacy Policy" />
 
     <section className="py-8 sm:py-12">
@@ -97,8 +117,8 @@ const PrivacyPolicy = () => (
             </div>
           </div>
 
-          <div className="mt-7 grid gap-6 lg:grid-cols-[260px_minmax(0,1fr)] lg:gap-8">
-            <aside className="h-fit rounded-[20px] border border-[var(--brand-gold)]/50 bg-white p-5 shadow-[0_8px_24px_rgba(74,15,53,0.06)] lg:sticky lg:top-28">
+          <div className="mt-7 grid items-start gap-6 lg:grid-cols-[260px_minmax(0,1fr)] lg:gap-8">
+            <aside className="h-fit rounded-[20px] border border-[var(--brand-gold)]/50 bg-white p-5 shadow-[0_8px_24px_rgba(74,15,53,0.06)] lg:sticky lg:top-6">
               <h2 className="font-serif text-xl font-bold text-[var(--brand-primary-dark)]">
                 On this page
               </h2>
@@ -108,6 +128,7 @@ const PrivacyPolicy = () => (
                   <a
                     key={section.id}
                     href={`#${section.id}`}
+                    onClick={(event) => scrollToSection(event, section.id)}
                     className="group flex items-center gap-2 rounded-lg px-2.5 py-2 text-sm font-medium text-[var(--brand-text)] transition hover:bg-[var(--brand-background)] hover:text-[var(--brand-primary)]"
                   >
                     <span className="text-xs font-bold text-[var(--brand-gold-dark)]">
@@ -136,7 +157,10 @@ const PrivacyPolicy = () => (
               </div>
             </aside>
 
-            <div className="space-y-4">
+            <div
+              ref={contentRef}
+              className="space-y-4 lg:h-[min(60vh,600px)] lg:min-h-[360px] lg:overflow-y-auto lg:overscroll-contain lg:pr-3"
+            >
               {policySections.map((section, index) => {
                 const Icon = section.icon;
 
@@ -192,7 +216,8 @@ const PrivacyPolicy = () => (
         </div>
       </PageContainer>
     </section>
-  </main>
-);
+    </main>
+  );
+};
 
 export default PrivacyPolicy;
