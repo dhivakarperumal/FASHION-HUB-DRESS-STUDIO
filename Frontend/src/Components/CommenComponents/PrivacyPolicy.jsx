@@ -1,74 +1,87 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import {
+  ArrowRight,
+  CalendarDays,
   ChevronRight,
+  ClipboardList,
   Cookie,
   Database,
   Eye,
   FileCheck2,
+  Headphones,
   LockKeyhole,
-  Mail,
   ShieldCheck,
   UserRound,
 } from "lucide-react";
+import { Link } from "react-router-dom";
 import PageContainer from "./PageContainer";
 import PageHeader from "./PageHeader";
 
 const policySections = [
   {
     id: "information",
-    title: "Information we collect",
+    num: "01",
+    title: "Information We Collect",
     icon: Database,
-    paragraphs: [
-      "When you create an account, place an order, or contact us, we may collect details such as your name, email address, phone number, and delivery address. We also keep the information needed to manage your orders and account.",
+    bullets: [
+      "When you create an account or place an order, we may collect details such as your name, email address, phone number, and delivery address.",
+      "We keep the information needed to manage your account, orders, and the shopping features you choose to use.",
     ],
   },
   {
     id: "use",
-    title: "How we use your information",
+    num: "02",
+    title: "How We Use Your Information",
     icon: Eye,
-    paragraphs: [
-      "We use your information to operate your account, process and deliver orders, provide customer support, and maintain the shopping features you choose to use, such as your cart and wishlist.",
-      "We may also use it to keep the website reliable, protect customers and our services, and meet applicable legal requirements.",
+    bullets: [
+      "We use your information to operate your account, process and deliver orders, and provide customer support.",
+      "We use relevant information to maintain features such as your cart and wishlist, keep the website reliable, protect customers and our services, and meet applicable legal requirements.",
     ],
   },
   {
-    id: "sharing",
-    title: "How your information is protected",
+    id: "protection",
+    num: "03",
+    title: "How Your Information Is Protected",
     icon: LockKeyhole,
-    paragraphs: [
-      "We do not sell or share your personal information with third parties. We take reasonable steps to protect information handled through our website and limit access to people who need it to support store operations.",
-      "No website or electronic storage method can be guaranteed completely secure. Please keep your account credentials private and contact us if you suspect unauthorized use of your account.",
+    bullets: [
+      "We do not sell or share your personal information with third parties.",
+      "We take reasonable steps to protect information handled through our website and limit access to people who need it to support store operations.",
+      "No website or electronic storage method can be guaranteed completely secure. Please keep your account credentials private and contact us if you suspect unauthorized use.",
     ],
   },
   {
     id: "storage",
-    title: "Website storage and cookies",
+    num: "04",
+    title: "Website Storage and Cookies",
     icon: Cookie,
-    paragraphs: [
-      "Your browser may store essential information that helps the website work as expected, such as keeping your session or shopping preferences available. You can manage cookies and site data through your browser settings; disabling them may affect some features.",
+    bullets: [
+      "Your browser may store essential information that helps the website work as expected, such as keeping your session or shopping preferences available.",
+      "You can manage cookies and site data through your browser settings. Disabling them may affect some website features.",
     ],
   },
   {
     id: "choices",
-    title: "Your choices",
+    num: "05",
+    title: "Your Choices",
     icon: UserRound,
-    paragraphs: [
-      "You can review and update account details from your profile. If you need help correcting or removing information associated with your account, contact our team and we will review your request.",
-      "Some information may need to be retained where it is required to complete an order, resolve a dispute, or meet legal obligations.",
+    bullets: [
+      "You can review and update account details from your profile. Contact us if you need help correcting or removing information associated with your account.",
+      "Some information may need to be retained where required to complete an order, resolve a dispute, or meet legal obligations.",
     ],
   },
   {
     id: "updates",
-    title: "Changes to this policy",
+    num: "06",
+    title: "Changes to This Policy",
     icon: FileCheck2,
-    paragraphs: [
-      "We may update this policy as our website or services change. The latest version will be published on this page. Please review it from time to time.",
+    bullets: [
+      "We may update this policy as our website or services change. The latest version will be published on this page; please review it from time to time.",
     ],
   },
 ];
 
 const PrivacyPolicy = () => {
-  const contentRef = useRef(null);
+  const [activeSection, setActiveSection] = useState("information");
   const [isWideLayout, setIsWideLayout] = useState(false);
 
   useEffect(() => {
@@ -80,167 +93,189 @@ const PrivacyPolicy = () => {
     return () => mediaQuery.removeEventListener("change", updateLayout);
   }, []);
 
-  const scrollToSection = (event, sectionId) => {
-    const panel = contentRef.current;
-    const target = panel?.querySelector(`#${sectionId}`);
-
-    if (!panel || !target || !isWideLayout) {
-      return;
-    }
-
-    event.preventDefault();
-    const top =
-      target.getBoundingClientRect().top -
-      panel.getBoundingClientRect().top +
-      panel.scrollTop;
-    panel.scrollTo({ top: top - 8, behavior: "smooth" });
-  };
-
   return (
-    <main className="bg-[var(--brand-background)]">
-    <PageHeader title="Privacy Policy" />
-
-    <section className="py-8 sm:py-12">
-      <PageContainer>
-        <div className="w-full">
-          <div className="relative overflow-hidden rounded-[24px] border border-[var(--brand-gold)]/55 bg-gradient-to-br from-white via-white to-[var(--brand-gold-light)]/15 p-5 shadow-[0_12px_34px_rgba(74,15,53,0.08)] sm:p-8">
-            <div className="pointer-events-none absolute -right-10 -top-12 h-48 w-48 rounded-full border border-[var(--brand-gold)]/20" />
-            <div className="relative flex flex-col gap-5 sm:flex-row sm:items-center">
-              <span className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-[var(--brand-primary)] to-[var(--brand-primary-dark)] text-[var(--brand-gold-light)] shadow-lg">
-                <ShieldCheck size={32} strokeWidth={1.7} />
-              </span>
-              <div>
-                <p className="text-xs font-black uppercase tracking-[0.2em] text-[var(--brand-gold-dark)]">
-                  Your trust matters
-                </p>
-                <h2 className="mt-1 font-serif text-2xl font-bold text-[var(--brand-primary-dark)] sm:text-3xl">
-                  Your privacy, handled with care
-                </h2>
-                <p className="mt-2 max-w-3xl text-sm leading-6 text-[var(--brand-muted)] sm:text-base">
-                  This policy explains what information Fashion Hub &amp; Dress
-                  Studio may collect when you use our website and how we use it
-                  to support your shopping experience.
-                </p>
-              </div>
-            </div>
-          </div>
-
-          <div
-            className="mt-7 grid items-start gap-6 lg:gap-8"
+    <main className="bg-[var(--brand-background)] pb-8">
+      <PageHeader title="Privacy Policy" />
+      <PageContainer className="pt-4 sm:pt-5">
+        <div
+          className="mt-4 grid items-start gap-3"
+          style={
+            isWideLayout
+              ? { gridTemplateColumns: "minmax(220px, 0.38fr) minmax(0, 0.62fr)" }
+              : undefined
+          }
+        >
+          <aside
+            className="rounded-2xl border border-[var(--brand-border)] bg-white p-2 shadow-[0_3px_12px_rgba(74,15,53,0.06)]"
             style={
               isWideLayout
-                ? {
-                    gridTemplateColumns: "minmax(220px, 0.38fr) minmax(0, 0.62fr)",
-                    height: "min(60vh, 600px)",
-                    minHeight: "360px",
-                  }
+                ? { position: "sticky", top: "1.25rem" }
                 : undefined
             }
           >
-            <aside
-              className="h-fit rounded-[20px] border border-[var(--brand-gold)]/50 bg-white p-4 shadow-[0_8px_24px_rgba(74,15,53,0.06)]"
-              style={
-                isWideLayout
-                  ? { position: "sticky", top: "1.5rem", alignSelf: "start" }
-                  : undefined
-              }
+            <div className="flex items-center gap-3 rounded-xl bg-[var(--brand-background)] px-3 py-2.5">
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[var(--brand-gold-light)]/35 text-[var(--brand-primary)]">
+                <ClipboardList size={23} aria-hidden="true" />
+              </span>
+              <div>
+                <h2 className="text-sm font-extrabold text-[var(--brand-primary-dark)]">
+                  Quick Navigation
+                </h2>
+                <p className="text-[11px] text-[var(--brand-muted)]">
+                  Browse policy sections
+                </p>
+              </div>
+            </div>
+
+            <nav
+              aria-label="Privacy policy sections"
+              className="mt-2 grid max-h-56 grid-cols-2 gap-x-2 gap-y-2 overflow-y-auto sm:grid-cols-3 sm:max-h-none"
             >
-              <h2 className="font-serif text-xl font-bold text-[var(--brand-primary-dark)]">
-                On this page
-              </h2>
-              <div className="mt-3 h-px w-14 bg-[var(--brand-gold)]" />
-              <nav aria-label="Privacy policy sections" className="mt-4 grid gap-1">
-                {policySections.map((section, index) => (
-                  <a
-                    key={section.id}
-                    href={`#${section.id}`}
-                    onClick={(event) => scrollToSection(event, section.id)}
-                    className="group flex items-center gap-2 rounded-lg px-2.5 py-1.5 text-xs font-medium leading-4 text-[var(--brand-text)] transition hover:bg-[var(--brand-background)] hover:text-[var(--brand-primary)]"
-                  >
-                    <span className="text-xs font-bold text-[var(--brand-gold-dark)]">
-                      {String(index + 1).padStart(2, "0")}
-                    </span>
-                    <span className="flex-1">{section.title}</span>
+              {policySections.map(({ id, num, title }) => (
+                <a
+                  key={id}
+                  href={`#privacy-${id}`}
+                  onClick={() => setActiveSection(id)}
+                  aria-current={activeSection === id ? "location" : undefined}
+                  className={`flex min-w-0 items-center gap-2 rounded-lg border-b border-[var(--brand-border)] px-2 py-2.5 text-[11px] transition sm:text-xs ${
+                    activeSection === id
+                      ? "bg-[var(--brand-gold-light)]/25 font-bold text-[var(--brand-primary)]"
+                      : "text-[var(--brand-text)] hover:bg-[var(--brand-background)] hover:text-[var(--brand-primary)]"
+                  }`}
+                >
+                  <span className="shrink-0 font-semibold text-[var(--brand-gold-dark)]">
+                    {num}
+                  </span>
+                  <span className="truncate">{title}</span>
+                  {activeSection === id && (
                     <ChevronRight
                       size={14}
-                      className="text-[var(--brand-muted)] transition group-hover:translate-x-0.5 group-hover:text-[var(--brand-primary)]"
+                      className="ml-auto shrink-0"
+                      aria-hidden="true"
                     />
-                  </a>
-                ))}
-              </nav>
+                  )}
+                </a>
+              ))}
+            </nav>
 
-            </aside>
-
-            <div
-              ref={contentRef}
-              className="space-y-4"
-              style={
-                isWideLayout
-                  ? {
-                      height: "min(60vh, 600px)",
-                      minHeight: "360px",
-                      overflowY: "auto",
-                      overscrollBehavior: "contain",
-                      paddingRight: "0.75rem",
-                    }
-                  : undefined
-              }
-            >
-              {policySections.map((section, index) => {
-                const Icon = section.icon;
-
-                return (
-                  <section
-                    key={section.id}
-                    id={section.id}
-                    className="scroll-mt-28 rounded-[20px] border border-[var(--brand-gold)]/40 bg-white p-5 shadow-[0_8px_24px_rgba(74,15,53,0.045)] sm:p-6"
-                  >
-                    <div className="flex items-start gap-4">
-                      <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[var(--brand-primary)]/8 text-[var(--brand-primary)]">
-                        <Icon size={21} strokeWidth={1.8} />
-                      </span>
-                      <div className="min-w-0">
-                        <p className="text-[10px] font-black uppercase tracking-[0.16em] text-[var(--brand-gold-dark)]">
-                          Section {String(index + 1).padStart(2, "0")}
-                        </p>
-                        <h2 className="mt-1 font-serif text-xl font-bold text-[var(--brand-primary-dark)] sm:text-2xl">
-                          {section.title}
-                        </h2>
-                        <div className="mt-3 space-y-3 text-sm leading-7 text-[var(--brand-text)] sm:text-base">
-                          {section.paragraphs.map((paragraph) => (
-                            <p key={paragraph}>{paragraph}</p>
-                          ))}
-                        </div>
-                      </div>
-                    </div>
-                  </section>
-                );
-              })}
-
-              <section className="rounded-[20px] border border-[var(--brand-gold)]/55 bg-gradient-to-r from-[var(--brand-primary-dark)] to-[var(--brand-primary)] p-5 text-white shadow-[0_10px_26px_rgba(74,15,53,0.15)] sm:p-6">
-                <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-                  <div>
-                    <h2 className="font-serif text-xl font-bold sm:text-2xl">
-                      Need to reach us?
-                    </h2>
-                    <p className="mt-1 text-sm text-white/80">
-                      We’re happy to help with questions about your information.
-                    </p>
-                  </div>
-                  <a
-                    href="mailto:info@fashionhub.com"
-                    className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-full border border-[var(--brand-gold-light)] bg-[var(--brand-gold-light)] px-5 text-sm font-bold text-[var(--brand-primary-dark)] transition hover:bg-white"
-                  >
-                    <Mail size={16} />
-                    Email us
-                  </a>
+            <div className="mt-3 rounded-xl bg-[var(--brand-background)] p-3">
+              <div className="flex items-start gap-2.5">
+                <Headphones
+                  size={26}
+                  className="mt-0.5 shrink-0 text-[var(--brand-primary)]"
+                  aria-hidden="true"
+                />
+                <div>
+                  <h3 className="text-xs font-extrabold text-[var(--brand-primary-dark)]">
+                    Need Assistance?
+                  </h3>
+                  <p className="mt-0.5 text-[10px] leading-4 text-[var(--brand-muted)]">
+                    Have a question about your privacy? Our team is here to help.
+                  </p>
                 </div>
-              </section>
+              </div>
+              <Link
+                to="/contactus"
+                className="mt-2 flex items-center justify-center gap-2 rounded-full border border-[var(--brand-primary)] bg-white px-3 py-2 text-[11px] font-bold text-[var(--brand-primary)] transition hover:bg-[var(--brand-primary)] hover:text-white"
+              >
+                Contact Support
+                <ArrowRight size={14} aria-hidden="true" />
+              </Link>
             </div>
+          </aside>
+
+          <div className="min-w-0 space-y-3">
+            <section className="flex flex-col gap-3 rounded-2xl border border-[var(--brand-gold)]/40 bg-white p-4 shadow-[0_3px_12px_rgba(74,15,53,0.06)] sm:flex-row sm:items-center sm:px-5 sm:py-3.5">
+              <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[var(--brand-gold-light)]/30 text-[var(--brand-primary)] sm:h-[58px] sm:w-[58px]">
+                <ShieldCheck size={28} aria-hidden="true" />
+              </span>
+              <div className="min-w-0 flex-1">
+                <h2 className="text-lg font-extrabold leading-tight text-[var(--brand-primary-dark)] sm:text-xl">
+                  Your Privacy Matters
+                </h2>
+                <p className="mt-0.5 text-xs leading-[1.4] text-[var(--brand-text)] sm:text-[13px]">
+                  Fashion Hub &amp; Dress Studio respects your privacy. This
+                  policy explains what information we may collect and how we
+                  use it to support your shopping experience.
+                </p>
+              </div>
+              <div className="flex shrink-0 items-center gap-2 border-t border-[var(--brand-border)] pt-2 text-xs sm:ml-2 sm:border-l sm:border-t-0 sm:py-1 sm:pl-5 sm:pr-1">
+                <CalendarDays
+                  size={23}
+                  className="text-[var(--brand-primary)]"
+                  aria-hidden="true"
+                />
+                <div>
+                  <p className="font-bold text-[var(--brand-primary-dark)]">
+                    Last Updated
+                  </p>
+                  <p className="text-[var(--brand-muted)]">15 Dec 2026</p>
+                </div>
+              </div>
+            </section>
+
+            {policySections.map(({ id, num, icon: Icon, title, bullets }) => (
+              <section
+                id={`privacy-${id}`}
+                key={id}
+                className="scroll-mt-24 grid grid-cols-[62px_minmax(0,1fr)] gap-x-3 gap-y-1.5 rounded-2xl border border-[var(--brand-border)] bg-white px-3.5 py-3 shadow-[0_3px_12px_rgba(74,15,53,0.06)] sm:grid-cols-[68px_minmax(0,1fr)] sm:gap-x-4 sm:px-5 sm:py-3"
+              >
+                <div className="row-span-2 flex flex-col items-center gap-1.5 border-r border-[var(--brand-gold)]/50 pr-3">
+                  <span className="flex h-7 w-11 items-center justify-center rounded-lg bg-gradient-to-r from-[var(--brand-primary)] to-[var(--brand-primary-dark)] text-xs font-extrabold text-white">
+                    {num}
+                  </span>
+                  <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-[var(--brand-background)] text-[var(--brand-primary)]">
+                    <Icon size={23} aria-hidden="true" />
+                  </span>
+                </div>
+                <h2 className="self-center text-sm font-extrabold leading-5 text-[var(--brand-primary-dark)] sm:text-base">
+                  {title}
+                </h2>
+                <ul className="min-w-0 space-y-1">
+                  {bullets.map((bullet) => (
+                    <li
+                      key={bullet}
+                      className="flex items-start gap-2 text-[11px] leading-[1.45] text-[var(--brand-text)] sm:text-xs"
+                    >
+                      <span
+                        className="mt-[5px] h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--brand-gold-dark)]"
+                        aria-hidden="true"
+                      />
+                      <span>{bullet}</span>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            ))}
+
+            <section className="relative flex min-h-[100px] flex-col justify-center gap-4 overflow-hidden rounded-2xl bg-gradient-to-r from-[var(--brand-primary-dark)] via-[var(--brand-primary)] to-[var(--brand-accent)] px-5 py-4 text-white shadow-sm sm:min-h-[112px] sm:flex-row sm:items-center sm:justify-between sm:px-6">
+              <div className="relative z-10 flex items-start gap-3">
+                <Headphones
+                  size={40}
+                  className="shrink-0 text-[var(--brand-gold-light)]"
+                  aria-hidden="true"
+                />
+                <div className="max-w-md">
+                  <h2 className="text-lg font-extrabold leading-tight sm:text-xl">
+                    Still Have Questions?
+                  </h2>
+                  <p className="mt-1 text-[11px] leading-4 text-white/90 sm:text-xs">
+                    Contact our support team if you have questions about this
+                    privacy policy or your account information.
+                  </p>
+                </div>
+              </div>
+              <Link
+                to="/contactus"
+                className="relative z-10 inline-flex shrink-0 items-center justify-center gap-2 self-start rounded-full bg-white px-5 py-2.5 text-xs font-extrabold text-[var(--brand-primary)] shadow transition hover:bg-[var(--brand-gold-light)] sm:self-center"
+              >
+                Contact Us
+                <ArrowRight size={15} aria-hidden="true" />
+              </Link>
+            </section>
           </div>
         </div>
       </PageContainer>
-    </section>
     </main>
   );
 };
