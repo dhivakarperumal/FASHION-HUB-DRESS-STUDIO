@@ -3,7 +3,7 @@ import dotenv from "dotenv";
 import express from "express";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { connectDatabase, initializeStoreTables } from "./src/config/db.js";
+import { connectDatabase } from "./src/config/db.js";
 import authRouter from "./src/routers/authRoutes.js";
 import bannersRouter from "./src/routers/bannersRoutes.js";
 import cartRouter from "./src/routers/cartRoutes.js";
@@ -12,7 +12,7 @@ import { categoriesRouter, productsRouter } from "./src/routers/productsRoutes.j
 import ordersRouter from "./src/routers/ordersRoutes.js";
 import reviewsRouter from "./src/routers/reviewsRoutes.js";
 import settingsRouter from "./src/routers/settingsRoutes.js";
-import storeRouter from "./src/routers/storeRoutes.js";
+import wishlistRouter from "./src/routers/wishlistRoutes.js";
 import videosRouter from "./src/routers/videosRoutes.js";
 import { initializeAuthModule } from "./src/modules/authModule.js";
 import { initializeBannersModule } from "./src/modules/bannersModule.js";
@@ -21,6 +21,7 @@ import { initializeProductsModule } from "./src/modules/productsModule.js";
 import { initializeReviewsModule } from "./src/modules/reviewsModule.js";
 import { initializeSettingsModule } from "./src/modules/settingsModule.js";
 import { initializeVideosModule } from "./src/modules/videosModule.js";
+import { initializeWishlistModule } from "./src/modules/wishlistModule.js";
 
 dotenv.config();
 
@@ -36,9 +37,9 @@ app.use("/uploads", express.static(path.join(path.dirname(fileURLToPath(import.m
 app.use("/api/auth", authRouter);
 app.use("/api/banners", bannersRouter);
 app.use("/api", cartRouter);
+app.use("/api", wishlistRouter);
 app.use("/api/dashboard", dashboardRouter);
 app.use("/api/orders", ordersRouter);
-app.use("/api", storeRouter);
 app.use("/api", categoriesRouter);
 app.use("/api/products", productsRouter);
 app.use("/api/reviews", reviewsRouter);
@@ -59,8 +60,8 @@ app.get("/api/health", (_request, response) => {
 async function startServer() {
   await connectDatabase();
   await initializeAuthModule();
-  await initializeStoreTables();
   await initializeCartModule();
+  await initializeWishlistModule();
   await initializeProductsModule();
   await initializeBannersModule();
   await initializeReviewsModule();

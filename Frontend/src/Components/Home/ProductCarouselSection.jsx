@@ -101,7 +101,9 @@ const ProductCarouselSection = ({
             >
               <ProductCard
                 product={product}
-                isWishlisted={wishlist.includes(product.id)}
+                isWishlisted={wishlist.some(
+                  (item) => String(item.product_id ?? item.id ?? item.productId) === String(product.id)
+                )}
                 onToggleWishlist={onToggleWishlist}
                 onAddToCart={onAddToCart}
                 onBuyNow={onBuyNow}

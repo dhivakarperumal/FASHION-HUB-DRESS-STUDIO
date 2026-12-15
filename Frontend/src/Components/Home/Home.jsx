@@ -13,8 +13,8 @@ import { StoreContext } from "../../PrivateRouter/StoreContext";
 import useHomeProducts from "./useHomeProducts";
 
 const Home = () => {
-  const { addToCart, setCartOpen } = useContext(StoreContext);
-  const { products, loading, error, retry, wishlist, toggleWishlist } = useHomeProducts();
+  const { addToCart, setCartOpen, toggleWishlist, wishlist } = useContext(StoreContext);
+  const { products, loading, error, retry } = useHomeProducts();
   const trendingProducts = useMemo(
     () =>
       [...products]

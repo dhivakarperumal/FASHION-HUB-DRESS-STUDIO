@@ -77,10 +77,9 @@ const FilterCheckbox = ({ label, checked, count, onChange }) => (
 
 const Shop = ({ offersOnly = false }) => {
   const [searchParams, setSearchParams] = useSearchParams();
-  const { addToCart, setCartOpen, toggleWishlist: toggleStoreWishlist, wishlist: storeWishlist } = useContext(StoreContext);
+  const { addToCart, setCartOpen, toggleWishlist, wishlist: storeWishlist } = useContext(StoreContext);
   const [products, setProducts] = useState(HOME_PRODUCTS);
   const [loading, setLoading] = useState(true);
-  const [wishlist, setWishlist] = useState([]);
   const [sortBy, setSortBy] = useState(offersOnly ? "discount" : "featured");
   const [priceLimit, setPriceLimit] = useState(50000);
   const [brandFilters, setBrandFilters] = useState([]);
@@ -229,13 +228,6 @@ const Shop = ({ offersOnly = false }) => {
 
     return sorted;
   }, [products, searchQuery, categoryParam, subcategoryParam, genderParam, offerOnly, sortBy, priceLimit, brandFilters, sizeFilters, colorFilters]);
-
-  const toggleWishlist = (product) => {
-    setWishlist((current) => current.includes(product.id)
-      ? current.filter((id) => id !== product.id)
-      : [...current, product.id]);
-    void toggleStoreWishlist(product);
-  };
 
   const updateParam = (key, value) => {
     const next = new URLSearchParams(searchParams);
@@ -390,7 +382,7 @@ const Shop = ({ offersOnly = false }) => {
                 <ProductCard
                   key={product.id}
                   product={product}
-                  isWishlisted={wishlist.includes(product.id) || storeWishlist.some((item) => String(item.product_id ?? item.productId ?? item.id) === String(product.id))}
+                  isWishlisted={storeWishlist.some((item) => String(item.product_id ?? item.productId ?? item.id) === String(product.id))}
                   onToggleWishlist={toggleWishlist}
                   onAddToCart={(item, variant, size) => addToCart(item, variant, size)}
                   onBuyNow={async (item, variant, size) => {

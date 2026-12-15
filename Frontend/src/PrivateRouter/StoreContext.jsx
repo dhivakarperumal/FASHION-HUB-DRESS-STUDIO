@@ -75,7 +75,10 @@ export const StoreProvider = ({ children }) => {
         try {
             setLoadingWishlist(true);
             const res = await api.get(`/wishlist/${user.user_id}`);
-            setWishlist(res.data);
+            setWishlist((Array.isArray(res.data) ? res.data : []).map((item) => ({
+                ...item,
+                image: resolveStoredImage(item.image || getFirstStoredImage(item.images)),
+            })));
         } catch (err) {
             console.error("Fetch wishlist error:", err);
         } finally {
@@ -254,9 +257,14 @@ export const StoreProvider = ({ children }) => {
             return;
         }
 
-        const productId = product.product_id ?? product.productId ?? product.id;
+        const productId = [product?.product_id, product?.id, product?.productId]
+            .find((id) => id && Number.isSafeInteger(Number(id)) && Number(id) > 0);
+        if (!productId) {
+            toast.error("Unable to update this product in your wishlist");
+            return;
+        }
         const isAlready = wishlist.some(w =>
-            String(w.product_id ?? w.productId ?? w.id) === String(productId)
+            String(w.product_id ?? w.id ?? w.productId) === String(productId)
         );
 
         try {
@@ -264,25 +272,64 @@ export const StoreProvider = ({ children }) => {
                 await api.delete(`/wishlist/${user.user_id}/${productId}`);
                 toast.error("Removed from favorites");
             } else {
-                const selectedVariant = variant || product.variants?.[0] || null;
-                const selectedSize = size || selectedVariant?.selectedSizes?.[0] || "";
-                const variantColor = selectedVariant?.colorName || selectedVariant?.color || "";
-                
-                // Correctly parse images if they are stored as JSON strings
-                const variantImage = getFirstStoredImage(selectedVariant?.images) || getFirstStoredImage(product.images);
-                
-                const price = parseFloat(product.offer_price || product.price || 0);
+                let variants = product.variants;
+                if (typeof variants === "string") {
+                    try {
+                        variants = JSON.parse(variants);
+                    } catch {
+                        variants = [];
+                    }
+                }
+                const selectedVariant = variant
+                    || (Array.isArray(variants) ? variants[0] : null)
+                    || null;
+                const colorOptions = getStoredImageList(product.selectedColors ?? product.colors ?? product.color);
+                const variantColor = selectedVariant?.colorName
+                    || selectedVariant?.color
+                    || colorOptions[0]
+                    || "Default";
+                const selectedSizes = Array.isArray(selectedVariant?.selectedSizes)
+                    ? selectedVariant.selectedSizes
+                    : Array.isArray(selectedVariant?.sizes)
+                        ? selectedVariant.sizes
+                        : [];
+                const availableSizes = Array.isArray(product.available_sizes)
+                    ? product.available_sizes
+                    : typeof product.available_sizes === "string"
+                        ? product.available_sizes.split(",").map((item) => item.trim()).filter(Boolean)
+                        : [];
+                const selectedSize = size
+                    || selectedSizes[0]
+                    || Object.keys(selectedVariant?.sizesStock || {})[0]
+                    || availableSizes[0]
+                    || "Free Size";
+                const variantImages = getStoredImageList(selectedVariant?.images);
+                const productImages = variantImages.length ? variantImages : getStoredImageList(product.images);
+                const variantImage = productImages[0] || getFirstStoredImage(product.image);
+                const price = Number(product.final_selling_price) > 0
+                    ? Number(product.final_selling_price)
+                    : Number(product.offer_price) > 0
+                        ? Number(product.offer_price)
+                        : Number(product.offerPrice ?? product.sellingPrice ?? product.mrp ?? product.price ?? 0);
+                const mrp = Number(product.mrp ?? product.price ?? 0);
+                const offerPercentage = Number(product.offer_percentage ?? product.discountPercentage ?? 0)
+                    || (mrp > 0 ? Math.max(0, ((mrp - price) / mrp) * 100) : 0);
 
                 await api.post("/wishlist", {
                     user_id: user.user_id,
-                    product_id: productId,
+                    product_id: Number(productId),
                     name: product.name || "",
                     variant_color: variantColor,
                     variant_size: selectedSize,
                     image: variantImage,
+                    images: productImages,
+                    mrp,
+                    offer_price: price,
+                    offer_percentage: offerPercentage,
+                    category: product.category || "",
+                    ratings: Number(product.rating || 0),
                     email: user.email || "",
-                    price: price,
-                    total_price: price,
+                    price,
                 });
                 toast.success("Added to favorites!");
             }
