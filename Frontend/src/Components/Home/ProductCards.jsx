@@ -1,7 +1,9 @@
 import React, { useEffect, useState } from "react";
 import { LoaderCircle, RefreshCw } from "lucide-react";
 import PageContainer from "../CommenComponents/PageContainer";
-import ProductCard from "./ProductCard";
+import FeaturedStyles from "./FeaturedStyles";
+import TrendingStyles from "./TrendingStyles";
+import NewArrivals from "./NewArrivals";
 import api from "../../api";
 import { getProductImageUrl } from "./productDisplay";
 
@@ -47,7 +49,7 @@ const ProductCards = () => {
         if (!Array.isArray(response.data?.products)) {
           throw new TypeError("The products response must contain a products array.");
         }
-        setProducts(response.data.products.slice(0, 5).map(normalizeProduct));
+        setProducts(response.data.products.map(normalizeProduct));
       } catch (requestError) {
         if (controller.signal.aborted) return;
         console.error("Could not load featured products:", requestError);
@@ -69,60 +71,65 @@ const ProductCards = () => {
     );
   };
 
-  return (
-    <section className="bg-[var(--brand-background)] py-7 sm:py-9">
-      <PageContainer>
-        <div className="mb-5 text-center">
-          <div className="relative flex justify-center">
-            <span className="absolute left-0 right-0 top-1/2 h-px bg-gradient-to-r from-transparent via-[var(--brand-gold)] to-transparent" />
-            <h2 className="relative rounded-full border-2 border-[var(--brand-gold)] bg-gradient-to-b from-[var(--brand-primary)] to-[var(--brand-primary-dark)] px-7 py-1.5 font-serif text-xl font-bold text-[var(--brand-surface)] shadow-[0_4px_12px_rgba(var(--brand-primary-rgb),0.2)] sm:px-9 sm:text-2xl">
-              Featured Styles
-            </h2>
-          </div>
-          <p className="mt-2 text-xs font-medium tracking-wide text-[var(--brand-text)] sm:text-sm">
-            Discover handpicked favorites at a price you’ll love.
-          </p>
-        </div>
+  const carouselProps = {
+    wishlist,
+    onToggleWishlist: toggleWishlist,
+  };
+  const trendingProducts = [...products]
+    .sort((first, second) => {
+      const ratingDifference = second.rating - first.rating;
+      if (ratingDifference !== 0) return ratingDifference;
+      return new Date(second.created_at || 0) - new Date(first.created_at || 0);
+    })
+    .slice(0, 12);
 
-        {loading ? (
-          <div className="flex items-center justify-center gap-2 py-12 text-sm text-[var(--brand-muted)]" role="status">
-            <LoaderCircle size={18} className="animate-spin" aria-hidden="true" />
-            Loading featured styles…
-          </div>
-        ) : error ? (
-          <div className="py-8 text-center" role="alert">
-            <p className="text-sm text-[var(--brand-danger)]">{error}</p>
-            <button
-              type="button"
-              onClick={() => {
-                setError("");
-                setLoading(true);
-                setRetryKey((current) => current + 1);
-              }}
-              className="mt-3 inline-flex items-center gap-2 rounded-lg border border-[var(--brand-primary)] px-4 py-2 text-sm font-bold text-[var(--brand-primary)] transition hover:bg-[var(--brand-primary)] hover:text-white"
-            >
-              <RefreshCw size={15} aria-hidden="true" />
-              Try again
-            </button>
-          </div>
-        ) : products.length === 0 ? (
-          <p className="py-8 text-center text-sm text-[var(--brand-muted)]">
-            No active products are available right now.
-          </p>
-        ) : (
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
-            {products.map((product) => (
-              <ProductCard
-                key={product.id}
-                product={product}
-                isWishlisted={wishlist.includes(product.id)}
-                onToggleWishlist={toggleWishlist}
-              />
-            ))}
-          </div>
-        )}
-      </PageContainer>
-    </section>
+  return (
+    <>
+      {loading ? (
+        <section className="bg-[var(--brand-background)] py-12">
+          <PageContainer>
+            <div className="flex items-center justify-center gap-2 text-sm text-[var(--brand-muted)]" role="status">
+              <LoaderCircle size={18} className="animate-spin" aria-hidden="true" />
+              Loading styles…
+            </div>
+          </PageContainer>
+        </section>
+      ) : error ? (
+        <section className="bg-[var(--brand-background)] py-8">
+          <PageContainer>
+            <div className="text-center" role="alert">
+              <p className="text-sm text-[var(--brand-danger)]">{error}</p>
+              <button
+                type="button"
+                onClick={() => {
+                  setError("");
+                  setLoading(true);
+                  setRetryKey((current) => current + 1);
+                }}
+                className="mt-3 inline-flex items-center gap-2 rounded-lg border border-[var(--brand-primary)] px-4 py-2 text-sm font-bold text-[var(--brand-primary)] transition hover:bg-[var(--brand-primary)] hover:text-white"
+              >
+                <RefreshCw size={15} aria-hidden="true" />
+                Try again
+              </button>
+            </div>
+          </PageContainer>
+        </section>
+      ) : products.length === 0 ? (
+        <section className="bg-[var(--brand-background)] py-8">
+          <PageContainer>
+            <p className="text-center text-sm text-[var(--brand-muted)]">
+              No active products are available right now.
+            </p>
+          </PageContainer>
+        </section>
+      ) : (
+        <>
+          <FeaturedStyles {...carouselProps} products={products.slice(0, 12)} />
+          <TrendingStyles {...carouselProps} products={trendingProducts} />
+          <NewArrivals {...carouselProps} products={products.slice(0, 12)} />
+        </>
+      )}
+    </>
   );
 };
 
