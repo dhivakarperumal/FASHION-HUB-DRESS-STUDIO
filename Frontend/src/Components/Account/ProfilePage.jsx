@@ -493,23 +493,23 @@ const ProfilePage = () => {
       )}
       {addressToDelete && (
         <div className="fixed inset-0 z-[130] flex items-center justify-center bg-black/55 p-4 backdrop-blur-sm">
-          <section role="alertdialog" aria-modal="true" aria-labelledby="delete-address-title" aria-describedby="delete-address-description" className="w-full max-w-md overflow-hidden rounded-2xl border border-rose-100 bg-white shadow-2xl">
-            <div className="flex items-start gap-4 bg-gradient-to-br from-rose-50 to-white px-6 py-6">
-              <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-rose-100 text-rose-700">
+          <section role="alertdialog" aria-modal="true" aria-labelledby="delete-address-title" aria-describedby="delete-address-description" className="w-full max-w-md overflow-hidden rounded-2xl border border-[var(--brand-primary)]/15 bg-white shadow-2xl">
+            <div className="flex items-start gap-4 bg-gradient-to-br from-[var(--brand-primary)]/10 to-white px-6 py-6">
+              <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[var(--brand-primary)]/10 text-[var(--brand-primary)]">
                 <AlertTriangle size={23} />
               </span>
               <div>
-                <h2 id="delete-address-title" className="text-lg font-extrabold text-slate-900">Delete this address?</h2>
-                <p id="delete-address-description" className="mt-2 text-sm leading-6 text-slate-600">
+                <h2 id="delete-address-title" className="text-lg font-extrabold text-[var(--brand-primary-dark)]">Delete this address?</h2>
+                <p id="delete-address-description" className="mt-2 text-sm leading-6 text-[var(--brand-muted)]">
                   The address for <strong>{addressToDelete.name}</strong> will be removed from this session. This can’t be undone.
                 </p>
               </div>
             </div>
-            <div className="flex flex-col-reverse gap-3 border-t border-slate-100 bg-white px-6 py-4 sm:flex-row sm:justify-end">
-              <button type="button" onClick={() => setAddressToDelete(null)} className="min-h-11 rounded-xl border border-slate-200 px-5 text-sm font-bold text-slate-700 transition hover:bg-slate-50">
+            <div className="flex flex-col-reverse gap-3 border-t border-[var(--brand-primary)]/10 bg-white px-6 py-4 sm:flex-row sm:justify-end">
+              <button type="button" onClick={() => setAddressToDelete(null)} className="min-h-11 rounded-xl border border-[var(--brand-primary)]/25 px-5 text-sm font-bold text-[var(--brand-primary-dark)] transition hover:bg-[var(--brand-primary)]/5">
                 Keep Address
               </button>
-              <button type="button" onClick={deleteMockAddress} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-rose-700 px-5 text-sm font-bold text-white shadow-sm transition hover:bg-rose-800">
+              <button type="button" onClick={deleteMockAddress} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[var(--brand-primary)] px-5 text-sm font-bold text-white shadow-sm transition hover:bg-[var(--brand-primary-dark)]">
                 <Trash2 size={16} /> Delete Address
               </button>
             </div>
