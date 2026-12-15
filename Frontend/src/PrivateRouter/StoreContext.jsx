@@ -32,9 +32,13 @@ const getStoredImageList = (images) => {
     }
 };
 
+const countCartItems = (items) =>
+    items.reduce((total, item) => total + Number(item.quantity || 0), 0);
+
 export const StoreProvider = ({ children }) => {
     const { user } = useContext(AuthContext);
     const [cart, setCart] = useState([]);
+    const [cartCount, setCartCount] = useState(0);
     const [cartOpen, setCartOpen] = useState(false);
     const [wishlist, setWishlist] = useState([]);
     const [loadingCart, setLoadingCart] = useState(false);
@@ -47,14 +51,20 @@ export const StoreProvider = ({ children }) => {
 
     // ─── Fetch cart from backend ─────────────────────────────────
     const fetchCart = useCallback(async () => {
-        if (!user?.user_id) { setCart([]); return; }
+        if (!user?.user_id) {
+            setCart([]);
+            setCartCount(0);
+            return;
+        }
         try {
             setLoadingCart(true);
             const res = await api.get(`/cart/${user.user_id}`);
-            setCart((Array.isArray(res.data) ? res.data : []).map(item => ({
+            const items = (Array.isArray(res.data) ? res.data : []).map(item => ({
                 ...item,
                 image: resolveStoredImage(item.image),
-            })));
+            }));
+            setCart(items);
+            setCartCount(countCartItems(items));
         } catch (err) {
             console.error("Fetch cart error:", err);
         } finally {
@@ -155,6 +165,7 @@ export const StoreProvider = ({ children }) => {
                 quantity: qty,
             });
             toast.success("Added to cart!");
+            setCartCount((currentCount) => currentCount + qty);
             await fetchCart(); // Refresh from backend to get image + full details
             return true;
         } catch (err) {
@@ -167,6 +178,12 @@ export const StoreProvider = ({ children }) => {
     const removeFromCart = async (cartItemId) => {
         try {
             await api.delete(`/cart/${cartItemId}`);
+            const removedItem = cart.find((item) => String(item.id) === String(cartItemId));
+            if (removedItem) {
+                setCartCount((currentCount) =>
+                    Math.max(0, currentCount - Number(removedItem.quantity || 0))
+                );
+            }
             toast.error("Removed from cart");
             await fetchCart();
         } catch (err) {
@@ -177,7 +194,7 @@ export const StoreProvider = ({ children }) => {
 
     const updateCartQuantity = async (cartItemId, qty) => {
         if (qty < 1) return;
-        const targetItem = cart.find(i => i.id === cartItemId);
+        const targetItem = cart.find((item) => String(item.id) === String(cartItemId));
         if (!targetItem) return;
 
         try {
@@ -185,8 +202,11 @@ export const StoreProvider = ({ children }) => {
                 quantity: qty,
                 price: targetItem.price
             });
+            setCartCount((currentCount) =>
+                Math.max(0, currentCount - Number(targetItem.quantity || 0) + qty)
+            );
             setCart(prev => prev.map(item =>
-                item.id === cartItemId ? {
+                String(item.id) === String(cartItemId) ? {
                     ...item,
                     quantity: qty,
                     total_price: item.price * qty
@@ -199,10 +219,15 @@ export const StoreProvider = ({ children }) => {
     };
 
     const clearCart = async () => {
-        if (!user?.user_id) { setCart([]); return; }
+        if (!user?.user_id) {
+            setCart([]);
+            setCartCount(0);
+            return;
+        }
         try {
             await api.delete(`/cart/clear/${user.user_id}`);
             setCart([]);
+            setCartCount(0);
         } catch (err) {
             console.error("Clear cart error:", err);
             throw err;
@@ -258,7 +283,7 @@ export const StoreProvider = ({ children }) => {
 
     return (
         <StoreContext.Provider value={{
-        cart, cartOpen, setCartOpen, wishlist,
+        cart, cartCount, cartOpen, setCartOpen, wishlist,
             addToCart, removeFromCart, updateCartQuantity, clearCart,
             toggleWishlist,
             loadingCart, loadingWishlist,

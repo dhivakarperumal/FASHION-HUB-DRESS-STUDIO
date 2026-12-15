@@ -30,7 +30,7 @@ const Navbar = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const { user, logout, profileName } = useAuth();
-  const { cart, cartOpen, setCartOpen, wishlist } = useContext(StoreContext);
+  const { cartCount, cartOpen, setCartOpen, wishlist } = useContext(StoreContext);
 
   const [openDropdown, setOpenDropdown] = useState(null);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -74,7 +74,6 @@ const Navbar = () => {
   }, [accountOpen]);
 
   const wishlistCount = wishlist.length;
-  const cartCount = cart.reduce((total, item) => total + Number(item.quantity || 0), 0);
   const userRole = String(user?.role || "").trim().toLowerCase();
   const isAdmin = userRole === "admin";
   const isSuperAdmin = userRole === "superadmin";
