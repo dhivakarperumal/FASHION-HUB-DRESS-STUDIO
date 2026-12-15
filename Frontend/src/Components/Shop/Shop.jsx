@@ -118,10 +118,6 @@ const Shop = () => {
     return () => controller.abort();
   }, []);
 
-  useEffect(() => {
-    setPriceLimit((current) => Math.max(current, maxProductPrice));
-  }, [maxProductPrice]);
-
   const categories = useMemo(() => {
     const unique = Array.from(
       new Set(products.map((product) => product.category).filter(Boolean))
@@ -148,6 +144,10 @@ const Shop = () => {
     () => Array.from(new Set(products.flatMap((product) => product.colors || []))),
     [products]
   );
+
+  useEffect(() => {
+    setPriceLimit((current) => Math.max(current, maxProductPrice));
+  }, [maxProductPrice]);
 
   const activeCategoryPill = useMemo(() => {
     if (!categoryParam && !subcategoryParam) return "All";

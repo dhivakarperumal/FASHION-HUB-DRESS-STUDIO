@@ -6,6 +6,7 @@ const PageHeader = ({ title, background, breadcrumbs = [], breadcrumbTitle = tit
     "Contact Us": "HERE TO HELP  •  HERE TO LISTEN",
     "Privacy Policy": "YOUR PRIVACY  •  OUR COMMITMENT",
     "Product Details": "DISCOVER THE DETAILS  •  CHOOSE YOUR STYLE",
+    Shop: "DISCOVER YOUR PERFECT STYLE",
     Explore: "TIMELESS DESIGNS  •  EVERYDAY ELEGANCE",
     "My Profile": "YOUR ACCOUNT  •  YOUR COLLECTIONS  •  YOUR LOANS",
     "Terms & Conditions": "A PROMISE OF TRANSPARENCY AND TRUST",
