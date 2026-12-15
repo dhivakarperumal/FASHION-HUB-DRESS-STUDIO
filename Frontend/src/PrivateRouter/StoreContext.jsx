@@ -190,9 +190,11 @@ export const StoreProvider = ({ children }) => {
             }
             toast.success("Removed from cart");
             await fetchCart();
+            return true;
         } catch (err) {
             console.error("Remove cart error:", err);
             toast.error("Failed to remove item");
+            return false;
         }
     };
 

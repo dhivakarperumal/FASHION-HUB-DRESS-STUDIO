@@ -1,4 +1,4 @@
-import React, { useContext, useEffect } from "react";
+import React, { useContext, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { FiMinus, FiPlus, FiShoppingCart, FiTrash2, FiX } from "react-icons/fi";
 import { StoreContext } from "../../PrivateRouter/StoreContext";
@@ -7,6 +7,8 @@ import { formatCurrency } from "../../utils/currency";
 const CartDrawer = ({ isOpen, onClose }) => {
   const { cart, loadingCart, removeFromCart, updateCartQuantity } = useContext(StoreContext);
   const navigate = useNavigate();
+  const [itemToRemove, setItemToRemove] = useState(null);
+  const [removingItem, setRemovingItem] = useState(false);
 
   const totalItems = cart.reduce((total, item) => total + Number(item.quantity || 0), 0);
   const totalAmount = cart.reduce(
@@ -18,16 +20,32 @@ const CartDrawer = ({ isOpen, onClose }) => {
     if (!isOpen) return undefined;
 
     const handleKeyDown = (event) => {
-      if (event.key === "Escape") onClose();
+      if (event.key !== "Escape") return;
+      if (itemToRemove) {
+        setItemToRemove(null);
+      } else {
+        onClose();
+      }
     };
 
     document.addEventListener("keydown", handleKeyDown);
     return () => document.removeEventListener("keydown", handleKeyDown);
-  }, [isOpen, onClose]);
+  }, [isOpen, itemToRemove, onClose]);
 
   const goTo = (path) => {
     onClose();
     navigate(path);
+  };
+
+  const confirmRemoveItem = async () => {
+    if (!itemToRemove || removingItem) return;
+    setRemovingItem(true);
+    try {
+      const removed = await removeFromCart(itemToRemove.id);
+      if (removed) setItemToRemove(null);
+    } finally {
+      setRemovingItem(false);
+    }
   };
 
   return (
@@ -99,7 +117,7 @@ const CartDrawer = ({ isOpen, onClose }) => {
                         <h3 className="truncate text-sm font-semibold text-[var(--brand-text)]">{item.name}</h3>
                         <button
                           type="button"
-                          onClick={() => removeFromCart(item.id)}
+                          onClick={() => setItemToRemove(item)}
                           aria-label={`Remove ${item.name || "item"}`}
                           className="shrink-0 rounded p-1 text-[var(--brand-muted)] transition hover:bg-[var(--brand-danger)] hover:text-[var(--brand-danger)]"
                         >
@@ -178,6 +196,54 @@ const CartDrawer = ({ isOpen, onClose }) => {
           </div>
         )}
       </aside>
+
+      {itemToRemove && (
+        <div
+          className="fixed inset-0 z-[70] flex items-center justify-center bg-[var(--brand-primary-dark)]/60 p-4 backdrop-blur-sm"
+          onClick={(event) => {
+            if (event.target === event.currentTarget && !removingItem) setItemToRemove(null);
+          }}
+        >
+          <section
+            role="alertdialog"
+            aria-modal="true"
+            aria-labelledby="remove-cart-item-title"
+            aria-describedby="remove-cart-item-description"
+            className="w-full max-w-sm overflow-hidden rounded-2xl border border-[var(--brand-primary)]/20 bg-white shadow-2xl"
+          >
+            <div className="bg-gradient-to-br from-[var(--brand-primary)]/10 to-white px-6 py-6">
+              <span className="mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-[var(--brand-primary)]/10 text-[var(--brand-primary)]">
+                <FiTrash2 size={21} />
+              </span>
+              <h2 id="remove-cart-item-title" className="text-lg font-extrabold text-[var(--brand-primary-dark)]">
+                Remove this item?
+              </h2>
+              <p id="remove-cart-item-description" className="mt-2 text-sm leading-6 text-[var(--brand-muted)]">
+                Remove <strong className="text-[var(--brand-primary-dark)]">{itemToRemove.name || "this product"}</strong> from your cart?
+              </p>
+            </div>
+            <div className="flex flex-col-reverse gap-3 border-t border-[var(--brand-primary)]/10 px-6 py-4 sm:flex-row sm:justify-end">
+              <button
+                type="button"
+                onClick={() => setItemToRemove(null)}
+                disabled={removingItem}
+                className="min-h-11 rounded-xl border border-[var(--brand-primary)]/25 px-5 text-sm font-bold text-[var(--brand-primary-dark)] transition hover:bg-[var(--brand-primary)]/5 disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                Keep Item
+              </button>
+              <button
+                type="button"
+                onClick={confirmRemoveItem}
+                disabled={removingItem}
+                className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[var(--brand-primary)] px-5 text-sm font-bold text-white shadow-sm transition hover:bg-[var(--brand-primary-dark)] disabled:cursor-not-allowed disabled:opacity-60"
+              >
+                <FiTrash2 size={15} />
+                {removingItem ? "Removing..." : "Remove Item"}
+              </button>
+            </div>
+          </section>
+        </div>
+      )}
     </div>
   );
 };
