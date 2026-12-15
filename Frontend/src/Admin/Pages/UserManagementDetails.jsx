@@ -209,7 +209,7 @@ export default function UserDetails() {
                 className={`flex shrink-0 items-center gap-3 rounded-xl px-3 py-3 text-left text-sm font-semibold transition lg:w-full ${
                   selected
                     ? "bg-[var(--brand-primary-dark)] text-[var(--brand-surface)] shadow-sm"
-                    : "text-[var(--brand-text)] hover:bg-[var(--brand-primary)] hover:text-[var(--brand-primary-dark)]"
+                    : "text-[var(--brand-text)] hover:bg-[var(--brand-primary)] hover:text-[var(--brand-surface)]"
                 }`}
               >
                 <Icon size={18} className="shrink-0" aria-hidden="true" />
@@ -248,48 +248,73 @@ export default function UserDetails() {
 function SummaryCard({ label, value, detail, icon: Icon, color }) {
   const colorStyles = {
     emerald: {
-      card: { backgroundColor: "var(--brand-primary-dark)", borderColor: "var(--brand-primary)" },
-      icon: { backgroundColor: "var(--brand-primary-dark)", color: "var(--brand-surface)" },
-      accent: "var(--brand-primary-light)"
+      gradient: "linear-gradient(135deg, #047857 0%, #065F46 55%, #023B2B 100%)",
+      glowColor: "#34D399",
+      accentColor: "#6EE7B7",
+      borderColor: "rgba(110, 231, 183, 0.28)"
     },
     amber: {
-      card: { backgroundColor: "var(--brand-gold-dark)", borderColor: "var(--brand-gold-dark)" },
-      icon: { background: "linear-gradient(145deg, var(--brand-gold), var(--brand-gold-dark))", color: "var(--brand-surface)" },
-      accent: "var(--brand-gold-light)"
+      gradient: "linear-gradient(135deg, #B45309 0%, #854D0E 55%, #4A2804 100%)",
+      glowColor: "#FBBF24",
+      accentColor: "#FDE68A",
+      borderColor: "rgba(253, 230, 138, 0.30)"
     },
     rose: {
-      card: { backgroundColor: "var(--brand-danger)", borderColor: "var(--brand-danger)" },
-      icon: { backgroundColor: "var(--brand-danger)", color: "var(--brand-surface)" },
-      accent: "var(--brand-muted)"
+      gradient: "linear-gradient(135deg, #7A1F5C 0%, #52113C 55%, #340825 100%)",
+      glowColor: "#F472B6",
+      accentColor: "#F9A8D4",
+      borderColor: "rgba(249, 168, 212, 0.28)"
     },
     sky: {
-      card: { backgroundColor: "var(--brand-info)", borderColor: "var(--brand-info)" },
-      icon: { backgroundColor: "var(--brand-primary-dark)", color: "var(--brand-surface)" },
-      accent: "var(--brand-info)"
+      gradient: "linear-gradient(135deg, #0369A1 0%, #075985 55%, #082F49 100%)",
+      glowColor: "#38BDF8",
+      accentColor: "#7DD3FC",
+      borderColor: "rgba(125, 211, 252, 0.28)"
     }
   };
   const theme = colorStyles[color] || colorStyles.emerald;
   return (
     <article
-      style={theme.card}
-      className="relative flex min-h-[128px] min-w-0 items-center gap-3 overflow-hidden rounded-2xl border p-4 shadow-[0_8px_24px_rgba(var(--brand-info-rgb), 0.12)]"
+      style={{ background: theme.gradient, borderColor: theme.borderColor }}
+      className="group relative flex min-h-[188px] min-w-0 flex-col justify-between overflow-hidden rounded-[22px] border p-4 text-white shadow-[0_14px_30px_rgba(var(--brand-text-rgb),0.16)] transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_22px_42px_rgba(var(--brand-text-rgb),0.26)] sm:p-5"
     >
-      <span style={theme.icon} className="z-10 flex h-12 w-12 shrink-0 items-center justify-center rounded-xl shadow-md">
-        <Icon size={22} aria-hidden="true" />
-      </span>
-      <div className="relative z-10 min-w-0 flex-1 pr-5">
-        <h2 className="text-sm font-bold leading-snug text-[var(--brand-border)]">{label}</h2>
-        <p className="mt-1 break-words text-2xl font-black leading-tight tracking-tight text-[var(--brand-surface)]" title={value}>{value}</p>
-        <p className="mt-1 text-[11px] font-semibold leading-snug text-[var(--brand-primary)]">{detail}</p>
+      <div aria-hidden="true" className="pointer-events-none absolute inset-x-6 top-0 h-px bg-gradient-to-r from-transparent via-white/55 to-transparent" />
+      <span
+        aria-hidden="true"
+        style={{ background: `radial-gradient(circle, ${theme.glowColor} 0%, transparent 70%)` }}
+        className="pointer-events-none absolute -right-10 -top-10 h-36 w-36 opacity-35 blur-2xl transition-all duration-500 group-hover:scale-125 group-hover:opacity-55"
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -bottom-3 -right-2 text-[74px] leading-none text-white/[0.08] transition-transform duration-500 group-hover:scale-110"
+      >
+        <Icon size={74} aria-hidden="true" />
       </div>
-      <span aria-hidden="true" className="absolute right-2 top-2 flex h-7 w-7 items-center justify-center rounded-full border border-[var(--brand-text)]/5 bg-[var(--brand-surface)]/70 text-sm text-[var(--brand-text)] shadow-sm">
-        <ArrowUpRight size={15} />
-      </span>
-      <span aria-hidden="true" style={{ color: theme.accent }} className="absolute bottom-0 right-0 flex h-7 items-end gap-1 opacity-70">
-        {[10, 16, 13, 22].map((height, index) => (
-          <span key={index} className="w-1.5 rounded-t-sm bg-current" style={{ height: `${height}px` }} />
-        ))}
-      </span>
+
+      <div className="relative z-10 flex min-w-0 w-full items-center justify-between gap-3">
+        <div className="flex min-w-0 items-center gap-3">
+          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-white/25 bg-white/[0.15] text-white shadow-inner shadow-white/15 backdrop-blur-md transition-transform duration-300 group-hover:scale-105">
+            <Icon size={21} aria-hidden="true" />
+          </span>
+          <p className="truncate text-[11px] font-extrabold uppercase tracking-[0.13em] text-white/90">{label}</p>
+        </div>
+        <span aria-hidden="true" className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-white/20 bg-white/[0.12] text-white/90 backdrop-blur-sm">
+          <ArrowUpRight size={16} />
+        </span>
+      </div>
+
+      <div className="relative z-10 mt-5 min-w-0 w-full">
+        <p className="truncate text-[32px] font-black leading-none tracking-tight text-white tabular-nums drop-shadow-sm" title={value}>{value}</p>
+        <div className="mt-3 inline-flex max-w-full items-center gap-1.5 rounded-full border border-white/15 bg-black/25 px-2.5 py-1 text-[10px] font-bold text-white/95 backdrop-blur-sm">
+          <span style={{ backgroundColor: theme.accentColor }} className="h-1.5 w-1.5 shrink-0 rounded-full" />
+          <span className="truncate text-white">{detail}</span>
+        </div>
+      </div>
+
+      <div className="relative z-10 mt-4 flex w-full items-center justify-between border-t border-white/15 pt-2.5 text-[10px] font-medium text-white/75">
+        <span>Customer summary</span>
+        <span style={{ color: theme.accentColor }} className="font-bold">Details</span>
+      </div>
     </article>
   );
 }
@@ -341,7 +366,7 @@ function CustomerTakeOrderHistory({ orders }) {
                   <td className="px-4 py-3 text-right">
                     <Link
                       to={order.to || "/admin/tackAllOrders"}
-                      className="inline-flex items-center gap-1 rounded-lg px-2.5 py-2 text-xs font-bold text-[var(--brand-primary)] hover:bg-[var(--brand-primary)]"
+                      className="inline-flex items-center gap-1 rounded-lg px-2.5 py-2 text-xs font-bold text-[var(--brand-primary)] transition-colors hover:bg-[var(--brand-primary)] hover:text-[var(--brand-surface)]"
                     >
                       <Eye size={15} aria-hidden="true" /> View
                     </Link>
@@ -405,7 +430,7 @@ function CustomerBillingHistory({ bills }) {
                   <td className="px-4 py-3 text-right">
                     <Link
                       to={bill.to || "/admin/billings"}
-                      className="inline-flex items-center gap-1 rounded-lg px-2.5 py-2 text-xs font-bold text-[var(--brand-primary)] hover:bg-[var(--brand-primary)]"
+                      className="inline-flex items-center gap-1 rounded-lg px-2.5 py-2 text-xs font-bold text-[var(--brand-primary)] transition-colors hover:bg-[var(--brand-primary)] hover:text-[var(--brand-surface)]"
                     >
                       <Eye size={15} aria-hidden="true" /> View
                     </Link>
@@ -509,7 +534,7 @@ function SourceDetails({ source, details }) {
         </div>
         <Link
           to={details.to}
-          className="inline-flex items-center gap-1 rounded-lg px-3 py-2 text-xs font-bold text-[var(--brand-primary)] transition hover:bg-[var(--brand-primary)]"
+          className="inline-flex items-center gap-1 rounded-lg px-3 py-2 text-xs font-bold text-[var(--brand-primary)] transition-colors hover:bg-[var(--brand-primary)] hover:text-[var(--brand-surface)]"
         >
           Open records <ArrowUpRight size={14} aria-hidden="true" />
         </Link>
