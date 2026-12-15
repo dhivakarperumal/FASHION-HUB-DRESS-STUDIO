@@ -4,6 +4,7 @@ const PageHeader = ({ title, background, breadcrumbs = [], breadcrumbTitle = tit
   const subtitles = {
     "About Us": "OUR STORY  •  OUR VALUES  •  YOUR TRUST",
     "Contact Us": "HERE TO HELP  •  HERE TO LISTEN",
+    "Privacy Policy": "YOUR PRIVACY  •  OUR COMMITMENT",
     Explore: "TIMELESS DESIGNS  •  EVERYDAY ELEGANCE",
     "My Profile": "YOUR ACCOUNT  •  YOUR COLLECTIONS  •  YOUR LOANS",
     "Terms & Conditions": "A PROMISE OF TRANSPARENCY AND TRUST",

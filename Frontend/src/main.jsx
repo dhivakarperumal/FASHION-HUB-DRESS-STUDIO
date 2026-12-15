@@ -22,6 +22,7 @@ const Home = React.lazy(() => import("./Components/Home/Home.jsx"));
 const Shop = React.lazy(() => import("./Components/Shop/Shop.jsx"));
 const AboutPage = React.lazy(() => import("./Components/Home/AboutPage.jsx"));
 const ContactPage = React.lazy(() => import("./Components/Home/ContactPage.jsx"));
+const PrivacyPolicy = React.lazy(() => import("./Components/CommenComponents/PrivacyPolicy.jsx"));
 
 // Lazy Load Admin Components
 const AdminPanel = React.lazy(() => import("./Admin/AdminPanel.jsx"));
@@ -59,6 +60,7 @@ const router = createHashRouter([
       { path: "shop", element: <Shop /> },
       { path: "about", element: <AboutPage /> },
       { path: "contactus", element: <ContactPage /> },
+      { path: "privacy-policy", element: <PrivacyPolicy /> },
     ],
   },
   { path: "/login", element: <Login /> },
