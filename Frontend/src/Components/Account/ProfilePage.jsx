@@ -1,5 +1,5 @@
 import { useCallback, useContext, useEffect, useRef, useState } from "react";
-import { Camera, Check, KeyRound, LogOut, Mail, MapPin, Phone, UserRound } from "lucide-react";
+import { Camera, Check, KeyRound, LogOut, Mail, MapPin, Phone, Plus, UserRound, X } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { toast } from "react-hot-toast";
 import { AuthContext } from "../../PrivateRouter/AuthContext";
@@ -22,6 +22,31 @@ const ProfilePage = () => {
   const navigate = useNavigate();
   const photoInput = useRef(null);
   const [profile, setProfile] = useState(EMPTY_PROFILE);
+  const [deliveryAddress, setDeliveryAddress] = useState({
+    name: "",
+    email: "",
+    phone: "",
+    street: "",
+    city: "",
+    state: "",
+    country: "India",
+    pinCode: "",
+  });
+  const [savedAddresses, setSavedAddresses] = useState([
+    {
+      id: "mock-address-1",
+      name: "Thenuga R",
+      email: "thenuga.r@gmail.com",
+      phone: "9876543210",
+      street: "12, Park Road",
+      city: "Erode",
+      state: "Tamil Nadu",
+      country: "India",
+      pinCode: "638003",
+      isDefault: true,
+    },
+  ]);
+  const [addressModalOpen, setAddressModalOpen] = useState(false);
   const [activeSection, setActiveSection] = useState("profile");
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState("");
@@ -34,6 +59,12 @@ const ProfilePage = () => {
     try {
       const { data } = await api.get("/auth/me");
       setProfile({ ...EMPTY_PROFILE, ...data.user });
+      setDeliveryAddress((current) => ({
+        ...current,
+        name: data.user?.name || "",
+        email: data.user?.email || "",
+        phone: data.user?.phone || "",
+      }));
       setLoadError("");
     } catch (error) {
       setLoadError(error.response?.data?.message || "Unable to load your profile.");
@@ -48,6 +79,30 @@ const ProfilePage = () => {
 
   const updateField = (field, value) => {
     setProfile((current) => ({ ...current, [field]: value }));
+  };
+
+  const updateDeliveryAddress = (field, value) => {
+    setDeliveryAddress((current) => ({ ...current, [field]: value }));
+  };
+
+  const openAddressModal = () => {
+    setDeliveryAddress((current) => ({
+      ...current,
+      name: profile.name || "",
+      email: profile.email || "",
+      phone: profile.phone || "",
+    }));
+    setAddressModalOpen(true);
+  };
+
+  const addMockAddress = (event) => {
+    event.preventDefault();
+    setSavedAddresses((current) => [
+      ...current,
+      { ...deliveryAddress, id: `mock-address-${Date.now()}`, isDefault: false },
+    ]);
+    setAddressModalOpen(false);
+    toast.success("Address added for this session.");
   };
 
   const saveProfile = async (event) => {
@@ -225,6 +280,36 @@ const ProfilePage = () => {
                     </button>
                   </div>
                 </form>
+              ) : activeSection === "address" ? (
+                <div className="p-5 sm:p-7">
+                  <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#f0dfd4] pb-5">
+                    <div>
+                      <p className="text-[11px] font-extrabold uppercase tracking-[0.16em] text-[var(--brand-primary)]">Delivery details</p>
+                      <h3 className="mt-1 font-serif text-2xl font-bold text-[var(--brand-primary-dark)]">Saved addresses</h3>
+                      <p className="mt-1 text-sm text-[var(--brand-muted)]">Manage your delivery addresses.</p>
+                    </div>
+                    <button type="button" onClick={openAddressModal} className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-gradient-to-r from-[var(--brand-primary-dark)] to-[var(--brand-primary)] px-4 text-sm font-bold text-white shadow-sm transition hover:shadow-md">
+                      <Plus size={17} /> Add Address
+                    </button>
+                  </div>
+                  <div className="mt-5 grid gap-4 md:grid-cols-2">
+                    {savedAddresses.map((address) => (
+                      <article key={address.id} className="rounded-2xl border border-[#edcbb9] bg-white p-5 shadow-sm">
+                        <div className="flex items-start justify-between gap-3">
+                          <div className="flex items-center gap-2">
+                            <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#f8e9df] text-[var(--brand-primary)]"><MapPin size={17} /></span>
+                            <h4 className="font-bold text-[var(--brand-primary-dark)]">{address.name}</h4>
+                          </div>
+                          {address.isDefault && <span className="rounded-full bg-emerald-50 px-2.5 py-1 text-[10px] font-bold text-emerald-700">Default</span>}
+                        </div>
+                        <p className="mt-3 text-sm leading-6 text-[var(--brand-text)]">
+                          {address.street}, {address.city}, {address.state}, {address.country} - {address.pinCode}
+                        </p>
+                        <p className="mt-2 text-xs text-[var(--brand-muted)]">{address.phone} <span className="px-1">·</span> {address.email}</p>
+                      </article>
+                    ))}
+                  </div>
+                </div>
               ) : (
                 <form onSubmit={saveProfile} className="p-5 sm:p-7">
                   <div className="grid gap-6 lg:grid-cols-[170px_minmax(0,1fr)]">
@@ -239,40 +324,33 @@ const ProfilePage = () => {
                         <Camera size={15} /> {uploadingPhoto ? "Uploading…" : "Change Photo"}
                       </button>
                     </div>
-                    {activeSection === "address" ? (
+                    <div className="grid content-start gap-x-6 gap-y-5 sm:grid-cols-2">
                       <label className="block text-sm font-bold text-[var(--brand-primary-dark)]">
-                        Shipping / Contact Address
-                        <textarea className={`${inputClass} min-h-40 resize-y py-3`} value={profile.address || ""} onChange={(event) => updateField("address", event.target.value)} placeholder="Enter your address" />
+                        Full Name <span className="text-red-600">*</span>
+                        <input className={`${inputClass} pl-4`} value={profile.name || ""} onChange={(event) => updateField("name", event.target.value)} autoComplete="name" required minLength={2} />
                       </label>
-                    ) : (
-                      <div className="grid content-start gap-x-6 gap-y-5 sm:grid-cols-2">
-                        <label className="block text-sm font-bold text-[var(--brand-primary-dark)]">
-                          Full Name <span className="text-red-600">*</span>
-                          <input className={`${inputClass} pl-4`} value={profile.name || ""} onChange={(event) => updateField("name", event.target.value)} autoComplete="name" required minLength={2} />
-                        </label>
-                        <label className="block text-sm font-bold text-[var(--brand-primary-dark)]">
-                          Email Address <span className="text-red-600">*</span>
-                          <span className="relative block">
-                            <Mail size={17} className="absolute left-4 top-[27px] text-[var(--brand-primary-dark)]" aria-hidden="true" />
-                            <input className={`${inputClass} pl-11`} type="email" value={profile.email || ""} onChange={(event) => updateField("email", event.target.value)} autoComplete="email" required />
-                          </span>
-                        </label>
-                        <label className="block text-sm font-bold text-[var(--brand-primary-dark)]">
-                          Phone Number
-                          <span className="relative block">
-                            <Phone size={17} className="absolute left-4 top-[27px] text-[var(--brand-primary-dark)]" aria-hidden="true" />
-                            <input className={`${inputClass} pl-11`} type="tel" value={profile.phone || ""} onChange={(event) => updateField("phone", event.target.value)} autoComplete="tel" />
-                          </span>
-                        </label>
-                        <label className="block text-sm font-bold text-[var(--brand-primary-dark)]">
-                          Username
-                          <span className="relative block">
-                            <UserRound size={17} className="absolute left-4 top-[27px] text-[var(--brand-primary-dark)]" aria-hidden="true" />
-                            <input className={`${inputClass} bg-[#faf2ec] pl-11 text-[var(--brand-muted)]`} value={profile.username || ""} readOnly />
-                          </span>
-                        </label>
-                      </div>
-                    )}
+                      <label className="block text-sm font-bold text-[var(--brand-primary-dark)]">
+                        Email Address <span className="text-red-600">*</span>
+                        <span className="relative block">
+                          <Mail size={17} className="absolute left-4 top-[27px] text-[var(--brand-primary-dark)]" aria-hidden="true" />
+                          <input className={`${inputClass} pl-11`} type="email" value={profile.email || ""} onChange={(event) => updateField("email", event.target.value)} autoComplete="email" required />
+                        </span>
+                      </label>
+                      <label className="block text-sm font-bold text-[var(--brand-primary-dark)]">
+                        Phone Number
+                        <span className="relative block">
+                          <Phone size={17} className="absolute left-4 top-[27px] text-[var(--brand-primary-dark)]" aria-hidden="true" />
+                          <input className={`${inputClass} pl-11`} type="tel" value={profile.phone || ""} onChange={(event) => updateField("phone", event.target.value)} autoComplete="tel" />
+                        </span>
+                      </label>
+                      <label className="block text-sm font-bold text-[var(--brand-primary-dark)]">
+                        Username
+                        <span className="relative block">
+                          <UserRound size={17} className="absolute left-4 top-[27px] text-[var(--brand-primary-dark)]" aria-hidden="true" />
+                          <input className={`${inputClass} bg-[#faf2ec] pl-11 text-[var(--brand-muted)]`} value={profile.username || ""} readOnly />
+                        </span>
+                      </label>
+                    </div>
                   </div>
                   <div className="mt-6 flex justify-end border-t border-[#f0dfd4] pt-5">
                     <button type="submit" disabled={saving} className="inline-flex min-h-12 items-center gap-2 rounded-xl bg-gradient-to-r from-[var(--brand-primary-dark)] to-[var(--brand-primary)] px-6 text-sm font-bold text-white shadow-md transition hover:shadow-lg disabled:opacity-60">
@@ -285,6 +363,67 @@ const ProfilePage = () => {
           </div>
         )}
       </PageContainer>
+      {addressModalOpen && (
+        <div className="fixed inset-0 z-[120] flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm">
+          <form onSubmit={addMockAddress} role="dialog" aria-modal="true" aria-labelledby="add-address-title" className="max-h-[92vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-[#edcbb9] bg-[#fffdfb] shadow-2xl">
+            <div className="flex items-start justify-between gap-4 border-b border-[#f0dfd4] px-5 py-4 sm:px-7">
+              <div>
+                <p className="text-[11px] font-extrabold uppercase tracking-[0.16em] text-[var(--brand-primary)]">Delivery details</p>
+                <h2 id="add-address-title" className="mt-1 font-serif text-2xl font-bold text-[var(--brand-primary-dark)]">Add New Address</h2>
+                <p className="mt-1 text-sm text-[var(--brand-muted)]">Enter the address for your orders.</p>
+              </div>
+              <button type="button" onClick={() => setAddressModalOpen(false)} aria-label="Close address form" className="rounded-full p-2 text-[var(--brand-muted)] transition hover:bg-[#f8e9df] hover:text-[var(--brand-primary)]">
+                <X size={20} />
+              </button>
+            </div>
+            <div className="grid gap-x-5 gap-y-4 p-5 sm:grid-cols-2 sm:p-7">
+              <label className="block text-xs font-bold text-[var(--brand-text)]">
+                Full name *
+                <input className={inputClass} value={deliveryAddress.name} onChange={(event) => updateDeliveryAddress("name", event.target.value)} autoComplete="name" required />
+              </label>
+              <label className="block text-xs font-bold text-[var(--brand-text)]">
+                Email address *
+                <input className={inputClass} type="email" value={deliveryAddress.email} onChange={(event) => updateDeliveryAddress("email", event.target.value)} autoComplete="email" required />
+              </label>
+              <label className="block text-xs font-bold text-[var(--brand-text)]">
+                Phone number *
+                <input className={inputClass} type="tel" value={deliveryAddress.phone} onChange={(event) => updateDeliveryAddress("phone", event.target.value)} autoComplete="tel" required />
+              </label>
+              <label className="block text-xs font-bold text-[var(--brand-text)]">
+                Street address *
+                <input className={inputClass} value={deliveryAddress.street} onChange={(event) => updateDeliveryAddress("street", event.target.value)} autoComplete="street-address" required />
+              </label>
+              <label className="block text-xs font-bold text-[var(--brand-text)]">
+                City *
+                <input className={inputClass} value={deliveryAddress.city} onChange={(event) => updateDeliveryAddress("city", event.target.value)} autoComplete="address-level2" required />
+              </label>
+              <label className="block text-xs font-bold text-[var(--brand-text)]">
+                State *
+                <select className={inputClass} value={deliveryAddress.state} onChange={(event) => updateDeliveryAddress("state", event.target.value)} autoComplete="address-level1" required>
+                  <option value="">Select State</option>
+                  {["Andhra Pradesh", "Karnataka", "Kerala", "Maharashtra", "Tamil Nadu", "Telangana", "Other"].map((state) => (
+                    <option key={state} value={state}>{state}</option>
+                  ))}
+                </select>
+              </label>
+              <label className="block text-xs font-bold text-[var(--brand-text)]">
+                Country *
+                <select className={inputClass} value={deliveryAddress.country} onChange={(event) => updateDeliveryAddress("country", event.target.value)} autoComplete="country-name" required>
+                  <option value="India">India</option>
+                </select>
+              </label>
+              <label className="block text-xs font-bold text-[var(--brand-text)]">
+                PIN code *
+                <input className={inputClass} inputMode="numeric" autoComplete="postal-code" value={deliveryAddress.pinCode} onChange={(event) => updateDeliveryAddress("pinCode", event.target.value)} required />
+              </label>
+            </div>
+            <div className="flex justify-end gap-3 border-t border-[#f0dfd4] px-5 py-4 sm:px-7">
+              <button type="button" onClick={() => setAddressModalOpen(false)} className="min-h-11 rounded-xl border border-[#e8cbbd] px-5 text-sm font-bold text-[var(--brand-primary-dark)] transition hover:bg-[#fff4ea]">Cancel</button>
+              <button type="submit" className="min-h-11 rounded-xl bg-gradient-to-r from-[var(--brand-primary-dark)] to-[var(--brand-primary)] px-5 text-sm font-bold text-white shadow-sm">Save Address</button>
+            </div>
+          </form>
+        </div>
+      )}
     </main>
   );
 };
