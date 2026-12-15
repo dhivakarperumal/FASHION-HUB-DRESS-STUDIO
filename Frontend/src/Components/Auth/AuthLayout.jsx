@@ -8,6 +8,10 @@ export default function AuthLayout({
   alternatePrompt,
   alternateLabel,
   alternateTo,
+  showcaseBadge = "Festive & Couture Edit",
+  showcaseHeadingPrefix = "Elegance tailored for",
+  showcaseHeadingHighlight = "every celebration.",
+  showcaseDescription = "Curated ethnic silhouettes, designer gowns & effortless studio management.",
   contentClassName = "",
   hideHeader = false,
   hideFooter = false,
@@ -81,7 +85,7 @@ export default function AuthLayout({
               <div className="absolute bottom-3 left-3.5 right-3.5 flex items-center justify-between gap-2">
                 <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--brand-gold-light)]/40 bg-[#240418]/75 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-[var(--brand-gold-light)] backdrop-blur-md">
                   <Sparkles size={11} />
-                  Festive &amp; Couture Edit
+                  {showcaseBadge}
                 </span>
               </div>
             </div>
@@ -89,11 +93,11 @@ export default function AuthLayout({
             {/* Minimal Editorial Caption */}
             <div className="relative z-10">
               <h2 className="font-serif text-2xl font-semibold leading-snug tracking-tight text-[var(--brand-surface)] xl:text-[28px]">
-                Elegance tailored for{" "}
-                <span className="gold-text italic font-bold">every celebration.</span>
+                {showcaseHeadingPrefix}{" "}
+                <span className="gold-text italic font-bold">{showcaseHeadingHighlight}</span>
               </h2>
               <p className="mt-1 text-xs leading-relaxed text-[var(--brand-surface)]/75">
-                Curated ethnic silhouettes, designer gowns &amp; effortless studio management.
+                {showcaseDescription}
               </p>
             </div>
           </aside>
