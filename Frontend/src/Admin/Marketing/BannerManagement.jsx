@@ -370,12 +370,12 @@ const BannerManagement = () => {
                     {viewMode === "table" ? <div className="overflow-x-auto hide-scrollbar">
                         <table className="w-full text-left border-collapse block md:table">
                             <thead className="hidden md:table-header-group">
-                                <tr className="bg-gradient-to-r from-[var(--brand-gold-light)] via-[var(--brand-gold)] to-[var(--brand-gold-light)] text-[var(--brand-primary-dark)]">
-                                    <th className="border-b border-[var(--brand-gold-dark)]/25 text-[11px] font-extrabold uppercase tracking-[0.12em] text-center px-4 py-4">S No</th>
-                                    <th className="border-b border-[var(--brand-gold-dark)]/25 text-[11px] font-extrabold uppercase tracking-[0.12em] px-4 py-4">Visual Assets</th>
-                                    <th className="border-b border-[var(--brand-gold-dark)]/25 text-[11px] font-extrabold uppercase tracking-[0.12em] px-4 py-4">Promotion Details</th>
-                                    <th className="border-b border-[var(--brand-gold-dark)]/25 text-[11px] font-extrabold uppercase tracking-[0.12em] px-4 py-4">Configuration</th>
-                                    <th className="border-b border-[var(--brand-gold-dark)]/25 text-[11px] font-extrabold uppercase tracking-[0.12em] text-right px-4 py-4">Actions</th>
+                                <tr className="bg-gradient-to-r from-[var(--brand-primary-dark)] via-[var(--brand-primary)] to-[var(--brand-primary)] text-[var(--brand-surface)]">
+                                    <th className="border-b border-[var(--brand-surface)]/15 text-[11px] font-extrabold uppercase tracking-[0.12em] text-center px-4 py-4">S No</th>
+                                    <th className="border-b border-[var(--brand-surface)]/15 text-[11px] font-extrabold uppercase tracking-[0.12em] px-4 py-4">Visual Assets</th>
+                                    <th className="border-b border-[var(--brand-surface)]/15 text-[11px] font-extrabold uppercase tracking-[0.12em] px-4 py-4">Promotion Details</th>
+                                    <th className="border-b border-[var(--brand-surface)]/15 text-[11px] font-extrabold uppercase tracking-[0.12em] px-4 py-4">Configuration</th>
+                                    <th className="border-b border-[var(--brand-surface)]/15 text-[11px] font-extrabold uppercase tracking-[0.12em] text-right px-4 py-4">Actions</th>
                                 </tr>
                             </thead>
                             <tbody className="block md:table-row-group divide-y divide-[var(--brand-border)]/50 text-[var(--brand-text)] px-3 py-4 md:p-0">
