@@ -1,6 +1,5 @@
 import { useContext, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { toast } from "react-hot-toast";
 import { CreditCard, LockKeyhole, MapPin, PackageCheck, ShoppingBag } from "lucide-react";
 import { StoreContext } from "../../PrivateRouter/StoreContext";
 import { useAuth } from "../../PrivateRouter/AuthContext";
@@ -8,8 +7,6 @@ import PageContainer from "../CommenComponents/PageContainer";
 import PageHeader from "../CommenComponents/PageHeader";
 import { formatCurrency } from "../../utils/currency";
 
-const GST_RATE = 0.03;
-const DELIVERY_CHARGE = 99;
 const STATES = [
   "Andhra Pradesh",
   "Karnataka",
@@ -43,16 +40,8 @@ const Checkout = () => {
     (total, item) => total + Number(item.price || 0) * Number(item.quantity || 0),
     0
   );
-  const gst = Math.round(subtotal * GST_RATE * 100) / 100;
-  const total = subtotal + gst + (cart.length ? DELIVERY_CHARGE : 0);
-
   const updateAddress = (field, value) => {
     setAddress((current) => ({ ...current, [field]: value }));
-  };
-
-  const handlePlaceOrder = (event) => {
-    event.preventDefault();
-    toast("Checkout preview only — order placement isn’t connected yet.", { icon: "ℹ️" });
   };
 
   return (
@@ -74,7 +63,7 @@ const Checkout = () => {
             </button>
           </section>
         ) : (
-          <form onSubmit={handlePlaceOrder}>
+          <div>
             <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1.35fr)_minmax(330px,0.8fr)]">
               <div className="space-y-5">
                 <section className="rounded-2xl border border-[var(--brand-border)] bg-white p-5 shadow-[0_8px_24px_rgba(74,15,53,0.05)] sm:p-7">
@@ -179,19 +168,19 @@ const Checkout = () => {
                 <div className="border-t border-[var(--brand-border)] bg-[#fffaf7] p-4 sm:p-5">
                   <dl className="space-y-2.5 text-sm">
                     <div className="flex justify-between gap-4"><dt className="text-[var(--brand-muted)]">Subtotal</dt><dd className="font-semibold text-[var(--brand-text)]">{formatCurrency(subtotal)}</dd></div>
-                    <div className="flex justify-between gap-4"><dt className="text-[var(--brand-muted)]">GST (3% demo)</dt><dd className="font-semibold text-[var(--brand-text)]">{formatCurrency(gst)}</dd></div>
-                    <div className="flex justify-between gap-4"><dt className="text-[var(--brand-muted)]">Delivery charges (demo)</dt><dd className="font-semibold text-[var(--brand-text)]">{formatCurrency(DELIVERY_CHARGE)}</dd></div>
-                    <div className="flex justify-between gap-4 border-t border-[var(--brand-border)] pt-3 text-base"><dt className="font-extrabold text-[var(--brand-primary-dark)]">Order total</dt><dd className="font-black text-[var(--brand-primary-dark)]">{formatCurrency(total)}</dd></div>
+                    <div className="flex justify-between gap-4"><dt className="text-[var(--brand-muted)]">GST</dt><dd className="font-semibold text-[var(--brand-text)]">To be calculated</dd></div>
+                    <div className="flex justify-between gap-4"><dt className="text-[var(--brand-muted)]">Delivery charges</dt><dd className="font-semibold text-[var(--brand-text)]">To be calculated</dd></div>
+                    <div className="flex justify-between gap-4 border-t border-[var(--brand-border)] pt-3 text-base"><dt className="font-extrabold text-[var(--brand-primary-dark)]">Order total</dt><dd className="font-black text-[var(--brand-primary-dark)]">Pending</dd></div>
                   </dl>
-                  <p className="mt-3 text-[10px] leading-4 text-[var(--brand-muted)]">GST and delivery values are temporary checkout estimates.</p>
-                  <button type="submit" className="mt-4 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[var(--brand-primary-dark)] to-[var(--brand-primary)] px-4 text-sm font-bold text-white shadow-md transition hover:shadow-lg">
+                  <p className="mt-3 text-[10px] leading-4 text-[var(--brand-muted)]">Tax, delivery, and order placement will be connected later.</p>
+                  <button type="button" className="mt-4 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[var(--brand-primary-dark)] to-[var(--brand-primary)] px-4 text-sm font-bold text-white shadow-md transition hover:shadow-lg">
                     <LockKeyhole size={16} /> Place Order
                   </button>
                   <p className="mt-3 flex items-center justify-center gap-1.5 text-[10px] text-[var(--brand-muted)]"><PackageCheck size={13} /> Secure checkout preview</p>
                 </div>
               </aside>
             </div>
-          </form>
+          </div>
         )}
       </PageContainer>
     </main>
