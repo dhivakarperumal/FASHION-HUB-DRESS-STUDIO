@@ -30,8 +30,10 @@ const Home = () => {
     wishlist,
     onToggleWishlist: toggleWishlist,
     onAddToCart: (product, variant, size) => addToCart(product, variant, size),
-    onBuyNow: async (product) => {
-      if (await addToCart(product)) setCartOpen(true);
+    onBuyNow: async (product, variant, size) => {
+      const added = await addToCart(product, variant, size);
+      if (added) setCartOpen(true);
+      return added;
     },
   };
   const productsReady = !loading && !error && products.length > 0;

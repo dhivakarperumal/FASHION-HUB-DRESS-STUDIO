@@ -78,8 +78,11 @@ export async function addCartItem(request, response) {
   }
   if (body.user_id && !hasUserAccess(request, response, text(body.user_id, 36))) return;
 
-  const color = text(body.color ?? body.variant_color, 100, "Default") || "Default";
-  const size = text(body.size ?? body.variant_size, 100, "Free Size") || "Free Size";
+  const color = text(body.color ?? body.variant_color, 100);
+  const size = text(body.size ?? body.variant_size, 100);
+  if (!color || !size) {
+    return response.status(400).json({ message: "Please select a color and size before adding this product." });
+  }
   const images = normalizeImages(body.images, body.image);
   const image = images[0] || null;
   const mrp = nonNegativeNumber(body.mrp, nonNegativeNumber(body.price));

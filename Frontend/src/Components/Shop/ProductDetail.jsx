@@ -103,7 +103,7 @@ const ProductDetail = () => {
   const [reviewsError, setReviewsError] = useState("");
   const [reviewsRetryKey, setReviewsRetryKey] = useState(0);
   const [activeImage, setActiveImage] = useState(0);
-  const [activeVariantIndex, setActiveVariantIndex] = useState(0);
+  const [activeVariantIndex, setActiveVariantIndex] = useState(-1);
   const [selectedSize, setSelectedSize] = useState("");
   const [activeTab, setActiveTab] = useState("details");
   const [showReviewForm, setShowReviewForm] = useState(false);
@@ -126,8 +126,8 @@ const ProductDetail = () => {
         setProduct(response.data);
         setError("");
         setActiveImage(0);
-        setActiveVariantIndex(0);
-        setSelectedSize(getVariantSizes(parseArray(response.data.variants)[0], response.data)[0] || "Free Size");
+        setActiveVariantIndex(-1);
+        setSelectedSize("");
       } catch (requestError) {
         if (!active || controller.signal.aborted) return;
         console.error("Could not load product details:", requestError);
@@ -176,7 +176,30 @@ const ProductDetail = () => {
     return () => controller.abort();
   }, [id, reviewsRetryKey]);
 
-  const variants = useMemo(() => parseArray(product?.variants), [product]);
+  const variants = useMemo(() => {
+    if (!product) return [];
+    const storedVariants = parseArray(product.variants).filter(
+      (variant) => variant && typeof variant === "object",
+    );
+    if (storedVariants.length) return storedVariants;
+
+    const rawColors = [product.selectedColors, product.colors, product.color]
+      .map(parseArray)
+      .find((options) => options.length) || [];
+    const normalizedColors = rawColors
+      .flatMap((color) => typeof color === "string" ? color.split(",") : [color])
+      .map((color) => typeof color === "string" ? color.trim() : color)
+      .filter(Boolean);
+    const colorVariants = normalizedColors.map((color) => (
+      typeof color === "object"
+        ? {
+            ...color,
+            colorName: color.colorName || color.name || color.color || "Color",
+          }
+        : { colorName: String(color), color: String(color) }
+    ));
+    return colorVariants.length ? colorVariants : [{ colorName: "Default", color: "Default" }];
+  }, [product]);
   const selectedVariant = variants[activeVariantIndex] || null;
   const availableSizes = useMemo(
     () => getVariantSizes(selectedVariant, product),
@@ -285,6 +308,14 @@ const ProductDetail = () => {
   ];
 
   const handleAddToCart = () => {
+    if (!selectedVariant) {
+      toast.error("Please choose a color.");
+      return;
+    }
+    if (!selectedSize) {
+      toast.error("Please choose a size.");
+      return;
+    }
     if (!inStock) {
       toast.error("This style is currently out of stock.");
       return;
@@ -293,6 +324,14 @@ const ProductDetail = () => {
   };
 
   const handleBuyNow = async () => {
+    if (!selectedVariant) {
+      toast.error("Please choose a color.");
+      return;
+    }
+    if (!selectedSize) {
+      toast.error("Please choose a size.");
+      return;
+    }
     if (!inStock) {
       toast.error("This style is currently out of stock.");
       return;
@@ -472,49 +511,51 @@ const ProductDetail = () => {
               )}
             </div>
 
-            {(variants.length > 0 || product.color || product.selectedColors) && (
+            {variants.length > 0 && (
               <div className="mt-5">
                 <div className="mb-3 flex items-center justify-between gap-3">
                   <p className="text-sm font-bold text-[var(--brand-text)]">
                     Color: <span className="font-medium text-[var(--brand-muted)]">
-                      {selectedVariant?.colorName || selectedVariant?.color || product.color || "Available options"}
+                      {selectedVariant?.colorName || selectedVariant?.color || "Choose a color"}
                     </span>
                   </p>
                 </div>
-                {variants.length > 1 ? (
-                  <div className="flex flex-wrap gap-3">
-                    {variants.map((variant, index) => (
+                <div className="flex flex-wrap gap-2">
+                  {variants.map((variant, index) => {
+                    const colorName = variant.colorName || variant.color || `Color ${index + 1}`;
+                    return (
                       <button
-                        key={`${variant.colorName || variant.color || "variant"}-${index}`}
+                        key={`${colorName}-${index}`}
                         type="button"
                         onClick={() => {
                           setActiveVariantIndex(index);
-                          setSelectedSize(getVariantSizes(variant, product)[0] || "Free Size");
+                          setSelectedSize("");
                           setActiveImage(0);
                         }}
-                        aria-label={`Choose ${variant.colorName || variant.color || `variant ${index + 1}`}`}
+                        aria-label={`Choose ${colorName}`}
                         aria-pressed={activeVariantIndex === index}
-                        className={`grid h-11 w-11 place-items-center rounded-full border-2 p-1 ${
-                          activeVariantIndex === index ? "border-[var(--brand-primary)]" : "border-[var(--brand-gold)]/35"
+                        className={`inline-flex min-h-10 items-center gap-2 rounded-full border px-3 text-xs font-bold transition ${
+                          activeVariantIndex === index
+                            ? "border-[var(--brand-primary)] bg-[var(--brand-primary)]/5 text-[var(--brand-primary-dark)] ring-2 ring-[var(--brand-primary)]/10"
+                            : "border-[var(--brand-border)] text-[var(--brand-text)] hover:border-[var(--brand-primary)]"
                         }`}
                       >
                         <span
-                          className="h-full w-full rounded-full border border-black/10"
-                          style={{ backgroundColor: variant.color || variant.colorName || "var(--brand-primary)" }}
+                          className="h-4 w-4 rounded-full border border-black/10"
+                          style={{ backgroundColor: variant.colorHex || variant.color_hex || variant.color || "var(--brand-primary)" }}
                         />
+                        {colorName}
                       </button>
-                    ))}
-                  </div>
-                ) : (
-                  <p className="text-xs text-[var(--brand-muted)]">{printable(product.color || product.selectedColors)}</p>
-                )}
+                    );
+                  })}
+                </div>
               </div>
             )}
 
             <div className="mt-5">
               <div className="mb-3 flex items-center justify-between gap-3">
                 <p className="text-sm font-bold text-[var(--brand-text)]">
-                  Size: <span className="font-medium text-[var(--brand-muted)]">{selectedSize}</span>
+                  Size: <span className="font-medium text-[var(--brand-muted)]">{selectedSize || "Choose a size"}</span>
                 </p>
                 {product.size_guide_chart && (
                   <a
@@ -527,8 +568,9 @@ const ProductDetail = () => {
                   </a>
                 )}
               </div>
-              <div className="flex flex-wrap gap-2">
-                {(availableSizes.length ? availableSizes : ["Free Size"]).map((size) => {
+              {selectedVariant ? (
+                <div className="flex flex-wrap gap-2">
+                  {(availableSizes.length ? availableSizes : ["Free Size"]).map((size) => {
                   const available = Number(selectedVariant?.sizesStock?.[size] ?? stock) > 0;
                   return (
                     <button
@@ -546,8 +588,11 @@ const ProductDetail = () => {
                       {size}
                     </button>
                   );
-                })}
-              </div>
+                  })}
+                </div>
+              ) : (
+                <p className="text-xs text-[var(--brand-muted)]">Choose a color first to see available sizes.</p>
+              )}
               <p className="mt-3 flex items-center gap-1.5 text-xs font-semibold text-emerald-700">
                 {inStock ? <Check size={14} aria-hidden="true" /> : <MessageSquareText size={14} aria-hidden="true" />}
                 {inStock ? `${stock} available` : "Contact us for availability"}

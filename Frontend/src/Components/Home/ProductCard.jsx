@@ -1,7 +1,56 @@
-import React from "react";
-import { Heart, ShoppingCart, Zap } from "lucide-react";
+import React, { useEffect, useState } from "react";
+import { Heart, ShoppingCart, X, Zap } from "lucide-react";
+import { createPortal } from "react-dom";
 import { Link } from "react-router-dom";
+import { toast } from "react-hot-toast";
 import { formatCurrency } from "../../utils/currency";
+
+function parseOptions(value) {
+  if (Array.isArray(value)) return value;
+  if (typeof value !== "string" || !value.trim()) return [];
+  try {
+    const parsed = JSON.parse(value);
+    if (Array.isArray(parsed)) return parsed;
+  } catch {
+    // Product options may also be comma-separated text.
+  }
+  return value.split(",").map((option) => option.trim()).filter(Boolean);
+}
+
+function getColorVariants(product) {
+  const variants = parseOptions(product.variants).filter(
+    (variant) => variant && typeof variant === "object",
+  );
+  if (variants.length) return variants;
+
+  const colors = [product.selectedColors, product.colors, product.color]
+    .map(parseOptions)
+    .find((options) => options.length) || [];
+  const colorVariants = colors.map((color) => (
+    typeof color === "object"
+      ? {
+          ...color,
+          colorName: color.colorName || color.name || color.color || "Color",
+        }
+      : { colorName: String(color), color: String(color) }
+  ));
+  return colorVariants.length ? colorVariants : [{ colorName: "Default", color: "Default" }];
+}
+
+function getSizes(variant, product) {
+  const variantSizes = [
+    ...parseOptions(variant.selectedSizes),
+    ...parseOptions(variant.sizes),
+    ...Object.keys(variant.sizesStock || {}),
+  ];
+  const productSizes = [
+    ...parseOptions(product.available_sizes),
+    ...parseOptions(product.selectedSizes),
+    ...parseOptions(product.sizes),
+  ];
+  const sizes = variantSizes.length ? variantSizes : productSizes;
+  return [...new Set((sizes.length ? sizes : ["Free Size"]).map(String))];
+}
 
 const ProductCard = ({
   product,
@@ -10,11 +59,73 @@ const ProductCard = ({
   onAddToCart,
   onBuyNow,
 }) => {
+  const [quickViewOpen, setQuickViewOpen] = useState(false);
+  const [quickViewMode, setQuickViewMode] = useState("add");
+  const [selectedVariantIndex, setSelectedVariantIndex] = useState(-1);
+  const [selectedSize, setSelectedSize] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+  const colorVariants = getColorVariants(product);
+  const selectedVariant = colorVariants[selectedVariantIndex];
+  const sizeOptions = selectedVariant ? getSizes(selectedVariant, product) : [];
   const mrp = Number(product.mrp || 0);
   const offerPrice = Number(product.offerPrice || mrp || 0);
   const discount =
     mrp > offerPrice && mrp > 0 ? Math.round(((mrp - offerPrice) / mrp) * 100) : 0;
   const rating = Number(product.rating || 0);
+
+  useEffect(() => {
+    if (!quickViewOpen) return undefined;
+    const handleKeyDown = (event) => {
+      if (event.key === "Escape" && !submitting) setQuickViewOpen(false);
+    };
+    document.addEventListener("keydown", handleKeyDown);
+    return () => document.removeEventListener("keydown", handleKeyDown);
+  }, [quickViewOpen, submitting]);
+
+  const openQuickView = (mode) => {
+    setQuickViewMode(mode);
+    setSelectedVariantIndex(-1);
+    setSelectedSize("");
+    setQuickViewOpen(true);
+  };
+
+  const handleQuickViewSubmit = async () => {
+    if (!selectedVariant) {
+      toast.error("Please choose a color.");
+      return;
+    }
+    if (!selectedSize) {
+      toast.error("Please choose a size.");
+      return;
+    }
+
+    const stock = Number(
+      selectedVariant.sizesStock?.[selectedSize]
+        ?? selectedVariant.total_stock
+        ?? selectedVariant.stock
+        ?? product.total_stock
+        ?? product.stock
+        ?? 0,
+    );
+    if (stock < 1) {
+      toast.error("This option is out of stock.");
+      return;
+    }
+
+    const action = quickViewMode === "buy" ? onBuyNow : onAddToCart;
+    if (!action) return;
+    setSubmitting(true);
+    try {
+      if (await action(product, selectedVariant, selectedSize)) {
+        setQuickViewOpen(false);
+      }
+    } catch (error) {
+      console.error("Could not add product from quick view:", error);
+      toast.error("Could not add this product to your cart.");
+    } finally {
+      setSubmitting(false);
+    }
+  };
 
   return (
     <article className="group overflow-hidden rounded-[18px] border border-[var(--brand-border)] bg-[var(--brand-surface)] shadow-[0_8px_22px_rgba(74,15,53,0.07)] transition duration-300 hover:-translate-y-1 hover:border-[var(--brand-gold)] hover:shadow-[0_14px_30px_rgba(74,15,53,0.13)]">
@@ -102,7 +213,7 @@ const ProductCard = ({
         <div className="mt-2.5 grid grid-cols-2 gap-2">
           <button
             type="button"
-            onClick={() => onAddToCart?.(product)}
+            onClick={() => openQuickView("add")}
             className="flex min-h-9 items-center justify-center gap-1 rounded-lg border border-[var(--brand-primary)] bg-[var(--brand-primary)] px-1.5 text-[11px] font-bold text-white transition hover:border-[var(--brand-primary-dark)] hover:bg-[var(--brand-primary-dark)]"
           >
             <ShoppingCart size={14} />
@@ -110,7 +221,7 @@ const ProductCard = ({
           </button>
           <button
             type="button"
-            onClick={() => onBuyNow?.(product)}
+            onClick={() => openQuickView("buy")}
             className="flex min-h-9 items-center justify-center gap-1 rounded-lg bg-[var(--brand-gold)] px-1.5 text-[11px] font-bold text-[var(--brand-primary-dark)] transition hover:bg-[var(--brand-gold-light)]"
           >
             <Zap size={14} fill="currentColor" />
@@ -118,6 +229,155 @@ const ProductCard = ({
           </button>
         </div>
       </div>
+
+      {quickViewOpen && createPortal(
+        <div className="fixed inset-0 z-[80] flex items-center justify-center bg-[var(--brand-primary-dark)]/45 p-4 backdrop-blur-[2px]">
+          <button
+            type="button"
+            aria-label="Close quick view"
+            onClick={() => {
+              if (!submitting) setQuickViewOpen(false);
+            }}
+            className="absolute inset-0 h-full w-full cursor-default"
+          />
+          <section
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby={`quick-view-title-${product.id}`}
+            className="relative z-10 max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-[var(--brand-primary)]/15 bg-white shadow-2xl"
+          >
+            <header className="flex items-start justify-between gap-4 border-b border-[var(--brand-primary)]/10 px-5 py-4 sm:px-6">
+              <div>
+                <p className="text-[10px] font-black uppercase tracking-[0.18em] text-[var(--brand-primary)]">Quick view</p>
+                <h2 id={`quick-view-title-${product.id}`} className="mt-1 font-serif text-xl font-bold text-[var(--brand-primary-dark)]">
+                  {product.name}
+                </h2>
+              </div>
+              <button
+                type="button"
+                aria-label="Close quick view"
+                disabled={submitting}
+                onClick={() => setQuickViewOpen(false)}
+                className="rounded-full p-2 text-[var(--brand-muted)] transition hover:bg-[var(--brand-primary)]/10 hover:text-[var(--brand-primary)] disabled:opacity-50"
+              >
+                <X size={20} />
+              </button>
+            </header>
+
+            <div className="grid gap-5 p-5 sm:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] sm:p-6">
+              <img
+                src={product.image}
+                alt={product.name}
+                className="aspect-[4/3] w-full rounded-xl bg-[var(--brand-background)] object-cover"
+              />
+              <div>
+                {product.category && (
+                  <p className="text-xs font-bold uppercase tracking-wide text-[var(--brand-muted)]">{product.category}</p>
+                )}
+                <div className="mt-2 flex items-center gap-1.5">
+                  <span className="text-sm font-bold text-[var(--brand-gold)]">★</span>
+                  <span className="text-xs font-semibold text-[var(--brand-muted)]">{rating > 0 ? rating : "New"}</span>
+                </div>
+                <div className="mt-3 flex flex-wrap items-baseline gap-2">
+                  <span className="text-2xl font-black text-[var(--brand-primary)]">{formatCurrency(offerPrice)}</span>
+                  {mrp > offerPrice && (
+                    <span className="text-sm text-[var(--brand-muted)] line-through">{formatCurrency(mrp)}</span>
+                  )}
+                  {discount > 0 && (
+                    <span className="rounded-full bg-[var(--brand-primary)]/10 px-2.5 py-1 text-[10px] font-black text-[var(--brand-primary)]">{discount}% OFF</span>
+                  )}
+                </div>
+
+                <fieldset className="mt-5">
+                  <legend className="mb-2 text-sm font-bold text-[var(--brand-text)]">Choose color</legend>
+                  <div className="flex flex-wrap gap-2">
+                    {colorVariants.map((variant, index) => {
+                      const colorName = variant.colorName || variant.color || `Color ${index + 1}`;
+                      return (
+                        <button
+                          key={`${colorName}-${index}`}
+                          type="button"
+                          aria-pressed={selectedVariantIndex === index}
+                          onClick={() => {
+                            setSelectedVariantIndex(index);
+                            setSelectedSize("");
+                          }}
+                          className={`inline-flex min-h-10 items-center gap-2 rounded-full border px-3 text-xs font-bold transition ${
+                            selectedVariantIndex === index
+                              ? "border-[var(--brand-primary)] bg-[var(--brand-primary)]/5 text-[var(--brand-primary-dark)] ring-2 ring-[var(--brand-primary)]/10"
+                              : "border-[var(--brand-border)] text-[var(--brand-text)] hover:border-[var(--brand-primary)]"
+                          }`}
+                        >
+                          <span
+                            className="h-4 w-4 rounded-full border border-black/10"
+                            style={{ backgroundColor: variant.colorHex || variant.color_hex || variant.color || "var(--brand-primary)" }}
+                          />
+                          {colorName}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </fieldset>
+
+                <fieldset className="mt-4">
+                  <legend className="mb-2 text-sm font-bold text-[var(--brand-text)]">Choose size</legend>
+                  {selectedVariant ? (
+                    <div className="flex flex-wrap gap-2">
+                      {sizeOptions.map((size) => {
+                        const sizeStock = Number(
+                          selectedVariant.sizesStock?.[size]
+                            ?? selectedVariant.total_stock
+                            ?? selectedVariant.stock
+                            ?? product.total_stock
+                            ?? product.stock
+                            ?? 0,
+                        );
+                        return (
+                          <button
+                            key={size}
+                            type="button"
+                            disabled={sizeStock < 1}
+                            aria-pressed={selectedSize === size}
+                            onClick={() => setSelectedSize(size)}
+                            className={`min-h-10 min-w-12 rounded-lg border px-3 text-xs font-bold transition ${
+                              selectedSize === size
+                                ? "border-[var(--brand-primary)] bg-[var(--brand-primary)] text-white"
+                                : "border-[var(--brand-border)] text-[var(--brand-text)] hover:border-[var(--brand-primary)]"
+                            } disabled:cursor-not-allowed disabled:opacity-40`}
+                          >
+                            {size}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  ) : (
+                    <p className="text-xs text-[var(--brand-muted)]">Choose a color first to see available sizes.</p>
+                  )}
+                </fieldset>
+
+                <div className="mt-6 flex flex-col gap-2 sm:flex-row">
+                  <button
+                    type="button"
+                    onClick={handleQuickViewSubmit}
+                    disabled={submitting}
+                    className="min-h-11 flex-1 rounded-xl bg-[var(--brand-primary)] px-4 text-sm font-bold text-white transition hover:bg-[var(--brand-primary-dark)] disabled:cursor-not-allowed disabled:opacity-60"
+                  >
+                    {submitting ? "Adding..." : quickViewMode === "buy" ? "Buy Now" : "Add to Cart"}
+                  </button>
+                  <Link
+                    to={`/product/${product.id}`}
+                    onClick={() => setQuickViewOpen(false)}
+                    className="inline-flex min-h-11 items-center justify-center rounded-xl border border-[var(--brand-primary)]/25 px-4 text-sm font-bold text-[var(--brand-primary-dark)] transition hover:bg-[var(--brand-primary)]/5"
+                  >
+                    View details
+                  </Link>
+                </div>
+              </div>
+            </div>
+          </section>
+        </div>,
+        document.body,
+      )}
     </article>
   );
 };

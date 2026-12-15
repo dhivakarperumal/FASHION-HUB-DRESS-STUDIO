@@ -109,8 +109,16 @@ export const StoreProvider = ({ children }) => {
             return false;
         }
 
-        const selectedVariant = variant || product.variants?.[0] || null;
-        const selectedSize = size || selectedVariant?.selectedSizes?.[0] || "Free Size";
+        if (!variant) {
+            toast.error("Please choose a color before adding this product");
+            return false;
+        }
+        if (typeof size !== "string" || !size.trim()) {
+            toast.error("Please choose a size before adding this product");
+            return false;
+        }
+        const selectedVariant = variant;
+        const selectedSize = size.trim();
         const stock = selectedVariant?.sizesStock?.[selectedSize]
             ?? selectedVariant?.total_stock
             ?? selectedVariant?.stock
