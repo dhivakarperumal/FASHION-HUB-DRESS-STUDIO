@@ -129,7 +129,7 @@ const PrivacyPolicy = () => {
 
             <nav
               aria-label="Privacy policy sections"
-              className="mt-2 grid max-h-56 grid-cols-2 gap-x-2 gap-y-2 overflow-y-auto sm:grid-cols-3 sm:max-h-none"
+              className="mt-2 grid max-h-56 grid-cols-1 gap-y-1 overflow-y-auto sm:max-h-none"
             >
               {policySections.map(({ id, num, title }) => (
                 <a
