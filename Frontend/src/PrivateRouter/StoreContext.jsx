@@ -21,6 +21,17 @@ const getFirstStoredImage = (images) => {
     }
 };
 
+const getStoredImageList = (images) => {
+    if (!images) return [];
+    try {
+        const parsed = typeof images === "string" ? JSON.parse(images) : images;
+        if (Array.isArray(parsed)) return parsed.filter((image) => typeof image === "string");
+        return typeof parsed === "string" ? [parsed] : [];
+    } catch {
+        return typeof images === "string" ? [images] : [];
+    }
+};
+
 export const StoreProvider = ({ children }) => {
     const { user } = useContext(AuthContext);
     const [cart, setCart] = useState([]);
@@ -79,8 +90,9 @@ export const StoreProvider = ({ children }) => {
             return;
         }
 
-        const productId = product?.product_id ?? product?.productId ?? product?.id;
-        if (!productId || !Number.isInteger(Number(productId)) || Number(productId) < 1) {
+        const productId = [product?.id, product?.product_id, product?.productId]
+            .find((id) => id && Number.isSafeInteger(Number(id)) && Number(id) > 0);
+        if (!productId) {
             console.error("Add to cart skipped: product has no valid id", product);
             toast.error("Unable to add this product to cart");
             return;
@@ -106,13 +118,18 @@ export const StoreProvider = ({ children }) => {
         const variantColor = selectedVariant?.colorName || selectedVariant?.color || "Default";
         
         // Correctly parse images if they are stored as JSON strings
-        const variantImage = getFirstStoredImage(selectedVariant?.images) || getFirstStoredImage(product.images);
+        const variantImages = getStoredImageList(selectedVariant?.images);
+        const productImages = variantImages.length ? variantImages : getStoredImageList(product.images);
+        const variantImage = productImages[0] || getFirstStoredImage(selectedVariant?.images) || getFirstStoredImage(product.images);
         
         const price = Number(product.final_selling_price) > 0
             ? Number(product.final_selling_price)
             : Number(product.offer_price) > 0
                 ? Number(product.offer_price)
-                : Number(product.mrp ?? product.price ?? 0);
+                : Number(product.sellingPrice ?? product.mrp ?? product.price ?? 0);
+        const mrp = Number(product.mrp ?? product.price ?? 0);
+        const offerPercentage = Number(product.offer_percentage ?? product.discountPercentage ?? 0)
+            || (mrp > 0 ? Math.max(0, ((mrp - price) / mrp) * 100) : 0);
 
         try {
             await api.post("/cart", {
@@ -122,9 +139,15 @@ export const StoreProvider = ({ children }) => {
                 variant_color: variantColor,
                 variant_size: selectedSize,
                 image: variantImage,
+                images: productImages,
+                mrp,
+                offer_price: price,
+                offer_percentage: offerPercentage,
+                category: product.category || "",
+                ratings: Number(product.rating || 0),
                 email: user.email || "",
-                price: price,
-                total_price: price * qty, 
+                price,
+                total_price: price * qty,
                 quantity: qty,
             });
             toast.success("Added to cart!");

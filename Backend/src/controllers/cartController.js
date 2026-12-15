@@ -1,0 +1,184 @@
+import { db } from "../config/db.js";
+
+const MAX_QUANTITY = 999;
+
+function isValidId(value) {
+  return Number.isSafeInteger(Number(value)) && Number(value) > 0;
+}
+
+function text(value, maxLength, fallback = "") {
+  return typeof value === "string" ? value.trim().slice(0, maxLength) : fallback;
+}
+
+function nonNegativeNumber(value, fallback = 0) {
+  const parsed = Number(value);
+  return Number.isFinite(parsed) && parsed >= 0 ? parsed : fallback;
+}
+
+function normalizeImages(images, image) {
+  const values = Array.isArray(images)
+    ? images
+    : typeof images === "string"
+      ? (() => {
+          try {
+            const parsed = JSON.parse(images);
+            return Array.isArray(parsed) ? parsed : [images];
+          } catch {
+            return [images];
+          }
+        })()
+      : [];
+  const cleaned = values.filter((value) => typeof value === "string" && value.trim()).slice(0, 20);
+  if (!cleaned.length && typeof image === "string" && image.trim()) cleaned.push(image.trim());
+  return cleaned;
+}
+
+function hasUserAccess(request, response, requestedUserId) {
+  if (requestedUserId && requestedUserId !== request.user.userId) {
+    response.status(403).json({ message: "You can only access your own cart." });
+    return false;
+  }
+  return true;
+}
+
+export async function getCart(request, response) {
+  if (!hasUserAccess(request, response, request.params.userId)) return;
+  try {
+    const [items] = await db.execute(
+      `SELECT id, product_id, name, mrp, offer_price, offer_percentage, images, image,
+              category, ratings, size, color, variant_color, variant_size,
+              price, total_price, quantity, created_by, updated_by, created_at, updated_at
+       FROM cart_items WHERE user_id = ? ORDER BY created_at DESC, id DESC`,
+      [request.user.userId],
+    );
+    return response.json(items.map((item) => ({
+      ...item,
+      colorName: item.color,
+      size: item.size,
+    })));
+  } catch (error) {
+    console.error("Could not load cart:", error);
+    return response.status(500).json({ message: "Could not load your cart." });
+  }
+}
+
+export async function addCartItem(request, response) {
+  const body = request.body || {};
+  const userId = request.user.userId;
+  const productId = Number(body.product_id ?? body.productId ?? body.id);
+  const quantity = Number(body.quantity);
+
+  if (
+    !isValidId(productId) ||
+    !Number.isSafeInteger(quantity) ||
+    quantity < 1 ||
+    quantity > MAX_QUANTITY
+  ) {
+    return response.status(400).json({ message: "Cart item details are invalid." });
+  }
+  if (body.user_id && !hasUserAccess(request, response, text(body.user_id, 36))) return;
+
+  const color = text(body.color ?? body.variant_color, 100, "Default") || "Default";
+  const size = text(body.size ?? body.variant_size, 100, "Free Size") || "Free Size";
+  const images = normalizeImages(body.images, body.image);
+  const image = images[0] || null;
+  const mrp = nonNegativeNumber(body.mrp, nonNegativeNumber(body.price));
+  const offerPrice = nonNegativeNumber(body.offer_price, nonNegativeNumber(body.price));
+  const offerPercentage = nonNegativeNumber(body.offer_percentage);
+  const ratings = nonNegativeNumber(body.ratings ?? body.rating);
+  const category = text(body.category, 150);
+  const totalPrice = Math.round(offerPrice * quantity * 100) / 100;
+
+  try {
+    await db.execute(
+      `INSERT INTO cart_items
+         (user_id, product_id, name, mrp, offer_price, offer_percentage, images, image,
+          category, ratings, size, color, variant_color, variant_size, price, total_price,
+          quantity, created_by, updated_by)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+       ON DUPLICATE KEY UPDATE
+         name = VALUES(name),
+         mrp = VALUES(mrp),
+         offer_price = VALUES(offer_price),
+         offer_percentage = VALUES(offer_percentage),
+         images = VALUES(images),
+         image = VALUES(image),
+         category = VALUES(category),
+         ratings = VALUES(ratings),
+         size = VALUES(size),
+         color = VALUES(color),
+         price = VALUES(price),
+         total_price = total_price + VALUES(total_price),
+         quantity = quantity + VALUES(quantity),
+         updated_by = VALUES(updated_by),
+         updated_at = CURRENT_TIMESTAMP`,
+      [
+        userId, productId, text(body.name, 255), mrp, offerPrice, offerPercentage,
+        JSON.stringify(images), image, category, ratings, size, color, color, size,
+        offerPrice, totalPrice, quantity, userId, userId,
+      ],
+    );
+    return response.status(201).json({ message: "Added to cart." });
+  } catch (error) {
+    console.error("Could not add cart item:", error);
+    return response.status(500).json({ message: "Could not add this item to your cart." });
+  }
+}
+
+export async function updateCartItem(request, response) {
+  const quantity = Number(request.body?.quantity);
+  if (
+    !isValidId(request.params.cartItemId) ||
+    !Number.isSafeInteger(quantity) ||
+    quantity < 1 ||
+    quantity > MAX_QUANTITY
+  ) {
+    return response.status(400).json({ message: "Cart quantity is invalid." });
+  }
+
+  try {
+    const [result] = await db.execute(
+      `UPDATE cart_items
+       SET quantity = ?, total_price = ROUND(offer_price * ?, 2), updated_by = ?, updated_at = CURRENT_TIMESTAMP
+       WHERE id = ? AND user_id = ?`,
+      [quantity, quantity, request.user.userId, Number(request.params.cartItemId), request.user.userId],
+    );
+    if (result.affectedRows === 0) {
+      return response.status(404).json({ message: "Cart item not found." });
+    }
+    return response.json({ message: "Cart updated." });
+  } catch (error) {
+    console.error("Could not update cart item:", error);
+    return response.status(500).json({ message: "Could not update your cart." });
+  }
+}
+
+export async function removeCartItem(request, response) {
+  if (!isValidId(request.params.cartItemId)) {
+    return response.status(400).json({ message: "Cart item id is invalid." });
+  }
+  try {
+    const [result] = await db.execute(
+      "DELETE FROM cart_items WHERE id = ? AND user_id = ?",
+      [Number(request.params.cartItemId), request.user.userId],
+    );
+    if (result.affectedRows === 0) {
+      return response.status(404).json({ message: "Cart item not found." });
+    }
+    return response.json({ message: "Cart item removed." });
+  } catch (error) {
+    console.error("Could not remove cart item:", error);
+    return response.status(500).json({ message: "Could not remove this cart item." });
+  }
+}
+
+export async function clearCart(request, response) {
+  if (!hasUserAccess(request, response, request.params.userId)) return;
+  try {
+    await db.execute("DELETE FROM cart_items WHERE user_id = ?", [request.user.userId]);
+    return response.json({ message: "Cart cleared." });
+  } catch (error) {
+    console.error("Could not clear cart:", error);
+    return response.status(500).json({ message: "Could not clear your cart." });
+  }
+}
