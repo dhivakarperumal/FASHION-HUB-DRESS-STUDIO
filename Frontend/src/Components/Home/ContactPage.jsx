@@ -276,6 +276,118 @@ const ContactPage = () => {
           </div>
         </PageContainer>
       </section>
+
+      <section className="pb-8 sm:pb-10">
+        <PageContainer>
+          <div className="relative overflow-hidden rounded-[22px] border border-[var(--brand-gold)]/80 bg-white shadow-[0_10px_30px_rgba(74,15,53,0.08)]">
+            <div className="absolute left-1/2 top-0 z-10 -translate-x-1/2 -translate-y-1/2 whitespace-nowrap rounded-full bg-gradient-to-r from-[var(--brand-primary-dark)] to-[var(--brand-primary)] px-7 py-2.5 text-center font-serif text-base font-bold text-white shadow-[0_8px_18px_rgba(74,15,53,0.18)] sm:text-lg">
+              Find Us Easily
+            </div>
+
+            <div className="grid min-h-[210px] lg:grid-cols-[1.35fr_0.65fr]">
+              <div className="relative min-h-[210px] overflow-hidden border-b border-[var(--brand-gold)]/40 lg:border-b-0 lg:border-r">
+                <iframe
+                  title="Fashion Hub and Dress Studio location"
+                  src="https://www.openstreetmap.org/export/embed.html?bbox=77.3300%2C11.0800%2C77.3600%2C11.1200&amp;layer=mapnik&amp;marker=11.1085%2C77.3411"
+                  className="absolute inset-0 h-full w-full border-0"
+                  loading="lazy"
+                />
+                <div className="absolute bottom-4 left-4 right-4 rounded-[14px] border border-[var(--brand-gold)]/55 bg-white/95 px-4 py-3 shadow-lg backdrop-blur sm:right-auto sm:max-w-[330px]">
+                  <h3 className="text-sm font-black text-[var(--brand-primary-dark)]">
+                    Fashion Hub &amp; Dress Studio
+                  </h3>
+                  <p className="mt-1 text-xs leading-5 text-[var(--brand-text)]">
+                    78/3 Cherry Street,
+                    <br />
+                    Tiruppur - 641601
+                  </p>
+                  <p className="mt-1 text-xs text-[var(--brand-muted)]">
+                    Visit our store and explore latest fashion collections.
+                  </p>
+                  <a
+                    href="https://maps.google.com/?q=Fashion+Hub+Dress+Studio+Tiruppur"
+                    target="_blank"
+                    rel="noreferrer"
+                    className="mt-2 inline-flex items-center gap-2 rounded-full bg-[var(--brand-primary)] px-3 py-1.5 text-xs font-bold text-white transition hover:bg-[var(--brand-primary-dark)]"
+                  >
+                    <Navigation size={12} />
+                    Get Directions
+                  </a>
+                </div>
+              </div>
+
+              <div className="relative hidden min-h-[210px] overflow-hidden lg:block">
+                <img
+                  src={locationImage}
+                  alt="Fashion dress displayed at the studio"
+                  className="h-full w-full object-cover object-[center_30%]"
+                  loading="lazy"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-[var(--brand-primary-dark)]/35 via-transparent to-white/10" />
+                <div className="absolute bottom-4 right-4 rounded-full border border-white/60 bg-white/90 px-4 py-2 font-serif text-sm font-bold italic text-[var(--brand-primary-dark)]">
+                  Style &amp; Elegance
+                </div>
+              </div>
+            </div>
+          </div>
+        </PageContainer>
+      </section>
+
+      <section className="pb-10 sm:pb-12">
+        <PageContainer>
+          <div className="relative rounded-[22px] border border-[var(--brand-gold)]/80 bg-[var(--brand-background)] px-5 py-7 shadow-[0_10px_30px_rgba(74,15,53,0.08)] sm:px-7">
+            <div className="absolute left-1/2 top-0 -translate-x-1/2 -translate-y-1/2 whitespace-nowrap rounded-full bg-gradient-to-r from-[var(--brand-primary-dark)] to-[var(--brand-primary)] px-7 py-2.5 text-center font-serif text-base font-bold text-white shadow-[0_8px_18px_rgba(74,15,53,0.18)] sm:text-lg">
+              Frequently Asked Questions
+            </div>
+
+            <div className="mt-3 space-y-2">
+              {[
+                {
+                  question: "What are your store timings?",
+                  answer:
+                    "Our store is open from Monday to Saturday, 9:00 AM to 8:00 PM.",
+                },
+                {
+                  question: "Do you offer home delivery?",
+                  answer:
+                    "Yes, we offer home delivery across Tiruppur and nearby locations. Delivery availability and charges may vary by address.",
+                },
+                {
+                  question: "Can I return or exchange the product?",
+                  answer:
+                  "Unused products with original tags and packaging may be exchanged within 7 days of purchase.",
+                },
+              ].map((item, index) => {
+                const isOpen = openFaq === index;
+
+                return (
+                  <div
+                    key={item.question}
+                    className="overflow-hidden rounded-[14px] border border-[var(--brand-gold)]/25 bg-white"
+                  >
+                    <button
+                      type="button"
+                      onClick={() => setOpenFaq(isOpen ? -1 : index)}
+                      aria-expanded={isOpen}
+                      className="flex min-h-12 w-full items-center justify-between gap-4 px-4 py-3 text-left text-sm font-bold text-[var(--brand-primary-dark)]"
+                    >
+                      {item.question}
+                      <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-[var(--brand-gold)]/60 text-[var(--brand-primary)]">
+                        {isOpen ? <Minus size={15} /> : <Plus size={15} />}
+                      </span>
+                    </button>
+                    {isOpen && (
+                      <p className="border-t border-[var(--brand-gold)]/20 px-4 py-3 text-sm leading-6 text-[var(--brand-muted)]">
+                        {item.answer}
+                      </p>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </PageContainer>
+      </section>
     </main>
   );
 };
