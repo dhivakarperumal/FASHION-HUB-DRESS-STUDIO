@@ -413,7 +413,7 @@ const ProductDetail = () => {
                 <img
                   src={galleryImages[activeImage] || getProductImageUrl(product)}
                   alt={productName}
-                  className="h-full w-full object-contain p-2"
+                  className="h-full w-full object-cover"
                 />
                 {discount > 0 && (
                   <span className="absolute left-4 top-4 rounded-full bg-[var(--brand-primary)] px-3 py-1.5 text-xs font-black text-white shadow">
