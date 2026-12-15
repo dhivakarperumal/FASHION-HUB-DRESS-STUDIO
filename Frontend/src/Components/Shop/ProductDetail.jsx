@@ -409,7 +409,7 @@ const ProductDetail = () => {
               </div>
             )}
             <div className="relative order-1 min-w-0 overflow-hidden rounded-[26px] border border-[var(--brand-gold)]/35 bg-white shadow-[0_14px_38px_rgba(74,15,53,0.1)] sm:order-2">
-              <div className="relative aspect-[4/5] max-h-[690px] overflow-hidden">
+              <div className="relative aspect-[4/5] w-full max-h-[600px] overflow-hidden">
                 <img
                   src={galleryImages[activeImage] || getProductImageUrl(product)}
                   alt={productName}
