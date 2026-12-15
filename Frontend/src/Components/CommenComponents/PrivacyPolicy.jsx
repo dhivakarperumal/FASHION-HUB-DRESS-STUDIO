@@ -101,7 +101,7 @@ const PrivacyPolicy = () => {
           className="mt-4 grid items-start gap-3"
           style={
             isWideLayout
-              ? { gridTemplateColumns: "minmax(220px, 0.38fr) minmax(0, 0.62fr)" }
+            ? { gridTemplateColumns: "minmax(0, 1fr) minmax(0, 3fr)" }
               : undefined
           }
         >
