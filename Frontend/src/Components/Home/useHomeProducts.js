@@ -16,7 +16,7 @@ function normalizeProduct(product) {
 
   return {
     ...product,
-    id: product.id ?? product.productId,
+    id: product.id ?? product.product_id ?? product.productId,
     name: product.name || "Untitled Style",
     category: product.category || "Collection",
     image: getProductImageUrl(product, "/Images/logo.png"),
@@ -31,7 +31,6 @@ export default function useHomeProducts() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [retryKey, setRetryKey] = useState(0);
-  const [wishlist, setWishlist] = useState([]);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -58,19 +57,11 @@ export default function useHomeProducts() {
     return () => controller.abort();
   }, [retryKey]);
 
-  const toggleWishlist = (product) => {
-    setWishlist((current) =>
-      current.includes(product.id)
-        ? current.filter((id) => id !== product.id)
-        : [...current, product.id]
-    );
-  };
-
   const retry = () => {
     setError("");
     setLoading(true);
     setRetryKey((current) => current + 1);
   };
 
-  return { products, loading, error, retry, wishlist, toggleWishlist };
+  return { products, loading, error, retry };
 }

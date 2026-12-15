@@ -1,4 +1,4 @@
-import React, { createContext, useState, useEffect, useContext, useCallback } from "react";
+import React, { createContext, useState, useEffect, useContext, useCallback, useRef } from "react";
 import { toast } from "react-hot-toast";
 import api from "../api";
 import { AuthContext } from "./AuthContext";
@@ -35,9 +35,10 @@ const getStoredImageList = (images) => {
 export const StoreProvider = ({ children }) => {
     const { user } = useContext(AuthContext);
     const [cart, setCart] = useState([]);
-    const [cartCount, setCartCount] = useState(0);
+    const [cartOwnerId, setCartOwnerId] = useState(user?.user_id);
     const [cartOpen, setCartOpen] = useState(false);
     const [wishlist, setWishlist] = useState([]);
+    const [wishlistOwnerId, setWishlistOwnerId] = useState(user?.user_id);
     const [loadingCart, setLoadingCart] = useState(false);
     const [loadingWishlist, setLoadingWishlist] = useState(false);
     const [productsCache, setProductsCache] = useState([]);
@@ -45,45 +46,76 @@ export const StoreProvider = ({ children }) => {
     const [bannersCache, setBannersCache] = useState({});
     const [categoriesCache, setCategoriesCache] = useState([]);
     const [lastFetchTime, setLastFetchTime] = useState(0);
+    const currentUserId = useRef(user?.user_id);
+    const cartFetchVersion = useRef(0);
+    const wishlistFetchVersion = useRef(0);
+    const userCart = cartOwnerId === user?.user_id ? cart : [];
+    const userWishlist = wishlistOwnerId === user?.user_id ? wishlist : [];
+    const cartCount = userCart.length;
 
     // ─── Fetch cart from backend ─────────────────────────────────
     const fetchCart = useCallback(async () => {
+        const requestedUserId = user?.user_id;
+        const requestVersion = ++cartFetchVersion.current;
         if (!user?.user_id) {
             setCart([]);
-            setCartCount(0);
+            setCartOwnerId(undefined);
+            setLoadingCart(false);
             return;
         }
         try {
             setLoadingCart(true);
             const res = await api.get(`/cart/${user.user_id}`);
+            if (requestVersion !== cartFetchVersion.current || currentUserId.current !== requestedUserId) return;
             const items = (Array.isArray(res.data) ? res.data : []).map(item => ({
                 ...item,
                 image: resolveStoredImage(item.image || getFirstStoredImage(item.images)),
             }));
             setCart(items);
-            setCartCount(items.length);
+            setCartOwnerId(requestedUserId);
         } catch (err) {
-            console.error("Fetch cart error:", err);
+            if (requestVersion === cartFetchVersion.current && currentUserId.current === requestedUserId) {
+                console.error("Fetch cart error:", err);
+            }
         } finally {
-            setLoadingCart(false);
+            if (requestVersion === cartFetchVersion.current && currentUserId.current === requestedUserId) {
+                setLoadingCart(false);
+            }
         }
     }, [user?.user_id]);
 
     // ─── Fetch wishlist from backend ─────────────────────────────
     const fetchWishlist = useCallback(async () => {
-        if (!user?.user_id) { setWishlist([]); return; }
+        const requestedUserId = user?.user_id;
+        const requestVersion = ++wishlistFetchVersion.current;
+        if (!requestedUserId) {
+            setWishlist([]);
+            setWishlistOwnerId(undefined);
+            setLoadingWishlist(false);
+            return;
+        }
         try {
             setLoadingWishlist(true);
-            const res = await api.get(`/wishlist/${user.user_id}`);
+            const res = await api.get(`/wishlist/${requestedUserId}`);
+            if (requestVersion !== wishlistFetchVersion.current || currentUserId.current !== requestedUserId) return;
             setWishlist((Array.isArray(res.data) ? res.data : []).map((item) => ({
                 ...item,
                 image: resolveStoredImage(item.image || getFirstStoredImage(item.images)),
             })));
+            setWishlistOwnerId(requestedUserId);
         } catch (err) {
-            console.error("Fetch wishlist error:", err);
+            if (requestVersion === wishlistFetchVersion.current && currentUserId.current === requestedUserId) {
+                console.error("Fetch wishlist error:", err);
+            }
         } finally {
-            setLoadingWishlist(false);
+            if (requestVersion === wishlistFetchVersion.current && currentUserId.current === requestedUserId) {
+                setLoadingWishlist(false);
+            }
         }
+    }, [user?.user_id]);
+
+    useEffect(() => {
+        currentUserId.current = user?.user_id;
     }, [user?.user_id]);
 
     // Load cart + wishlist when user logs in
@@ -130,7 +162,7 @@ export const StoreProvider = ({ children }) => {
             ?? 0;
         const availableStock = Math.max(0, Number.parseInt(stock, 10) || 0);
         const variantColor = selectedVariant?.colorName || selectedVariant?.color || "Default";
-        const duplicateExists = cart.some((item) =>
+        const duplicateExists = userCart.some((item) =>
             String(item.product_id) === String(productId)
             && String(item.color ?? item.variant_color ?? "Default") === String(variantColor)
             && String(item.size ?? item.variant_size ?? "Free Size") === String(selectedSize)
@@ -181,8 +213,9 @@ export const StoreProvider = ({ children }) => {
                 quantity: qty,
             });
             toast.success(`${product.name || "Product"} added to cart!`);
-            setCartCount((currentCount) => currentCount + 1);
-            await fetchCart(); // Refresh from backend to get image + full details
+            if (currentUserId.current === user.user_id) {
+                await fetchCart(); // Refresh from backend to get image + full details
+            }
             return true;
         } catch (err) {
             console.error("Add to cart error:", err);
@@ -194,12 +227,8 @@ export const StoreProvider = ({ children }) => {
     const removeFromCart = async (cartItemId) => {
         try {
             await api.delete(`/cart/${cartItemId}`);
-            const removedItem = cart.find((item) => String(item.id) === String(cartItemId));
-            if (removedItem) {
-                setCartCount((currentCount) =>
-                    Math.max(0, currentCount - 1)
-                );
-            }
+            if (currentUserId.current !== user?.user_id) return true;
+            setCart((items) => items.filter((item) => String(item.id) !== String(cartItemId)));
             toast.success("Removed from cart");
             await fetchCart();
             return true;
@@ -212,7 +241,7 @@ export const StoreProvider = ({ children }) => {
 
     const updateCartQuantity = async (cartItemId, qty) => {
         if (qty < 1) return;
-        const targetItem = cart.find((item) => String(item.id) === String(cartItemId));
+        const targetItem = userCart.find((item) => String(item.id) === String(cartItemId));
         if (!targetItem) return;
 
         try {
@@ -220,6 +249,7 @@ export const StoreProvider = ({ children }) => {
                 quantity: qty,
                 price: targetItem.price
             });
+            if (currentUserId.current !== user?.user_id) return;
             setCart(prev => prev.map(item =>
                 String(item.id) === String(cartItemId) ? {
                     ...item,
@@ -236,13 +266,13 @@ export const StoreProvider = ({ children }) => {
     const clearCart = async () => {
         if (!user?.user_id) {
             setCart([]);
-            setCartCount(0);
+            setCartOwnerId(undefined);
             return;
         }
         try {
             await api.delete(`/cart/clear/${user.user_id}`);
+            if (currentUserId.current !== user.user_id) return;
             setCart([]);
-            setCartCount(0);
         } catch (err) {
             console.error("Clear cart error:", err);
             throw err;
@@ -263,13 +293,14 @@ export const StoreProvider = ({ children }) => {
             toast.error("Unable to update this product in your wishlist");
             return;
         }
-        const isAlready = wishlist.some(w =>
+        const isAlready = userWishlist.some(w =>
             String(w.product_id ?? w.id ?? w.productId) === String(productId)
         );
 
         try {
             if (isAlready) {
                 await api.delete(`/wishlist/${user.user_id}/${productId}`);
+                if (currentUserId.current !== user.user_id) return;
                 toast.error("Removed from favorites");
             } else {
                 let variants = product.variants;
@@ -331,6 +362,7 @@ export const StoreProvider = ({ children }) => {
                     email: user.email || "",
                     price,
                 });
+                if (currentUserId.current !== user.user_id) return;
                 toast.success("Added to favorites!");
             }
             await fetchWishlist();
@@ -342,7 +374,7 @@ export const StoreProvider = ({ children }) => {
 
     return (
         <StoreContext.Provider value={{
-        cart, cartCount, cartOpen, setCartOpen, wishlist,
+        cart: userCart, cartCount, cartOpen, setCartOpen, wishlist: userWishlist,
             addToCart, removeFromCart, updateCartQuantity, clearCart,
             toggleWishlist,
             loadingCart, loadingWishlist,

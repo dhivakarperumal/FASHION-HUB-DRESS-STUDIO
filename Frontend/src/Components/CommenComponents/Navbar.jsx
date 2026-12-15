@@ -496,7 +496,7 @@ const Navbar = () => {
                   closeMenus();
                   setWishlistOpen(true);
                 }}
-                aria-label="Wishlist"
+                aria-label={`Wishlist, ${wishlistCount} items`}
                 className={iconButtonClass}
               >
                 <Heart size={19} />
