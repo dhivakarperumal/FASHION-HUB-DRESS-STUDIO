@@ -204,6 +204,8 @@ const Sidebar = ({ isOpen, onClose, collapsed, onToggleCollapse }) => {
         fixed top-0 left-0 z-50 h-full
         bg-gradient-to-b from-[var(--brand-primary-dark)] via-[#3B0A2A] to-[#27061C]
         border-r border-[var(--brand-surface)]/10 shadow-[12px_0_40px_rgba(var(--brand-text-rgb),0.22)]
+        bg-gradient-to-b from-[var(--brand-primary-dark)] via-[#3B0A2A] to-[#27061C]
+        border-r border-[var(--brand-surface)]/10 shadow-[12px_0_40px_rgba(var(--brand-text-rgb),0.22)]
         font-sans
         
         flex flex-col transition-all duration-300
@@ -307,7 +309,7 @@ const Sidebar = ({ isOpen, onClose, collapsed, onToggleCollapse }) => {
 
                   {/* ===== SUB MENU ===== */}
                   <div
-                    className={`hide-scrollbar ml-7 space-y-1.5 overflow-y-auto border-l border-[var(--brand-surface)]/15 pl-3 transition-all duration-300 ${collapsed ? "lg:hidden" : ""}
+                    className={`hide-scrollbar ml-7 space-y-1.5 overflow-y-auto pl-3 transition-all duration-300 ${collapsed ? "lg:hidden" : ""}
                     ${isMenuOpen ? "max-h-[48rem] py-1.5 opacity-100" : "max-h-0 opacity-0"}`}
                   >
                     {item.children.map((sub) => {

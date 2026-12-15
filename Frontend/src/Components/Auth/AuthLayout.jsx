@@ -1,4 +1,4 @@
-import { Gem, ShieldCheck } from "lucide-react";
+import { ArrowLeft, ShieldCheck, Sparkles } from "lucide-react";
 import { Link } from "react-router-dom";
 
 export default function AuthLayout({
@@ -8,109 +8,175 @@ export default function AuthLayout({
   alternatePrompt,
   alternateLabel,
   alternateTo,
+  showcaseBadge = "Festive & Couture Edit",
+  showcaseHeadingPrefix = "Elegance tailored for",
+  showcaseHeadingHighlight = "every celebration.",
+  showcaseDescription = "Curated ethnic silhouettes, designer gowns & effortless studio management.",
   contentClassName = "",
-  fixedHeight = false,
   hideHeader = false,
   hideFooter = false,
   minimalHeader = false,
   splitLayout = false,
-  wideFormPanel = false,
-  children
+  children,
 }) {
   if (splitLayout) {
     return (
-      <main className="min-h-screen bg-[var(--brand-surface)] lg:h-screen lg:overflow-hidden">
-        <div className="flex min-h-screen w-full bg-[var(--brand-surface)] lg:h-full lg:min-h-0 lg:overflow-hidden">
-          <aside className={`relative hidden min-h-full flex-none flex-col justify-between overflow-hidden bg-[var(--brand-primary-dark)] p-10 text-[var(--brand-surface)] lg:flex xl:p-14 ${wideFormPanel ? "lg:w-1/2" : "lg:w-[62%]"}`}>
-            <img
-              src="/images/loginbanner.png"
-              alt=""
+      <main className="relative flex min-h-dvh w-full items-center justify-center overflow-x-hidden bg-gradient-to-br from-[#FBF6EE] via-[#F7EFE4] to-[#F2E4D5] p-3 sm:p-5 lg:h-dvh lg:overflow-hidden lg:p-6">
+        {/* Ambient Studio Lighting */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none fixed -left-32 -top-32 h-96 w-96 rounded-full bg-[var(--brand-primary)]/[0.08] blur-3xl"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none fixed -bottom-32 -right-32 h-96 w-96 rounded-full bg-[var(--brand-gold)]/[0.14] blur-3xl"
+        />
+
+        {/* Framed Editorial Split Card */}
+        <div className="relative z-10 flex w-full max-w-[1060px] flex-col overflow-hidden rounded-[26px] border border-[#E6D6C1] bg-[var(--brand-surface)] shadow-[0_28px_80px_-20px_rgba(74,15,53,0.22)] lg:h-[min(620px,calc(100dvh-3rem))] lg:flex-row">
+          {/* Left Panel: Couture Visual Showcase */}
+          <aside className="relative hidden w-1/2 flex-col justify-between overflow-hidden bg-gradient-to-br from-[#360826] via-[#53113B] to-[#26041A] p-7 text-[var(--brand-surface)] lg:flex xl:p-8">
+            {/* Subtle Radial Gold Glow */}
+            <div
               aria-hidden="true"
-              className="absolute inset-0 h-full w-full object-cover"
+              className="pointer-events-none absolute -right-16 top-10 h-64 w-64 rounded-full bg-[var(--brand-gold)]/20 blur-3xl"
             />
-            <div className="absolute inset-0 bg-gradient-to-br from-[var(--brand-primary-dark)]/55 via-[var(--brand-primary-dark)]/20 to-[var(--brand-primary-dark)]/65" />
-            <div className="relative flex items-center gap-3">
-              <span className="grid h-11 w-11 place-items-center rounded-xl border border-[var(--brand-surface)]/20 bg-[var(--brand-surface)]/10 text-[var(--brand-gold)] backdrop-blur-sm">
-                <Gem size={22} />
-              </span>
-              <div>
-                <p className="text-sm font-black tracking-[0.16em]">FASHION HUB</p>
-                <p className="mt-0.5 text-xs text-[var(--brand-surface)]/75">A legacy of fine jewellery</p>
-              </div>
-            </div>
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute -bottom-20 -left-16 h-64 w-64 rounded-full bg-[var(--brand-accent)]/25 blur-3xl"
+            />
 
-            <div className="relative max-w-xl py-10">
-              <span className="inline-flex rounded-full border border-[var(--brand-primary)]/50 bg-[var(--brand-primary)]/30 px-4 py-2 text-[10px] font-bold uppercase tracking-[0.18em] text-[var(--brand-primary)] backdrop-blur-sm">
-                Fine jewellery · Trusted for generations
-              </span>
-              <h2 className="mt-6 text-4xl font-black leading-tight tracking-tight xl:text-5xl">
-                Timeless elegance for <span className="text-[var(--brand-gold)]">every occasion.</span>
-              </h2>
-              <p className="mt-4 max-w-lg text-sm leading-6 text-[var(--brand-surface)]/80 xl:text-base">
-                Discover a better way to manage your jewellery shop, serve customers, and keep every detail in harmony.
-              </p>
-              <div className="mt-7 flex flex-wrap gap-2">
-                {["Gold", "Diamond", "Silver"].map((item) => (
-                  <span key={item} className="rounded-full bg-[var(--brand-primary)] px-4 py-2 text-xs font-bold text-[var(--brand-primary-dark)]">
-                    {item}
+            {/* Top Studio Bar */}
+            <div className="relative z-10 flex items-center justify-between gap-3">
+              <Link to="/" className="group flex items-center gap-2.5">
+                <span className="grid h-9 w-9 place-items-center rounded-xl border border-[var(--brand-gold)]/45 bg-[var(--brand-surface)]/10 text-[var(--brand-gold-light)] backdrop-blur-sm transition-transform duration-300 group-hover:scale-105">
+                  <Sparkles size={17} />
+                </span>
+                <div className="leading-tight">
+                  <span className="block text-xs font-extrabold uppercase tracking-[0.2em] text-[var(--brand-surface)]">
+                    Fashion Hub
                   </span>
-                ))}
+                  <span className="block text-[10px] font-medium tracking-[0.14em] text-[var(--brand-gold-light)]/90">
+                    DRESS STUDIO
+                  </span>
+                </div>
+              </Link>
+
+              <Link
+                to="/"
+                className="inline-flex items-center gap-1.5 rounded-full border border-[var(--brand-surface)]/25 bg-[var(--brand-surface)]/10 px-3 py-1.5 text-[11px] font-semibold text-[var(--brand-surface)]/95 backdrop-blur-sm transition-all hover:border-[var(--brand-gold-light)]/70 hover:bg-[var(--brand-surface)]/15 hover:text-[var(--brand-gold-light)]"
+              >
+                <ArrowLeft size={13} />
+                Explore Store
+              </Link>
+            </div>
+
+            {/* Clean Framed Studio Photograph (un-muddied) */}
+            <div className="relative z-10 my-4 flex-1 min-h-0 overflow-hidden rounded-2xl border border-[var(--brand-gold)]/35 bg-[#2A061D] shadow-2xl">
+              <img
+                src="/Images/welcome.png"
+                alt="Fashion Hub & Dress Studio festive collection"
+                className="h-full w-full object-cover object-[78%_18%]"
+              />
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-[#240418]/85 via-[#240418]/30 to-transparent"
+              />
+              <div className="absolute bottom-3 left-3.5 right-3.5 flex items-center justify-between gap-2">
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--brand-gold-light)]/40 bg-[#240418]/75 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-[var(--brand-gold-light)] backdrop-blur-md">
+                  <Sparkles size={11} />
+                  {showcaseBadge}
+                </span>
               </div>
             </div>
 
-            <div className="relative rounded-2xl border border-[var(--brand-surface)]/25 bg-[var(--brand-surface)]/10 p-4 shadow-lg shadow-emerald-950/10 backdrop-blur-md sm:p-5">
-              <h3 className="mb-5 text-center text-3xl font-black tracking-tight xl:text-4xl">Welcome to Fashion Hub</h3>
-              <div className="grid grid-cols-3 gap-3 text-center">
-              {[
-                { label: "Secure access", icon: <ShieldCheck size={19} /> },
-                { label: "Shop management", icon: <Gem size={19} /> },
-                { label: "Trusted support", icon: <ShieldCheck size={19} /> }
-              ].map((feature) => (
-                <div key={feature.label} className="flex flex-col items-center gap-2 text-xs font-semibold text-[var(--brand-surface)]/90">
-                  <span className="text-[var(--brand-gold)]">{feature.icon}</span>
-                  {feature.label}
-                </div>
-              ))}
-              </div>
+            {/* Minimal Editorial Caption */}
+            <div className="relative z-10">
+              <h2 className="font-serif text-2xl font-semibold leading-snug tracking-tight text-[var(--brand-surface)] xl:text-[28px]">
+                {showcaseHeadingPrefix}{" "}
+                <span className="gold-text italic font-bold">{showcaseHeadingHighlight}</span>
+              </h2>
+              <p className="mt-1 text-xs leading-relaxed text-[var(--brand-surface)]/75">
+                {showcaseDescription}
+              </p>
             </div>
           </aside>
 
-          <section className={`flex w-full min-w-0 flex-col lg:h-full lg:min-h-0 lg:flex-none lg:rounded-l-[5rem] ${wideFormPanel ? "bg-gradient-to-br from-[var(--brand-surface)] via-[var(--brand-surface)] to-[var(--brand-surface)] px-2 py-4 sm:px-3 sm:py-5 lg:ml-0 lg:px-4 lg:py-5 xl:px-5 lg:w-1/2" : "bg-[var(--brand-surface)] px-5 py-5 sm:px-8 sm:py-7 lg:ml-0 lg:px-10 lg:py-8 xl:px-14 lg:w-[38%]"}`}>
-            <div className="flex items-center justify-between gap-3">
-              <div className="flex items-center gap-2 lg:hidden">
-                <span className="grid h-9 w-9 place-items-center rounded-lg bg-[var(--brand-primary-dark)] text-[var(--brand-gold)]">
-                  <Gem size={19} />
+          {/* Right Panel: Clean, Scroll-Free Sign-In Surface */}
+          <section className="relative flex w-full flex-col justify-between bg-gradient-to-b from-[#FFFFFF] via-[#FFFFFF] to-[#FDF9F3] px-6 py-5 sm:px-10 sm:py-6 lg:w-1/2 lg:px-11 lg:py-6">
+            {/* Top Bar */}
+            <div className="flex items-center justify-between gap-2">
+              <Link to="/" className="flex items-center gap-2 lg:hidden">
+                <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-gradient-to-br from-[var(--brand-primary-dark)] to-[var(--brand-primary)] text-[var(--brand-gold-light)]">
+                  <Sparkles size={15} />
                 </span>
-                <span className="text-xs font-black tracking-[0.12em] text-[var(--brand-primary-dark)]">FASHION HUB</span>
-              </div>
-              <div className="ml-auto text-right text-xs text-[var(--brand-muted)] sm:text-sm">
-                <span>{alternatePrompt} </span>
-                <Link to={alternateTo} className="font-bold text-[var(--brand-primary-dark)] hover:text-[var(--brand-primary-dark)] hover:underline">
-                  {alternateLabel}
-                </Link>
-              </div>
+                <span className="whitespace-nowrap text-xs font-black tracking-[0.14em] text-[var(--brand-primary-dark)]">
+                  FASHION HUB
+                </span>
+              </Link>
+
+              <span className="hidden text-[11px] font-semibold uppercase tracking-[0.18em] text-[var(--brand-muted)] lg:inline">
+                Boutique Portal
+              </span>
+
+              {alternateTo && (
+                <div className="ml-auto text-right text-xs text-[var(--brand-muted)]">
+                  <span className="hidden sm:inline">{alternatePrompt} </span>
+                  <Link
+                    to={alternateTo}
+                    className="whitespace-nowrap font-bold text-[var(--brand-primary)] underline-offset-4 transition-colors hover:text-[var(--brand-primary-dark)] hover:underline"
+                  >
+                    {alternateLabel}
+                  </Link>
+                </div>
+              )}
             </div>
 
-            <div className={`flex justify-center ${wideFormPanel ? "mt-2 lg:mt-1" : "mt-4 lg:mt-2"}`}>
-              <img src="/Images/logo.png" alt="Fashion Hub" className={wideFormPanel ? "h-14 w-36 object-contain sm:h-16 sm:w-40" : "h-20 w-48 object-contain sm:h-24 sm:w-56"} />
+            {/* Centered Form Content */}
+            <div className={`my-auto w-full py-2 ${contentClassName}`}>
+              <div className="mb-2.5 flex justify-center">
+                <img
+                  src="/Images/logo.png"
+                  alt="Fashion Hub & Dress Studio"
+                  className="h-16 w-auto object-contain sm:h-[70px]"
+                />
+              </div>
+
+              {!hideHeader && (
+                <header className={`text-center ${minimalHeader ? "mb-2" : "mb-4"}`}>
+                  {!minimalHeader && eyebrow && (
+                    <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[var(--brand-primary)]">
+                      {eyebrow}
+                    </p>
+                  )}
+                  <h1 className="mt-1 font-serif text-2xl font-bold tracking-tight text-[var(--brand-primary-dark)] sm:text-[26px]">
+                    {title}
+                  </h1>
+                  {!minimalHeader && subtitle && (
+                    <p className="mx-auto mt-1 max-w-sm text-xs leading-relaxed text-[var(--brand-muted)]">
+                      {subtitle}
+                    </p>
+                  )}
+                </header>
+              )}
+
+              <div className="w-full">{children}</div>
             </div>
 
-            {!hideHeader && (
-              <header className={`shrink-0 text-center ${minimalHeader ? "mb-1 mt-1" : wideFormPanel ? "mb-3 mt-2" : "mb-5 mt-3"}`}>
-                {!minimalHeader && <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-[var(--brand-primary)]">{eyebrow}</p>}
-                <h1 className={`font-bold tracking-tight text-[var(--brand-primary-dark)] ${minimalHeader ? "mt-0 text-xl sm:text-2xl" : `mt-2 ${wideFormPanel ? "text-xl sm:text-2xl" : "text-2xl sm:text-3xl"}`}`}>{title}</h1>
-                {!minimalHeader && <p className={`mx-auto max-w-md text-sm text-[var(--brand-text)] ${wideFormPanel ? "mt-1 leading-5" : "mt-2 leading-6"}`}>{subtitle}</p>}
-              </header>
-            )}
-
-            <div className={`w-full flex-1 lg:min-h-0 lg:overflow-hidden ${contentClassName}`}>{children}</div>
-
+            {/* Minimal Trust Footer */}
             {!hideFooter && (
-              <footer className="flex shrink-0 items-center justify-center gap-2 pt-5 text-center text-[11px] text-[var(--brand-muted)]">
-                <ShieldCheck size={17} className="shrink-0 text-[var(--brand-primary)]" />
-                <span>Your data is safe with us</span>
-                <span className="mx-1 h-4 w-px bg-[var(--brand-primary)]" />
-                <span>Trusted by Gold Retailers Across India</span>
+              <footer className="flex items-center justify-between gap-2 border-t border-[var(--brand-border)]/70 pt-3 text-[11px] text-[var(--brand-muted)]">
+                <span className="inline-flex items-center gap-1.5">
+                  <ShieldCheck size={14} className="text-[var(--brand-primary)]" />
+                  Encrypted sign-in
+                </span>
+                <Link
+                  to="/"
+                  className="font-semibold text-[var(--brand-primary)] transition-colors hover:text-[var(--brand-primary-dark)] hover:underline lg:hidden"
+                >
+                  Back to Store
+                </Link>
+                <span className="hidden lg:inline">Fashion Hub &amp; Dress Studio</span>
               </footer>
             )}
           </section>
@@ -120,46 +186,9 @@ export default function AuthLayout({
   }
 
   return (
-    <main className={`${fixedHeight ? "h-screen overflow-hidden" : "min-h-screen"} bg-[var(--brand-surface)] p-3 sm:p-5 lg:p-8`}>
-      <div className={`mx-auto flex max-w-[920px] overflow-hidden rounded-[28px] border border-[var(--brand-border)]/80 bg-[var(--brand-surface)] shadow-[0_24px_80px_rgba(var(--brand-text-rgb), 0.14)] ${fixedHeight ? "h-full min-h-0" : "min-h-[calc(100vh-1.5rem)] sm:min-h-[calc(100vh-2.5rem)] lg:min-h-[calc(100vh-4rem)]"}`}>
-        <section className={`flex w-full min-w-0 flex-col bg-[var(--brand-surface)] ${fixedHeight ? "min-h-0 overflow-hidden px-3 py-3 sm:px-5 sm:py-4 lg:px-6 lg:py-5 xl:px-7" : "px-4 py-5 sm:px-7 sm:py-7 lg:px-10 lg:py-9 xl:px-14"}`}>
-          <div className="flex items-center justify-between gap-3">
-            <div className="flex items-center gap-2.5">
-              <span className="grid h-10 w-10 place-items-center rounded-xl bg-[var(--brand-primary-dark)] text-[var(--brand-gold)]">
-                <Gem size={20} />
-              </span>
-              <span className="text-xs font-black tracking-[0.14em] text-[var(--brand-primary-dark)]">FASHION HUB</span>
-            </div>
-            <div className="ml-auto text-right text-xs text-[var(--brand-muted)] sm:text-sm">
-              <span>{alternatePrompt} </span>
-              <Link to={alternateTo} className="font-bold text-[var(--brand-gold)] hover:text-[var(--brand-gold)] hover:underline">
-                {alternateLabel}
-              </Link>
-            </div>
-          </div>
-
-          {!hideHeader && (
-            <header className={`shrink-0 ${fixedHeight ? "mb-3 mt-3 lg:mt-4" : "mb-6 mt-7 sm:mb-8 lg:mt-10"}`}>
-              <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-[var(--brand-primary)]">{eyebrow}</p>
-              {fixedHeight && <span className="mt-2 block h-0.5 w-32 bg-gradient-to-r from-[var(--brand-gold)] to-[var(--brand-gold)]" />}
-              <h1 className={`mt-2 font-semibold tracking-tight text-[var(--brand-primary-dark)] ${fixedHeight ? "text-2xl sm:text-3xl" : "text-3xl sm:text-4xl"}`}>{title}</h1>
-              <p className="mt-2 max-w-2xl text-sm leading-6 text-[var(--brand-text)]">{subtitle}</p>
-            </header>
-          )}
-
-          <div className={`w-full ${fixedHeight ? "min-h-0 flex-1" : ""} ${contentClassName}`}>{children}</div>
-
-          <footer className={`shrink-0 text-center text-[11px] text-[var(--brand-muted)] ${fixedHeight ? "flex items-center justify-center gap-2 pt-2" : "mt-auto pt-6"}`}>
-            {fixedHeight ? (
-              <>
-                <ShieldCheck size={17} className="shrink-0 text-[var(--brand-primary)]" />
-                <span>Your data is safe with us</span>
-                <span className="mx-2 h-5 w-px bg-[var(--brand-gold)]" />
-                <span>Trusted by Gold Retailers Across India</span>
-              </>
-            ) : "Protected access · Shop applications are reviewed before approval"}
-          </footer>
-        </section>
+    <main className="flex min-h-dvh items-center justify-center bg-[var(--brand-background)] p-4">
+      <div className="w-full max-w-[520px] rounded-3xl border border-[var(--brand-border)] bg-[var(--brand-surface)] p-6 shadow-xl sm:p-8">
+        {children}
       </div>
     </main>
   );

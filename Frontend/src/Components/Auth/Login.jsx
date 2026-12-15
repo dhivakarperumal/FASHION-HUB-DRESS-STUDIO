@@ -3,8 +3,17 @@ import api from "../../api";
 import { useLocation, useNavigate } from "react-router-dom";
 import { AuthContext } from "../../PrivateRouter/AuthContext";
 import { toast } from "react-hot-toast";
-import { Eye, EyeOff } from "lucide-react";
+import {
+  ArrowRight,
+  Eye,
+  EyeOff,
+  Loader2,
+  LockKeyhole,
+  UserRound,
+} from "lucide-react";
 import AuthLayout from "./AuthLayout";
+
+const REMEMBERED_IDENTIFIER_KEY = "fashionhub_remembered_identifier";
 
 const getPostLoginPath = (role) => {
   const normalizedRole = String(role || "").trim().toLowerCase();
@@ -17,127 +26,174 @@ function Login() {
   const navigate = useNavigate();
   const location = useLocation();
   const { login } = useContext(AuthContext);
+
+  const savedIdentifier = localStorage.getItem(REMEMBERED_IDENTIFIER_KEY) || "";
   const [showPassword, setShowPassword] = useState(false);
+  const [rememberMe, setRememberMe] = useState(Boolean(savedIdentifier));
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const [form, setForm] = useState({
-    identifier: location.state?.identifier || "",
+    identifier: location.state?.identifier || savedIdentifier,
     password: "",
   });
 
   const handleChange = (e) => {
-    setForm({ ...form, [e.target.name]: e.target.value });
+    setForm((prev) => ({ ...prev, [e.target.name]: e.target.value }));
+  };
+
+  const handleForgotPassword = () => {
+    toast("Contact Fashion Hub studio support or your admin to reset your password.", {
+      icon: "🔒",
+    });
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (isSubmitting) return;
+
+    setIsSubmitting(true);
     try {
       const res = await api.post("/auth/login", form);
+      if (rememberMe && form.identifier.trim()) {
+        localStorage.setItem(REMEMBERED_IDENTIFIER_KEY, form.identifier.trim());
+      } else {
+        localStorage.removeItem(REMEMBERED_IDENTIFIER_KEY);
+      }
+
       login(res.data.user, res.data.token);
-      toast.success("Login successful!");
+      toast.success("Welcome back! Login successful.");
       navigate(getPostLoginPath(res.data.user.role));
     } catch (error) {
       console.error("Login Error:", error);
-      toast.error(error.response?.data?.message || "Login failed");
+      toast.error(error.response?.data?.message || "Invalid credentials. Please try again.");
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
   return (
     <AuthLayout
-      alternatePrompt="New gold shop?"
-      alternateLabel="Register here"
+      alternatePrompt="New to Fashion Hub?"
+      alternateLabel="Create account"
       alternateTo="/register"
-      contentClassName="flex flex-col items-center justify-center"
+      title="Welcome Back"
+      subtitle="Sign in with your email or mobile number to continue."
       splitLayout
-      fixedHeight
-      hideHeader
     >
-      <div className="mx-auto mb-4 w-full max-w-md text-center">
-        <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-[var(--brand-primary)]">Secure admin access</p>
-        <h1 className="mt-2 text-3xl font-bold tracking-tight text-[var(--brand-primary-dark)]">Login</h1>
-        <p className="mt-1 text-sm text-[var(--brand-text)]">Sign in to your Fashion Hub account to continue.</p>
-      </div>
-      <form onSubmit={handleSubmit} className="mx-auto w-full max-w-md space-y-5">
-            {/* Email/Mobile */}
-            <div>
-              <label className="block text-sm font-semibold text-[var(--brand-text)] mb-1.5 ml-1 tracking-wide">
-                Email / Mobile Number
-              </label>
-              <div className="relative group">
-                <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
-                  <svg className="h-5 w-5 text-[var(--brand-muted)] group-focus-within:text-primary transition-colors" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
-                  </svg>
-                </div>
-                <input
-                  name="identifier"
-                  type="text"
-                  placeholder="Enter your email or mobile number"
-                  value={form.identifier}
-                  onChange={handleChange}
-                  className="w-full rounded-xl border border-[var(--brand-border)] bg-[var(--brand-surface)] p-3.5 pl-12 text-sm font-medium text-[var(--brand-text)] outline-none transition-all focus:border-[var(--brand-primary)] focus:ring-2 focus:ring-[var(--brand-primary)]/15"
-                  required
-                />
-              </div>
-            </div>
+      <form onSubmit={handleSubmit} className="mx-auto w-full max-w-[380px] space-y-3.5">
+        {/* Email / Mobile Number */}
+        <div>
+          <label
+            htmlFor="login-identifier"
+            className="mb-1 block text-xs font-semibold text-[var(--brand-text)]"
+          >
+            Email or Mobile Number
+          </label>
+          <div className="group relative">
+            <UserRound
+              size={17}
+              className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--brand-muted)] transition-colors group-focus-within:text-[var(--brand-primary)]"
+            />
+            <input
+              id="login-identifier"
+              name="identifier"
+              type="text"
+              autoComplete="username"
+              placeholder="you@example.com or 9876543210"
+              value={form.identifier}
+              onChange={handleChange}
+              className="w-full rounded-xl border border-[#E5D7C6] bg-[#FCF9F4] py-2.5 pl-10 pr-4 text-sm font-medium text-[var(--brand-text)] outline-none transition-all placeholder:text-[var(--brand-muted)]/70 hover:border-[var(--brand-primary)]/40 focus:border-[var(--brand-primary)] focus:bg-[var(--brand-surface)] focus:ring-3 focus:ring-[var(--brand-primary)]/10"
+              required
+            />
+          </div>
+        </div>
 
-            {/* Password */}
-            <div>
-              <label className="block text-sm font-semibold text-[var(--brand-text)] mb-1.5 ml-1 tracking-wide">
-                Password
-              </label>
-              <div className="relative group">
-                <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
-                  <svg className="h-5 w-5 text-[var(--brand-muted)] group-focus-within:text-primary transition-colors" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
-                  </svg>
-                </div>
-                <input
-                  type={showPassword ? "text" : "password"}
-                  name="password"
-                  placeholder="Enter your password"
-                  onChange={handleChange}
-                  className="w-full rounded-xl border border-[var(--brand-border)] bg-[var(--brand-surface)] p-3.5 pl-12 pr-12 text-sm font-medium text-[var(--brand-text)] outline-none transition-all focus:border-[var(--brand-primary)] focus:ring-2 focus:ring-[var(--brand-primary)]/15"
-                  required
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-4 top-1/2 -translate-y-1/2 text-[var(--brand-muted)] hover:text-primary transition-colors cursor-pointer"
-                >
-                  {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
-                </button>
-              </div>
-            </div>
-
-            {/* Remember & Forgot */}
-            <div className="flex items-center justify-between">
-              <label className="flex items-center gap-2 cursor-pointer group">
-                <input type="checkbox" className="w-4 h-4 rounded border-[var(--brand-border)] accent-primary" />
-                <span className="text-sm text-[var(--brand-text)] group-hover:text-primary transition-colors">Remember Me</span>
-              </label>
-              <a href="#" className="text-sm font-semibold text-primary-light hover:text-primary hover:underline transition-colors">
-                Forgot Password?
-              </a>
-            </div>
-
-            {/* Login Button */}
-            <button
-              type="submit"
-              className="w-full rounded-xl bg-gradient-to-r from-[var(--brand-primary-dark)] to-[var(--brand-primary)] py-3.5 font-semibold text-[var(--brand-surface)] shadow-lg shadow-emerald-900/20 transition-all hover:-translate-y-0.5 hover:from-[var(--brand-primary-dark)] hover:to-[var(--brand-primary-dark)] flex items-center justify-center gap-2 relative overflow-hidden group cursor-pointer"
+        {/* Password */}
+        <div>
+          <div className="mb-1 flex items-center justify-between">
+            <label
+              htmlFor="login-password"
+              className="block text-xs font-semibold text-[var(--brand-text)]"
             >
-              <span className="relative z-10 flex items-center gap-2 tracking-wide">
-                <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
-                </svg>
-                Secure Login
-              </span>
-              <div className="absolute inset-0 bg-[var(--brand-surface)]/20 translate-y-full group-hover:translate-y-0 transition-transform duration-300" />
+              Password
+            </label>
+            <button
+              type="button"
+              onClick={handleForgotPassword}
+              className="text-xs font-semibold text-[var(--brand-primary)] transition-colors hover:text-[var(--brand-primary-dark)] hover:underline"
+            >
+              Forgot password?
             </button>
+          </div>
+          <div className="group relative">
+            <LockKeyhole
+              size={17}
+              className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--brand-muted)] transition-colors group-focus-within:text-[var(--brand-primary)]"
+            />
+            <input
+              id="login-password"
+              type={showPassword ? "text" : "password"}
+              name="password"
+              autoComplete="current-password"
+              placeholder="Enter your password"
+              value={form.password}
+              onChange={handleChange}
+              className="w-full rounded-xl border border-[#E5D7C6] bg-[#FCF9F4] py-2.5 pl-10 pr-10 text-sm font-medium text-[var(--brand-text)] outline-none transition-all placeholder:text-[var(--brand-muted)]/70 hover:border-[var(--brand-primary)]/40 focus:border-[var(--brand-primary)] focus:bg-[var(--brand-surface)] focus:ring-3 focus:ring-[var(--brand-primary)]/10"
+              required
+            />
+            <button
+              type="button"
+              onClick={() => setShowPassword((prev) => !prev)}
+              aria-label={showPassword ? "Hide password" : "Show password"}
+              className="absolute right-3 top-1/2 -translate-y-1/2 rounded-md p-1 text-[var(--brand-muted)] transition-colors hover:text-[var(--brand-primary)]"
+            >
+              {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+            </button>
+          </div>
+        </div>
 
-          </form>
+        {/* Remember Me */}
+        <label className="group inline-flex cursor-pointer items-center gap-2 pt-0.5 select-none">
+          <input
+            type="checkbox"
+            checked={rememberMe}
+            onChange={(e) => setRememberMe(e.target.checked)}
+            className="h-4 w-4 rounded border-[var(--brand-border)] accent-[var(--brand-primary)]"
+          />
+          <span className="text-xs font-medium text-[var(--brand-muted)] transition-colors group-hover:text-[var(--brand-text)]">
+            Remember my email or mobile
+          </span>
+        </label>
 
+        {/* Submit Button */}
+        <button
+          type="submit"
+          disabled={isSubmitting}
+          className="group relative flex w-full items-center justify-center gap-2 overflow-hidden rounded-xl bg-gradient-to-r from-[var(--brand-primary-dark)] via-[var(--brand-primary)] to-[var(--brand-accent)] py-3 text-sm font-semibold tracking-wide text-[var(--brand-surface)] shadow-[0_10px_24px_-6px_rgba(122,31,92,0.5)] transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_14px_28px_-6px_rgba(122,31,92,0.6)] active:translate-y-0 disabled:translate-y-0 disabled:opacity-75"
+        >
+          <span className="relative z-10 flex items-center gap-2">
+            {isSubmitting ? (
+              <>
+                <Loader2 size={16} className="animate-spin" />
+                Signing in...
+              </>
+            ) : (
+              <>
+                Sign In
+                <ArrowRight
+                  size={15}
+                  className="transition-transform duration-300 group-hover:translate-x-1"
+                />
+              </>
+            )}
+          </span>
+          <div
+            aria-hidden="true"
+            className="absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-[var(--brand-gold-light)]/20 to-transparent transition-transform duration-700 group-hover:translate-x-full"
+          />
+        </button>
+      </form>
     </AuthLayout>
-
   );
 }
 

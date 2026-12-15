@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import {
   ArrowLeft,
   ArrowUpRight,
@@ -7,29 +7,22 @@ import {
   Clock3,
   Eye,
   FileText,
-  Gem,
   Mail,
   Phone,
   ShoppingBag,
-  TriangleAlert,
   UserRound
 } from "lucide-react";
 import { Link, useLocation } from "react-router-dom";
-import api from "../../api";
 import { formatCurrency } from "../../utils/currency";
-import { getLoanCustomerSummary } from "../Loanmanagements/loanCustomerSummary";
-import { isLoanOverdue } from "../Loanmanagements/loanPolicy";
 
 const TABS = [
   { key: "overview", label: "Overview", icon: UserRound },
-  { key: "loans", label: "Loan Customer", icon: Gem, source: "Loan Customers" },
   { key: "orders", label: "Take Order", icon: ShoppingBag, source: "Take Order Customers" },
   { key: "bills", label: "Billing", icon: FileText, source: "Billing Customers" }
 ];
 
 const SOURCE_LABELS = {
   users: "Registered Users",
-  loans: "Loan Customers",
   orders: "Take Order Customers",
   bills: "Billing Customers"
 };
@@ -38,35 +31,6 @@ export default function UserDetails() {
   const { state } = useLocation();
   const customer = state?.customer;
   const [activeTab, setActiveTab] = useState("overview");
-  const [loanData, setLoanData] = useState({ key: "", loans: [], error: "" });
-
-  useEffect(() => {
-    let active = true;
-    const loanCustomerIds = getLoanCustomerIds(customer);
-    const key = loanCustomerIds.join(",");
-    if (!key) return () => { active = false; };
-
-    Promise.all(loanCustomerIds.map(async (id) => {
-      const { data } = await api.get(`/customers/${id}/loans`);
-      if (!Array.isArray(data)) throw new Error("The server returned an invalid customer loan list.");
-      return data;
-    }))
-      .then((loanLists) => {
-        if (active) setLoanData({ key, loans: loanLists.flat(), error: "" });
-      })
-      .catch((error) => {
-        console.error("Failed to load customer loan summary:", error);
-        if (active) {
-          setLoanData({
-            key,
-            loans: [],
-            error: error.response?.data?.message || error.message || "Could not load this customer's loan summary."
-          });
-        }
-      });
-
-    return () => { active = false; };
-  }, [customer]);
 
   if (!customer) {
     return (
@@ -81,17 +45,8 @@ export default function UserDetails() {
     );
   }
 
-  const loanCustomerIds = getLoanCustomerIds(customer);
-  const loanKey = loanCustomerIds.join(",");
-  const currentLoanData = loanData.key === loanKey ? loanData : null;
-  const loans = currentLoanData?.loans || [];
-  const loanLoading = Boolean(loanKey && !currentLoanData);
-  const loanError = currentLoanData?.error || "";
-  const loanSummary = getLoanCustomerSummary(loans);
   const customerBills = (customer.sources?.bills?.bills || [])
     .filter((bill) => billBelongsToCustomer(bill, customer));
-  const overdueLoans = loans.filter((loan) => isLoanOverdue(loan)).length;
-  const cardValue = (value) => loanLoading ? "Loading..." : loanError ? "Unavailable" : value;
   const orderSummary = customer.sources?.orders;
   const billingSummary = customerBills.reduce((summary, bill) => {
     summary.totalAmount += Number(bill.totalAmount) || 0;
@@ -100,12 +55,11 @@ export default function UserDetails() {
     if (Number(bill.balanceDue) <= 0) summary.paidCount += 1;
     return summary;
   }, { totalAmount: 0, paidAmount: 0, balanceDue: 0, paidCount: 0 });
-  const isLoanSummary = activeTab === "overview" || activeTab === "loans";
   const summaryTitle = activeTab === "orders"
     ? "Take Order Summary"
     : activeTab === "bills"
       ? "Billing Summary"
-      : "Loan Summary";
+      : "Customer Summary";
   const summaryCards = activeTab === "orders"
     ? [
       {
@@ -170,32 +124,32 @@ export default function UserDetails() {
       ]
       : [
         {
-          label: "Total Paid",
-          value: cardValue(formatCurrency(loanSummary.amountPaidCents / 100)),
-          detail: "Recorded loan repayments",
+          label: "Take Orders",
+          value: (orderSummary?.count || 0).toLocaleString("en-IN"),
+          detail: "Orders linked to this customer",
+          icon: ShoppingBag,
+          color: "sky"
+        },
+        {
+          label: "Order Value",
+          value: formatCurrency(orderSummary?.totalAmount || 0),
+          detail: "Total value of take orders",
           icon: CircleDollarSign,
           color: "emerald"
         },
         {
-          label: "Loan Pending",
-          value: cardValue(formatCurrency(loanSummary.pendingAmountCents / 100)),
-          detail: "Outstanding loan principal",
-          icon: Clock3,
+          label: "Invoices",
+          value: customerBills.length.toLocaleString("en-IN"),
+          detail: "Bills linked to this customer",
+          icon: FileText,
           color: "amber"
         },
         {
-          label: "Overdue",
-          value: cardValue(overdueLoans.toLocaleString("en-IN")),
-          detail: "Loans past maturity and grace period",
-          icon: TriangleAlert,
+          label: "Billing Total",
+          value: formatCurrency(billingSummary.totalAmount),
+          detail: "Total linked invoice value",
+          icon: CircleDollarSign,
           color: "rose"
-        },
-        {
-          label: "Completed",
-          value: cardValue(loanSummary.completedLoans.toLocaleString("en-IN")),
-          detail: "Completed or released loans",
-          icon: CircleCheck,
-          color: "sky"
         }
       ];
 
@@ -221,13 +175,8 @@ export default function UserDetails() {
       <section aria-label={`${summaryTitle} for ${customer.name || "customer"}`}>
         <div className="mb-3">
           <h2 className="text-lg font-extrabold text-[var(--brand-text)]">{summaryTitle}</h2>
-          <p className="text-xs text-[var(--brand-muted)]">Amounts update to match the selected customer tab.</p>
+          <p className="text-xs text-[var(--brand-muted)]">Summary of orders and billing linked to this customer.</p>
         </div>
-        {isLoanSummary && loanError && (
-          <p role="alert" className="mb-3 rounded-xl border border-[var(--brand-danger)] bg-[var(--brand-danger)] px-4 py-3 text-sm text-[var(--brand-danger)]">
-            Loan summary unavailable: {loanError}
-          </p>
-        )}
         <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
           {summaryCards.map((card) => <SummaryCard key={card.label} {...card} />)}
         </div>
@@ -245,10 +194,8 @@ export default function UserDetails() {
             const selected = activeTab === tab.key;
             const count = !tab.source
               ? null
-              : tab.key === "loans"
-                ? loanLoading ? "…" : loanError ? "!" : loans.length
-                : tab.key === "bills"
-                  ? customerBills.length
+              : tab.key === "bills"
+                ? customerBills.length
                 : customer.sources?.[tab.key]?.count || 0;
             return (
               <button
@@ -262,7 +209,7 @@ export default function UserDetails() {
                 className={`flex shrink-0 items-center gap-3 rounded-xl px-3 py-3 text-left text-sm font-semibold transition lg:w-full ${
                   selected
                     ? "bg-[var(--brand-primary-dark)] text-[var(--brand-surface)] shadow-sm"
-                    : "text-[var(--brand-text)] hover:bg-[var(--brand-primary)] hover:text-[var(--brand-primary-dark)]"
+                    : "text-[var(--brand-text)] hover:bg-[var(--brand-primary)] hover:text-[var(--brand-surface)]"
                 }`}
               >
                 <Icon size={18} className="shrink-0" aria-hidden="true" />
@@ -285,8 +232,6 @@ export default function UserDetails() {
         >
           {activeTab === "overview" ? (
             <Overview customer={customer} />
-          ) : activeTab === "loans" ? (
-            <CustomerLoanHistory loans={loans} loading={loanLoading} error={loanError} />
           ) : activeTab === "orders" ? (
             <CustomerTakeOrderHistory orders={customer.sources?.orders?.orders || []} />
           ) : activeTab === "bills" ? (
@@ -300,135 +245,77 @@ export default function UserDetails() {
   );
 }
 
-function getLoanCustomerIds(customer) {
-  const loanSource = customer?.sources?.loans;
-  const ids = Array.isArray(loanSource?.customerIds) ? loanSource.customerIds : [];
-  if (ids.length) return [...new Set(ids.map(String).filter(Boolean))];
-  const match = String(loanSource?.to || "").match(/\/admin\/loans\/customers\/([^/]+)$/);
-  return match ? [match[1]] : [];
-}
-
 function SummaryCard({ label, value, detail, icon: Icon, color }) {
   const colorStyles = {
     emerald: {
-      card: { backgroundColor: "var(--brand-primary-dark)", borderColor: "var(--brand-primary)" },
-      icon: { backgroundColor: "var(--brand-primary-dark)", color: "var(--brand-surface)" },
-      accent: "var(--brand-primary-light)"
+      gradient: "linear-gradient(135deg, #047857 0%, #065F46 55%, #023B2B 100%)",
+      glowColor: "#34D399",
+      accentColor: "#6EE7B7",
+      borderColor: "rgba(110, 231, 183, 0.28)"
     },
     amber: {
-      card: { backgroundColor: "var(--brand-gold-dark)", borderColor: "var(--brand-gold-dark)" },
-      icon: { background: "linear-gradient(145deg, var(--brand-gold), var(--brand-gold-dark))", color: "var(--brand-surface)" },
-      accent: "var(--brand-gold-light)"
+      gradient: "linear-gradient(135deg, #B45309 0%, #854D0E 55%, #4A2804 100%)",
+      glowColor: "#FBBF24",
+      accentColor: "#FDE68A",
+      borderColor: "rgba(253, 230, 138, 0.30)"
     },
     rose: {
-      card: { backgroundColor: "var(--brand-danger)", borderColor: "var(--brand-danger)" },
-      icon: { backgroundColor: "var(--brand-danger)", color: "var(--brand-surface)" },
-      accent: "var(--brand-muted)"
+      gradient: "linear-gradient(135deg, #7A1F5C 0%, #52113C 55%, #340825 100%)",
+      glowColor: "#F472B6",
+      accentColor: "#F9A8D4",
+      borderColor: "rgba(249, 168, 212, 0.28)"
     },
     sky: {
-      card: { backgroundColor: "var(--brand-info)", borderColor: "var(--brand-info)" },
-      icon: { backgroundColor: "var(--brand-primary-dark)", color: "var(--brand-surface)" },
-      accent: "var(--brand-info)"
+      gradient: "linear-gradient(135deg, #0369A1 0%, #075985 55%, #082F49 100%)",
+      glowColor: "#38BDF8",
+      accentColor: "#7DD3FC",
+      borderColor: "rgba(125, 211, 252, 0.28)"
     }
   };
   const theme = colorStyles[color] || colorStyles.emerald;
   return (
     <article
-      style={theme.card}
-      className="relative flex min-h-[128px] min-w-0 items-center gap-3 overflow-hidden rounded-2xl border p-4 shadow-[0_8px_24px_rgba(var(--brand-info-rgb), 0.12)]"
+      style={{ background: theme.gradient, borderColor: theme.borderColor }}
+      className="group relative flex min-h-[188px] min-w-0 flex-col justify-between overflow-hidden rounded-[22px] border p-4 text-white shadow-[0_14px_30px_rgba(var(--brand-text-rgb),0.16)] transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_22px_42px_rgba(var(--brand-text-rgb),0.26)] sm:p-5"
     >
-      <span style={theme.icon} className="z-10 flex h-12 w-12 shrink-0 items-center justify-center rounded-xl shadow-md">
-        <Icon size={22} aria-hidden="true" />
-      </span>
-      <div className="relative z-10 min-w-0 flex-1 pr-5">
-        <h2 className="text-sm font-bold leading-snug text-[var(--brand-border)]">{label}</h2>
-        <p className="mt-1 break-words text-2xl font-black leading-tight tracking-tight text-[var(--brand-surface)]" title={value}>{value}</p>
-        <p className="mt-1 text-[11px] font-semibold leading-snug text-[var(--brand-primary)]">{detail}</p>
+      <div aria-hidden="true" className="pointer-events-none absolute inset-x-6 top-0 h-px bg-gradient-to-r from-transparent via-white/55 to-transparent" />
+      <span
+        aria-hidden="true"
+        style={{ background: `radial-gradient(circle, ${theme.glowColor} 0%, transparent 70%)` }}
+        className="pointer-events-none absolute -right-10 -top-10 h-36 w-36 opacity-35 blur-2xl transition-all duration-500 group-hover:scale-125 group-hover:opacity-55"
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -bottom-3 -right-2 text-[74px] leading-none text-white/[0.08] transition-transform duration-500 group-hover:scale-110"
+      >
+        <Icon size={74} aria-hidden="true" />
       </div>
-      <span aria-hidden="true" className="absolute right-2 top-2 flex h-7 w-7 items-center justify-center rounded-full border border-[var(--brand-text)]/5 bg-[var(--brand-surface)]/70 text-sm text-[var(--brand-text)] shadow-sm">
-        <ArrowUpRight size={15} />
-      </span>
-      <span aria-hidden="true" style={{ color: theme.accent }} className="absolute bottom-0 right-0 flex h-7 items-end gap-1 opacity-70">
-        {[10, 16, 13, 22].map((height, index) => (
-          <span key={index} className="w-1.5 rounded-t-sm bg-current" style={{ height: `${height}px` }} />
-        ))}
-      </span>
+
+      <div className="relative z-10 flex min-w-0 w-full items-center justify-between gap-3">
+        <div className="flex min-w-0 items-center gap-3">
+          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-white/25 bg-white/[0.15] text-white shadow-inner shadow-white/15 backdrop-blur-md transition-transform duration-300 group-hover:scale-105">
+            <Icon size={21} aria-hidden="true" />
+          </span>
+          <p className="truncate text-[11px] font-extrabold uppercase tracking-[0.13em] text-white/90">{label}</p>
+        </div>
+        <span aria-hidden="true" className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-white/20 bg-white/[0.12] text-white/90 backdrop-blur-sm">
+          <ArrowUpRight size={16} />
+        </span>
+      </div>
+
+      <div className="relative z-10 mt-5 min-w-0 w-full">
+        <p className="truncate text-[32px] font-black leading-none tracking-tight text-white tabular-nums drop-shadow-sm" title={value}>{value}</p>
+        <div className="mt-3 inline-flex max-w-full items-center gap-1.5 rounded-full border border-white/15 bg-black/25 px-2.5 py-1 text-[10px] font-bold text-white/95 backdrop-blur-sm">
+          <span style={{ backgroundColor: theme.accentColor }} className="h-1.5 w-1.5 shrink-0 rounded-full" />
+          <span className="truncate text-white">{detail}</span>
+        </div>
+      </div>
+
+      <div className="relative z-10 mt-4 flex w-full items-center justify-between border-t border-white/15 pt-2.5 text-[10px] font-medium text-white/75">
+        <span>Customer summary</span>
+        <span style={{ color: theme.accentColor }} className="font-bold">Details</span>
+      </div>
     </article>
-  );
-}
-
-function CustomerLoanHistory({ loans, loading, error }) {
-  return (
-    <div className="space-y-4">
-      <header className="flex flex-wrap items-end justify-between gap-2">
-        <div>
-          <p className="text-xs font-bold uppercase tracking-[0.16em] text-[var(--brand-primary)]">Loan history</p>
-          <h2 className="mt-1 text-xl font-black text-[var(--brand-text)]">Customer Loans</h2>
-        </div>
-        <p className="text-sm font-semibold text-[var(--brand-muted)]">
-          {loading ? "Loading loans..." : `${loans.length} loan${loans.length === 1 ? "" : "s"}`}
-        </p>
-      </header>
-
-      {error && (
-        <p role="alert" className="rounded-xl border border-[var(--brand-danger)] bg-[var(--brand-danger)] px-4 py-3 text-sm text-[var(--brand-danger)]">
-          Could not load this customer's loans: {error}
-        </p>
-      )}
-
-      {loading ? (
-        <p className="rounded-xl border border-[var(--brand-border)] bg-[var(--brand-surface)] p-6 text-center text-sm text-[var(--brand-muted)]">Loading loan records...</p>
-      ) : !error && loans.length === 0 ? (
-        <p className="rounded-xl border border-[var(--brand-border)] bg-[var(--brand-surface)] p-6 text-center text-sm text-[var(--brand-muted)]">No loans found for this customer.</p>
-      ) : !error && (
-        <div className="overflow-x-auto rounded-xl border border-[var(--brand-border)]">
-          <table className="w-full min-w-[920px] text-left text-sm">
-            <thead className="bg-gradient-to-r from-[var(--brand-primary-dark)] via-[var(--brand-primary-dark)] to-[var(--brand-primary-dark)] text-xs font-bold uppercase tracking-wide text-[var(--brand-surface)]">
-              <tr>
-                <th className="px-4 py-3">Loan</th>
-                <th className="px-4 py-3 text-right">Principal</th>
-                <th className="px-4 py-3 text-right">Paid</th>
-                <th className="px-4 py-3 text-right">Balance</th>
-                <th className="px-4 py-3">Status</th>
-                <th className="px-4 py-3">Maturity</th>
-                <th className="px-4 py-3 text-right">Action</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-[var(--brand-surface)]">
-              {loans.map((loan) => (
-                <tr key={loan.id} className="hover:bg-[var(--brand-primary)]/30">
-                  <td className="px-4 py-3">
-                    <p className="font-bold text-[var(--brand-text)]">{loan.loan_number || `Loan #${loan.id}`}</p>
-                    <p className="mt-0.5 text-xs text-[var(--brand-muted)]">{loan.manual_bill_no || loan.gold_pledge_number || "—"}</p>
-                  </td>
-                  <td className="px-4 py-3 text-right font-medium text-[var(--brand-text)]">{formatCurrency(loan.principal_amount || 0)}</td>
-                  <td className="px-4 py-3 text-right font-medium text-[var(--brand-primary)]">{formatCurrency(loan.amount_paid || 0)}</td>
-                  <td className="px-4 py-3 text-right font-medium text-[var(--brand-danger)]">
-                    {formatCurrency(loan.outstanding_principal ?? loan.principal_amount ?? 0)}
-                  </td>
-                  <td className="px-4 py-3">
-                    <span className="inline-flex rounded-full bg-[var(--brand-surface)] px-2.5 py-1 text-xs font-semibold text-[var(--brand-text)]">
-                      {loan.release_status === "Released" ? "Completed" : loan.loan_status || "Unknown"}
-                    </span>
-                  </td>
-                  <td className="px-4 py-3 text-[var(--brand-text)]">{formatDate(loan.maturity_date)}</td>
-                  <td className="px-4 py-3 text-right">
-                    {loan.id ? (
-                      <Link
-                        to={`/admin/loans/details/${encodeURIComponent(String(loan.id))}`}
-                        className="inline-flex items-center gap-1 rounded-lg px-2.5 py-2 text-xs font-bold text-[var(--brand-primary)] hover:bg-[var(--brand-primary)]"
-                      >
-                        <Eye size={15} aria-hidden="true" /> View
-                      </Link>
-                    ) : "—"}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      )}
-    </div>
   );
 }
 
@@ -479,7 +366,7 @@ function CustomerTakeOrderHistory({ orders }) {
                   <td className="px-4 py-3 text-right">
                     <Link
                       to={order.to || "/admin/tackAllOrders"}
-                      className="inline-flex items-center gap-1 rounded-lg px-2.5 py-2 text-xs font-bold text-[var(--brand-primary)] hover:bg-[var(--brand-primary)]"
+                      className="inline-flex items-center gap-1 rounded-lg px-2.5 py-2 text-xs font-bold text-[var(--brand-primary)] transition-colors hover:bg-[var(--brand-primary)] hover:text-[var(--brand-surface)]"
                     >
                       <Eye size={15} aria-hidden="true" /> View
                     </Link>
@@ -543,7 +430,7 @@ function CustomerBillingHistory({ bills }) {
                   <td className="px-4 py-3 text-right">
                     <Link
                       to={bill.to || "/admin/billings"}
-                      className="inline-flex items-center gap-1 rounded-lg px-2.5 py-2 text-xs font-bold text-[var(--brand-primary)] hover:bg-[var(--brand-primary)]"
+                      className="inline-flex items-center gap-1 rounded-lg px-2.5 py-2 text-xs font-bold text-[var(--brand-primary)] transition-colors hover:bg-[var(--brand-primary)] hover:text-[var(--brand-surface)]"
                     >
                       <Eye size={15} aria-hidden="true" /> View
                     </Link>
@@ -647,7 +534,7 @@ function SourceDetails({ source, details }) {
         </div>
         <Link
           to={details.to}
-          className="inline-flex items-center gap-1 rounded-lg px-3 py-2 text-xs font-bold text-[var(--brand-primary)] transition hover:bg-[var(--brand-primary)]"
+          className="inline-flex items-center gap-1 rounded-lg px-3 py-2 text-xs font-bold text-[var(--brand-primary)] transition-colors hover:bg-[var(--brand-primary)] hover:text-[var(--brand-surface)]"
         >
           Open records <ArrowUpRight size={14} aria-hidden="true" />
         </Link>

@@ -1,30 +1,110 @@
-import { useEffect, useMemo, useState } from "react";
-import { Search, ShoppingBag, RotateCw } from "lucide-react";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { createPortal } from "react-dom";
+import {
+  CalendarDays,
+  Check,
+  CheckCircle2,
+  ClipboardList,
+  Clock3,
+  CreditCard,
+  Eye,
+  RotateCcw,
+  RotateCw,
+  ShoppingBag,
+  Tag,
+  X,
+  XCircle,
+} from "lucide-react";
+import { FiChevronRight, FiRefreshCw } from "react-icons/fi";
+import { FaRupeeSign } from "react-icons/fa";
 import api from "../../api";
 import { formatCurrency } from "../../utils/currency";
+import ManagementToolbar from "../Components/ManagementToolbar";
+import { DATE_RANGE_OPTIONS, resolveDatePreset } from "../Components/dateRange";
 
 const ORDER_VIEWS = {
-  new: { title: "New Orders", status: "new", empty: "No new orders found." },
-  all: { title: "All Orders", status: "all", empty: "No orders found." },
-  delivered: { title: "Delivered Orders", status: "delivered", empty: "No delivered orders found." },
-  cancelled: { title: "Cancelled Orders", status: "cancelled", empty: "No cancelled orders found." },
+  new: {
+    title: "New Orders",
+    status: "new",
+    empty: "No new orders found.",
+    totalLabel: "New Orders",
+    totalSub: "Pending & new queue",
+    todayLabel: "Today's Orders",
+    liveLabel: "Live queue",
+  },
+  all: {
+    title: "All Orders",
+    status: "all",
+    empty: "No orders found.",
+    totalLabel: "Total Orders",
+    totalSub: "All studio orders",
+    todayLabel: "Today's Orders",
+    liveLabel: "Live orders",
+  },
+  delivered: {
+    title: "Delivered Orders",
+    status: "delivered",
+    empty: "No delivered orders found.",
+    totalLabel: "Delivered Orders",
+    totalSub: "Completed deliveries",
+    todayLabel: "Delivered Today",
+    liveLabel: "Completed orders",
+  },
+  cancelled: {
+    title: "Cancelled Orders",
+    status: "cancelled",
+    empty: "No cancelled orders found.",
+    totalLabel: "Cancelled Orders",
+    totalSub: "Cancelled requests",
+    todayLabel: "Cancelled Today",
+    liveLabel: "Cancelled orders",
+  },
 };
 
-const statusClassName = (status) => {
-  const normalized = String(status || "").toLowerCase();
-  if (["delivered", "completed"].includes(normalized)) {
-    return "bg-emerald-50 text-emerald-700";
-  }
-  if (["cancelled", "canceled"].includes(normalized)) {
-    return "bg-rose-50 text-rose-700";
-  }
-  if (["shipped", "dispatched"].includes(normalized)) {
-    return "bg-sky-50 text-sky-700";
-  }
-  if (["processing", "confirmed", "tailoring"].includes(normalized)) {
-    return "bg-amber-50 text-amber-700";
-  }
-  return "bg-teal-50 text-teal-700";
+const DEFAULT_FILTERS = {
+  datePreset: "all",
+  startDate: "",
+  endDate: "",
+  status: "all",
+  orderType: "all",
+  paymentStatus: "all",
+  paymentMethod: "all",
+  amountRange: "all",
+  sortBy: "newest",
+};
+
+const AMOUNT_RANGE_OPTIONS = [
+  { value: "all", label: "All Amounts" },
+  { value: "under_1000", label: "Under ₹1,000" },
+  { value: "1000_5000", label: "₹1,000 – ₹5,000" },
+  { value: "5000_plus", label: "₹5,000+" },
+];
+
+const SORT_OPTIONS = [
+  { value: "newest", label: "Newest First" },
+  { value: "oldest", label: "Oldest First" },
+  { value: "amount_desc", label: "Highest Amount" },
+  { value: "amount_asc", label: "Lowest Amount" },
+];
+
+const ACTIVE_ORDER_STATUSES = new Set([
+  "new",
+  "pending",
+  "processing",
+  "confirmed",
+  "tailoring",
+  "shipped",
+  "dispatched",
+]);
+
+const toLocalDateKey = (dateValue) => {
+  if (!dateValue) return "";
+  const date = new Date(dateValue);
+  if (Number.isNaN(date.getTime())) return "";
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
 };
 
 const formatDate = (dateValue) => {
@@ -32,22 +112,150 @@ const formatDate = (dateValue) => {
   const date = new Date(dateValue);
   return Number.isNaN(date.getTime())
     ? "—"
-    : date.toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" });
+    : date.toLocaleDateString("en-IN", { year: "numeric", month: "short", day: "numeric" });
 };
 
-const Orders = ({ view = "all" }) => {
+const formatDateTime = (dateValue) => {
+  if (!dateValue) return "—";
+  const date = new Date(dateValue);
+  return Number.isNaN(date.getTime())
+    ? "—"
+    : date.toLocaleString("en-IN", {
+        year: "numeric",
+        month: "short",
+        day: "numeric",
+        hour: "2-digit",
+        minute: "2-digit",
+      });
+};
+
+const statusClassName = (status) => {
+  const normalized = String(status || "").trim().toLowerCase();
+  if (["delivered", "completed"].includes(normalized)) {
+    return "border-emerald-200 bg-emerald-50 text-emerald-700";
+  }
+  if (["cancelled", "canceled"].includes(normalized)) {
+    return "border-rose-200 bg-rose-50 text-rose-700";
+  }
+  if (["shipped", "dispatched"].includes(normalized)) {
+    return "border-sky-200 bg-sky-50 text-sky-700";
+  }
+  if (["processing", "confirmed", "tailoring"].includes(normalized)) {
+    return "border-amber-200 bg-amber-50 text-amber-800";
+  }
+  return "border-purple-200 bg-purple-50 text-[var(--brand-primary-dark)]";
+};
+
+const paymentStatusClassName = (paymentStatus) => {
+  const normalized = String(paymentStatus || "").trim().toLowerCase();
+  if (["paid", "completed", "settled", "success"].includes(normalized)) {
+    return "border-emerald-200 bg-emerald-50 text-emerald-700";
+  }
+  if (["failed", "refunded", "cancelled"].includes(normalized)) {
+    return "border-rose-200 bg-rose-50 text-rose-700";
+  }
+  if (["pending", "unpaid", "cod", "partial"].includes(normalized)) {
+    return "border-amber-200 bg-amber-50 text-amber-800";
+  }
+  return "border-[var(--brand-border)] bg-[var(--brand-background)] text-[var(--brand-muted)]";
+};
+
+const matchesStatusFilter = (orderStatus, filterStatus) => {
+  if (!filterStatus || filterStatus === "all") return true;
+  const normalizedOrder = String(orderStatus || "Pending").trim().toLowerCase();
+  const normalizedFilter = String(filterStatus).trim().toLowerCase();
+  if (normalizedFilter === "active") {
+    return ACTIVE_ORDER_STATUSES.has(normalizedOrder);
+  }
+  if (normalizedFilter === "delivered") {
+    return ["delivered", "completed"].includes(normalizedOrder);
+  }
+  if (normalizedFilter === "cancelled") {
+    return ["cancelled", "canceled"].includes(normalizedOrder);
+  }
+  return normalizedOrder === normalizedFilter;
+};
+
+const matchesAmountRange = (amount, amountRange) => {
+  const numericAmount = Number(amount) || 0;
+  if (amountRange === "under_1000") return numericAmount < 1000;
+  if (amountRange === "1000_5000") return numericAmount >= 1000 && numericAmount <= 5000;
+  if (amountRange === "5000_plus") return numericAmount > 5000;
+  return true;
+};
+
+const formatDatePresetLabel = (preset, startDate, endDate) => {
+  if (preset === "custom") {
+    if (startDate && endDate) return `${startDate} to ${endDate}`;
+    return "Custom Dates";
+  }
+  const found = DATE_RANGE_OPTIONS.find(([key]) => key === preset);
+  return found ? found[1] : preset;
+};
+
+function FilterPillGroup({ label, options, value, onSelect }) {
+  return (
+    <div className="space-y-2">
+      <p className="text-[11px] font-bold uppercase tracking-wider text-[var(--brand-muted)]">
+        {label}
+      </p>
+      <div className="flex flex-wrap gap-1.5">
+        {options.map((option) => {
+          const isSelected = value === option.value;
+          return (
+            <button
+              key={option.value}
+              type="button"
+              onClick={() => onSelect(option.value)}
+              className={`inline-flex items-center gap-1 rounded-lg border px-2.5 py-1.5 text-xs font-semibold transition-all ${
+                isSelected
+                  ? "border-[var(--brand-primary-dark)] bg-[var(--brand-primary-dark)] text-[var(--brand-surface)] shadow-sm"
+                  : "border-[var(--brand-border)] bg-[var(--brand-background)]/60 text-[var(--brand-text)] hover:border-[var(--brand-primary)]/50 hover:bg-[var(--brand-surface)]"
+              }`}
+            >
+              {isSelected && <Check className="h-3 w-3 shrink-0" />}
+              <span>{option.label}</span>
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+const Orders = ({ view = "all" }) => <OrdersContent key={view} view={view} />;
+
+const OrdersContent = ({ view = "all" }) => {
   const config = ORDER_VIEWS[view] || ORDER_VIEWS.all;
   const [response, setResponse] = useState({ key: "", orders: [], error: "" });
   const [search, setSearch] = useState("");
+  const [filters, setFilters] = useState(DEFAULT_FILTERS);
+  const [viewMode, setViewMode] = useState("table");
   const [refreshKey, setRefreshKey] = useState(0);
+  const [selectedOrder, setSelectedOrder] = useState(null);
+  const [customDraft, setCustomDraft] = useState({ startDate: "", endDate: "" });
+  const [customDateError, setCustomDateError] = useState("");
+
   const requestKey = `${config.status}:${refreshKey}`;
   const loading = response.key !== requestKey;
   const orders = response.orders;
   const error = loading ? "" : response.error;
 
   useEffect(() => {
+    if (!selectedOrder) return undefined;
+    const handleKeyDown = (event) => {
+      if (event.key === "Escape") {
+        setSelectedOrder(null);
+      }
+    };
+    document.addEventListener("keydown", handleKeyDown);
+    return () => document.removeEventListener("keydown", handleKeyDown);
+  }, [selectedOrder]);
+
+  useEffect(() => {
     let active = true;
-    api.get("/orders", { params: { status: config.status } })
+    api
+      .get("/orders", { params: { status: config.status } })
       .then(({ data }) => {
         if (!Array.isArray(data)) {
           throw new Error("The orders response was not a list.");
@@ -60,7 +268,10 @@ const Orders = ({ view = "all" }) => {
           setResponse({
             key: requestKey,
             orders: [],
-            error: requestError.response?.data?.message || requestError.message || "Could not load orders.",
+            error:
+              requestError.response?.data?.message ||
+              requestError.message ||
+              "Could not load orders.",
           });
         }
       });
@@ -70,106 +281,1078 @@ const Orders = ({ view = "all" }) => {
     };
   }, [config.status, requestKey]);
 
+  const clearAllFilters = useCallback(() => {
+    setFilters(DEFAULT_FILTERS);
+    setCustomDraft({ startDate: "", endDate: "" });
+    setCustomDateError("");
+  }, []);
+
+  const clearEverything = useCallback(() => {
+    setSearch("");
+    clearAllFilters();
+  }, [clearAllFilters]);
+
+  const applyDatePreset = useCallback((preset) => {
+    setCustomDateError("");
+    if (preset === "custom") {
+      setFilters((prev) => ({
+        ...prev,
+        datePreset: "custom",
+      }));
+      return;
+    }
+    const resolved = resolveDatePreset(preset);
+    setCustomDraft({ startDate: resolved.startDate, endDate: resolved.endDate });
+    setFilters((prev) => ({
+      ...prev,
+      datePreset: resolved.preset,
+      startDate: resolved.startDate,
+      endDate: resolved.endDate,
+    }));
+  }, []);
+
+  const applyCustomDateRange = useCallback(() => {
+    if (!customDraft.startDate || !customDraft.endDate) {
+      setCustomDateError("Choose both start and end dates.");
+      return;
+    }
+    if (customDraft.startDate > customDraft.endDate) {
+      setCustomDateError("Start date cannot be later than end date.");
+      return;
+    }
+    setCustomDateError("");
+    setFilters((prev) => ({
+      ...prev,
+      datePreset: "custom",
+      startDate: customDraft.startDate,
+      endDate: customDraft.endDate,
+    }));
+  }, [customDraft.endDate, customDraft.startDate]);
+
+  const toggleDateCardFilter = useCallback(
+    (preset) => {
+      if (filters.datePreset === preset) {
+        applyDatePreset("all");
+      } else {
+        applyDatePreset(preset);
+      }
+    },
+    [applyDatePreset, filters.datePreset]
+  );
+
+  const summaryStats = useMemo(() => {
+    const todayRange = resolveDatePreset("today");
+    const weekRange = resolveDatePreset("this_week");
+
+    let todayCount = 0;
+    let todayAmount = 0;
+    let thisWeekCount = 0;
+    let thisWeekAmount = 0;
+    let activeCount = 0;
+    let totalAmount = 0;
+
+    for (const order of orders) {
+      const amount = Number(order.total_amount) || 0;
+      const dateKey = toLocalDateKey(order.created_at);
+      const normalizedStatus = String(order.status || "Pending").trim().toLowerCase();
+
+      totalAmount += amount;
+
+      if (ACTIVE_ORDER_STATUSES.has(normalizedStatus)) {
+        activeCount += 1;
+      }
+      if (dateKey && dateKey >= todayRange.startDate && dateKey <= todayRange.endDate) {
+        todayCount += 1;
+        todayAmount += amount;
+      }
+      if (dateKey && dateKey >= weekRange.startDate && dateKey <= weekRange.endDate) {
+        thisWeekCount += 1;
+        thisWeekAmount += amount;
+      }
+    }
+
+    const avgAmount = orders.length > 0 ? totalAmount / orders.length : 0;
+
+    return {
+      totalCount: orders.length,
+      todayCount,
+      todayAmount,
+      thisWeekCount,
+      thisWeekAmount,
+      activeCount,
+      totalAmount,
+      avgAmount,
+    };
+  }, [orders]);
+
+  const filterOptions = useMemo(() => {
+    const statusSet = new Set();
+    const orderTypeSet = new Set();
+    const paymentStatusSet = new Set();
+    const paymentMethodSet = new Set();
+
+    for (const order of orders) {
+      if (order.status) statusSet.add(String(order.status).trim());
+      if (order.order_type) orderTypeSet.add(String(order.order_type).trim());
+      if (order.payment_status) paymentStatusSet.add(String(order.payment_status).trim());
+      if (order.payment_method) paymentMethodSet.add(String(order.payment_method).trim());
+    }
+
+    const defaultStatusesByView =
+      view === "new"
+        ? ["Pending", "New"]
+        : view === "delivered"
+          ? ["Delivered", "Completed"]
+          : view === "cancelled"
+            ? ["Cancelled"]
+            : ["Pending", "Processing", "Shipped", "Delivered", "Cancelled"];
+
+    defaultStatusesByView.forEach((s) => statusSet.add(s));
+
+    const statusOptions = [
+      { value: "all", label: "All" },
+      ...(view === "all" ? [{ value: "active", label: "Active Queue" }] : []),
+      ...Array.from(statusSet)
+        .sort((a, b) => a.localeCompare(b))
+        .map((status) => ({ value: status.toLowerCase(), label: status })),
+    ];
+
+    const orderTypeOptions =
+      orderTypeSet.size > 0
+        ? [
+            { value: "all", label: "All Types" },
+            ...Array.from(orderTypeSet)
+              .sort((a, b) => a.localeCompare(b))
+              .map((type) => ({ value: type.toLowerCase(), label: type })),
+          ]
+        : [];
+
+    const paymentStatusOptions =
+      paymentStatusSet.size > 0
+        ? [
+            { value: "all", label: "All" },
+            ...Array.from(paymentStatusSet)
+              .sort((a, b) => a.localeCompare(b))
+              .map((ps) => ({ value: ps.toLowerCase(), label: ps })),
+          ]
+        : [];
+
+    const paymentMethodOptions =
+      paymentMethodSet.size > 0
+        ? [
+            { value: "all", label: "All Methods" },
+            ...Array.from(paymentMethodSet)
+              .sort((a, b) => a.localeCompare(b))
+              .map((pm) => ({ value: pm.toLowerCase(), label: pm })),
+          ]
+        : [];
+
+    return {
+      statusOptions,
+      orderTypeOptions,
+      paymentStatusOptions,
+      paymentMethodOptions,
+    };
+  }, [orders, view]);
+
   const filteredOrders = useMemo(() => {
     const query = search.trim().toLowerCase();
-    if (!query) return orders;
-    return orders.filter((order) =>
-      `${order.id ?? ""} ${order.customer_name ?? ""} ${order.status ?? ""}`
-        .toLowerCase()
-        .includes(query)
-    );
-  }, [orders, search]);
+
+    const list = orders.filter((order) => {
+      if (query) {
+        const searchable = [
+          order.id,
+          `#${order.id}`,
+          order.customer_name,
+          order.order_type,
+          order.status,
+          order.payment_status,
+          order.payment_method,
+        ]
+          .filter(Boolean)
+          .join(" ")
+          .toLowerCase();
+
+        if (!searchable.includes(query)) return false;
+      }
+
+      if (filters.startDate && filters.endDate) {
+        const dateKey = toLocalDateKey(order.created_at);
+        if (!dateKey || dateKey < filters.startDate || dateKey > filters.endDate) {
+          return false;
+        }
+      }
+
+      if (!matchesStatusFilter(order.status, filters.status)) {
+        return false;
+      }
+
+      if (filters.orderType !== "all") {
+        const orderType = String(order.order_type || "").trim().toLowerCase();
+        if (orderType !== filters.orderType) return false;
+      }
+
+      if (filters.paymentStatus !== "all") {
+        const paymentStatus = String(order.payment_status || "").trim().toLowerCase();
+        if (paymentStatus !== filters.paymentStatus) return false;
+      }
+
+      if (filters.paymentMethod !== "all") {
+        const paymentMethod = String(order.payment_method || "").trim().toLowerCase();
+        if (paymentMethod !== filters.paymentMethod) return false;
+      }
+
+      if (!matchesAmountRange(order.total_amount, filters.amountRange)) {
+        return false;
+      }
+
+      return true;
+    });
+
+    const sorted = [...list];
+    if (filters.sortBy === "oldest") {
+      sorted.sort(
+        (a, b) =>
+          (new Date(a.created_at || 0).getTime() || 0) -
+            (new Date(b.created_at || 0).getTime() || 0) ||
+          (Number(a.id) || 0) - (Number(b.id) || 0)
+      );
+    } else if (filters.sortBy === "amount_desc") {
+      sorted.sort((a, b) => (Number(b.total_amount) || 0) - (Number(a.total_amount) || 0));
+    } else if (filters.sortBy === "amount_asc") {
+      sorted.sort((a, b) => (Number(a.total_amount) || 0) - (Number(b.total_amount) || 0));
+    } else {
+      sorted.sort(
+        (a, b) =>
+          (new Date(b.created_at || 0).getTime() || 0) -
+            (new Date(a.created_at || 0).getTime() || 0) ||
+          (Number(b.id) || 0) - (Number(a.id) || 0)
+      );
+    }
+
+    return sorted;
+  }, [filters, orders, search]);
+
+  const filteredTotalAmount = useMemo(
+    () => filteredOrders.reduce((sum, order) => sum + (Number(order.total_amount) || 0), 0),
+    [filteredOrders]
+  );
+
+  const activeFilterCount = useMemo(() => {
+    let count = 0;
+    if (filters.datePreset !== "all") count += 1;
+    if (filters.status !== "all") count += 1;
+    if (filters.orderType !== "all") count += 1;
+    if (filters.paymentStatus !== "all") count += 1;
+    if (filters.paymentMethod !== "all") count += 1;
+    if (filters.amountRange !== "all") count += 1;
+    if (filters.sortBy !== "newest") count += 1;
+    return count;
+  }, [filters]);
+
+  const activeFilterChips = useMemo(() => {
+    const chips = [];
+    if (search.trim()) {
+      chips.push({
+        key: "search",
+        label: `Search: "${search.trim()}"`,
+        onRemove: () => setSearch(""),
+      });
+    }
+    if (filters.datePreset !== "all") {
+      chips.push({
+        key: "date",
+        label: `Date: ${formatDatePresetLabel(filters.datePreset, filters.startDate, filters.endDate)}`,
+        onRemove: () => applyDatePreset("all"),
+      });
+    }
+    if (filters.status !== "all") {
+      const option = filterOptions.statusOptions.find((item) => item.value === filters.status);
+      chips.push({
+        key: "status",
+        label: `Status: ${option?.label || filters.status}`,
+        onRemove: () => setFilters((prev) => ({ ...prev, status: "all" })),
+      });
+    }
+    if (filters.orderType !== "all") {
+      const option = filterOptions.orderTypeOptions.find((item) => item.value === filters.orderType);
+      chips.push({
+        key: "orderType",
+        label: `Type: ${option?.label || filters.orderType}`,
+        onRemove: () => setFilters((prev) => ({ ...prev, orderType: "all" })),
+      });
+    }
+    if (filters.paymentStatus !== "all") {
+      const option = filterOptions.paymentStatusOptions.find(
+        (item) => item.value === filters.paymentStatus
+      );
+      chips.push({
+        key: "paymentStatus",
+        label: `Payment: ${option?.label || filters.paymentStatus}`,
+        onRemove: () => setFilters((prev) => ({ ...prev, paymentStatus: "all" })),
+      });
+    }
+    if (filters.paymentMethod !== "all") {
+      const option = filterOptions.paymentMethodOptions.find(
+        (item) => item.value === filters.paymentMethod
+      );
+      chips.push({
+        key: "paymentMethod",
+        label: `Method: ${option?.label || filters.paymentMethod}`,
+        onRemove: () => setFilters((prev) => ({ ...prev, paymentMethod: "all" })),
+      });
+    }
+    if (filters.amountRange !== "all") {
+      const option = AMOUNT_RANGE_OPTIONS.find((item) => item.value === filters.amountRange);
+      chips.push({
+        key: "amountRange",
+        label: `Amount: ${option?.label || filters.amountRange}`,
+        onRemove: () => setFilters((prev) => ({ ...prev, amountRange: "all" })),
+      });
+    }
+    if (filters.sortBy !== "newest") {
+      const option = SORT_OPTIONS.find((item) => item.value === filters.sortBy);
+      chips.push({
+        key: "sortBy",
+        label: `Sort: ${option?.label || filters.sortBy}`,
+        onRemove: () => setFilters((prev) => ({ ...prev, sortBy: "newest" })),
+      });
+    }
+    return chips;
+  }, [applyDatePreset, filterOptions, filters, search]);
+
+  const summaryCards = useMemo(() => {
+    const primaryIcon =
+      view === "delivered" ? CheckCircle2 : view === "cancelled" ? XCircle : ShoppingBag;
+
+    const thirdCard =
+      view === "all"
+        ? {
+            id: "active_queue",
+            label: "Active Queue",
+            value: summaryStats.activeCount.toLocaleString("en-IN"),
+            sub: "Pending, processing & shipped",
+            icon: ClipboardList,
+            gradient: "linear-gradient(135deg, #B45309 0%, #854D0E 55%, #4A2804 100%)",
+            glowColor: "#FBBF24",
+            accentColor: "#FDE68A",
+            borderColor: "rgba(253, 230, 138, 0.30)",
+            isSelected: filters.status === "active",
+            onClick: () =>
+              setFilters((prev) => ({
+                ...prev,
+                status: prev.status === "active" ? "all" : "active",
+              })),
+          }
+        : {
+            id: "this_week",
+            label: "This Week",
+            value: summaryStats.thisWeekCount.toLocaleString("en-IN"),
+            sub:
+              summaryStats.thisWeekAmount > 0
+                ? `${formatCurrency(summaryStats.thisWeekAmount)} this week`
+                : "Received this week",
+            icon: CalendarDays,
+            gradient: "linear-gradient(135deg, #B45309 0%, #854D0E 55%, #4A2804 100%)",
+            glowColor: "#FBBF24",
+            accentColor: "#FDE68A",
+            borderColor: "rgba(253, 230, 138, 0.30)",
+            isSelected: filters.datePreset === "this_week",
+            onClick: () => toggleDateCardFilter("this_week"),
+          };
+
+    return [
+      {
+        id: "total_orders",
+        label: config.totalLabel,
+        value: loading ? "..." : summaryStats.totalCount.toLocaleString("en-IN"),
+        sub: config.totalSub,
+        icon: primaryIcon,
+        gradient: "linear-gradient(135deg, #7A1F5C 0%, #52113C 55%, #340825 100%)",
+        glowColor: "#F472B6",
+        accentColor: "#F9A8D4",
+        borderColor: "rgba(249, 168, 212, 0.28)",
+        isSelected: activeFilterCount === 0 && !search.trim(),
+        onClick: clearEverything,
+      },
+      {
+        id: "today_orders",
+        label: config.todayLabel,
+        value: loading ? "..." : summaryStats.todayCount.toLocaleString("en-IN"),
+        sub:
+          summaryStats.todayAmount > 0
+            ? `${formatCurrency(summaryStats.todayAmount)} today`
+            : "Placed today",
+        icon: Clock3,
+        gradient: "linear-gradient(135deg, #047857 0%, #065F46 55%, #023B2B 100%)",
+        glowColor: "#34D399",
+        accentColor: "#6EE7B7",
+        borderColor: "rgba(110, 231, 183, 0.28)",
+        isSelected: filters.datePreset === "today",
+        onClick: () => toggleDateCardFilter("today"),
+      },
+      {
+        ...thirdCard,
+        value: loading ? "..." : thirdCard.value,
+      },
+      {
+        id: "total_value",
+        label: "Order Value",
+        value: loading ? "..." : formatCurrency(summaryStats.totalAmount),
+        sub:
+          summaryStats.totalCount > 0
+            ? `Avg ${formatCurrency(summaryStats.avgAmount)} / order`
+            : "Total order value",
+        icon: FaRupeeSign,
+        gradient: "linear-gradient(135deg, #0369A1 0%, #075985 55%, #082F49 100%)",
+        glowColor: "#38BDF8",
+        accentColor: "#7DD3FC",
+        borderColor: "rgba(125, 211, 252, 0.28)",
+        isSelected: filters.sortBy === "amount_desc",
+        onClick: () =>
+          setFilters((prev) => ({
+            ...prev,
+            sortBy: prev.sortBy === "amount_desc" ? "newest" : "amount_desc",
+          })),
+      },
+    ];
+  }, [
+    activeFilterCount,
+    clearEverything,
+    config.todayLabel,
+    config.totalLabel,
+    config.totalSub,
+    filters.datePreset,
+    filters.sortBy,
+    filters.status,
+    loading,
+    search,
+    summaryStats,
+    toggleDateCardFilter,
+    view,
+  ]);
+
+  const dateFilterOptions = useMemo(
+    () =>
+      DATE_RANGE_OPTIONS.filter(([value]) =>
+        ["all", "today", "yesterday", "this_week", "this_month", "custom"].includes(value)
+      ).map(([value, label]) => ({ value, label })),
+    []
+  );
 
   return (
-    <section className="space-y-5">
-      <div className="flex flex-col gap-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex items-center gap-3">
-          <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-teal-50 text-teal-700">
-            <ShoppingBag size={21} />
-          </span>
-          <div>
-            <h1 className="text-xl font-black text-slate-800">{config.title}</h1>
-            <p className="mt-1 text-sm text-slate-500">Manage customer dress orders and fulfillment status.</p>
-          </div>
-        </div>
-        <div className="flex gap-2">
-          <label className="relative min-w-0 flex-1 sm:w-64">
-            <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
-            <input
-              type="search"
-              value={search}
-              onChange={(event) => setSearch(event.target.value)}
-              placeholder="Search order or customer"
-              aria-label="Search orders"
-              className="w-full rounded-lg border border-slate-200 bg-slate-50 py-2.5 pl-9 pr-3 text-sm outline-none focus:border-teal-600 focus:bg-white"
+    <div className="space-y-5 pb-8 animate-in fade-in slide-in-from-bottom-4 duration-500">
+      {/* Summary Cards */}
+      <section
+        aria-label={`${config.title} summary`}
+        className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4"
+      >
+        {summaryCards.map((card) => {
+          const Icon = card.icon;
+          const isSelected = Boolean(card.isSelected);
+
+          return (
+            <button
+              key={card.id}
+              type="button"
+              onClick={card.onClick}
+              style={{
+                background: card.gradient,
+                borderColor: isSelected ? "#F5C45E" : card.borderColor,
+              }}
+              className={`group relative flex min-h-[188px] min-w-0 w-full flex-col justify-between overflow-hidden rounded-[22px] border p-4 text-left text-white shadow-[0_14px_30px_rgba(var(--brand-text-rgb),0.16)] transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_22px_42px_rgba(var(--brand-text-rgb),0.26)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-gold-light)] sm:p-5 ${
+                isSelected ? "ring-2 ring-[var(--brand-gold-light)]/75" : ""
+              }`}
+            >
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-x-6 top-0 h-px bg-gradient-to-r from-transparent via-white/55 to-transparent"
+              />
+              <div
+                aria-hidden="true"
+                style={{ background: `radial-gradient(circle, ${card.glowColor} 0%, transparent 70%)` }}
+                className="pointer-events-none absolute -right-10 -top-10 h-36 w-36 opacity-35 blur-2xl transition-all duration-500 group-hover:scale-125 group-hover:opacity-55"
+              />
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute -bottom-3 -right-2 text-[74px] leading-none text-white/[0.08] transition-transform duration-500 group-hover:scale-110"
+              >
+                <Icon />
+              </span>
+
+              <div className="relative z-10 flex min-w-0 w-full items-center justify-between gap-3">
+                <div className="flex min-w-0 items-center gap-3">
+                  <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-white/25 bg-white/[0.15] text-lg text-white shadow-inner shadow-white/15 backdrop-blur-md transition-transform duration-300 group-hover:scale-105">
+                    <Icon size={19} />
+                  </span>
+                  <p className="truncate text-[11px] font-extrabold uppercase tracking-[0.13em] text-white/90">
+                    {card.label}
+                  </p>
+                </div>
+                <span
+                  aria-hidden="true"
+                  className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-white/20 bg-white/[0.12] text-white/90 backdrop-blur-sm transition-all duration-200 group-hover:translate-x-0.5 group-hover:bg-white/25"
+                >
+                  <FiChevronRight />
+                </span>
+              </div>
+
+              <div className="relative z-10 mt-5 min-w-0 w-full">
+                <p className="truncate text-[30px] sm:text-[32px] font-black leading-none tracking-tight text-white tabular-nums drop-shadow-sm">
+                  {card.value}
+                </p>
+                <div className="mt-3 inline-flex max-w-full items-center gap-1.5 rounded-full border border-white/15 bg-black/25 px-2.5 py-1 text-[10px] font-bold text-white/95 backdrop-blur-sm">
+                  <span
+                    style={{ backgroundColor: error ? "#FDA4AF" : card.accentColor }}
+                    className={`h-1.5 w-1.5 shrink-0 rounded-full ${!error ? "animate-pulse" : ""}`}
+                  />
+                  <span className="truncate">{card.sub}</span>
+                </div>
+              </div>
+
+              <div className="relative z-10 mt-4 flex w-full items-center justify-between border-t border-white/15 pt-2.5 text-[10px] font-medium text-white/75">
+                <span className="flex items-center gap-1.5">
+                  <FiRefreshCw size={10} className={loading ? "animate-spin" : ""} />
+                  {error ? "Load error" : loading ? "Loading…" : config.liveLabel}
+                </span>
+                <span
+                  style={{ color: card.accentColor }}
+                  className="font-bold opacity-85 transition-opacity group-hover:opacity-100"
+                >
+                  {isSelected
+                    ? card.id === "total_orders"
+                      ? "All shown"
+                      : card.id === "total_value"
+                        ? "Sorted"
+                        : "Filtered"
+                    : card.id === "total_value"
+                      ? "Sort →"
+                      : "View →"}
+                </span>
+              </div>
+            </button>
+          );
+        })}
+      </section>
+
+      {/* Filter Management Toolbar */}
+      <ManagementToolbar
+        searchQuery={search}
+        onSearchChange={setSearch}
+        searchPlaceholder="Search by order ID, customer, status, or type..."
+        filters={filters}
+        defaultFilters={DEFAULT_FILTERS}
+        activeFilterCount={activeFilterCount}
+        onClearFilters={clearAllFilters}
+        renderFilterPanel={() => (
+          <div className="max-h-[68vh] space-y-4 overflow-y-auto pr-0.5">
+            <FilterPillGroup
+              label="Date Range"
+              options={dateFilterOptions}
+              value={filters.datePreset}
+              onSelect={applyDatePreset}
             />
-          </label>
+
+            {filters.datePreset === "custom" && (
+              <div className="space-y-2 rounded-xl border border-[var(--brand-border)] bg-[var(--brand-background)]/70 p-2.5">
+                <div className="grid grid-cols-2 gap-2">
+                  <label className="text-[11px] font-semibold text-[var(--brand-text)]">
+                    From
+                    <input
+                      type="date"
+                      value={customDraft.startDate}
+                      onChange={(event) => {
+                        setCustomDateError("");
+                        setCustomDraft((prev) => ({ ...prev, startDate: event.target.value }));
+                      }}
+                      className="mt-1 h-9 w-full rounded-lg border border-[var(--brand-border)] bg-[var(--brand-surface)] px-2 text-xs text-[var(--brand-text)] focus:border-[var(--brand-primary)] focus:outline-none"
+                    />
+                  </label>
+                  <label className="text-[11px] font-semibold text-[var(--brand-text)]">
+                    To
+                    <input
+                      type="date"
+                      value={customDraft.endDate}
+                      min={customDraft.startDate || undefined}
+                      onChange={(event) => {
+                        setCustomDateError("");
+                        setCustomDraft((prev) => ({ ...prev, endDate: event.target.value }));
+                      }}
+                      className="mt-1 h-9 w-full rounded-lg border border-[var(--brand-border)] bg-[var(--brand-surface)] px-2 text-xs text-[var(--brand-text)] focus:border-[var(--brand-primary)] focus:outline-none"
+                    />
+                  </label>
+                </div>
+                {customDateError && (
+                  <p role="alert" className="text-[11px] font-semibold text-[var(--brand-danger)]">
+                    {customDateError}
+                  </p>
+                )}
+                <button
+                  type="button"
+                  onClick={applyCustomDateRange}
+                  className="w-full rounded-lg bg-[var(--brand-primary-dark)] py-1.5 text-xs font-bold text-white transition hover:bg-[var(--brand-primary)]"
+                >
+                  Apply Custom Dates
+                </button>
+              </div>
+            )}
+
+            <FilterPillGroup
+              label="Order Status"
+              options={filterOptions.statusOptions}
+              value={filters.status}
+              onSelect={(value) => setFilters((prev) => ({ ...prev, status: value }))}
+            />
+
+            {filterOptions.orderTypeOptions.length > 0 && (
+              <FilterPillGroup
+                label="Order Type"
+                options={filterOptions.orderTypeOptions}
+                value={filters.orderType}
+                onSelect={(value) => setFilters((prev) => ({ ...prev, orderType: value }))}
+              />
+            )}
+
+            {filterOptions.paymentStatusOptions.length > 0 && (
+              <FilterPillGroup
+                label="Payment Status"
+                options={filterOptions.paymentStatusOptions}
+                value={filters.paymentStatus}
+                onSelect={(value) => setFilters((prev) => ({ ...prev, paymentStatus: value }))}
+              />
+            )}
+
+            {filterOptions.paymentMethodOptions.length > 0 && (
+              <FilterPillGroup
+                label="Payment Method"
+                options={filterOptions.paymentMethodOptions}
+                value={filters.paymentMethod}
+                onSelect={(value) => setFilters((prev) => ({ ...prev, paymentMethod: value }))}
+              />
+            )}
+
+            <FilterPillGroup
+              label="Amount Range"
+              options={AMOUNT_RANGE_OPTIONS}
+              value={filters.amountRange}
+              onSelect={(value) => setFilters((prev) => ({ ...prev, amountRange: value }))}
+            />
+
+            <FilterPillGroup
+              label="Sort Orders"
+              options={SORT_OPTIONS}
+              value={filters.sortBy}
+              onSelect={(value) => setFilters((prev) => ({ ...prev, sortBy: value }))}
+            />
+          </div>
+        )}
+        viewMode={viewMode}
+        onViewModeChange={setViewMode}
+        showAddNew={false}
+      />
+
+      {/* Active Filters & Result Meta Bar */}
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[var(--brand-border)]/70 bg-[var(--brand-surface)] px-4 py-3 shadow-sm">
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="text-xs font-bold text-[var(--brand-text)]">
+            Showing{" "}
+            <span className="text-[var(--brand-primary)] tabular-nums">
+              {filteredOrders.length}
+            </span>{" "}
+            of <span className="tabular-nums">{orders.length}</span> orders
+          </span>
+          <span className="hidden text-[var(--brand-border)] sm:inline">|</span>
+          <span className="inline-flex items-center gap-1 rounded-full border border-[var(--brand-gold)]/30 bg-[var(--brand-gold-light)]/15 px-2.5 py-0.5 text-xs font-extrabold text-[var(--brand-primary-dark)] tabular-nums">
+            Total: {formatCurrency(filteredTotalAmount)}
+          </span>
+
+          {activeFilterChips.map((chip) => (
+            <span
+              key={chip.key}
+              className="inline-flex items-center gap-1.5 rounded-full border border-[var(--brand-primary)]/25 bg-[var(--brand-primary)]/10 px-2.5 py-1 text-[11px] font-bold text-[var(--brand-primary-dark)]"
+            >
+              <span>{chip.label}</span>
+              <button
+                type="button"
+                onClick={chip.onRemove}
+                aria-label={`Remove ${chip.label}`}
+                className="rounded-full p-0.5 text-[var(--brand-primary-dark)]/80 transition hover:bg-[var(--brand-primary)]/20 hover:text-[var(--brand-primary-dark)]"
+              >
+                <X className="h-3 w-3" />
+              </button>
+            </span>
+          ))}
+
+          {activeFilterChips.length > 0 && (
+            <button
+              type="button"
+              onClick={clearEverything}
+              className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-[11px] font-bold text-[var(--brand-primary)] transition hover:bg-[var(--brand-primary)]/10"
+            >
+              <RotateCcw className="h-3 w-3" />
+              Clear all
+            </button>
+          )}
+        </div>
+
+        <button
+          type="button"
+          onClick={() => setRefreshKey((key) => key + 1)}
+          disabled={loading}
+          className="inline-flex items-center gap-2 rounded-xl border border-[var(--brand-border)] bg-[var(--brand-background)]/70 px-3.5 py-2 text-xs font-bold text-[var(--brand-text)] transition hover:border-[var(--brand-primary)]/40 hover:bg-[var(--brand-surface)] disabled:opacity-50"
+        >
+          <RotateCw size={14} className={loading ? "animate-spin text-[var(--brand-primary)]" : ""} />
+          Refresh
+        </button>
+      </div>
+
+      {/* Orders Content */}
+      {error ? (
+        <div
+          role="alert"
+          className="flex flex-col items-center justify-center rounded-2xl border border-rose-200 bg-rose-50/90 p-10 text-center shadow-sm"
+        >
+          <p className="text-sm font-bold text-rose-700">{error}</p>
           <button
             type="button"
             onClick={() => setRefreshKey((key) => key + 1)}
-            disabled={loading}
-            className="inline-flex items-center gap-2 rounded-lg border border-slate-200 px-3 py-2 text-sm font-bold text-slate-600 hover:bg-slate-50 disabled:opacity-50"
+            className="mt-4 rounded-xl bg-gradient-to-r from-[var(--brand-primary-dark)] to-[var(--brand-primary)] px-5 py-2.5 text-xs font-extrabold uppercase tracking-wider text-white shadow-sm transition hover:brightness-110"
           >
-            <RotateCw size={15} className={loading ? "animate-spin" : ""} />
-            Refresh
+            Try again
           </button>
         </div>
-      </div>
-
-      <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-        {error ? (
-          <div role="alert" className="p-8 text-center">
-            <p className="font-bold text-rose-700">{error}</p>
+      ) : loading ? (
+        <div className="flex min-h-[280px] flex-col items-center justify-center gap-3 rounded-2xl border border-[var(--brand-border)]/80 bg-[var(--brand-surface)] p-12 shadow-sm">
+          <div className="h-10 w-10 animate-spin rounded-full border-4 border-[var(--brand-primary)]/20 border-t-[var(--brand-primary)]" />
+          <p className="text-xs font-extrabold uppercase tracking-widest text-[var(--brand-muted)]">
+            Loading {config.title.toLowerCase()}...
+          </p>
+        </div>
+      ) : filteredOrders.length === 0 ? (
+        <div className="flex min-h-[280px] flex-col items-center justify-center gap-3 rounded-2xl border border-dashed border-[var(--brand-border)] bg-[var(--brand-surface)] p-12 text-center shadow-sm">
+          <span className="flex h-16 w-16 items-center justify-center rounded-2xl bg-[var(--brand-background)] text-[var(--brand-primary)]/50">
+            <ShoppingBag size={28} />
+          </span>
+          <p className="text-base font-extrabold text-[var(--brand-text)]">
+            {activeFilterChips.length > 0 ? "No orders match your filters" : config.empty}
+          </p>
+          <p className="max-w-md text-xs font-medium text-[var(--brand-muted)]">
+            {activeFilterChips.length > 0
+              ? "Try adjusting your search query, date range, or status filters."
+              : "Orders placed in this category will appear here automatically."}
+          </p>
+          {activeFilterChips.length > 0 && (
             <button
               type="button"
-              onClick={() => setRefreshKey((key) => key + 1)}
-              className="mt-3 rounded-lg bg-teal-700 px-4 py-2 text-sm font-bold text-white hover:bg-teal-800"
+              onClick={clearEverything}
+              className="mt-2 inline-flex items-center gap-1.5 rounded-xl bg-[var(--brand-primary-dark)] px-5 py-2.5 text-xs font-extrabold uppercase tracking-wider text-white transition hover:bg-[var(--brand-primary)]"
             >
-              Try again
+              <RotateCcw size={13} />
+              Reset All Filters
             </button>
-          </div>
-        ) : (
+          )}
+        </div>
+      ) : viewMode === "table" ? (
+        <div className="overflow-hidden rounded-2xl border border-[var(--brand-border)]/80 bg-[var(--brand-surface)] shadow-sm">
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[640px] text-left text-sm">
-              <thead className="bg-[#064E3B] text-xs uppercase tracking-wide text-white">
-                <tr>
-                  <th className="px-5 py-4">Order ID</th>
-                  <th className="px-5 py-4">Customer</th>
-                  <th className="px-5 py-4">Order type</th>
-                  <th className="px-5 py-4">Amount</th>
-                  <th className="px-5 py-4">Status</th>
-                  <th className="px-5 py-4">Date</th>
+            <table className="w-full min-w-[780px] border-collapse text-left text-sm">
+              <thead>
+                <tr className="bg-gradient-to-r from-[var(--brand-gold-light)] via-[var(--brand-gold)] to-[var(--brand-gold-light)] text-[11px] font-extrabold uppercase tracking-[0.12em] text-[var(--brand-primary-dark)]">
+                  <th className="border-b border-[var(--brand-gold-dark)]/25 px-4 py-4 text-center">
+                    S No
+                  </th>
+                  <th className="border-b border-[var(--brand-gold-dark)]/25 px-5 py-4">
+                    Order ID
+                  </th>
+                  <th className="border-b border-[var(--brand-gold-dark)]/25 px-5 py-4">
+                    Customer
+                  </th>
+                  <th className="border-b border-[var(--brand-gold-dark)]/25 px-5 py-4">
+                    Order Type
+                  </th>
+                  <th className="border-b border-[var(--brand-gold-dark)]/25 px-5 py-4">
+                    Payment
+                  </th>
+                  <th className="border-b border-[var(--brand-gold-dark)]/25 px-5 py-4">
+                    Amount
+                  </th>
+                  <th className="border-b border-[var(--brand-gold-dark)]/25 px-5 py-4">
+                    Status
+                  </th>
+                  <th className="border-b border-[var(--brand-gold-dark)]/25 px-5 py-4">
+                    Date
+                  </th>
+                  <th className="border-b border-[var(--brand-gold-dark)]/25 px-5 py-4 text-right">
+                    Action
+                  </th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
-                {loading ? (
-                  <tr><td colSpan={6} className="px-5 py-12 text-center text-slate-500">Loading orders...</td></tr>
-                ) : filteredOrders.length ? filteredOrders.map((order) => (
-                  <tr key={order.id} className="hover:bg-slate-50">
-                    <td className="whitespace-nowrap px-5 py-4 font-mono font-bold text-slate-800">#{order.id}</td>
-                    <td className="px-5 py-4 font-semibold text-slate-700">{order.customer_name || "Guest Customer"}</td>
-                    <td className="px-5 py-4 text-slate-600">{order.order_type || "Dress order"}</td>
-                    <td className="whitespace-nowrap px-5 py-4 font-bold text-slate-800">{formatCurrency(Number(order.total_amount) || 0)}</td>
+              <tbody className="divide-y divide-[var(--brand-border)]/50">
+                {filteredOrders.map((order, index) => (
+                  <tr
+                    key={order.id}
+                    className="transition-colors hover:bg-[var(--brand-background)]/70"
+                  >
+                    <td className="px-4 py-4 text-center text-sm font-bold tabular-nums text-[var(--brand-muted)]">
+                      {index + 1}
+                    </td>
+                    <td className="whitespace-nowrap px-5 py-4 font-mono font-extrabold text-[var(--brand-primary-dark)]">
+                      #{order.id}
+                    </td>
+                    <td className="px-5 py-4 font-bold text-[var(--brand-text)]">
+                      {order.customer_name || "Guest Customer"}
+                    </td>
+                    <td className="px-5 py-4 text-[var(--brand-muted)] font-medium">
+                      {order.order_type || "Dress order"}
+                    </td>
                     <td className="px-5 py-4">
-                      <span className={`rounded-full px-2.5 py-1 text-xs font-bold ${statusClassName(order.status)}`}>
+                      {order.payment_status || order.payment_method ? (
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          {order.payment_method && (
+                            <span className="rounded-md border border-[var(--brand-border)] bg-[var(--brand-background)] px-2 py-0.5 text-[11px] font-bold text-[var(--brand-text)]">
+                              {order.payment_method}
+                            </span>
+                          )}
+                          {order.payment_status && (
+                            <span
+                              className={`rounded-full border px-2 py-0.5 text-[10px] font-bold ${paymentStatusClassName(
+                                order.payment_status
+                              )}`}
+                            >
+                              {order.payment_status}
+                            </span>
+                          )}
+                        </div>
+                      ) : (
+                        <span className="text-xs text-[var(--brand-muted)]">—</span>
+                      )}
+                    </td>
+                    <td className="whitespace-nowrap px-5 py-4 font-extrabold tabular-nums text-[var(--brand-primary-dark)]">
+                      {formatCurrency(Number(order.total_amount) || 0)}
+                    </td>
+                    <td className="px-5 py-4">
+                      <span
+                        className={`inline-flex rounded-full border px-2.5 py-1 text-[11px] font-bold ${statusClassName(
+                          order.status
+                        )}`}
+                      >
                         {order.status || "Pending"}
                       </span>
                     </td>
-                    <td className="whitespace-nowrap px-5 py-4 text-slate-500">{formatDate(order.created_at)}</td>
-                  </tr>
-                )) : (
-                  <tr>
-                    <td colSpan={6} className="px-5 py-12 text-center text-slate-500">
-                      {loading ? "Loading orders..." : config.empty}
+                    <td className="whitespace-nowrap px-5 py-4 text-xs font-medium text-[var(--brand-muted)]">
+                      {formatDate(order.created_at)}
+                    </td>
+                    <td className="px-5 py-4 text-right">
+                      <button
+                        type="button"
+                        onClick={() => setSelectedOrder(order)}
+                        aria-label={`View order #${order.id}`}
+                        className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--brand-primary)]/20 bg-[var(--brand-primary)]/10 px-3 py-1.5 text-xs font-bold text-[var(--brand-primary-dark)] transition hover:bg-[var(--brand-primary)] hover:text-white"
+                      >
+                        <Eye size={13} />
+                        View
+                      </button>
                     </td>
                   </tr>
-                )}
+                ))}
               </tbody>
             </table>
           </div>
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {filteredOrders.map((order, index) => (
+            <article
+              key={order.id}
+              className="group flex flex-col justify-between overflow-hidden rounded-2xl border border-[var(--brand-border)]/80 border-t-4 border-t-[var(--brand-primary)] bg-[var(--brand-surface)] p-5 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md"
+            >
+              <div>
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-2">
+                    <span className="rounded-md bg-[var(--brand-primary-dark)] px-2 py-0.5 text-[10px] font-black uppercase tracking-wider text-white">
+                      #{order.id}
+                    </span>
+                    <span className="text-[11px] font-bold text-[var(--brand-muted)]">
+                      S No. {index + 1}
+                    </span>
+                  </div>
+                  <span
+                    className={`rounded-full border px-2.5 py-0.5 text-[11px] font-bold ${statusClassName(
+                      order.status
+                    )}`}
+                  >
+                    {order.status || "Pending"}
+                  </span>
+                </div>
+
+                <div className="mt-4">
+                  <h3 className="truncate text-base font-extrabold text-[var(--brand-text)]">
+                    {order.customer_name || "Guest Customer"}
+                  </h3>
+                  <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-medium text-[var(--brand-muted)]">
+                    <span className="inline-flex items-center gap-1">
+                      <Tag size={12} className="text-[var(--brand-primary)]" />
+                      {order.order_type || "Dress order"}
+                    </span>
+                    <span className="inline-flex items-center gap-1">
+                      <CalendarDays size={12} className="text-[var(--brand-primary)]" />
+                      {formatDate(order.created_at)}
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              <div className="mt-5 border-t border-[var(--brand-border)]/60 pt-4">
+                <div className="flex items-center justify-between gap-2">
+                  <div>
+                    <p className="text-[10px] font-bold uppercase tracking-wider text-[var(--brand-muted)]">
+                      Order Amount
+                    </p>
+                    <p className="text-lg font-black tabular-nums text-[var(--brand-primary-dark)]">
+                      {formatCurrency(Number(order.total_amount) || 0)}
+                    </p>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() => setSelectedOrder(order)}
+                    className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[var(--brand-primary-dark)] to-[var(--brand-primary)] px-3.5 py-2 text-xs font-bold text-white shadow-sm transition hover:brightness-110"
+                  >
+                    <Eye size={13} />
+                    Details
+                  </button>
+                </div>
+
+                {(order.payment_method || order.payment_status) && (
+                  <div className="mt-3 flex flex-wrap items-center gap-1.5">
+                    {order.payment_method && (
+                      <span className="inline-flex items-center gap-1 rounded-md border border-[var(--brand-border)] bg-[var(--brand-background)] px-2 py-0.5 text-[11px] font-bold text-[var(--brand-text)]">
+                        <CreditCard size={11} className="text-[var(--brand-primary)]" />
+                        {order.payment_method}
+                      </span>
+                    )}
+                    {order.payment_status && (
+                      <span
+                        className={`rounded-full border px-2 py-0.5 text-[10px] font-bold ${paymentStatusClassName(
+                          order.payment_status
+                        )}`}
+                      >
+                        {order.payment_status}
+                      </span>
+                    )}
+                  </div>
+                )}
+              </div>
+            </article>
+          ))}
+        </div>
+      )}
+
+      {/* Order Quick-View Modal */}
+      {selectedOrder &&
+        createPortal(
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label={`Order #${selectedOrder.id} details`}
+            onClick={() => setSelectedOrder(null)}
+            className="fixed inset-0 z-[1000] flex items-center justify-center bg-black/60 px-4 backdrop-blur-sm"
+          >
+            <div
+              onClick={(event) => event.stopPropagation()}
+              className="w-full max-w-md overflow-hidden rounded-3xl border border-[var(--brand-border)] bg-[var(--brand-surface)] shadow-2xl"
+            >
+              <div className="flex items-center justify-between border-b border-[var(--brand-border)] bg-gradient-to-r from-[var(--brand-primary-dark)] to-[var(--brand-primary)] px-6 py-4 text-white">
+                <div className="flex items-center gap-3">
+                  <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/15">
+                    <ShoppingBag size={18} />
+                  </span>
+                  <div>
+                    <p className="text-[10px] font-extrabold uppercase tracking-widest text-white/75">
+                      Order Summary
+                    </p>
+                    <h2 className="font-mono text-lg font-black">#{selectedOrder.id}</h2>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setSelectedOrder(null)}
+                  aria-label="Close order details"
+                  className="rounded-xl bg-white/10 p-2 text-white/90 transition hover:bg-white/20"
+                >
+                  <X size={18} />
+                </button>
+              </div>
+
+              <div className="space-y-4 p-6 text-sm">
+                <div className="flex items-center justify-between rounded-2xl border border-[var(--brand-border)] bg-[var(--brand-background)]/60 p-4">
+                  <div>
+                    <p className="text-[11px] font-bold uppercase tracking-wider text-[var(--brand-muted)]">
+                      Customer
+                    </p>
+                    <p className="mt-0.5 text-base font-extrabold text-[var(--brand-text)]">
+                      {selectedOrder.customer_name || "Guest Customer"}
+                    </p>
+                  </div>
+                  <span
+                    className={`rounded-full border px-3 py-1 text-xs font-bold ${statusClassName(
+                      selectedOrder.status
+                    )}`}
+                  >
+                    {selectedOrder.status || "Pending"}
+                  </span>
+                </div>
+
+                <dl className="grid grid-cols-2 gap-3">
+                  <div className="rounded-xl border border-[var(--brand-border)]/70 p-3">
+                    <dt className="text-[11px] font-bold uppercase tracking-wider text-[var(--brand-muted)]">
+                      Order Amount
+                    </dt>
+                    <dd className="mt-1 text-base font-black tabular-nums text-[var(--brand-primary-dark)]">
+                      {formatCurrency(Number(selectedOrder.total_amount) || 0)}
+                    </dd>
+                  </div>
+
+                  <div className="rounded-xl border border-[var(--brand-border)]/70 p-3">
+                    <dt className="text-[11px] font-bold uppercase tracking-wider text-[var(--brand-muted)]">
+                      Order Type
+                    </dt>
+                    <dd className="mt-1 font-bold text-[var(--brand-text)]">
+                      {selectedOrder.order_type || "Dress order"}
+                    </dd>
+                  </div>
+
+                  <div className="rounded-xl border border-[var(--brand-border)]/70 p-3">
+                    <dt className="text-[11px] font-bold uppercase tracking-wider text-[var(--brand-muted)]">
+                      Payment Method
+                    </dt>
+                    <dd className="mt-1 font-bold text-[var(--brand-text)]">
+                      {selectedOrder.payment_method || "—"}
+                    </dd>
+                  </div>
+
+                  <div className="rounded-xl border border-[var(--brand-border)]/70 p-3">
+                    <dt className="text-[11px] font-bold uppercase tracking-wider text-[var(--brand-muted)]">
+                      Payment Status
+                    </dt>
+                    <dd className="mt-1 font-bold text-[var(--brand-text)]">
+                      {selectedOrder.payment_status || "—"}
+                    </dd>
+                  </div>
+                </dl>
+
+                <div className="rounded-xl border border-[var(--brand-border)]/70 px-3 py-2.5 text-xs font-medium text-[var(--brand-muted)]">
+                  Placed on:{" "}
+                  <span className="font-bold text-[var(--brand-text)]">
+                    {formatDateTime(selectedOrder.created_at)}
+                  </span>
+                </div>
+              </div>
+            </div>
+          </div>,
+          document.body
         )}
-      </div>
-    </section>
+    </div>
   );
 };
 
