@@ -9,6 +9,7 @@ const PageHeader = ({ title, background, breadcrumbs = [], breadcrumbTitle = tit
     "Product Details": "DISCOVER THE DETAILS  •  CHOOSE YOUR STYLE",
     Shop: "DISCOVER YOUR PERFECT STYLE",
     Explore: "TIMELESS DESIGNS  •  EVERYDAY ELEGANCE",
+    Checkout: "YOUR ORDER  •  YOUR DELIVERY  •  YOUR STYLE",
     "My Profile": "YOUR ACCOUNT  •  YOUR COLLECTIONS  •  YOUR LOANS",
     "Terms & Conditions": "A PROMISE OF TRANSPARENCY AND TRUST",
   };
