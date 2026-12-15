@@ -345,30 +345,34 @@ const ProfilePage = () => {
                           </div>
                           <div className="flex items-center gap-1.5">
                             {address.isDefault && <span className="rounded-full bg-emerald-50 px-2.5 py-1 text-[10px] font-bold text-emerald-700">Default</span>}
-                            <button
-                              type="button"
-                              onClick={() => openEditAddressModal(address)}
-                              aria-label={`Edit address for ${address.name}`}
-                              title="Edit address"
-                              className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#e8cbbd] text-[var(--brand-primary-dark)] transition hover:bg-[#fff4ea]"
-                            >
-                              <Pencil size={15} />
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => setAddressToDelete(address)}
-                              aria-label={`Delete address for ${address.name}`}
-                              title="Delete address"
-                              className="flex h-8 w-8 items-center justify-center rounded-lg border border-rose-200 bg-rose-50 text-rose-700 transition hover:bg-rose-100"
-                            >
-                              <Trash2 size={15} />
-                            </button>
                           </div>
                         </div>
                         <p className="mt-3 text-sm leading-6 text-[var(--brand-text)]">
                           {address.street}, {address.city}, {address.state}, {address.country} - {address.pinCode}
                         </p>
-                        <p className="mt-2 text-xs text-[var(--brand-muted)]">{address.phone} <span className="px-1">·</span> {address.email}</p>
+                        <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
+                          <p className="min-w-0 flex-1 text-xs text-[var(--brand-muted)]">{address.phone} <span className="px-1">·</span> {address.email}</p>
+                          <div className="flex shrink-0 gap-2">
+                          <button
+                            type="button"
+                            onClick={() => openEditAddressModal(address)}
+                            aria-label={`Edit address for ${address.name}`}
+                            title="Edit address"
+                            className="flex h-9 w-9 items-center justify-center rounded-lg bg-[var(--brand-primary)] text-white shadow-sm transition hover:bg-[var(--brand-primary-dark)]"
+                          >
+                            <Pencil size={16} />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setAddressToDelete(address)}
+                            aria-label={`Delete address for ${address.name}`}
+                            title="Delete address"
+                            className="flex h-9 w-9 items-center justify-center rounded-lg border border-[var(--brand-primary)]/20 bg-[var(--brand-primary)]/5 text-[var(--brand-primary-dark)] transition hover:bg-[var(--brand-primary)]/10"
+                          >
+                            <Trash2 size={16} />
+                          </button>
+                          </div>
+                        </div>
                       </article>
                     ))}
                   </div>
