@@ -288,39 +288,10 @@ const Footer = () => {
         <div className="h-px bg-gradient-to-r from-transparent via-[var(--brand-gold)]/70 to-transparent" />
 
         {/* Bottom bar */}
-        <div className="flex flex-col items-center justify-between gap-4 py-6 text-center sm:flex-row sm:text-left">
-
+        <div className="flex items-center justify-center py-4 text-center">
           <p className="text-xs text-[var(--brand-surface)]">
             © {new Date().getFullYear()} Fashion Hub & Dress Studio. All Rights Reserved.
           </p>
-
-          <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs text-[var(--brand-surface)]">
-            <Link
-              to="/privacy-policy"
-              className="transition hover:text-[var(--brand-gold-light)]"
-            >
-              Privacy Policy
-            </Link>
-
-            <span className="hidden h-3 w-px bg-[var(--brand-gold)]/50 sm:block" />
-
-            <Link
-              to="/terms"
-              className="transition hover:text-[var(--brand-gold-light)]"
-            >
-              Terms & Conditions
-            </Link>
-
-            <span className="hidden h-3 w-px bg-[var(--brand-gold)]/50 sm:block" />
-
-            <Link
-              to="/return-policy"
-              className="transition hover:text-[var(--brand-gold-light)]"
-            >
-              Return Policy
-            </Link>
-          </div>
-
         </div>
 
       </PageContainer>
