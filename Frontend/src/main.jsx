@@ -6,6 +6,7 @@ import { AuthProvider } from "./PrivateRouter/AuthContext.jsx";
 import { StoreProvider } from "./PrivateRouter/StoreContext.jsx";
 import PrivateRoute from "./PrivateRouter/PrivateRouter.jsx";
 import { AdminProvider } from "./PrivateRouter/AdminContext.jsx";
+import { GoldRatesProvider } from "./PrivateRouter/GoldRatesContext.jsx";
 import { Toaster } from "react-hot-toast";
 import Loader from "./Components/CommenComponents/Loader.jsx";
 
@@ -39,6 +40,7 @@ const Category = React.lazy(() => import("./Admin/Categery/Category.jsx"));
 const BannerManagement = React.lazy(() => import("./Admin/Marketing/BannerManagement.jsx"));
 const VideoManagement = React.lazy(() => import("./Admin/Marketing/VideoManagement.jsx"));
 const Reviews = React.lazy(() => import("./Admin/Pages/Reviews.jsx"));
+const BillingManagement = React.lazy(() => import("./Admin/Pages/BillingManagement.jsx"));
 const Profile = React.lazy(() => import("./Admin/Pages/Profile.jsx"));
 const Settings = React.lazy(() => import("./Admin/Pages/Settings.jsx"));
 const ReceiptSettings = React.lazy(() => import("./Admin/Pages/ReceiptSettings.jsx"));
@@ -49,6 +51,7 @@ const Orders = React.lazy(() => import("./Admin/Pages/Orders.jsx"));
 const UserManagement = React.lazy(() => import("./Admin/Pages/UserManagement.jsx"));
 const UserManagementDetails = React.lazy(() => import("./Admin/Pages/UserManagementDetails.jsx"));
 const Users = React.lazy(() => import("./Admin/Pages/Users.jsx"));
+const Reports = React.lazy(() => import("./Admin/Pages/Reports.jsx"));
 const Coupons = React.lazy(() => import("./Admin/Marketing/Coupons.jsx"));
 const OffersManagement = React.lazy(() => import("./Admin/Marketing/Offers.jsx"));
 
@@ -107,7 +110,7 @@ const router = createHashRouter([
     errorElement: <ErrorPage />,
     children: [
       { index: true, element: <Dashboard /> },
-      { path: "products/all", element: <DressCatalog /> },
+      { path: "products/all", element: <GoldRatesProvider><DressCatalog /></GoldRatesProvider> },
       { path: "products/add", element: <AddProducts /> },
       { path: "products/edit/:id", element: <AddProducts /> },
       { path: "products/stock", element: <StockDetails /> },
@@ -116,6 +119,8 @@ const router = createHashRouter([
       { path: "banners", element: <BannerManagement /> },
       { path: "videos", element: <VideoManagement /> },
       { path: "reviews", element: <Reviews /> },
+      { path: "billings", element: <BillingManagement /> },
+      { path: "orders/shop-create", element: <BillingManagement /> },
       { path: "orders/new", element: <Orders view="new" /> },
       { path: "orders/all", element: <Orders view="all" /> },
       { path: "orders/delivered", element: <Orders view="delivered" /> },
@@ -136,6 +141,7 @@ const router = createHashRouter([
       { path: "users/management/details", element: <UserManagementDetails /> },
       { path: "users/all", element: <Users /> },
       { path: "users/new", element: <Users /> },
+      { path: "reports", element: <Reports /> },
       { path: "catalog", element: <DressCatalog /> },
     ],
   },

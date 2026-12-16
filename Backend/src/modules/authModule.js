@@ -37,6 +37,7 @@ export function formatSafeUser(row) {
     ...rest,
     name: row.name || row.username || "",
     shop_name: row.shop_name || "Fashion Hub & Dress Studio",
+    phone: row.phone || "",
     address: row.address || "",
     profile_image: row.profile_image || "",
     notification_preferences: parseNotificationPreferences(row.notification_preferences),
@@ -55,11 +56,11 @@ export async function initializeAuthModule() {
       name VARCHAR(150) NOT NULL DEFAULT '',
       shop_name VARCHAR(150) NOT NULL DEFAULT 'Fashion Hub & Dress Studio',
       email VARCHAR(254) NOT NULL UNIQUE,
-      phone VARCHAR(32) NOT NULL UNIQUE,
+      phone VARCHAR(32) NULL UNIQUE,
       address TEXT NULL,
       profile_image VARCHAR(500) NULL,
       notification_preferences TEXT NULL,
-      password_hash VARCHAR(255) NOT NULL,
+      password_hash VARCHAR(255) NULL,
       role VARCHAR(32) NOT NULL DEFAULT 'user',
       status VARCHAR(32) NOT NULL DEFAULT 'Active',
       created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -79,6 +80,22 @@ export async function initializeAuthModule() {
       await db.query(`ALTER TABLE users ADD COLUMN ${columnName} ${definition}`);
     }
   }
+
+  const [nullableColumns] = await db.execute(
+    `SELECT column_name, is_nullable
+     FROM information_schema.columns
+     WHERE table_schema = DATABASE() AND table_name = 'users'
+       AND column_name IN ('phone', 'password_hash')`,
+  );
+  const nullableByColumn = new Map(
+    nullableColumns.map((column) => [column.column_name, column.is_nullable === "YES"]),
+  );
+  if (!nullableByColumn.get("phone")) {
+    await db.query("ALTER TABLE users MODIFY phone VARCHAR(32) NULL");
+  }
+  if (!nullableByColumn.get("password_hash")) {
+    await db.query("ALTER TABLE users MODIFY password_hash VARCHAR(255) NULL");
+  }
 }
 
 export async function createUser({ userId, username, name = username, email, phone, passwordHash, role = "user" }) {
@@ -90,8 +107,8 @@ export async function createUser({ userId, username, name = username, email, pho
       username,
       name,
       email,
-      phone,
-      passwordHash,
+      phone || null,
+      passwordHash || null,
       JSON.stringify(DEFAULT_NOTIFICATION_PREFERENCES),
       role,
     ],

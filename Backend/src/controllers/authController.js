@@ -4,6 +4,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
+import { OAuth2Client } from "google-auth-library";
 import {
   createUser,
   deactivateUserAccount,
@@ -21,6 +22,8 @@ import {
 } from "../modules/authModule.js";
 
 const profilesUploadDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../uploads/profiles");
+let googleOAuthClient;
+let googleOAuthAudience = "";
 
 async function removeLocalProfileFile(profileImage) {
   if (!profileImage || !profileImage.startsWith("/uploads/profiles/")) return;
@@ -99,7 +102,7 @@ export async function login(request, response) {
   try {
     const user = await findUserByIdentifier(identifier);
 
-    if (!user || !(await bcrypt.compare(password, user.password_hash))) {
+    if (!user?.password_hash || !(await bcrypt.compare(password, user.password_hash))) {
       return response.status(401).json({ message: "Invalid email, phone, or password." });
     }
     if (String(user.status).toLowerCase() !== "active") {
@@ -118,6 +121,84 @@ export async function login(request, response) {
   } catch (error) {
     console.error("Login failed:", error);
     return response.status(500).json({ message: "Login failed. Please try again later." });
+  }
+}
+
+export async function googleLogin(request, response) {
+  const credential = typeof request.body?.credential === "string"
+    ? request.body.credential.trim()
+    : "";
+  const clientId = process.env.GOOGLE_CLIENT_ID?.trim();
+  if (!clientId) {
+    console.error("Google login is unavailable because GOOGLE_CLIENT_ID is not configured.");
+    return response.status(503).json({ message: "Google sign-in is not configured on the server." });
+  }
+  if (!credential || credential.length > 8192) {
+    return response.status(400).json({ message: "A valid Google credential is required." });
+  }
+
+  let googleUser;
+  try {
+    if (googleOAuthAudience !== clientId) {
+      googleOAuthClient = new OAuth2Client(clientId);
+      googleOAuthAudience = clientId;
+    }
+    const ticket = await googleOAuthClient.verifyIdToken({ idToken: credential, audience: clientId });
+    googleUser = ticket.getPayload();
+  } catch {
+    console.warn("Google ID token verification failed.");
+    return response.status(401).json({ message: "Google sign-in could not verify your account." });
+  }
+
+  const email = typeof googleUser?.email === "string" ? googleUser.email.trim().toLowerCase() : "";
+  if (!email || googleUser.email_verified !== true) {
+    return response.status(401).json({ message: "Google must provide a verified email address." });
+  }
+
+  let user;
+  let created = false;
+  try {
+    user = await findUserByIdentifier(email);
+    if (!user) {
+      const googleName = String(googleUser.name || "").trim();
+      const emailName = email.split("@")[0].replace(/[._-]+/g, " ").trim();
+      const name = (googleName || emailName || "Google User").slice(0, 150);
+      const usernameCandidate = (googleName || email.split("@")[0] || "Google User").slice(0, 100);
+      const username = usernameCandidate.length >= 2 ? usernameCandidate : "Google User";
+      try {
+        await createUser({
+          userId: randomUUID(),
+          username,
+          name,
+          email,
+          phone: null,
+          passwordHash: null,
+        });
+        created = true;
+      } catch (error) {
+        if (error.code !== "ER_DUP_ENTRY") throw error;
+      }
+      user = await findUserByIdentifier(email);
+    }
+    if (!user || String(user.email || "").trim().toLowerCase() !== email) {
+      throw new Error("Google account could not be created or loaded.");
+    }
+    if (String(user.status).toLowerCase() !== "active") {
+      return response.status(403).json({ message: "This account is inactive." });
+    }
+    if (!process.env.JWT_SECRET) {
+      throw new Error("JWT_SECRET is not configured");
+    }
+
+    const token = jwt.sign(
+      { userId: user.user_id, role: user.role },
+      process.env.JWT_SECRET,
+      { expiresIn: process.env.JWT_EXPIRES_IN || "1d" },
+    );
+    return response.status(created ? 201 : 200).json({ user: formatSafeUser(user), token, created });
+  } catch (error) {
+    console.error("Google login failed:", error);
+    return response.status(500).json({ message: "Google sign-in failed. Please try again later." });
   }
 }
 
@@ -189,7 +270,7 @@ export async function changePassword(request, response) {
     if (!user) {
       return response.status(404).json({ message: "User account not found." });
     }
-    if (!(await bcrypt.compare(currentPassword, user.password_hash))) {
+    if (!user.password_hash || !(await bcrypt.compare(currentPassword, user.password_hash))) {
       return response.status(401).json({ message: "Current password is incorrect." });
     }
 

@@ -1,5 +1,6 @@
 ﻿import { useState, useContext } from "react";
 import api from "../../api";
+import { GoogleLogin, GoogleOAuthProvider } from "@react-oauth/google";
 import { useLocation, useNavigate } from "react-router-dom";
 import { AuthContext } from "../../PrivateRouter/AuthContext";
 import { toast } from "react-hot-toast";
@@ -14,6 +15,7 @@ import {
 import AuthLayout from "./AuthLayout";
 
 const REMEMBERED_IDENTIFIER_KEY = "fashionhub_remembered_identifier";
+const googleClientId = import.meta.env.VITE_GOOGLE_CLIENT_ID?.trim();
 
 const getPostLoginPath = (role) => {
   const normalizedRole = String(role || "").trim().toLowerCase();
@@ -31,6 +33,7 @@ function Login() {
   const [showPassword, setShowPassword] = useState(false);
   const [rememberMe, setRememberMe] = useState(Boolean(savedIdentifier));
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isGoogleSubmitting, setIsGoogleSubmitting] = useState(false);
 
   const [form, setForm] = useState({
     identifier: location.state?.identifier || savedIdentifier,
@@ -68,6 +71,28 @@ function Login() {
       toast.error(error.response?.data?.message || "Invalid credentials. Please try again.");
     } finally {
       setIsSubmitting(false);
+    }
+  };
+
+  const handleGoogleSuccess = async (credentialResponse) => {
+    if (!credentialResponse.credential || isGoogleSubmitting) {
+      if (!credentialResponse.credential) toast.error("Google did not return a sign-in credential.");
+      return;
+    }
+
+    setIsGoogleSubmitting(true);
+    try {
+      const { data } = await api.post("/auth/google-login", {
+        credential: credentialResponse.credential,
+      });
+      login(data.user, data.token);
+      toast.success(data.created ? "Your Google account is ready." : "Welcome back! Google sign-in successful.");
+      navigate(getPostLoginPath(data.user.role));
+    } catch (error) {
+      console.error("Google Login Error:", error);
+      toast.error(error.response?.data?.message || "Google sign-in failed. Please try again.");
+    } finally {
+      setIsGoogleSubmitting(false);
     }
   };
 
@@ -168,7 +193,7 @@ function Login() {
         {/* Submit Button */}
         <button
           type="submit"
-          disabled={isSubmitting}
+          disabled={isSubmitting || isGoogleSubmitting}
           className="group relative flex w-full items-center justify-center gap-2 overflow-hidden rounded-xl bg-gradient-to-r from-[var(--brand-primary-dark)] via-[var(--brand-primary)] to-[var(--brand-accent)] py-3 text-sm font-semibold tracking-wide text-[var(--brand-surface)] shadow-[0_10px_24px_-6px_rgba(122,31,92,0.5)] transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_14px_28px_-6px_rgba(122,31,92,0.6)] active:translate-y-0 disabled:translate-y-0 disabled:opacity-75"
         >
           <span className="relative z-10 flex items-center gap-2">
@@ -192,6 +217,27 @@ function Login() {
             className="absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-[var(--brand-gold-light)]/20 to-transparent transition-transform duration-700 group-hover:translate-x-full"
           />
         </button>
+        {googleClientId && (
+          <>
+            <div className="flex items-center gap-3 py-1 text-[10px] font-semibold uppercase tracking-wider text-[var(--brand-muted)]">
+              <span className="h-px flex-1 bg-[var(--brand-border)]" />
+              or continue with
+              <span className="h-px flex-1 bg-[var(--brand-border)]" />
+            </div>
+            <div className="flex justify-center">
+              <GoogleOAuthProvider clientId={googleClientId}>
+                <GoogleLogin
+                  onSuccess={handleGoogleSuccess}
+                  onError={() => toast.error("Google sign-in was cancelled or failed.")}
+                  text="signin_with"
+                  shape="pill"
+                  logo_alignment="center"
+                  width="340"
+                />
+              </GoogleOAuthProvider>
+            </div>
+          </>
+        )}
       </form>
     </AuthLayout>
   );

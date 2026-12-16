@@ -6,7 +6,7 @@ import api from "../../api";
 
 const CODE_TYPES = [
   { key: "product", label: "Dress / Product" },
-  { key: "tackOrder", label: "Take Order" },
+  { key: "tackOrder", label: "Order" },
   { key: "billing", label: "Billing" },
   { key: "customer", label: "Customer" },
   { key: "category", label: "Category" },
