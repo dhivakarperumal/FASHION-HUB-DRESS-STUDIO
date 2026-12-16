@@ -81,7 +81,7 @@ const Shop = ({ offersOnly = false }) => {
   const [error, setError] = useState("");
   const [retryKey, setRetryKey] = useState(0);
   const [sortBy, setSortBy] = useState(offersOnly ? "discount" : "featured");
-  const [priceLimit, setPriceLimit] = useState(50000);
+  const [priceLimit, setPriceLimit] = useState(null);
   const [brandFilters, setBrandFilters] = useState([]);
   const [sizeFilters, setSizeFilters] = useState([]);
   const [colorFilters, setColorFilters] = useState([]);
@@ -130,6 +130,7 @@ const Shop = ({ offersOnly = false }) => {
     () => Math.max(50000, ...products.map((product) => Number(product.offerPrice || product.mrp || 0))),
     [products]
   );
+  const selectedPriceLimit = priceLimit ?? maxProductPrice;
 
   const brands = useMemo(
     () => Array.from(new Set(products.map((product) => product.brand).filter(Boolean))),
@@ -140,10 +141,6 @@ const Shop = ({ offersOnly = false }) => {
     () => Array.from(new Set(products.flatMap((product) => product.availableSizes || []))),
     [products]
   );
-
-  useEffect(() => {
-    setPriceLimit((current) => Math.max(current, maxProductPrice));
-  }, [maxProductPrice]);
 
   const activeCategoryPill = useMemo(() => {
     if (!categoryParam && !subcategoryParam) return "All";
@@ -167,7 +164,7 @@ const Shop = ({ offersOnly = false }) => {
       const haystack = `${product.name} ${product.category} ${product.subcategory || ""}`.toLowerCase();
       const productGender = String(product.gender || "").trim().toLowerCase();
 
-      if (Number(product.offerPrice || product.mrp || 0) > priceLimit) return false;
+      if (Number(product.offerPrice || product.mrp || 0) > selectedPriceLimit) return false;
       if (brandFilters.length && !brandFilters.includes(product.brand)) return false;
       if (sizeFilters.length && !sizeFilters.some((size) => (product.availableSizes || []).includes(size))) return false;
       if (colorFilters.length && !colorFilters.some((color) => (product.colors || []).includes(color))) return false;
@@ -223,7 +220,7 @@ const Shop = ({ offersOnly = false }) => {
     }
 
     return sorted;
-  }, [products, searchQuery, categoryParam, subcategoryParam, genderParam, offerOnly, sortBy, priceLimit, brandFilters, sizeFilters, colorFilters]);
+  }, [products, searchQuery, categoryParam, subcategoryParam, genderParam, offerOnly, sortBy, selectedPriceLimit, brandFilters, sizeFilters, colorFilters]);
 
   const updateParam = (key, value) => {
     const next = new URLSearchParams(searchParams);
@@ -243,7 +240,7 @@ const Shop = ({ offersOnly = false }) => {
 
   const clearFilters = () => {
     setSortBy(offersOnly ? "discount" : "featured");
-    setPriceLimit(maxProductPrice);
+    setPriceLimit(null);
     setBrandFilters([]);
     setSizeFilters([]);
     setColorFilters([]);
@@ -259,7 +256,7 @@ const Shop = ({ offersOnly = false }) => {
   const hasActiveFilters = Boolean(
     searchQuery || categoryParam || subcategoryParam || (offerOnly && !offersOnly)
     || sortBy !== (offersOnly ? "discount" : "featured")
-    || priceLimit < maxProductPrice || brandFilters.length || sizeFilters.length || colorFilters.length
+    || selectedPriceLimit < maxProductPrice || brandFilters.length || sizeFilters.length || colorFilters.length
   );
   const pageTitle = offersOnly ? "Offers" : "Shop";
 
@@ -339,12 +336,12 @@ const Shop = ({ offersOnly = false }) => {
                 min="0"
                 max={maxProductPrice}
                 step="500"
-                value={priceLimit}
+                value={selectedPriceLimit}
                 onChange={(event) => setPriceLimit(Number(event.target.value))}
                 className="w-full accent-[var(--brand-primary)]"
               />
               <p className="mt-2 text-xs font-bold text-[var(--brand-primary-dark)]">
-                ₹0 - ₹{priceLimit.toLocaleString("en-IN")}
+                ₹0 - ₹{selectedPriceLimit.toLocaleString("en-IN")}
               </p>
             </FilterSection>
 
