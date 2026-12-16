@@ -1,6 +1,7 @@
-import { useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { AlertTriangle, MapPin, Pencil, Plus, Trash2, X } from "lucide-react";
 import { toast } from "react-hot-toast";
+import api from "../../../api";
 import { profileInputClass } from "./profileStyles";
 
 const EMPTY_DELIVERY_ADDRESS = {
@@ -14,11 +15,47 @@ const EMPTY_DELIVERY_ADDRESS = {
   pinCode: "",
 };
 
-const AddressesTab = ({ profile, savedAddresses, setSavedAddresses }) => {
+const AddressesTab = ({ profile }) => {
+  const [savedAddresses, setSavedAddresses] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState("");
   const [deliveryAddress, setDeliveryAddress] = useState(EMPTY_DELIVERY_ADDRESS);
   const [addressModalOpen, setAddressModalOpen] = useState(false);
   const [editingAddressId, setEditingAddressId] = useState(null);
   const [addressToDelete, setAddressToDelete] = useState(null);
+  const [saving, setSaving] = useState(false);
+  const [deletingAddressId, setDeletingAddressId] = useState(null);
+
+  const requestAddresses = useCallback(async () => {
+    const { data } = await api.get("/auth/me/addresses");
+    if (!Array.isArray(data?.addresses)) {
+      throw new Error("The saved addresses response was invalid.");
+    }
+    return data.addresses;
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+    requestAddresses()
+      .then((addresses) => {
+        if (active) {
+          setSavedAddresses(addresses);
+          setLoadError("");
+        }
+      })
+      .catch((error) => {
+        console.error("Could not load saved addresses:", error);
+        if (active) {
+          setLoadError(error.response?.data?.message || error.message || "Could not load your saved addresses.");
+        }
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [requestAddresses]);
 
   const updateDeliveryAddress = (field, value) => {
     setDeliveryAddress((current) => ({ ...current, [field]: value }));
@@ -50,37 +87,56 @@ const AddressesTab = ({ profile, savedAddresses, setSavedAddresses }) => {
     setAddressModalOpen(true);
   };
 
-  const saveMockAddress = (event) => {
+  const saveAddress = async (event) => {
     event.preventDefault();
-    if (editingAddressId) {
-      setSavedAddresses((current) => current.map((address) => (
-        address.id === editingAddressId
-          ? { ...address, ...deliveryAddress }
-          : address
-      )));
-      toast.success("Address updated for this session.");
-    } else {
-      setSavedAddresses((current) => [
-        ...current,
-        { ...deliveryAddress, id: `mock-address-${Date.now()}`, isDefault: false },
-      ]);
-      toast.success("Address added for this session.");
+    setSaving(true);
+    try {
+      const response = editingAddressId
+        ? await api.put(`/auth/me/addresses/${encodeURIComponent(editingAddressId)}`, deliveryAddress)
+        : await api.post("/auth/me/addresses", deliveryAddress);
+      if (!Array.isArray(response.data?.addresses)) {
+        throw new Error("The saved addresses response was invalid.");
+      }
+      setSavedAddresses(response.data.addresses);
+      toast.success(response.data.message || (editingAddressId ? "Address updated." : "Address saved."));
+      setAddressModalOpen(false);
+      setEditingAddressId(null);
+    } catch (error) {
+      toast.error(error.response?.data?.message || error.message || "Could not save this address.");
+    } finally {
+      setSaving(false);
     }
-    setAddressModalOpen(false);
-    setEditingAddressId(null);
   };
 
-  const deleteMockAddress = () => {
+  const deleteAddress = async () => {
     if (!addressToDelete) return;
-    setSavedAddresses((current) => {
-      const remaining = current.filter((address) => address.id !== addressToDelete.id);
-      if (remaining.length && !remaining.some((address) => address.isDefault)) {
-        remaining[0] = { ...remaining[0], isDefault: true };
+    setDeletingAddressId(addressToDelete.id);
+    try {
+      const { data } = await api.delete(`/auth/me/addresses/${encodeURIComponent(addressToDelete.id)}`);
+      if (!Array.isArray(data?.addresses)) {
+        throw new Error("The saved addresses response was invalid.");
       }
-      return remaining;
-    });
-    setAddressToDelete(null);
-    toast.success("Address removed from this session.");
+      setSavedAddresses(data.addresses);
+      setAddressToDelete(null);
+      toast.success(data.message || "Address deleted.");
+    } catch (error) {
+      toast.error(error.response?.data?.message || error.message || "Could not delete this address.");
+    } finally {
+      setDeletingAddressId(null);
+    }
+  };
+
+  const retryAddresses = async () => {
+    setLoading(true);
+    setLoadError("");
+    try {
+      setSavedAddresses(await requestAddresses());
+    } catch (error) {
+      console.error("Could not load saved addresses:", error);
+      setLoadError(error.response?.data?.message || error.message || "Could not load your saved addresses.");
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -97,12 +153,25 @@ const AddressesTab = ({ profile, savedAddresses, setSavedAddresses }) => {
           </button>
         </div>
         <div className="mt-5 grid gap-4 md:grid-cols-2">
-          {savedAddresses.length === 0 && (
+          {loading && (
+            <p className="rounded-xl border border-[#edcbb9] bg-white px-5 py-8 text-center text-sm text-[var(--brand-muted)] md:col-span-2" role="status">
+              Loading your saved addresses…
+            </p>
+          )}
+          {!loading && loadError && (
+            <div className="rounded-xl border border-red-200 bg-white px-5 py-8 text-center md:col-span-2" role="alert">
+              <p className="text-sm font-semibold text-red-700">{loadError}</p>
+              <button type="button" onClick={retryAddresses} className="mt-3 rounded-lg bg-[var(--brand-primary)] px-4 py-2 text-sm font-bold text-white">
+                Try again
+              </button>
+            </div>
+          )}
+          {!loading && !loadError && savedAddresses.length === 0 && (
             <p className="rounded-xl border border-dashed border-[#edcbb9] bg-white px-5 py-8 text-center text-sm text-[var(--brand-muted)] md:col-span-2">
               No saved addresses yet. Add an address to see it here.
             </p>
           )}
-          {savedAddresses.map((address) => (
+          {!loading && !loadError && savedAddresses.map((address) => (
             <article key={address.id} className="rounded-2xl border border-[#edcbb9] bg-white p-5 shadow-sm">
               <div className="flex items-start justify-between gap-3">
                 <div className="flex items-center gap-2">
@@ -146,7 +215,7 @@ const AddressesTab = ({ profile, savedAddresses, setSavedAddresses }) => {
 
       {addressModalOpen && (
         <div className="fixed inset-0 z-[120] flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm">
-          <form onSubmit={saveMockAddress} role="dialog" aria-modal="true" aria-labelledby="add-address-title" className="max-h-[92vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-[#edcbb9] bg-[#fffdfb] shadow-2xl">
+          <form onSubmit={saveAddress} role="dialog" aria-modal="true" aria-labelledby="add-address-title" className="max-h-[92vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-[#edcbb9] bg-[#fffdfb] shadow-2xl">
             <div className="flex items-start justify-between gap-4 border-b border-[#f0dfd4] px-5 py-4 sm:px-7">
               <div>
                 <p className="text-[11px] font-extrabold uppercase tracking-[0.16em] text-[var(--brand-primary)]">Delivery details</p>
@@ -195,12 +264,12 @@ const AddressesTab = ({ profile, savedAddresses, setSavedAddresses }) => {
               </label>
               <label className="block text-xs font-bold text-[var(--brand-text)]">
                 PIN code *
-                <input className={profileInputClass} inputMode="numeric" autoComplete="postal-code" value={deliveryAddress.pinCode} onChange={(event) => updateDeliveryAddress("pinCode", event.target.value)} required />
+                <input className={profileInputClass} inputMode="numeric" autoComplete="postal-code" value={deliveryAddress.pinCode} onChange={(event) => updateDeliveryAddress("pinCode", event.target.value)} maxLength={6} pattern="[0-9]{6}" required />
               </label>
             </div>
             <div className="flex justify-end gap-3 border-t border-[#f0dfd4] px-5 py-4 sm:px-7">
-              <button type="button" onClick={() => setAddressModalOpen(false)} className="min-h-11 rounded-xl border border-[#e8cbbd] px-5 text-sm font-bold text-[var(--brand-primary-dark)] transition hover:bg-[#fff4ea]">Cancel</button>
-              <button type="submit" className="min-h-11 rounded-xl bg-gradient-to-r from-[var(--brand-primary-dark)] to-[var(--brand-primary)] px-5 text-sm font-bold text-white shadow-sm">{editingAddressId ? "Save Changes" : "Save Address"}</button>
+              <button type="button" onClick={() => setAddressModalOpen(false)} disabled={saving} className="min-h-11 rounded-xl border border-[#e8cbbd] px-5 text-sm font-bold text-[var(--brand-primary-dark)] transition hover:bg-[#fff4ea] disabled:opacity-60">Cancel</button>
+              <button type="submit" disabled={saving} className="min-h-11 rounded-xl bg-gradient-to-r from-[var(--brand-primary-dark)] to-[var(--brand-primary)] px-5 text-sm font-bold text-white shadow-sm disabled:cursor-wait disabled:opacity-60">{saving ? "Saving…" : editingAddressId ? "Save Changes" : "Save Address"}</button>
             </div>
           </form>
         </div>
@@ -216,16 +285,16 @@ const AddressesTab = ({ profile, savedAddresses, setSavedAddresses }) => {
               <div>
                 <h2 id="delete-address-title" className="text-lg font-extrabold text-[var(--brand-primary-dark)]">Delete this address?</h2>
                 <p id="delete-address-description" className="mt-2 text-sm leading-6 text-[var(--brand-muted)]">
-                  The address for <strong>{addressToDelete.name}</strong> will be removed from this session. This can’t be undone.
+                  The saved address for <strong>{addressToDelete.name}</strong> will be permanently deleted. This can’t be undone.
                 </p>
               </div>
             </div>
             <div className="flex flex-col-reverse gap-3 border-t border-[var(--brand-primary)]/10 bg-white px-6 py-4 sm:flex-row sm:justify-end">
-              <button type="button" onClick={() => setAddressToDelete(null)} className="min-h-11 rounded-xl border border-[var(--brand-primary)]/25 px-5 text-sm font-bold text-[var(--brand-primary-dark)] transition hover:bg-[var(--brand-primary)]/5">
+              <button type="button" onClick={() => setAddressToDelete(null)} disabled={deletingAddressId != null} className="min-h-11 rounded-xl border border-[var(--brand-primary)]/25 px-5 text-sm font-bold text-[var(--brand-primary-dark)] transition hover:bg-[var(--brand-primary)]/5 disabled:opacity-60">
                 Keep Address
               </button>
-              <button type="button" onClick={deleteMockAddress} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[var(--brand-primary)] px-5 text-sm font-bold text-white shadow-sm transition hover:bg-[var(--brand-primary-dark)]">
-                <Trash2 size={16} /> Delete Address
+              <button type="button" onClick={deleteAddress} disabled={deletingAddressId != null} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[var(--brand-primary)] px-5 text-sm font-bold text-white shadow-sm transition hover:bg-[var(--brand-primary-dark)] disabled:cursor-wait disabled:opacity-60">
+                <Trash2 size={16} /> {deletingAddressId != null ? "Deleting…" : "Delete Address"}
               </button>
             </div>
           </section>

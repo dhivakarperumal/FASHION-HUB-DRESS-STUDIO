@@ -19,21 +19,6 @@ const EMPTY_PROFILE = {
   profile_image: "",
 };
 
-const INITIAL_SAVED_ADDRESSES = [
-  {
-    id: "mock-address-1",
-    name: "Thenuga R",
-    email: "thenuga.r@gmail.com",
-    phone: "9876543210",
-    street: "12, Park Road",
-    city: "Erode",
-    state: "Tamil Nadu",
-    country: "India",
-    pinCode: "638003",
-    isDefault: true,
-  },
-];
-
 const SIDE_NAV = [
   ["profile", UserRound, "My Profile"],
   ["orders", ShoppingBag, "My Orders"],
@@ -66,7 +51,6 @@ const ProfilePage = () => {
     return id || orderNo ? { id, orderNo } : null;
   });
   const [profile, setProfile] = useState(EMPTY_PROFILE);
-  const [savedAddresses, setSavedAddresses] = useState(INITIAL_SAVED_ADDRESSES);
   const [activeSection, setActiveSection] = useState(
     location.state?.profileSection === "orders" ? "orders" : "profile",
   );
@@ -162,11 +146,7 @@ const ProfilePage = () => {
                 <OrdersTab profile={profile} savedAddresses={savedAddresses} orderToOpen={orderToOpen} />
               </div>
               <div hidden={activeSection !== "address"}>
-                <AddressesTab
-                  profile={profile}
-                  savedAddresses={savedAddresses}
-                  setSavedAddresses={setSavedAddresses}
-                />
+                <AddressesTab profile={profile} />
               </div>
               <div hidden={activeSection !== "password"}>
                 <ChangePasswordTab />
