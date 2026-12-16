@@ -68,6 +68,10 @@ const Footer = () => {
   const quickLinks = [
     { label: "Home", to: "/" },
     { label: "Explore", to: "/explore" },
+    { label: "About Us", to: "/about" },
+    { label: "Contact Us", to: "/contactus" },
+    { label: "Offers", to: "/offers" },
+    { label: "Privacy Policy", to: "/privacy-policy" },
   ];
   const socialLinks = [
     {
