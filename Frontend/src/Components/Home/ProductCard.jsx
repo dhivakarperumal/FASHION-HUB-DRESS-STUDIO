@@ -301,7 +301,7 @@ const ProductCard = ({
             role="dialog"
             aria-modal="true"
             aria-labelledby={`quick-view-title-${product.id}`}
-            className="relative z-10 flex max-h-[90vh] w-full max-w-6xl flex-col overflow-hidden rounded-2xl border border-[var(--brand-primary)]/15 bg-white shadow-2xl"
+            className="relative z-10 flex max-h-[90vh] w-full max-w-5xl flex-col overflow-hidden rounded-2xl border border-[var(--brand-primary)]/15 bg-white shadow-2xl"
           >
             <header className="flex shrink-0 items-start justify-between gap-4 border-b border-[var(--brand-primary)]/10 px-5 py-4 sm:px-6">
               <div>
@@ -321,13 +321,13 @@ const ProductCard = ({
               </button>
             </header>
 
-            <div className="min-h-0 flex-1 grid gap-6 overflow-y-auto p-5 sm:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)] sm:p-7">
+            <div className="min-h-0 flex-1 grid gap-6 overflow-y-auto p-5 sm:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] sm:p-7">
               <div className="space-y-2 self-start">
-                <div className="relative aspect-[4/5] max-h-[420px] overflow-hidden rounded-xl bg-[var(--brand-background)]">
+                <div className="relative aspect-[4/5] w-full overflow-hidden rounded-xl bg-[var(--brand-background)]">
                   <img
                     src={quickViewImage}
                     alt={`${product.name} image ${selectedQuickImage + 1}`}
-                    className="h-full w-full object-contain"
+                    className="h-full w-full object-cover"
                   />
                   {quickViewImages.length > 1 && (
                     <span className="absolute bottom-2 right-2 rounded-full bg-white/90 px-2 py-1 text-[10px] font-bold text-[var(--brand-primary-dark)]">
