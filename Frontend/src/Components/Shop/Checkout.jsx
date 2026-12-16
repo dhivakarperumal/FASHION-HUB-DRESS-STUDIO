@@ -158,7 +158,8 @@ const Checkout = () => {
     distanceKm,
     distanceCharge,
     baseCharge,
-    baseChargeWaived,
+    freeDelivery,
+    expressCharge,
     deliveryCharge,
     outsideDeliveryRange,
     missingStoreLocation,
@@ -357,7 +358,9 @@ const Checkout = () => {
                       <span>
                         <span className="block text-sm font-bold text-[var(--brand-text)]">Express delivery</span>
                         <span className="mt-1 block text-xs text-[var(--brand-muted)]">
-                          Add {formatCurrency(pricingSettings.delivery.expressCharge)} to this order.
+                          {freeDelivery
+                            ? "Free because this order meets the free-delivery minimum."
+                            : `Add ${formatCurrency(pricingSettings.delivery.expressCharge)} to this order.`}
                         </span>
                       </span>
                       <input
@@ -459,7 +462,7 @@ const Checkout = () => {
                     </div>
                     <div className="flex justify-between gap-4">
                       <dt className="text-[var(--brand-muted)]">
-                        Base delivery charge{baseChargeWaived ? " (free delivery)" : ""}
+                        Base delivery charge{freeDelivery ? " (free delivery)" : ""}
                       </dt>
                       <dd className="font-semibold text-[var(--brand-text)]">
                         {baseCharge == null ? "—" : formatCurrency(baseCharge)}
@@ -474,6 +477,14 @@ const Checkout = () => {
                         <dt className="text-[var(--brand-muted)]">Distance charge</dt>
                         <dd className="font-semibold text-[var(--brand-text)]">
                           {distanceCharge === null || outsideDeliveryRange ? "Unavailable" : formatCurrency(distanceCharge)}
+                        </dd>
+                      </div>
+                    )}
+                    {expressDeliverySelected && pricingSettings?.delivery.expressDelivery && (
+                      <div className="flex justify-between gap-4">
+                        <dt className="text-[var(--brand-muted)]">Express delivery charge</dt>
+                        <dd className="font-semibold text-[var(--brand-text)]">
+                          {expressCharge == null ? "—" : formatCurrency(expressCharge)}
                         </dd>
                       </div>
                     )}
@@ -502,7 +513,7 @@ const Checkout = () => {
                     </div>
                   ) : pricingSettings ? (
                     <p className="mt-3 text-[10px] leading-4 text-[var(--brand-muted)]">
-                      Estimated delivery: {pricingSettings.delivery.estimatedDelivery}. Free-delivery minimum waives the base charge only; distance and selected express charges may still apply.
+                      Estimated delivery: {pricingSettings.delivery.estimatedDelivery}. Orders meeting the free-delivery minimum pay no base, distance, or express delivery charges; maximum-distance limits still apply.
                     </p>
                   ) : null}
                   <button type="button" disabled className="mt-4 inline-flex min-h-12 w-full cursor-not-allowed items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[var(--brand-primary-dark)] to-[var(--brand-primary)] px-4 text-sm font-bold text-white opacity-60 shadow-md">

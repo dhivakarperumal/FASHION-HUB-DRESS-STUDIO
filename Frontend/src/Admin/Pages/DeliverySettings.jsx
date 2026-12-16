@@ -150,7 +150,9 @@ const DeliverySettings = () => {
     Number.isFinite(Number(settings?.storeLongitude)) &&
     Number(settings.storeLongitude) >= -180 && Number(settings.storeLongitude) <= 180;
   const sampleDeliveryCharge = Math.round((
-    sampleBaseCharge + Number(settings?.perKmCharge || 0) * sampleDistanceKm
+    sampleQualifiesForFreeDelivery
+      ? 0
+      : sampleBaseCharge + Number(settings?.perKmCharge || 0) * sampleDistanceKm
   ) * 100) / 100;
 
   const useCurrentLocation = async () => {
@@ -350,7 +352,7 @@ const DeliverySettings = () => {
                   onChange={(event) => setSettings((current) => ({ ...current, freeDeliveryMinimum: event.target.value }))}
                   className="mt-2 block w-full rounded-xl border border-[var(--brand-border)] bg-white px-4 py-3 text-sm font-normal text-[var(--brand-text)] outline-none focus:border-[var(--brand-primary)] focus:ring-2 focus:ring-[var(--brand-primary)]"
                 />
-                <span className="mt-1 block text-xs font-normal text-[var(--brand-muted)]">Set to 0 to disable free delivery.</span>
+                <span className="mt-1 block text-xs font-normal text-[var(--brand-muted)]">When the order subtotal reaches this amount, base, distance, and express delivery charges are all waived. Set to 0 to disable free delivery.</span>
               </label>
               <label className="block text-sm font-semibold text-[var(--brand-text)]">
                 Charge per kilometre (₹)
@@ -430,7 +432,7 @@ const DeliverySettings = () => {
               <p className="flex items-center gap-2 text-sm font-bold text-[var(--brand-text)]"><FiTruck /> Example estimate</p>
               <p className="mt-2 text-sm text-[var(--brand-muted)]">
                 For a {formatCurrency(sampleSubtotal)} order {sampleDistanceKm} km away, delivery is {formatCurrency(sampleDeliveryCharge)}.
-                {sampleQualifiesForFreeDelivery ? " The base delivery charge is waived; distance charges may still apply." : ""}
+                {sampleQualifiesForFreeDelivery ? " All delivery charges are waived at this order subtotal." : ""}
               </p>
               <p className="mt-1 text-xs text-[var(--brand-muted)]">
                 Service area: {settings.deliveryArea}. {settings.perKmCharge > 0
@@ -441,7 +443,7 @@ const DeliverySettings = () => {
               <p className="mt-1 text-xs text-[var(--brand-muted)]">Estimated arrival: {settings.estimatedDelivery || "Not set"}</p>
             </div>
             <p className="rounded-xl bg-[var(--brand-background)] p-3 text-xs leading-5 text-[var(--brand-muted)]">
-              Checkout uses the approximate straight-line distance from this shop location to the customer’s current location. The per-kilometre charge is added to the base charge; meeting the free-delivery minimum waives only the base charge. Deliveries beyond the maximum distance are unavailable.
+              Checkout uses the approximate straight-line distance from this shop location to the customer’s current location. Orders that meet the free-delivery minimum pay no base, distance, or express delivery charges. The maximum-distance service limit still applies.
             </p>
 
             <div className="flex flex-wrap justify-end gap-3 border-t border-[var(--brand-border)] pt-5">

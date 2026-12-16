@@ -37,7 +37,7 @@ test("delivery distance rejects invalid coordinates", () => {
   );
 });
 
-test("delivery estimate adds distance and express charges while free minimum waives only base", () => {
+test("free-delivery minimum waives base, distance, and express charges", () => {
   const settings = {
     baseCharge: 100,
     freeDeliveryMinimum: 500,
@@ -54,11 +54,31 @@ test("delivery estimate adds distance and express charges while free minimum wai
     { latitude: 0, longitude: 1 },
     true,
   );
-  assert.equal(estimate.deliveryCharge, 1136.95);
-  assert.equal(estimate.distanceCharge, 1111.95);
+  assert.equal(estimate.deliveryCharge, 0);
   assert.equal(estimate.baseCharge, 0);
   assert.equal(estimate.baseChargeWaived, true);
+  assert.equal(estimate.distanceCharge, 0);
+  assert.equal(estimate.expressCharge, 0);
+  assert.equal(estimate.freeDelivery, true);
+});
+
+test("delivery estimate charges all enabled fees below the free-delivery minimum", () => {
+  const estimate = calculateDeliveryEstimate({
+    baseCharge: 100,
+    freeDeliveryMinimum: 500,
+    perKmCharge: 10,
+    maxDeliveryDistance: 200,
+    expressDelivery: true,
+    expressCharge: 25,
+    storeLatitude: 0,
+    storeLongitude: 0,
+  }, 499, { latitude: 0, longitude: 1 }, true);
+
+  assert.equal(estimate.deliveryCharge, 1236.95);
+  assert.equal(estimate.distanceCharge, 1111.95);
+  assert.equal(estimate.baseCharge, 100);
   assert.equal(estimate.expressCharge, 25);
+  assert.equal(estimate.freeDelivery, false);
 });
 
 test("delivery estimate includes the base charge when the free minimum is not reached", () => {
@@ -75,6 +95,7 @@ test("delivery estimate includes the base charge when the free minimum is not re
 
   assert.equal(estimate.baseCharge, 50);
   assert.equal(estimate.baseChargeWaived, false);
+  assert.equal(estimate.freeDelivery, false);
   assert.equal(estimate.deliveryCharge, 1161.95);
 });
 
