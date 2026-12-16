@@ -14,17 +14,11 @@ import {
   Mail,
   Phone,
   MapPin,
-  Shirt,
-  Scissors,
-  Sparkles,
-  Truck,
   ChevronRight,
 } from "lucide-react";
 import PageContainer from "./PageContainer";
 
 const Footer = () => {
-  const [email, setEmail] = useState("");
-  const [subscribed, setSubscribed] = useState(false);
   const [collections, setCollections] = useState([]);
   const [showAllCollections, setShowAllCollections] = useState(false);
 
@@ -71,15 +65,6 @@ const Footer = () => {
     void loadCollections();
     return () => controller.abort();
   }, []);
-
-  const handleSubscribe = (event) => {
-    event.preventDefault();
-    if (!email.trim()) return;
-
-    // Connect your newsletter API here.
-    setSubscribed(true);
-    setEmail("");
-  };
 
   const links = [
     { label: "Home", to: "/" },
@@ -275,87 +260,27 @@ const Footer = () => {
             </div>
           </div>
 
-          {/* Newsletter */}
+          {/* Store location */}
           <div className="rounded-[24px] border border-[var(--brand-gold)]/25 bg-[var(--brand-surface)]/[0.055] p-5 shadow-[0_16px_40px_rgba(38,16,31,0.25)] backdrop-blur-sm sm:col-span-2 lg:col-span-3 lg:p-6">
-
-            <h3 className={columnHeading}>
-              Join Our Style Circle
-            </h3>
+            <h3 className={columnHeading}>Find Us</h3>
             <div className={accentDivider} />
-
-            <p className="text-sm leading-7 text-[var(--brand-surface)]">
-              Get the latest styles, new arrivals, and outfit inspiration
-              delivered to your inbox.
-            </p>
-
-            <form
-              onSubmit={handleSubscribe}
-              className="mt-5 flex flex-col gap-2 rounded-2xl border border-[var(--brand-gold)]/35 bg-[#25101F]/70 p-2 sm:flex-row lg:flex-col xl:flex-row"
+            <iframe
+              title="Map showing Chennai, Tamil Nadu, India"
+              src="https://www.google.com/maps?q=Chennai%2C%20Tamil%20Nadu%2C%20India&output=embed"
+              loading="lazy"
+              referrerPolicy="no-referrer-when-downgrade"
+              className="h-40 w-full rounded-xl border border-[var(--brand-gold)]/30 sm:h-44 lg:h-48"
+            />
+            <a
+              href="https://www.google.com/maps/search/?api=1&query=Chennai%2C%20Tamil%20Nadu%2C%20India"
+              target="_blank"
+              rel="noreferrer"
+              className="mt-3 inline-flex items-center gap-2 text-xs font-semibold text-[var(--brand-surface)] transition hover:text-[var(--brand-gold-light)]"
             >
-              <label
-                htmlFor="footer-subscription-email"
-                className="sr-only"
-              >
-                Email address
-              </label>
-
-              <span className="flex shrink-0 items-center pl-3 text-[var(--brand-gold-light)]">
-                <Mail size={19} />
-              </span>
-
-              <input
-                id="footer-subscription-email"
-                type="email"
-                value={email}
-                onChange={(event) => {
-                  setEmail(event.target.value);
-                  setSubscribed(false);
-                }}
-                placeholder="Your email address"
-                required
-                className="min-w-0 flex-1 bg-transparent px-3 py-3 text-xs text-[var(--brand-surface)] outline-none placeholder:text-[var(--brand-surface)]"
-              />
-
-              <button
-                type="submit"
-                aria-label="Subscribe to newsletter"
-                className="flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-xl bg-[var(--brand-gold)] px-4 py-3 text-xs font-bold text-[var(--brand-primary-dark)] shadow-[0_8px_20px_rgba(212,160,23,0.18)] transition hover:-translate-y-0.5 hover:bg-[var(--brand-gold-light)]"
-              >
-                <span>Subscribe</span>
-                <ArrowRight size={15} />
-              </button>
-            </form>
-
-            {subscribed && (
-              <p role="status" className="mt-3 text-xs text-[var(--brand-surface)]">
-                Thank you for subscribing!
-              </p>
-            )}
-
-            {/* Newsletter benefits */}
-            <div className="mt-7 grid grid-cols-2 gap-y-5">
-
-              <div className="flex items-center gap-2 text-xs text-[var(--brand-surface)]">
-                <Shirt size={18} className="text-[var(--brand-gold-light)]" />
-                <span>Style Inspiration</span>
-              </div>
-
-              <div className="flex items-center gap-2 text-xs text-[var(--brand-surface)]">
-                <Sparkles size={18} className="text-[var(--brand-gold-light)]" />
-                <span>New Arrivals</span>
-              </div>
-
-              <div className="flex items-center gap-2 text-xs text-[var(--brand-surface)]">
-                <Truck size={18} className="text-[var(--brand-gold-light)]" />
-                <span>Delivery Updates</span>
-              </div>
-
-              <div className="flex items-center gap-2 text-xs text-[var(--brand-surface)]">
-                <Scissors size={18} className="text-[var(--brand-gold-light)]" />
-                <span>Made for Your Style</span>
-              </div>
-
-            </div>
+              <MapPin size={15} className="text-[var(--brand-gold-light)]" aria-hidden="true" />
+              Chennai, Tamil Nadu, India
+              <ArrowRight size={14} aria-hidden="true" />
+            </a>
           </div>
 
         </div>
