@@ -1,11 +1,13 @@
 
-import React, { useEffect, useState } from "react";
-import { Headset, Shirt, Sparkles } from "lucide-react";
+import { useEffect, useState } from "react";
+import { Shirt } from "lucide-react";
 import PageContainer from "./PageContainer";
 import api from "../../api";
 
 const Header = () => {
   const [headerOffers, setHeaderOffers] = useState([]);
+  const [currentOfferIndex, setCurrentOfferIndex] = useState(0);
+  const [offerTransitionEnabled, setOfferTransitionEnabled] = useState(true);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -27,6 +29,39 @@ const Header = () => {
     return () => controller.abort();
   }, []);
 
+  useEffect(() => {
+    if (headerOffers.length < 2) return undefined;
+
+    const isLoopReset = currentOfferIndex >= headerOffers.length;
+    const timeoutId = window.setTimeout(() => {
+      if (isLoopReset) {
+        setOfferTransitionEnabled(false);
+        setCurrentOfferIndex(0);
+        window.requestAnimationFrame(() => {
+          window.requestAnimationFrame(() => setOfferTransitionEnabled(true));
+        });
+        return;
+      }
+      setCurrentOfferIndex(currentOfferIndex + 1);
+    }, isLoopReset ? 600 : 3500);
+
+    return () => window.clearTimeout(timeoutId);
+  }, [currentOfferIndex, headerOffers.length]);
+
+  const handleOfferTransitionEnd = () => {
+    if (currentOfferIndex !== headerOffers.length) return;
+
+    setOfferTransitionEnabled(false);
+    setCurrentOfferIndex(0);
+    window.requestAnimationFrame(() => {
+      window.requestAnimationFrame(() => setOfferTransitionEnabled(true));
+    });
+  };
+
+  const carouselOffers = headerOffers.length > 1
+    ? [...headerOffers, headerOffers[0]]
+    : headerOffers;
+
   return (
     <header className="relative hidden overflow-hidden border-b border-[var(--brand-gold)]/25 bg-[#351027] text-[#fff7e8] md:block">
 
@@ -38,39 +73,27 @@ const Header = () => {
             <span>FIND YOUR SIGNATURE STYLE</span>
           </div>
 
-          <div className="flex flex-1 items-center justify-center gap-4 sm:gap-6">
-
-            <span className="flex shrink-0 items-center gap-2 transition-colors duration-300 hover:text-secondary">
-              <Shirt size={16} className="text-secondary" />
-              <span>VERSATILE STYLES</span>
-            </span>
-
-            <span className="hidden h-4 w-px bg-secondary/60 sm:block" />
-
-            <span className="hidden items-center gap-2 transition-colors duration-300 hover:text-secondary sm:flex">
-              <Sparkles size={16} className="text-secondary" />
-              <span>MADE FOR EVERY MOMENT</span>
-            </span>
-
-            <span className="hidden h-4 w-px bg-secondary/60 md:block" />
-
-            <span className="hidden items-center gap-2 transition-colors duration-300 hover:text-secondary md:flex">
-              <Headset size={16} className="text-secondary" />
-              <span>PERSONAL SERVICE</span>
-            </span>
-
+          <div className="flex min-w-0 flex-1 items-center justify-center">
             {headerOffers.length > 0 && (
-              <>
-                <span aria-hidden="true" className="hidden h-4 w-px bg-secondary/60 sm:block" />
-                <span role="status" className="flex max-w-[220px] min-w-0 items-center gap-1 whitespace-nowrap text-[#ffe28a]">
-                  <span className="truncate">
-                    {headerOffers[0].title} — {Number(headerOffers[0].offer_percentage)}% OFF
-                  </span>
-                  {headerOffers.length > 1 && <span className="shrink-0">+{headerOffers.length - 1}</span>}
-                </span>
-              </>
+              <div
+                role="status"
+                aria-live="polite"
+                aria-label="Current top bar offers"
+                className="w-full max-w-[300px] overflow-hidden text-center font-bold text-[#ffe28a]"
+              >
+                <div
+                  onTransitionEnd={handleOfferTransitionEnd}
+                  className={`flex ${offerTransitionEnabled ? "transition-transform duration-500 ease-in-out" : "transition-none"} motion-reduce:transition-none`}
+                  style={{ transform: `translateX(-${currentOfferIndex * 100}%)` }}
+                >
+                  {carouselOffers.map((offer, index) => (
+                    <span key={index === headerOffers.length ? "first-offer-clone" : offer.id} className="w-full shrink-0 truncate px-2">
+                      {offer.title} — {Number(offer.offer_percentage)}% OFF
+                    </span>
+                  ))}
+                </div>
+              </div>
             )}
-
           </div>
 
           <div className="hidden items-center gap-2 text-[#fff7e8]/90 xl:flex">

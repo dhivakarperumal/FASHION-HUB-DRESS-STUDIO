@@ -1,5 +1,5 @@
 import { useContext, useEffect, useState } from "react";
-import { CreditCard, LocateFixed, LockKeyhole, MapPin, Minus, PackageCheck, Plus, Tag } from "lucide-react";
+import { CheckCircle2, CreditCard, LocateFixed, LockKeyhole, MapPin, Minus, PackageCheck, Plus, Tag } from "lucide-react";
 import { Link } from "react-router-dom";
 import { StoreContext } from "../../PrivateRouter/StoreContext";
 import { useAuth } from "../../PrivateRouter/AuthContext";
@@ -10,6 +10,25 @@ import { formatCurrency } from "../../utils/currency";
 import { calculateDeliveryEstimate } from "../../utils/deliveryDistance";
 import { geocodeAddress, getCurrentCoordinates, reverseGeocodeCoordinates } from "../../utils/geolocation";
 import api from "../../api";
+
+let razorpayScriptPromise;
+
+function loadRazorpayScript() {
+  if (window.Razorpay) return Promise.resolve();
+  if (razorpayScriptPromise) return razorpayScriptPromise;
+  razorpayScriptPromise = new Promise((resolve, reject) => {
+    const script = document.createElement("script");
+    script.src = "https://checkout.razorpay.com/v1/checkout.js";
+    script.async = true;
+    script.onload = () => resolve();
+    script.onerror = () => {
+      razorpayScriptPromise = null;
+      reject(new Error("Could not load Razorpay checkout. Check your connection and try again."));
+    };
+    document.body.appendChild(script);
+  });
+  return razorpayScriptPromise;
+}
 
 const STATES = [
   "Andaman and Nicobar Islands",
@@ -54,7 +73,7 @@ const STATES = [
 const inputClass = "mt-1.5 min-h-11 w-full rounded-xl border border-[var(--brand-border)] bg-white px-3.5 text-sm text-[var(--brand-text)] outline-none transition placeholder:text-[var(--brand-muted)] focus:border-[var(--brand-primary)] focus:ring-4 focus:ring-[var(--brand-primary)]/10";
 
 const Checkout = () => {
-  const { cart, loadingCart, updateCartQuantity } = useContext(StoreContext);
+  const { cart, loadingCart, updateCartQuantity, fetchCart } = useContext(StoreContext);
   const { user } = useAuth();
   const [paymentMethod, setPaymentMethod] = useState("online");
   const [expressDeliverySelected, setExpressDeliverySelected] = useState(false);
@@ -71,6 +90,12 @@ const Checkout = () => {
   const [appliedCoupon, setAppliedCoupon] = useState(null);
   const [couponApplying, setCouponApplying] = useState(false);
   const [couponError, setCouponError] = useState("");
+  const [placingOrder, setPlacingOrder] = useState(false);
+  const [razorpayModalOpen, setRazorpayModalOpen] = useState(false);
+  const [checkoutError, setCheckoutError] = useState("");
+  const [pendingPayment, setPendingPayment] = useState(null);
+  const [paymentResolutionRequired, setPaymentResolutionRequired] = useState(false);
+  const [orderConfirmation, setOrderConfirmation] = useState(null);
   const [address, setAddress] = useState({
     name: user?.name || user?.username || "",
     email: user?.email || "",
@@ -323,12 +348,179 @@ const Checkout = () => {
     }
     setAddress((current) => ({ ...current, [field]: value }));
   };
+  const completeCheckout = async (order) => {
+    setOrderConfirmation(order);
+    setPendingPayment(null);
+    setCheckoutError("");
+    try {
+      await fetchCart();
+    } catch (error) {
+      console.error("Could not refresh the cart after checkout:", error);
+    }
+  };
+  const verifyPayment = async (paymentDetails) => {
+    setPlacingOrder(true);
+    setCheckoutError("");
+    try {
+      const response = await api.post("/orders/checkout/razorpay/verify", paymentDetails);
+      await completeCheckout(response.data?.order);
+    } catch (error) {
+      const errorData = error.response?.data;
+      if (errorData?.paymentResolutionRequired) {
+        setPaymentResolutionRequired(true);
+        setPendingPayment(null);
+      } else {
+        setPendingPayment(paymentDetails);
+      }
+      setCheckoutError(
+        [errorData?.message, errorData?.paymentId ? `Payment ID: ${errorData.paymentId}` : ""]
+          .filter(Boolean)
+          .join(" ") ||
+        error.message ||
+        "Payment confirmation could not be completed. Retry confirmation before paying again.",
+      );
+    } finally {
+      setPlacingOrder(false);
+    }
+  };
+  const handlePlaceOrder = async () => {
+    if (placingOrder || razorpayModalOpen) return;
+    setCheckoutError("");
+    if (pendingPayment) {
+      await verifyPayment(pendingPayment);
+      return;
+    }
+    if (!user?.user_id) {
+      setCheckoutError("Please sign in before placing your order.");
+      return;
+    }
+    if (!address.name.trim() || !address.email.trim() || !address.phone.trim() ||
+        !address.street.trim() || !address.city.trim() || !address.state.trim() ||
+        !address.country.trim() || !/^\d{6}$/.test(String(address.pinCode).trim())) {
+      setCheckoutError("Complete all delivery details and enter a valid 6-digit PIN code.");
+      return;
+    }
+    if (!pricingSettings || pricingSettingsLoading) {
+      setCheckoutError("Wait for the current tax and delivery settings to load before placing your order.");
+      return;
+    }
+    if (deliveryCharge == null || outsideDeliveryRange || missingStoreLocation || missingCustomerLocation) {
+      setCheckoutError(deliveryUnavailableReason || "Calculate delivery charges before placing your order.");
+      return;
+    }
+
+    const checkoutReference = window.crypto.randomUUID();
+    const payload = {
+      checkout_reference: checkoutReference,
+      address: {
+        ...address,
+        pinCode: String(address.pinCode).trim(),
+      },
+      customer_location: customerLocation,
+      express_delivery: expressDeliverySelected,
+      coupon_code: activeCoupon?.code || "",
+    };
+    setPlacingOrder(true);
+    try {
+      if (paymentMethod === "cod") {
+        const response = await api.post("/orders/checkout/cod", payload);
+        await completeCheckout(response.data?.order);
+        return;
+      }
+
+      const response = await api.post("/orders/checkout/razorpay/order", payload);
+      const checkout = response.data;
+      if (checkout?.order?.payment_status === "Paid") {
+        await completeCheckout(checkout.order);
+        return;
+      }
+      if (!checkout?.keyId || !checkout?.orderId || !Number.isSafeInteger(checkout.amount)) {
+        throw new Error("The payment provider response was invalid. Please try again.");
+      }
+      await loadRazorpayScript();
+      const razorpay = new window.Razorpay({
+        key: checkout.keyId,
+        amount: checkout.amount,
+        currency: checkout.currency || "INR",
+        name: "Fashion Hub Dress Studio",
+        description: `Order ${checkout.order?.order_no || ""}`,
+        order_id: checkout.orderId,
+        prefill: {
+          name: address.name,
+          email: address.email,
+          contact: address.phone,
+        },
+        notes: { checkout_reference: checkoutReference },
+        theme: { color: "#7b2459" },
+        modal: {
+          ondismiss: () => {
+            setRazorpayModalOpen(false);
+            setCheckoutError("Payment was cancelled. No order has been placed.");
+          },
+        },
+        handler: (result) => {
+          const paymentDetails = {
+            checkout_reference: checkoutReference,
+            razorpay_order_id: result.razorpay_order_id,
+            razorpay_payment_id: result.razorpay_payment_id,
+            razorpay_signature: result.razorpay_signature,
+          };
+          setPendingPayment(paymentDetails);
+          setRazorpayModalOpen(false);
+          void verifyPayment(paymentDetails);
+        },
+      });
+      razorpay.on("payment.failed", (result) => {
+        setRazorpayModalOpen(false);
+        setCheckoutError(result.error?.description || "Payment failed. Please try again.");
+      });
+      setRazorpayModalOpen(true);
+      razorpay.open();
+    } catch (error) {
+      setCheckoutError(error.response?.data?.message || error.message || "Could not place your order.");
+    } finally {
+      setPlacingOrder(false);
+    }
+  };
 
   return (
     <main className="min-h-screen bg-[var(--brand-background)] pb-12">
       <PageHeader title="Checkout" breadcrumbTitle="Checkout" />
       <PageContainer className="py-6 sm:py-8">
-        {loadingCart ? (
+        {orderConfirmation ? (
+          <section className="mx-auto max-w-2xl rounded-2xl border border-[var(--brand-border)] bg-white px-6 py-10 text-center shadow-sm sm:px-10">
+            <CheckCircle2 size={48} className="mx-auto text-green-600" aria-hidden="true" />
+            <p className="mt-4 text-[10px] font-extrabold uppercase tracking-[0.17em] text-[var(--brand-primary)]">
+              {orderConfirmation.payment_status === "Paid" ? "Payment successful" : "Order placed"}
+            </p>
+            <h2 className="mt-2 font-serif text-3xl font-bold text-[var(--brand-primary-dark)]">Thank you for your order</h2>
+            <p className="mt-3 text-sm text-[var(--brand-muted)]">
+              Order <span className="font-bold text-[var(--brand-text)]">{orderConfirmation.order_no}</span>
+              {orderConfirmation.payment_status === "Paid"
+                ? " has been paid successfully."
+                : " is confirmed. Payment is due when it arrives."}
+            </p>
+            <p className="mt-4 text-lg font-extrabold text-[var(--brand-primary)]">
+              Total: {formatCurrency(Number(orderConfirmation.total_amount || 0))}
+            </p>
+            {Array.isArray(orderConfirmation.items) && orderConfirmation.items.length > 0 && (
+              <ul className="mx-auto mt-6 max-w-lg divide-y divide-[var(--brand-border)] border-y border-[var(--brand-border)] text-left">
+                {orderConfirmation.items.map((item, index) => (
+                  <li key={`${item.product_name}-${index}`} className="flex justify-between gap-4 py-3 text-sm">
+                    <span className="text-[var(--brand-text)]">
+                      {item.product_name} × {item.quantity}
+                      {(item.color || item.size) && <span className="block text-xs text-[var(--brand-muted)]">{[item.color, item.size].filter(Boolean).join(" · ")}</span>}
+                    </span>
+                    <span className="shrink-0 font-semibold">{formatCurrency(Number(item.price) * Number(item.quantity))}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
+            <Link to="/explore" className="mt-7 inline-flex min-h-11 items-center justify-center rounded-full bg-[var(--brand-primary)] px-6 text-sm font-bold text-white transition hover:bg-[var(--brand-primary-dark)]">
+              Continue shopping
+            </Link>
+          </section>
+        ) : loadingCart ? (
           <div className="flex min-h-64 items-center justify-center gap-3 text-sm font-semibold text-[var(--brand-muted)]" role="status">
             <span className="h-6 w-6 animate-spin rounded-full border-2 border-[var(--brand-primary)] border-t-transparent" />
             Loading your cart…
@@ -650,10 +842,32 @@ const Checkout = () => {
                       Estimated delivery: {pricingSettings.delivery.estimatedDelivery}. Orders meeting the free-delivery minimum pay no base, distance, or express delivery charges; maximum-distance limits still apply.
                     </p>
                   ) : null}
-                  <button type="button" disabled className="mt-4 inline-flex min-h-12 w-full cursor-not-allowed items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[var(--brand-primary-dark)] to-[var(--brand-primary)] px-4 text-sm font-bold text-white opacity-60 shadow-md">
-                    <LockKeyhole size={16} /> Order placement unavailable
+                  {checkoutError && (
+                    <p className="mt-4 rounded-lg border border-red-200 bg-red-50 p-3 text-xs font-semibold text-red-700" role="alert">
+                      {checkoutError}
+                    </p>
+                  )}
+                  <button
+                    type="button"
+                    onClick={handlePlaceOrder}
+                    disabled={placingOrder || razorpayModalOpen || paymentResolutionRequired || loadingCart || pricingSettingsLoading || !pricingSettings || deliveryCharge == null || outsideDeliveryRange}
+                    className="mt-4 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[var(--brand-primary-dark)] to-[var(--brand-primary)] px-4 text-sm font-bold text-white shadow-md transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-60"
+                  >
+                    <LockKeyhole size={16} />
+                    {placingOrder
+                      ? pendingPayment ? "Verifying payment..." : "Processing order..."
+                      : paymentResolutionRequired
+                        ? "Contact shop about payment"
+                        : pendingPayment
+                        ? "Retry payment confirmation"
+                        : paymentMethod === "cod"
+                          ? "Place cash-on-delivery order"
+                          : "Pay securely with Razorpay"}
                   </button>
-                  <p className="mt-3 flex items-center justify-center gap-1.5 text-[10px] text-[var(--brand-muted)]"><PackageCheck size={13} /> Checkout estimate</p>
+                  <p className="mt-3 flex items-center justify-center gap-1.5 text-[10px] text-[var(--brand-muted)]">
+                    <PackageCheck size={13} />
+                    {paymentMethod === "cod" ? "Cash on delivery" : "Secure payment powered by Razorpay"}
+                  </p>
                 </div>
               </aside>
             </div>

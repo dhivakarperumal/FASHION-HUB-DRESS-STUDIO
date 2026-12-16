@@ -55,6 +55,46 @@ async function ensureOrderNumberColumn() {
   }
 }
 
+async function ensureCheckoutColumns() {
+  const [columns] = await db.execute(
+    `SELECT column_name
+     FROM information_schema.columns
+     WHERE table_schema = DATABASE() AND table_name = 'orders'`,
+  );
+  const existing = new Set(columns.map((column) => column.column_name));
+  const additions = [
+    ["checkout_reference", "VARCHAR(36) NULL"],
+    ["checkout_address", "LONGTEXT NULL"],
+    ["razorpay_order_id", "VARCHAR(80) NULL"],
+    ["razorpay_payment_id", "VARCHAR(80) NULL"],
+    ["coupon_id", "INT UNSIGNED NULL"],
+    ["delivery_charge", "DECIMAL(12,2) NOT NULL DEFAULT 0"],
+    ["delivery_distance_km", "DECIMAL(8,2) NULL"],
+    ["express_delivery", "TINYINT(1) NOT NULL DEFAULT 0"],
+  ];
+  for (const [name, definition] of additions) {
+    if (!existing.has(name)) {
+      await db.query(`ALTER TABLE orders ADD COLUMN \`${name}\` ${definition}`);
+    }
+  }
+
+  const [indexes] = await db.execute(
+    `SELECT index_name
+     FROM information_schema.statistics
+     WHERE table_schema = DATABASE() AND table_name = 'orders'`,
+  );
+  const existingIndexes = new Set(indexes.map((index) => index.index_name));
+  for (const [name, columnsSql] of [
+    ["orders_owner_checkout_reference_unique", "user_id, checkout_reference"],
+    ["orders_razorpay_order_unique", "razorpay_order_id"],
+    ["orders_razorpay_payment_unique", "razorpay_payment_id"],
+  ]) {
+    if (!existingIndexes.has(name)) {
+      await db.query(`ALTER TABLE orders ADD UNIQUE KEY \`${name}\` (${columnsSql})`);
+    }
+  }
+}
+
 async function ensureOrderUserIdColumn() {
   const [columns] = await db.execute(
     `SELECT column_name
@@ -438,6 +478,14 @@ export async function initializeOrdersModule() {
       gst_amount DECIMAL(12,2) NOT NULL DEFAULT 0,
       gst_rate DECIMAL(5,2) NOT NULL DEFAULT 0,
       tax_mode VARCHAR(32) NOT NULL DEFAULT 'Tax Exclusive',
+      checkout_reference VARCHAR(36) NULL,
+      checkout_address LONGTEXT NULL,
+      razorpay_order_id VARCHAR(80) NULL,
+      razorpay_payment_id VARCHAR(80) NULL,
+      coupon_id INT UNSIGNED NULL,
+      delivery_charge DECIMAL(12,2) NOT NULL DEFAULT 0,
+      delivery_distance_km DECIMAL(8,2) NULL,
+      express_delivery TINYINT(1) NOT NULL DEFAULT 0,
       total_amount DECIMAL(12,2) NOT NULL DEFAULT 0,
       paid_amount DECIMAL(12,2) NOT NULL DEFAULT 0,
       balance_due DECIMAL(12,2) NOT NULL DEFAULT 0,
@@ -446,6 +494,9 @@ export async function initializeOrdersModule() {
       updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
       UNIQUE KEY orders_owner_invoice_unique (user_id, invoice_no),
       UNIQUE KEY orders_owner_order_no_unique (user_id, order_no),
+      UNIQUE KEY orders_owner_checkout_reference_unique (user_id, checkout_reference),
+      UNIQUE KEY orders_razorpay_order_unique (razorpay_order_id),
+      UNIQUE KEY orders_razorpay_payment_unique (razorpay_payment_id),
       UNIQUE KEY orders_owner_tack_order_unique (user_id, source_tack_order_id),
       INDEX orders_owner_created_idx (user_id, created_at),
       INDEX orders_type_status_idx (order_type, order_status)
@@ -465,14 +516,34 @@ export async function initializeOrdersModule() {
       unit_price DECIMAL(12,2) NOT NULL DEFAULT 0,
       color VARCHAR(255) NOT NULL DEFAULT '',
       size VARCHAR(128) NOT NULL DEFAULT '',
+      cart_item_id INT UNSIGNED NULL,
       images LONGTEXT NOT NULL,
       created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
       UNIQUE KEY order_items_order_line_unique (order_id, line_number),
       INDEX order_items_product_idx (product_id),
+      INDEX order_items_cart_item_idx (cart_item_id),
       CONSTRAINT order_items_order_fk
         FOREIGN KEY (order_id) REFERENCES orders(id) ON DELETE CASCADE
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
   `);
+  const [itemColumns] = await db.execute(
+    `SELECT column_name
+     FROM information_schema.columns
+     WHERE table_schema = DATABASE() AND table_name = 'order_items'`,
+  );
+  const itemColumnNames = new Set(itemColumns.map((column) => column.column_name));
+  if (!itemColumnNames.has("cart_item_id")) {
+    await db.query("ALTER TABLE order_items ADD COLUMN cart_item_id INT UNSIGNED NULL");
+  }
+  const [itemIndexes] = await db.execute(
+    `SELECT index_name
+     FROM information_schema.statistics
+     WHERE table_schema = DATABASE() AND table_name = 'order_items'`,
+  );
+  if (!itemIndexes.some((index) => index.index_name === "order_items_cart_item_idx")) {
+    await db.query("ALTER TABLE order_items ADD INDEX order_items_cart_item_idx (cart_item_id)");
+  }
+  await ensureCheckoutColumns();
   await db.query(`
     CREATE TABLE IF NOT EXISTS \`address\` (
       id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,

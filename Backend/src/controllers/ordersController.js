@@ -16,6 +16,39 @@ const STATUS_FILTERS = {
 
 const quoteColumn = (column) => `\`${column}\``;
 
+export async function getMyOrders(request, response) {
+  try {
+    const [orders] = await db.execute(
+      `SELECT id, order_no, customer_name, customer_phone, sub_total, discount_amount,
+              gst_amount, gst_rate, tax_mode, delivery_charge, total_amount, order_status AS status, created_at,
+              order_type, payment_status, payment_method
+       FROM orders
+       WHERE user_id = ?
+       ORDER BY created_at DESC, id DESC`,
+      [request.user.userId],
+    );
+    const orderIds = orders.map((order) => order.id);
+    const [itemsByOrder, customersByOrder] = await Promise.all([
+      getOrderItemsByOrderIds(db, orderIds),
+      getOrderAddressesByOrderIds(db, orderIds),
+    ]);
+    return response.json(orders.map((order) => ({
+      ...order,
+      sub_total: Number(order.sub_total),
+      discount_amount: Number(order.discount_amount),
+      gst_amount: Number(order.gst_amount),
+      gst_rate: Number(order.gst_rate),
+      delivery_charge: Number(order.delivery_charge),
+      total_amount: Number(order.total_amount),
+      items: itemsByOrder.get(String(order.id)) || [],
+      customers: customersByOrder.get(String(order.id)) || [],
+    })));
+  } catch (error) {
+    console.error("Could not load the signed-in customer's orders:", error);
+    return response.status(500).json({ message: "Could not load your orders." });
+  }
+}
+
 export async function getOrders(request, response) {
   const statusFilter = String(request.query.status || "all").trim().toLowerCase();
   if (!Object.prototype.hasOwnProperty.call(STATUS_FILTERS, statusFilter)) {

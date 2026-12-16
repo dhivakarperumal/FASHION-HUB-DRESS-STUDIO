@@ -64,10 +64,10 @@ const settingsLinks = [
     icon: <FiTag />
   },
   {
-    title: "Offers Management",
-    description: "Create promotions, set discount percentages, and choose which offers appear in the website header.",
+    title: "Topbar Offer",
+    description: "Create promotions, set discount percentages, and choose which offers appear in the website top bar.",
     path: "/admin/offers",
-    label: "Manage offers",
+    label: "Manage topbar offer",
     icon: <FiPercent />
   },
   {
