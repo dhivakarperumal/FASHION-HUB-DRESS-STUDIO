@@ -6,11 +6,8 @@ import { fileURLToPath } from "node:url";
 import { connectDatabase } from "./src/config/db.js";
 import authRouter from "./src/routers/authRoutes.js";
 import bannersRouter from "./src/routers/bannersRoutes.js";
-<<<<<<< Updated upstream
 import cartRouter from "./src/routers/cartRoutes.js";
-=======
 import couponsRouter from "./src/routers/couponsRoutes.js";
->>>>>>> Stashed changes
 import dashboardRouter from "./src/routers/dashboardRoutes.js";
 import { categoriesRouter, productsRouter } from "./src/routers/productsRoutes.js";
 import ordersRouter from "./src/routers/ordersRoutes.js";
@@ -21,12 +18,9 @@ import wishlistRouter from "./src/routers/wishlistRoutes.js";
 import videosRouter from "./src/routers/videosRoutes.js";
 import { initializeAuthModule } from "./src/modules/authModule.js";
 import { initializeBannersModule } from "./src/modules/bannersModule.js";
-<<<<<<< Updated upstream
 import { initializeCartModule } from "./src/modules/cartModule.js";
-=======
 import { initializeCouponsModule } from "./src/modules/couponsModule.js";
 import { initializeOffersModule } from "./src/modules/offersModule.js";
->>>>>>> Stashed changes
 import { initializeProductsModule } from "./src/modules/productsModule.js";
 import { initializeReviewsModule } from "./src/modules/reviewsModule.js";
 import { initializeSettingsModule } from "./src/modules/settingsModule.js";
@@ -46,18 +40,12 @@ app.use(express.json());
 app.use("/uploads", express.static(path.join(path.dirname(fileURLToPath(import.meta.url)), "uploads")));
 app.use("/api/auth", authRouter);
 app.use("/api/banners", bannersRouter);
-<<<<<<< Updated upstream
 app.use("/api", cartRouter);
 app.use("/api", wishlistRouter);
 app.use("/api/dashboard", dashboardRouter);
 app.use("/api/orders", ordersRouter);
-=======
 app.use("/api/coupons", couponsRouter);
-app.use("/api/dashboard", dashboardRouter);
-app.use("/api/orders", ordersRouter);
 app.use("/api/offers", offersRouter);
-app.use("/api", storeRouter);
->>>>>>> Stashed changes
 app.use("/api", categoriesRouter);
 app.use("/api/products", productsRouter);
 app.use("/api/reviews", reviewsRouter);
