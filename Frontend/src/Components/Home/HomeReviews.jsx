@@ -3,6 +3,7 @@ import { ArrowUpRight, BadgeCheck, LoaderCircle, Quote, RefreshCw, Star } from "
 import { Link } from "react-router-dom";
 import api from "../../api";
 import PageContainer from "../CommenComponents/PageContainer";
+import ShowcaseHeading from "./ShowcaseHeading";
 
 const resolveReviewImage = (image) => {
   if (!image || /^(https?:|data:|blob:)/i.test(image)) return image;
@@ -57,20 +58,18 @@ const HomeReviews = () => {
         className="pointer-events-none absolute -right-20 -top-20 h-64 w-64 rounded-full bg-[var(--brand-gold)]/10 blur-3xl"
       />
       <PageContainer className="relative">
-        <header className="mb-8 flex flex-col gap-5 sm:mb-10 sm:flex-row sm:items-end sm:justify-between">
-          <div>
-            <p className="mb-2 text-xs font-black uppercase tracking-[0.24em] text-[var(--brand-gold)]">
-              Worn with love
-            </p>
-            <h2 className="font-serif text-3xl font-bold text-[var(--brand-primary-dark)] sm:text-4xl">
-              Stories from our customers
-            </h2>
-            <p className="mt-2 max-w-xl text-sm leading-relaxed text-[var(--brand-muted)] sm:text-base">
-              Real experiences, shared by the people who make Fashion Hub special.
-            </p>
-          </div>
-          {!loading && !error && reviews.length > 0 && (
-            <div className="flex items-center gap-3 self-start rounded-2xl border border-[var(--brand-gold)]/40 bg-white/80 px-4 py-3 shadow-sm sm:self-auto">
+        <ShowcaseHeading
+          title="Stories from our customers"
+          subtitle="Real experiences, shared by the people who make Fashion Hub special."
+          className={
+            !loading && !error && reviews.length > 0
+              ? "mb-5 text-center"
+              : "mb-8 text-center sm:mb-10"
+          }
+        />
+        {!loading && !error && reviews.length > 0 && (
+          <div className="mb-6 flex justify-center sm:mb-8 sm:justify-end">
+            <div className="flex items-center gap-3 rounded-2xl border border-[var(--brand-gold)]/40 bg-white/80 px-4 py-3 shadow-sm">
               <span className="font-serif text-3xl font-bold text-[var(--brand-primary)]">
                 {averageRating.toFixed(1)}
               </span>
@@ -90,8 +89,8 @@ const HomeReviews = () => {
                 </span>
               </span>
             </div>
-          )}
-        </header>
+          </div>
+        )}
 
         {loading ? (
           <div className="flex min-h-40 items-center justify-center gap-2 text-sm text-[var(--brand-muted)]" role="status">
