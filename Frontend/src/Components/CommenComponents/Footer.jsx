@@ -1,6 +1,7 @@
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import api from "../../api";
 import {
   FaFacebookF,
   FaInstagram,
@@ -24,6 +25,52 @@ import PageContainer from "./PageContainer";
 const Footer = () => {
   const [email, setEmail] = useState("");
   const [subscribed, setSubscribed] = useState(false);
+  const [collections, setCollections] = useState([]);
+  const [showAllCollections, setShowAllCollections] = useState(false);
+
+  useEffect(() => {
+    const controller = new AbortController();
+
+    const loadCollections = async () => {
+      try {
+        const [categoriesResponse, productsResponse] = await Promise.all([
+          api.get("/categories", { signal: controller.signal }),
+          api.get("/products/public", { signal: controller.signal }),
+        ]);
+
+        if (!Array.isArray(categoriesResponse.data) || !Array.isArray(productsResponse.data?.products)) {
+          throw new TypeError("The category or product response was invalid.");
+        }
+
+        const productCategories = new Set(
+          productsResponse.data.products
+            .map((product) => String(product.category || "").trim().toLowerCase())
+            .filter(Boolean),
+        );
+
+        const categoryNames = categoriesResponse.data
+          .filter((category) => String(category.status || "Active").toLowerCase() === "active")
+          .map((category) => String(category.name || category.cname || "").trim())
+          .filter((name, index, names) =>
+            name &&
+            productCategories.has(name.toLowerCase()) &&
+            names.findIndex((item) => item.toLowerCase() === name.toLowerCase()) === index,
+          );
+
+        setCollections(categoryNames.map((name) => ({
+          label: name,
+          to: `/explore?category=${encodeURIComponent(name)}`,
+        })));
+      } catch (requestError) {
+        if (controller.signal.aborted) return;
+        console.error("Could not load footer categories:", requestError);
+        setCollections([]);
+      }
+    };
+
+    void loadCollections();
+    return () => controller.abort();
+  }, []);
 
   const handleSubscribe = (event) => {
     event.preventDefault();
@@ -40,15 +87,6 @@ const Footer = () => {
     { label: "Explore", to: "/explore" },
     { label: "New Arrivals", to: "/explore" },
     { label: "Contact Us", to: "/contactus" },
-  ];
-
-  const collections = [
-    { label: "Dresses", to: "/explore?search=Dresses" },
-    { label: "Everyday Wear", to: "/explore?search=Everyday%20Wear" },
-    { label: "Occasion Wear", to: "/explore?search=Occasion%20Wear" },
-    { label: "Tops & Sets", to: "/explore?search=Tops%20%26%20Sets" },
-    { label: "Accessories", to: "/explore?search=Accessories" },
-    { label: "New Arrivals", to: "/explore" },
   ];
 
   const socialLinks = [
@@ -163,7 +201,7 @@ const Footer = () => {
             <div className={accentDivider} />
 
             <ul className="space-y-4">
-              {collections.map((collection) => (
+              {(showAllCollections ? collections : collections.slice(0, 5)).map((collection) => (
                 <li key={collection.label}>
                   <Link to={collection.to} className={footerLink}>
                     <ChevronRight
@@ -175,6 +213,20 @@ const Footer = () => {
                 </li>
               ))}
             </ul>
+            {collections.length > 5 && (
+              <button
+                type="button"
+                onClick={() => setShowAllCollections((current) => !current)}
+                className="mt-4 inline-flex items-center gap-1 text-xs font-bold text-[var(--brand-gold-light)] transition hover:text-[var(--brand-gold)]"
+              >
+                {showAllCollections ? "Show Less" : "Show More"}
+                <ChevronRight
+                  size={14}
+                  className={`transition-transform ${showAllCollections ? "-rotate-90" : "rotate-90"}`}
+                  aria-hidden="true"
+                />
+              </button>
+            )}
           </div>
 
           {/* Contact */}
