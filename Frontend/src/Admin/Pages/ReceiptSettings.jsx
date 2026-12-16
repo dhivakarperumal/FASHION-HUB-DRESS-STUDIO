@@ -127,7 +127,7 @@ const ReceiptSettings = () => {
         <Link to="/admin/settings" className="inline-flex items-center gap-2 text-sm font-semibold text-[var(--brand-surface)]/80 transition hover:text-[var(--brand-surface)]">
           <FiArrowLeft /> All Settings
         </Link>
-        <p className="mt-4 text-xs font-bold uppercase tracking-[0.18em] text-[var(--brand-primary)]">Print preferences</p>
+        <p className="mt-4 text-xs font-bold uppercase tracking-[0.18em] text-[var(--brand-gold-light)]">Print preferences</p>
         <h1 className="mt-1 text-2xl font-black sm:text-3xl">Receipt Settings</h1>
         <p className="mt-2 max-w-2xl text-sm text-[var(--brand-surface)]/75">Set the shop logo, name, contact details, address, and footer shown on printed bills.</p>
       </header>
@@ -233,7 +233,7 @@ const ReceiptSettings = () => {
 
             <div className="overflow-x-auto rounded-lg border border-[var(--brand-border)]">
               <table className="w-full min-w-[740px] text-left text-xs">
-                <thead className="bg-[var(--brand-surface)] uppercase text-[var(--brand-muted)]">
+                <thead className="bg-[var(--brand-surface)] uppercase text-[var(--brand-text)]">
                   <tr>
                     <th className="px-2 py-2">S.No.</th>
                     <th className="px-2 py-2">Item</th>

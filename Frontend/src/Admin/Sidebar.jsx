@@ -64,7 +64,7 @@ const navItems = [
         icon: Archive
       },
       { path: "/admin/products/category", label: "Categories", icon: Layers },
-      // { path: "/admin/metals", label: "Fabrics & Materials", icon: Scissors },
+      
     ],
   },
 
@@ -80,10 +80,6 @@ const navItems = [
   },
 
   { path: "/admin/billings", label: "Billing", icon: Files },
-
-  
-
-  
 
   {
     label: "Marketings",
