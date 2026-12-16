@@ -82,7 +82,7 @@ productsRouter.put("/:id", updateProduct);
 productsRouter.delete("/:id", deleteProduct);
 
 categoriesRouter.get("/categories", getPublicCategories);
-categoriesRouter.use(requireAdmin);
+categoriesRouter.use("/categories", requireAdmin);
 categoriesRouter.get("/categories/manage", getCategories);
 categoriesRouter.post("/categories", upload.array("images", 20), handleUploadError, createCategory);
 categoriesRouter.put("/categories/:id", upload.array("images", 20), handleUploadError, updateCategory);
