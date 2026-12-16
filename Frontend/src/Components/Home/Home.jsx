@@ -84,7 +84,6 @@ const Home = () => {
       {productsReady && <TrendingStyles {...carouselProps} products={trendingProducts} />}
       <OfferBanner />
       {productsReady && <NewArrivals {...carouselProps} products={products.slice(0, 12)} />}
-      <AboutUs />
       <HomeReviews />
     </main>
   );
