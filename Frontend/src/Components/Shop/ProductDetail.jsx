@@ -544,7 +544,8 @@ const ProductDetail = () => {
                         }}
                         aria-label={`Choose ${colorName}`}
                         aria-pressed={activeVariantIndex === index}
-                        className={`inline-flex min-h-14 items-center gap-2 rounded-xl border p-1.5 pr-3 text-xs font-bold transition ${
+                        title={colorName}
+                        className={`inline-flex items-center justify-center rounded-xl border p-1 transition ${
                           activeVariantIndex === index
                             ? "border-[var(--brand-primary)] bg-[var(--brand-primary)]/5 text-[var(--brand-primary-dark)] ring-2 ring-[var(--brand-primary)]/10"
                             : "border-[var(--brand-border)] text-[var(--brand-text)] hover:border-[var(--brand-primary)]"
@@ -555,15 +556,14 @@ const ProductDetail = () => {
                             src={colorImageUrl}
                             alt=""
                             loading="lazy"
-                            className="h-11 w-10 rounded-lg border border-black/10 object-cover"
+                            className="h-14 w-14 rounded-lg border border-black/10 bg-white object-contain"
                           />
                         ) : (
                           <span
-                            className="h-7 w-7 rounded-lg border border-black/10"
+                            className="h-14 w-14 rounded-lg border border-black/10"
                             style={{ backgroundColor: variant.colorHex || variant.color_hex || variant.color || "var(--brand-primary)" }}
                           />
                         )}
-                        {colorName}
                       </button>
                     );
                   })}
