@@ -96,6 +96,11 @@ const Checkout = () => {
   const [checkoutError, setCheckoutError] = useState("");
   const [pendingPayment, setPendingPayment] = useState(null);
   const [paymentResolutionRequired, setPaymentResolutionRequired] = useState(false);
+  const [savedAddresses, setSavedAddresses] = useState([]);
+  const [savedAddressesLoading, setSavedAddressesLoading] = useState(true);
+  const [savedAddressesError, setSavedAddressesError] = useState("");
+  const [savedAddressesRetryKey, setSavedAddressesRetryKey] = useState(0);
+  const [selectedSavedAddressId, setSelectedSavedAddressId] = useState("");
   const [address, setAddress] = useState({
     name: user?.name || user?.username || "",
     email: user?.email || "",
@@ -171,6 +176,29 @@ const Checkout = () => {
     });
     return () => { active = false; };
   }, [pricingSettingsRetryKey]);
+
+  useEffect(() => {
+    let active = true;
+    const request = user?.user_id
+      ? api.get("/auth/me/addresses")
+      : Promise.resolve({ data: { addresses: [] } });
+    request.then(({ data }) => {
+      if (!Array.isArray(data?.addresses)) {
+        throw new Error("The saved addresses response was invalid.");
+      }
+      if (active) setSavedAddresses(data.addresses);
+    }).catch((error) => {
+      console.error("Could not load checkout saved addresses:", error);
+      if (active) {
+        setSavedAddressesError(
+          error.response?.data?.message || error.message || "Could not load your saved addresses.",
+        );
+      }
+    }).finally(() => {
+      if (active) setSavedAddressesLoading(false);
+    });
+    return () => { active = false; };
+  }, [user?.user_id, savedAddressesRetryKey]);
 
   const checkoutItems = cart;
   const itemCount = checkoutItems.reduce((total, item) => total + Number(item.quantity || 0), 0);
@@ -300,6 +328,7 @@ const Checkout = () => {
     }
   };
   const useCurrentLocation = async () => {
+    setSelectedSavedAddressId("");
     setLocatingCustomer(true);
     setLocationError("");
     setAddressCalculationError("");
@@ -342,11 +371,30 @@ const Checkout = () => {
     }
   };
   const updateAddress = (field, value) => {
+    setSelectedSavedAddressId("");
     if (["street", "city", "state", "country", "pinCode"].includes(field)) {
       setCustomerLocation(null);
       setAddressCalculationError("");
     }
     setAddress((current) => ({ ...current, [field]: value }));
+  };
+  const selectSavedAddress = (addressId) => {
+    setSelectedSavedAddressId(addressId);
+    const savedAddress = savedAddresses.find((item) => String(item.id) === addressId);
+    if (!savedAddress) return;
+    setCustomerLocation(null);
+    setLocationError("");
+    setAddressCalculationError("");
+    setAddress({
+      name: savedAddress.name || "",
+      email: savedAddress.email || "",
+      phone: savedAddress.phone || "",
+      street: savedAddress.street || "",
+      city: savedAddress.city || "",
+      state: STATES.includes(savedAddress.state) ? savedAddress.state : "Other",
+      country: savedAddress.country || "India",
+      pinCode: String(savedAddress.pinCode ?? savedAddress.pincode ?? ""),
+    });
   };
   const completeCheckout = (order) => {
     if (!order?.id && !order?.order_no) {
@@ -522,6 +570,49 @@ const Checkout = () => {
                     <span className="hidden h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[var(--brand-primary)]/10 text-[var(--brand-primary)] sm:flex">
                       <MapPin size={19} />
                     </span>
+                  </div>
+
+                  <div className="mb-5">
+                    <label className="block text-xs font-bold text-[var(--brand-text)]">
+                      Use a saved address
+                      <select
+                        className={inputClass}
+                        value={selectedSavedAddressId}
+                        onChange={(event) => selectSavedAddress(event.target.value)}
+                        disabled={savedAddressesLoading || savedAddresses.length === 0}
+                      >
+                        <option value="">
+                          {savedAddressesLoading ? "Loading saved addresses..." : "Select a saved address"}
+                        </option>
+                        {savedAddresses.map((savedAddress) => (
+                          <option key={savedAddress.id} value={String(savedAddress.id)}>
+                            {savedAddress.name} — {savedAddress.street}, {savedAddress.city} ({savedAddress.pinCode})
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                    {savedAddressesError ? (
+                      <p className="mt-2 text-xs font-semibold text-red-700" role="alert">
+                        {savedAddressesError}{" "}
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setSavedAddresses([]);
+                            setSelectedSavedAddressId("");
+                            setSavedAddressesError("");
+                            setSavedAddressesLoading(true);
+                            setSavedAddressesRetryKey((current) => current + 1);
+                          }}
+                          className="font-bold underline"
+                        >
+                          Try again
+                        </button>
+                      </p>
+                    ) : !savedAddressesLoading && savedAddresses.length === 0 ? (
+                      <p className="mt-2 text-xs text-[var(--brand-muted)]">
+                        No saved addresses yet. Enter your delivery details below.
+                      </p>
+                    ) : null}
                   </div>
 
                   <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[var(--brand-border)] bg-[var(--brand-background)] p-4">
