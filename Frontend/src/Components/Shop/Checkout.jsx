@@ -8,16 +8,46 @@ import PageHeader from "../CommenComponents/PageHeader";
 import { resolveBackendImageUrl } from "../Home/productDisplay";
 import { formatCurrency } from "../../utils/currency";
 import { calculateDeliveryEstimate } from "../../utils/deliveryDistance";
-import { getCurrentCoordinates } from "../../utils/geolocation";
+import { getCurrentCoordinates, reverseGeocodeCoordinates } from "../../utils/geolocation";
 import api from "../../api";
 
 const STATES = [
+  "Andaman and Nicobar Islands",
   "Andhra Pradesh",
+  "Arunachal Pradesh",
+  "Assam",
+  "Bihar",
+  "Chandigarh",
+  "Chhattisgarh",
+  "Dadra and Nagar Haveli and Daman and Diu",
+  "Delhi",
+  "Goa",
+  "Gujarat",
+  "Haryana",
+  "Himachal Pradesh",
+  "Jammu and Kashmir",
+  "Jharkhand",
   "Karnataka",
   "Kerala",
+  "Ladakh",
+  "Lakshadweep",
+  "Madhya Pradesh",
   "Maharashtra",
+  "Manipur",
+  "Meghalaya",
+  "Mizoram",
+  "Nagaland",
+  "Odisha",
+  "Puducherry",
+  "Punjab",
+  "Rajasthan",
+  "Sikkim",
   "Tamil Nadu",
   "Telangana",
+  "Tripura",
+  "Uttar Pradesh",
+  "Uttarakhand",
+  "West Bengal",
   "Other",
 ];
 
@@ -158,14 +188,35 @@ const Checkout = () => {
     setCustomerLocation(null);
     try {
       const location = await getCurrentCoordinates();
-      const coordinateAddress = `GPS coordinates: ${location.latitude.toFixed(6)}, ${location.longitude.toFixed(6)}`;
       setCustomerLocation(location);
-      setAddress((current) => ({
-        ...current,
-        street: !current.street.trim() || current.street.startsWith("GPS coordinates:")
-          ? coordinateAddress
-          : current.street,
-      }));
+      setLocationError("");
+      const coordinateAddress = `GPS coordinates: ${location.latitude.toFixed(6)}, ${location.longitude.toFixed(6)}`;
+      try {
+        const fetchedAddress = await reverseGeocodeCoordinates(location);
+        setAddress((current) => ({
+          ...current,
+          street: fetchedAddress.street ||
+            (!current.street.trim() || current.street.startsWith("GPS coordinates:")
+              ? coordinateAddress
+              : current.street),
+          city: fetchedAddress.city || current.city,
+          state: fetchedAddress.state
+            ? (STATES.includes(fetchedAddress.state) ? fetchedAddress.state : "Other")
+            : current.state,
+          country: fetchedAddress.country || current.country,
+          pinCode: fetchedAddress.pinCode || current.pinCode,
+        }));
+        setLocationError("");
+      } catch (lookupError) {
+        console.error("Could not reverse geocode checkout location:", lookupError);
+        setAddress((current) => ({
+          ...current,
+          street: !current.street.trim() || current.street.startsWith("GPS coordinates:")
+            ? coordinateAddress
+            : current.street,
+        }));
+        setLocationError("GPS location is set, but the address lookup failed. Please enter the address manually; distance pricing still uses your location.");
+      }
     } catch (error) {
       setLocationError(error.message || "Could not get your current location.");
     } finally {
@@ -243,6 +294,9 @@ const Checkout = () => {
                       <select className={inputClass} value={address.country} onChange={(event) => updateAddress("country", event.target.value)} autoComplete="country-name" required>
                         <option value="" disabled>Select your country</option>
                         <option value="India">India</option>
+                        {address.country && address.country !== "India" && (
+                          <option value={address.country}>{address.country}</option>
+                        )}
                       </select>
                     </label>
                     <label className="block text-xs font-bold text-[var(--brand-text)]">
@@ -254,8 +308,16 @@ const Checkout = () => {
                     <div className="min-w-0 flex-1">
                       <p className="text-sm font-bold text-[var(--brand-text)]">Calculate delivery from your location</p>
                       <p className="mt-1 text-xs leading-5 text-[var(--brand-muted)]">
-                        GPS provides coordinates, not a postal address. Coordinates fill Street Address when it is empty; enter City, State, Country, and PIN manually.
+                        Uses your current location to fill address details when the lookup service can find them. Your coordinates are sent to OpenStreetMap Nominatim for the address lookup.
                       </p>
+                      <a
+                        href="https://www.openstreetmap.org/copyright"
+                        target="_blank"
+                        rel="noreferrer"
+                        className="mt-1 inline-block text-[10px] text-[var(--brand-muted)] underline"
+                      >
+                        © OpenStreetMap contributors
+                      </a>
                       {distanceKm !== null && (
                         <p className="mt-1 text-xs font-semibold text-[var(--brand-primary-dark)]" role="status">
                           Approximate distance: {distanceKm.toFixed(1)} km

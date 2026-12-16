@@ -22,3 +22,43 @@ export function getCurrentCoordinates() {
     );
   });
 }
+
+export async function reverseGeocodeCoordinates({ latitude, longitude }) {
+  const query = new URLSearchParams({
+    format: "jsonv2",
+    lat: String(latitude),
+    lon: String(longitude),
+    zoom: "18",
+    addressdetails: "1",
+  });
+  const response = await fetch(`https://nominatim.openstreetmap.org/reverse?${query}`, {
+    headers: { Accept: "application/json" },
+  });
+  if (!response.ok) {
+    throw new Error("The address lookup service could not find this location.");
+  }
+
+  const result = await response.json();
+  if (!result?.address || typeof result.address !== "object") {
+    throw new Error("The address lookup returned no address for this location.");
+  }
+  const address = result.address;
+  const road = address.road ||
+    address.residential ||
+    address.pedestrian ||
+    address.footway ||
+    address.path ||
+    address.cycleway ||
+    address.street ||
+    address.unclassified ||
+    address.service ||
+    "";
+
+  return {
+    street: [address.house_number || address.building, road].filter(Boolean).join(" "),
+    city: address.city || address.town || address.village || address.municipality || "",
+    state: address.state || "",
+    country: address.country || "",
+    pinCode: address.postcode || "",
+  };
+}
