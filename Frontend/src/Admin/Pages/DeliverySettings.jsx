@@ -4,7 +4,7 @@ import { Link } from "react-router-dom";
 import { toast } from "react-hot-toast";
 import api from "../../api";
 import { formatCurrency } from "../../utils/currency";
-import { getCurrentCoordinates } from "../../utils/geolocation";
+import { getCurrentCoordinates, reverseGeocodeCoordinates } from "../../utils/geolocation";
 
 function normalizeSettings(data) {
   const baseCharge = Number(data?.baseCharge);
@@ -50,6 +50,9 @@ const DeliverySettings = () => {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [locatingShop, setLocatingShop] = useState(false);
+  const [storeAddress, setStoreAddress] = useState("");
+  const [storeAddressKey, setStoreAddressKey] = useState("");
+  const [storeAddressError, setStoreAddressError] = useState("");
   const [error, setError] = useState("");
   const [retryKey, setRetryKey] = useState(0);
 
@@ -75,6 +78,50 @@ const DeliverySettings = () => {
     return () => { active = false; };
   }, [retryKey]);
 
+  useEffect(() => {
+    const latitude = Number(settings?.storeLatitude);
+    const longitude = Number(settings?.storeLongitude);
+    const hasCoordinates = settings?.storeLatitude !== "" &&
+      settings?.storeLongitude !== "" &&
+      Number.isFinite(latitude) && latitude >= -90 && latitude <= 90 &&
+      Number.isFinite(longitude) && longitude >= -180 && longitude <= 180;
+    if (!hasCoordinates) return undefined;
+
+    let active = true;
+    const coordinatesKey = `${settings.storeLatitude},${settings.storeLongitude}`;
+    const timeout = setTimeout(() => {
+      reverseGeocodeCoordinates({ latitude, longitude })
+        .then((address) => {
+          if (!active) return;
+          const formattedAddress = [
+            address.street,
+            address.city,
+            address.state,
+            address.pinCode,
+            address.country,
+          ].filter(Boolean).join(", ");
+          if (!formattedAddress) {
+            throw new Error("No address details were found for these coordinates.");
+          }
+          setStoreAddress(formattedAddress);
+          setStoreAddressError("");
+          setStoreAddressKey(coordinatesKey);
+        })
+        .catch((lookupError) => {
+          if (!active) return;
+          console.error("Could not look up shop coordinates:", lookupError);
+          setStoreAddress("");
+          setStoreAddressError(lookupError.message || "Could not find an address for these coordinates.");
+          setStoreAddressKey(coordinatesKey);
+        });
+    }, 500);
+
+    return () => {
+      active = false;
+      clearTimeout(timeout);
+    };
+  }, [settings?.storeLatitude, settings?.storeLongitude]);
+
   const hasChanges = settings && savedSettings &&
     (Number(settings.baseCharge) !== savedSettings.baseCharge ||
       Number(settings.freeDeliveryMinimum) !== savedSettings.freeDeliveryMinimum ||
@@ -95,6 +142,13 @@ const DeliverySettings = () => {
     ? true
     : false;
   const sampleBaseCharge = sampleQualifiesForFreeDelivery ? 0 : Number(settings?.baseCharge || 0);
+  const storeCoordinatesKey = `${settings?.storeLatitude},${settings?.storeLongitude}`;
+  const hasValidStoreCoordinates = settings?.storeLatitude !== "" &&
+    settings?.storeLongitude !== "" &&
+    Number.isFinite(Number(settings?.storeLatitude)) &&
+    Number(settings.storeLatitude) >= -90 && Number(settings.storeLatitude) <= 90 &&
+    Number.isFinite(Number(settings?.storeLongitude)) &&
+    Number(settings.storeLongitude) >= -180 && Number(settings.storeLongitude) <= 180;
   const sampleDeliveryCharge = Math.round((
     sampleBaseCharge + Number(settings?.perKmCharge || 0) * sampleDistanceKm
   ) * 100) / 100;
@@ -246,6 +300,30 @@ const DeliverySettings = () => {
                   ? `Shop coordinates: ${settings.storeLatitude}, ${settings.storeLongitude}. Save to update checkout.`
                   : "Set both coordinates to enable distance-based checkout pricing."}
               </p>
+              {hasValidStoreCoordinates && (
+                <div className="rounded-lg bg-[var(--brand-background)] px-3 py-2">
+                  <p className="text-xs font-semibold text-[var(--brand-text)]">Address for these coordinates</p>
+                  {storeAddressKey === storeCoordinatesKey ? (
+                    storeAddress ? (
+                      <p className="mt-1 text-sm text-[var(--brand-muted)]" role="status">{storeAddress}</p>
+                    ) : (
+                      <p className="mt-1 text-xs text-red-700" role="status">
+                        {storeAddressError || "No address details were found for these coordinates."}
+                      </p>
+                    )
+                  ) : (
+                    <p className="mt-1 text-xs text-[var(--brand-muted)]" role="status">Looking up address...</p>
+                  )}
+                  <a
+                    href="https://www.openstreetmap.org/copyright"
+                    target="_blank"
+                    rel="noreferrer"
+                    className="mt-1 inline-block text-[10px] text-[var(--brand-muted)] underline"
+                  >
+                    © OpenStreetMap contributors
+                  </a>
+                </div>
+              )}
             </section>
 
             <div className="grid gap-5 sm:grid-cols-2">
