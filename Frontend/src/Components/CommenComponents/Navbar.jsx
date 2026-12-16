@@ -38,7 +38,6 @@ const Navbar = () => {
   const [accountOpen, setAccountOpen] = useState(false);
   const [wishlistOpen, setWishlistOpen] = useState(false);
   const [categories, setCategories] = useState([]);
-  const [headerOffers, setHeaderOffers] = useState([]);
   const [selectedCategory, setSelectedCategory] = useState(null);
   const [isScrolled, setIsScrolled] = useState(false);
 
@@ -131,27 +130,6 @@ const Navbar = () => {
     return () => controller.abort();
   }, []);
 
-  useEffect(() => {
-    const controller = new AbortController();
-
-    api.get("/offers/header", { signal: controller.signal })
-      .then(({ data }) => {
-        if (controller.signal.aborted) return;
-        if (!Array.isArray(data.offers)) {
-          console.error("Navbar offer response must include an offers array");
-          return;
-        }
-        setHeaderOffers(data.offers);
-      })
-      .catch((error) => {
-        if (!controller.signal.aborted) {
-          console.error("Failed to load navbar offers:", error);
-        }
-      });
-
-    return () => controller.abort();
-  }, []);
-
   const getDesktopNavItemClass = (isActive) =>
     `relative flex items-center justify-center gap-1 whitespace-nowrap rounded-full px-3 py-2 text-[13px] font-semibold tracking-[0.01em] transition-all duration-200 xl:px-4 ${
       isActive
@@ -211,21 +189,6 @@ const Navbar = () => {
   return (
     <>
     <header className="sticky top-0 z-50 w-full [&_a]:cursor-pointer [&_button]:cursor-pointer">
-
-      {headerOffers.length > 0 && (
-        <div
-          aria-label="Current offers"
-          className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 bg-[var(--brand-primary-dark)] px-4 py-2 text-center text-xs font-semibold tracking-wide text-[var(--brand-surface)] sm:text-sm"
-        >
-          {headerOffers.map((offer, index) => (
-            <span key={offer.id}>
-              {offer.title} — {Number(offer.offer_percentage)}% OFF
-              {index < headerOffers.length - 1 && <span aria-hidden="true" className="ml-2 text-[var(--brand-gold-light)]">•</span>}
-            </span>
-          ))}
-        </div>
-      )}
-
       {/* Main navbar */}
       <nav
         className={`relative border-b text-[var(--brand-primary-dark)] transition-all duration-300 ${
