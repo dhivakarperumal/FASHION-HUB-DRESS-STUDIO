@@ -529,6 +529,10 @@ const ProductDetail = () => {
                 <div className="flex flex-wrap gap-2">
                   {variants.map((variant, index) => {
                     const colorName = variant.colorName || variant.color || `Color ${index + 1}`;
+                    const colorImage =
+                      parseMedia(variant.images)[0]
+                      || parseMedia(product.colorImages?.[variant.color] ?? product.colorImages?.[colorName])[0];
+                    const colorImageUrl = colorImage ? resolveBackendImageUrl(colorImage) : "";
                     return (
                       <button
                         key={`${colorName}-${index}`}
@@ -540,16 +544,25 @@ const ProductDetail = () => {
                         }}
                         aria-label={`Choose ${colorName}`}
                         aria-pressed={activeVariantIndex === index}
-                        className={`inline-flex min-h-10 items-center gap-2 rounded-full border px-3 text-xs font-bold transition ${
+                        className={`inline-flex min-h-14 items-center gap-2 rounded-xl border p-1.5 pr-3 text-xs font-bold transition ${
                           activeVariantIndex === index
                             ? "border-[var(--brand-primary)] bg-[var(--brand-primary)]/5 text-[var(--brand-primary-dark)] ring-2 ring-[var(--brand-primary)]/10"
                             : "border-[var(--brand-border)] text-[var(--brand-text)] hover:border-[var(--brand-primary)]"
                         }`}
                       >
-                        <span
-                          className="h-4 w-4 rounded-full border border-black/10"
-                          style={{ backgroundColor: variant.colorHex || variant.color_hex || variant.color || "var(--brand-primary)" }}
-                        />
+                        {colorImageUrl ? (
+                          <img
+                            src={colorImageUrl}
+                            alt=""
+                            loading="lazy"
+                            className="h-11 w-10 rounded-lg border border-black/10 object-cover"
+                          />
+                        ) : (
+                          <span
+                            className="h-7 w-7 rounded-lg border border-black/10"
+                            style={{ backgroundColor: variant.colorHex || variant.color_hex || variant.color || "var(--brand-primary)" }}
+                          />
+                        )}
                         {colorName}
                       </button>
                     );
