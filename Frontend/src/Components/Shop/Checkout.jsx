@@ -156,7 +156,10 @@ const Checkout = () => {
   );
   const {
     distanceKm,
+    distanceCharge,
+    baseCharge,
     freeDelivery,
+    expressCharge,
     deliveryCharge,
     outsideDeliveryRange,
     missingStoreLocation,
@@ -463,11 +466,12 @@ const Checkout = () => {
                         {deliveryCharge === null ? (deliveryUnavailableReason ? "Unavailable" : "—") : formatCurrency(deliveryCharge)}
                       </dd>
                     </div>
-                    {deliveryCharge === 0 && (
-                      <p className="text-right text-xs leading-5 text-emerald-700" role="status">
+                    {deliveryCharge !== null && pricingSettings && (
+                      <p className="text-right text-xs leading-5 text-[var(--brand-muted)]" role="note">
+                        {`${formatCurrency(baseCharge || 0)} base + ${formatCurrency(distanceCharge || 0)} distance + ${formatCurrency(expressCharge || 0)} express = ${formatCurrency(deliveryCharge)} total`}
                         {freeDelivery
-                          ? `Free delivery applied: your ${formatCurrency(subtotal)} subtotal meets the ${formatCurrency(pricingSettings.delivery.freeDeliveryMinimum)} minimum.`
-                          : "No delivery charges apply with the current delivery settings."}
+                          ? `. Free delivery: ${formatCurrency(subtotal)} subtotal meets the ${formatCurrency(pricingSettings.delivery.freeDeliveryMinimum)} minimum.`
+                          : deliveryCharge === 0 ? ". No delivery fees are configured." : "."}
                       </p>
                     )}
                     <div className="flex justify-between gap-4 border-t border-[var(--brand-border)] pt-3 text-base">
