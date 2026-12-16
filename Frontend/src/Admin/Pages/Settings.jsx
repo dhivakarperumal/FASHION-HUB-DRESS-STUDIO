@@ -7,7 +7,8 @@ import {
   FiLayers,
   FiPercent,
   FiTag,
-  FiUser
+  FiUser,
+  FiTruck
 } from "react-icons/fi";
 import { Link } from "react-router-dom";
 import { useAuth } from "../../PrivateRouter/AuthContext";
@@ -26,6 +27,20 @@ const settingsLinks = [
     path: "/admin/settings/codes",
     label: "Configure codes",
     icon: <FiHash />
+  },
+  {
+    title: "Tax Settings",
+    description: "Configure GST status, percentage, and inclusive or exclusive tax calculation for checkout.",
+    path: "/admin/settings/tax",
+    label: "Configure tax",
+    icon: <FiPercent />
+  },
+  {
+    title: "Delivery Charges",
+    description: "Set delivery charges, the optional free-delivery minimum, and estimated arrival time.",
+    path: "/admin/settings/delivery",
+    label: "Configure delivery",
+    icon: <FiTruck />
   },
   {
     title: "Dress Catalog",

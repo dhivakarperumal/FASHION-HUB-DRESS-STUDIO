@@ -14,6 +14,8 @@ import ordersRouter from "./src/routers/ordersRoutes.js";
 import offersRouter from "./src/routers/offersRoutes.js";
 import reviewsRouter from "./src/routers/reviewsRoutes.js";
 import settingsRouter from "./src/routers/settingsRoutes.js";
+import taxSettingsRouter from "./src/routers/taxSettingsRoutes.js";
+import deliverySettingsRouter from "./src/routers/deliverySettingsRoutes.js";
 import wishlistRouter from "./src/routers/wishlistRoutes.js";
 import videosRouter from "./src/routers/videosRoutes.js";
 import { initializeAuthModule } from "./src/modules/authModule.js";
@@ -24,6 +26,8 @@ import { initializeOffersModule } from "./src/modules/offersModule.js";
 import { initializeProductsModule } from "./src/modules/productsModule.js";
 import { initializeReviewsModule } from "./src/modules/reviewsModule.js";
 import { initializeSettingsModule } from "./src/modules/settingsModule.js";
+import { initializeTaxSettingsModule } from "./src/modules/taxSettingsModule.js";
+import { initializeDeliverySettingsModule } from "./src/modules/deliverySettingsModule.js";
 import { initializeVideosModule } from "./src/modules/videosModule.js";
 import { initializeWishlistModule } from "./src/modules/wishlistModule.js";
 
@@ -36,6 +40,7 @@ const origins = process.env.CORS_ORIGINS
   : ["http://localhost:5173"];
 
 app.use(cors({ origin: origins.includes("*") ? "*" : origins }));
+app.use("/api/receipt-settings", express.json({ limit: "2mb" }));
 app.use(express.json());
 app.use("/uploads", express.static(path.join(path.dirname(fileURLToPath(import.meta.url)), "uploads")));
 app.use("/api/auth", authRouter);
@@ -49,6 +54,8 @@ app.use("/api/offers", offersRouter);
 app.use("/api", categoriesRouter);
 app.use("/api/products", productsRouter);
 app.use("/api/reviews", reviewsRouter);
+app.use("/api", taxSettingsRouter);
+app.use("/api", deliverySettingsRouter);
 app.use("/api", settingsRouter);
 app.use("/api/videos", videosRouter);
 
@@ -74,6 +81,8 @@ async function startServer() {
   await initializeOffersModule();
   await initializeReviewsModule();
   await initializeSettingsModule();
+  await initializeTaxSettingsModule();
+  await initializeDeliverySettingsModule();
   await initializeVideosModule();
   app.listen(port, () => {
     console.log(`Backend server running at http://localhost:${port}`);

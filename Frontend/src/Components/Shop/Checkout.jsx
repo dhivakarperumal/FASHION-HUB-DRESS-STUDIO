@@ -1,4 +1,4 @@
-import { useContext, useState } from "react";
+import { useContext, useEffect, useState } from "react";
 import { CreditCard, LockKeyhole, MapPin, Minus, PackageCheck, Plus } from "lucide-react";
 import { Link } from "react-router-dom";
 import { StoreContext } from "../../PrivateRouter/StoreContext";
@@ -7,6 +7,7 @@ import PageContainer from "../CommenComponents/PageContainer";
 import PageHeader from "../CommenComponents/PageHeader";
 import { resolveBackendImageUrl } from "../Home/productDisplay";
 import { formatCurrency } from "../../utils/currency";
+import api from "../../api";
 
 const STATES = [
   "Andhra Pradesh",
@@ -24,6 +25,10 @@ const Checkout = () => {
   const { cart, loadingCart, updateCartQuantity } = useContext(StoreContext);
   const { user } = useAuth();
   const [paymentMethod, setPaymentMethod] = useState("online");
+  const [pricingSettings, setPricingSettings] = useState(null);
+  const [pricingSettingsLoading, setPricingSettingsLoading] = useState(true);
+  const [pricingSettingsError, setPricingSettingsError] = useState("");
+  const [pricingSettingsRetryKey, setPricingSettingsRetryKey] = useState(0);
   const [address, setAddress] = useState({
     name: user?.name || user?.username || "",
     email: user?.email || "",
@@ -35,12 +40,70 @@ const Checkout = () => {
     pinCode: "",
   });
 
+  useEffect(() => {
+    let active = true;
+    Promise.all([
+      api.get("/tax-settings/public"),
+      api.get("/delivery-settings/public"),
+    ]).then(([taxResponse, deliveryResponse]) => {
+      const taxRate = Number(taxResponse.data?.rate);
+      const deliveryBaseCharge = Number(deliveryResponse.data?.baseCharge);
+      const freeDeliveryMinimum = Number(deliveryResponse.data?.freeDeliveryMinimum);
+      if (typeof taxResponse.data?.enabled !== "boolean" ||
+          !Number.isFinite(taxRate) || taxRate < 0 || taxRate > 100 ||
+          !["Tax Exclusive", "Tax Inclusive"].includes(taxResponse.data?.mode)) {
+        throw new Error("The tax settings response was invalid.");
+      }
+      if (!Number.isFinite(deliveryBaseCharge) || deliveryBaseCharge < 0 ||
+          !Number.isFinite(freeDeliveryMinimum) || freeDeliveryMinimum < 0 ||
+          typeof deliveryResponse.data?.estimatedDelivery !== "string") {
+        throw new Error("The delivery settings response was invalid.");
+      }
+      if (active) {
+        setPricingSettings({
+          tax: { enabled: taxResponse.data.enabled, rate: taxRate, mode: taxResponse.data.mode },
+          delivery: {
+            baseCharge: deliveryBaseCharge,
+            freeDeliveryMinimum,
+            estimatedDelivery: deliveryResponse.data.estimatedDelivery,
+          },
+        });
+        setPricingSettingsError("");
+      }
+    }).catch((error) => {
+      if (!active) return;
+      console.error("Could not load checkout pricing settings:", error);
+      setPricingSettings(null);
+      setPricingSettingsError(error.response?.data?.message || error.message || "Could not load current tax and delivery settings.");
+    }).finally(() => {
+      if (active) setPricingSettingsLoading(false);
+    });
+    return () => { active = false; };
+  }, [pricingSettingsRetryKey]);
+
   const checkoutItems = cart;
   const itemCount = checkoutItems.reduce((total, item) => total + Number(item.quantity || 0), 0);
   const subtotal = checkoutItems.reduce(
     (total, item) => total + Number(item.offer_price ?? item.price ?? 0) * Number(item.quantity || 0),
     0
   );
+  const taxRate = pricingSettings?.tax.enabled ? pricingSettings.tax.rate : 0;
+  const taxAmount = pricingSettings
+    ? Math.round((pricingSettings.tax.mode === "Tax Inclusive"
+      ? subtotal * taxRate / (100 + taxRate)
+      : subtotal * taxRate / 100) * 100) / 100
+    : null;
+  const deliveryCharge = pricingSettings
+    ? pricingSettings.delivery.freeDeliveryMinimum > 0 &&
+      subtotal >= pricingSettings.delivery.freeDeliveryMinimum
+      ? 0
+      : pricingSettings.delivery.baseCharge
+    : null;
+  const orderTotal = pricingSettings
+    ? Math.round(((pricingSettings.tax.mode === "Tax Inclusive"
+      ? subtotal
+      : subtotal + taxAmount) + deliveryCharge) * 100) / 100
+    : null;
   const updateAddress = (field, value) => {
     setAddress((current) => ({ ...current, [field]: value }));
   };
@@ -202,15 +265,42 @@ const Checkout = () => {
                 <div className="border-t border-[var(--brand-border)] bg-[#fffaf7] p-4 sm:p-5">
                   <dl className="space-y-2.5 text-sm">
                     <div className="flex justify-between gap-4"><dt className="text-[var(--brand-muted)]">Subtotal</dt><dd className="font-semibold text-[var(--brand-text)]">{formatCurrency(subtotal)}</dd></div>
-                    <div className="flex justify-between gap-4"><dt className="text-[var(--brand-muted)]">GST</dt><dd className="font-semibold text-[var(--brand-text)]">To be calculated</dd></div>
-                    <div className="flex justify-between gap-4"><dt className="text-[var(--brand-muted)]">Delivery charges</dt><dd className="font-semibold text-[var(--brand-text)]">To be calculated</dd></div>
-                    <div className="flex justify-between gap-4 border-t border-[var(--brand-border)] pt-3 text-base"><dt className="font-extrabold text-[var(--brand-primary-dark)]">Order total</dt><dd className="font-black text-[var(--brand-primary-dark)]">Pending</dd></div>
+                    <div className="flex justify-between gap-4">
+                      <dt className="text-[var(--brand-muted)]">
+                        {!pricingSettings ? "GST" : !pricingSettings.tax.enabled ? "GST (disabled)" : `GST (${taxRate}%${pricingSettings.tax.mode === "Tax Inclusive" ? ", included" : ""})`}
+                      </dt>
+                      <dd className="font-semibold text-[var(--brand-text)]">{taxAmount == null ? "—" : formatCurrency(taxAmount)}</dd>
+                    </div>
+                    <div className="flex justify-between gap-4">
+                      <dt className="text-[var(--brand-muted)]">Delivery charges</dt>
+                      <dd className="font-semibold text-[var(--brand-text)]">{deliveryCharge == null ? "—" : formatCurrency(deliveryCharge)}</dd>
+                    </div>
+                    <div className="flex justify-between gap-4 border-t border-[var(--brand-border)] pt-3 text-base">
+                      <dt className="font-extrabold text-[var(--brand-primary-dark)]">Order total</dt>
+                      <dd className="font-black text-[var(--brand-primary-dark)]">
+                        {orderTotal == null ? (pricingSettingsLoading ? "Loading..." : "Unavailable") : formatCurrency(orderTotal)}
+                      </dd>
+                    </div>
                   </dl>
-                  <p className="mt-3 text-[10px] leading-4 text-[var(--brand-muted)]">Tax, delivery, and order placement will be connected later.</p>
-                  <button type="button" className="mt-4 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[var(--brand-primary-dark)] to-[var(--brand-primary)] px-4 text-sm font-bold text-white shadow-md transition hover:shadow-lg">
-                    <LockKeyhole size={16} /> Place Order
+                  {pricingSettingsError ? (
+                    <div className="mt-3 flex items-start justify-between gap-3 rounded-lg border border-red-200 bg-red-50 p-3 text-xs text-red-700">
+                      <p role="alert">Could not load pricing settings: {pricingSettingsError}</p>
+                      <button type="button" onClick={() => {
+                        setPricingSettingsLoading(true);
+                        setPricingSettingsRetryKey((current) => current + 1);
+                      }} className="shrink-0 font-bold underline">
+                        Retry
+                      </button>
+                    </div>
+                  ) : pricingSettings ? (
+                    <p className="mt-3 text-[10px] leading-4 text-[var(--brand-muted)]">
+                      Estimated delivery: {pricingSettings.delivery.estimatedDelivery}. Tax and delivery use the current store settings.
+                    </p>
+                  ) : null}
+                  <button type="button" disabled className="mt-4 inline-flex min-h-12 w-full cursor-not-allowed items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[var(--brand-primary-dark)] to-[var(--brand-primary)] px-4 text-sm font-bold text-white opacity-60 shadow-md">
+                    <LockKeyhole size={16} /> Order placement unavailable
                   </button>
-                  <p className="mt-3 flex items-center justify-center gap-1.5 text-[10px] text-[var(--brand-muted)]"><PackageCheck size={13} /> Secure checkout preview</p>
+                  <p className="mt-3 flex items-center justify-center gap-1.5 text-[10px] text-[var(--brand-muted)]"><PackageCheck size={13} /> Checkout estimate</p>
                 </div>
               </aside>
             </div>
