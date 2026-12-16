@@ -164,7 +164,7 @@ const PrivacyPolicy = () => {
     if (!target) return;
 
     window.scrollTo({
-      top: target.getBoundingClientRect().top + window.scrollY - 96,
+      top: target.getBoundingClientRect().top + window.scrollY - 112,
       behavior: "smooth",
     });
   };
@@ -185,7 +185,7 @@ const PrivacyPolicy = () => {
             className="rounded-2xl border border-[var(--brand-border)] bg-white p-2 shadow-[0_3px_12px_rgba(74,15,53,0.06)]"
             style={
               isWideLayout
-                ? { position: "sticky", top: "1.25rem" }
+                ? { position: "sticky", top: "6rem" }
                 : undefined
             }
           >
@@ -299,7 +299,7 @@ const PrivacyPolicy = () => {
               <section
                 id={`privacy-${id}`}
                 key={id}
-                className="scroll-mt-24 grid grid-cols-[62px_minmax(0,1fr)] gap-x-3 gap-y-1.5 rounded-2xl border border-[var(--brand-border)] bg-white px-3.5 py-3 shadow-[0_3px_12px_rgba(74,15,53,0.06)] sm:grid-cols-[68px_minmax(0,1fr)] sm:gap-x-4 sm:px-5 sm:py-3"
+                className="scroll-mt-28 grid grid-cols-[62px_minmax(0,1fr)] gap-x-3 gap-y-1.5 rounded-2xl border border-[var(--brand-border)] bg-white px-3.5 py-3 shadow-[0_3px_12px_rgba(74,15,53,0.06)] sm:grid-cols-[68px_minmax(0,1fr)] sm:gap-x-4 sm:px-5 sm:py-3"
               >
                 <div className="row-span-2 flex flex-col items-center gap-1.5 border-r border-[var(--brand-gold)]/50 pr-3">
                   <span className="flex h-7 w-11 items-center justify-center rounded-lg bg-gradient-to-r from-[var(--brand-primary)] to-[var(--brand-primary-dark)] text-xs font-extrabold text-white">
