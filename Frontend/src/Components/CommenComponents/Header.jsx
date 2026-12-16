@@ -32,18 +32,18 @@ const Header = () => {
   useEffect(() => {
     if (headerOffers.length < 2) return undefined;
 
-    if (currentOfferIndex >= headerOffers.length) {
-      setOfferTransitionEnabled(false);
-      setCurrentOfferIndex(0);
-      const frameId = window.requestAnimationFrame(() => {
-        window.requestAnimationFrame(() => setOfferTransitionEnabled(true));
-      });
-      return () => window.cancelAnimationFrame(frameId);
-    }
-
+    const isLoopReset = currentOfferIndex >= headerOffers.length;
     const timeoutId = window.setTimeout(() => {
+      if (isLoopReset) {
+        setOfferTransitionEnabled(false);
+        setCurrentOfferIndex(0);
+        window.requestAnimationFrame(() => {
+          window.requestAnimationFrame(() => setOfferTransitionEnabled(true));
+        });
+        return;
+      }
       setCurrentOfferIndex(currentOfferIndex + 1);
-    }, 3500);
+    }, isLoopReset ? 600 : 3500);
 
     return () => window.clearTimeout(timeoutId);
   }, [currentOfferIndex, headerOffers.length]);
