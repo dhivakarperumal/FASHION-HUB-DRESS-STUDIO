@@ -81,7 +81,7 @@ const ProductCarouselSection = ({
         <div
           ref={carouselRef}
           onScroll={updateScrollControls}
-          className="flex snap-x snap-mandatory gap-4 overflow-x-auto overscroll-x-contain scroll-smooth pb-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          className="flex snap-x snap-mandatory gap-4 overflow-x-auto overscroll-x-contain scroll-smooth pt-3 pb-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
           aria-label={`${title} products`}
         >
           {products.map((product) => (

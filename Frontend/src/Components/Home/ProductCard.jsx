@@ -178,7 +178,7 @@ const ProductCard = ({
   };
 
   return (
-    <article className="group overflow-hidden rounded-[18px] border border-[var(--brand-border)] bg-[var(--brand-surface)] shadow-[0_8px_22px_rgba(74,15,53,0.07)] transition duration-300 hover:-translate-y-1 hover:border-[var(--brand-gold)] hover:shadow-[0_14px_30px_rgba(74,15,53,0.13)]">
+    <article className="group overflow-hidden rounded-[18px] border border-[var(--brand-border)] bg-[var(--brand-surface)] shadow-[0_8px_22px_rgba(74,15,53,0.07)] transition duration-300 hover:border-[var(--brand-gold)] hover:shadow-[0_14px_30px_rgba(74,15,53,0.13)]">
       <div className="relative aspect-square overflow-hidden bg-[var(--brand-background)]">
         <Link to={`/product/${product.id}`} aria-label={`View ${product.name} details`} className="block h-full w-full">
           <img
