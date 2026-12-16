@@ -21,6 +21,19 @@ export async function initializeProductsModule() {
       INDEX categories_status_idx (status)
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
   `);
+  await db.execute(
+    `DELETE FROM categories
+     WHERE (id = ? AND name = ?)
+        OR (id = ? AND name = ?)
+        OR (id = ? AND name = ?)
+        OR (id = ? AND name = ?)`,
+    [
+      "CAT001", "Women's Clothing",
+      "CAT002", "Men's Clothing",
+      "CAT003", "Kids Clothing",
+      "CAT004", "Unisex Clothing",
+    ],
+  );
   await db.query(`
     CREATE TABLE IF NOT EXISTS products (
       id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
