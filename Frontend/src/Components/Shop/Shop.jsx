@@ -8,6 +8,10 @@ import ProductCard from "../Home/ProductCard";
 import { getProductImageUrl } from "../Home/productDisplay";
 import { StoreContext } from "../../PrivateRouter/StoreContext";
 import {
+  getCategorySubcategories,
+  normalizeCategoryName,
+} from "../../utils/categoryFilters";
+import {
   expandGenderFilters,
   getProductSizes,
   isProductOnOffer,
@@ -81,8 +85,11 @@ const Shop = ({ offersOnly = false }) => {
   const [searchParams, setSearchParams] = useSearchParams();
   const { addToCart, setCartOpen, toggleWishlist, wishlist: storeWishlist } = useContext(StoreContext);
   const [products, setProducts] = useState([]);
+  const [categoryData, setCategoryData] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [categoriesLoading, setCategoriesLoading] = useState(true);
   const [error, setError] = useState("");
+  const [categoriesError, setCategoriesError] = useState("");
   const [retryKey, setRetryKey] = useState(0);
   const [sortBy, setSortBy] = useState(offersOnly ? "discount" : "featured");
   const [priceLimit, setPriceLimit] = useState(null);
@@ -123,12 +130,63 @@ const Shop = ({ offersOnly = false }) => {
     return () => controller.abort();
   }, [retryKey]);
 
+  useEffect(() => {
+    const controller = new AbortController();
+    api.get("/categories", { signal: controller.signal })
+      .then(({ data }) => {
+        if (controller.signal.aborted) return;
+        if (!Array.isArray(data)) {
+          throw new TypeError("The categories response must be an array.");
+        }
+        setCategoryData(data.filter((category) => String(category.status || "Active").toLowerCase() === "active"));
+        setCategoriesError("");
+      })
+      .catch((requestError) => {
+        if (controller.signal.aborted) return;
+        console.error("Could not load shop category filters:", requestError);
+        setCategoriesError(requestError.response?.data?.message || "Could not load categories.");
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setCategoriesLoading(false);
+      });
+    return () => controller.abort();
+  }, []);
+
   const categories = useMemo(() => {
-    const unique = Array.from(
-      new Set(products.map((product) => product.category).filter(Boolean))
+    const unique = new Map();
+    for (const name of [
+      ...categoryData.map((category) => category.name || category.cname),
+      ...products.map((product) => product.category),
+    ]) {
+      const label = String(name || "").trim();
+      const key = normalizeCategoryName(label);
+      if (key && !unique.has(key)) unique.set(key, label);
+    }
+    return ["All", ...unique.values()];
+  }, [categoryData, products]);
+
+  const selectedCategoryData = useMemo(
+    () => categoryData.find((category) =>
+      normalizeCategoryName(category.name || category.cname) === normalizeCategoryName(categoryParam)),
+    [categoryData, categoryParam],
+  );
+  const subcategoryOptions = useMemo(() => {
+    if (!categoryParam) return [];
+    const options = new Map(
+      getCategorySubcategories(selectedCategoryData)
+        .map((option) => [normalizeCategoryName(option.value), option]),
     );
-    return ["All", ...unique];
-  }, [products]);
+    const selectedCategoryName = normalizeCategoryName(categoryParam);
+    for (const product of products) {
+      if (normalizeCategoryName(product.category) !== selectedCategoryName) continue;
+      const value = String(product.subcategory || "").trim();
+      const key = normalizeCategoryName(value);
+      if (!key || [...options.values()].some((option) =>
+        normalizeCategoryName(option.value) === key || normalizeCategoryName(option.label) === key)) continue;
+      options.set(key, { value, label: value });
+    }
+    return [...options.values()];
+  }, [categoryParam, products, selectedCategoryData]);
 
   const maxProductPrice = useMemo(
     () => Math.max(50000, ...products.map((product) => Number(product.offerPrice || product.mrp || 0))),
@@ -157,7 +215,7 @@ const Shop = ({ offersOnly = false }) => {
 
   const activeCategoryPill = useMemo(() => {
     if (!categoryParam && !subcategoryParam) return "All";
-    const target = (subcategoryParam || categoryParam).toLowerCase();
+    const target = categoryParam.toLowerCase();
     const matched = categories.find(
       (cat) =>
         cat !== "All" &&
@@ -170,7 +228,11 @@ const Shop = ({ offersOnly = false }) => {
   const filteredProducts = useMemo(() => {
     const term = searchQuery.trim().toLowerCase();
     const catTerm = singularizeTerm(categoryParam);
-    const subTerm = singularizeTerm(subcategoryParam);
+    const selectedSubcategory = subcategoryOptions.find((option) => {
+      const target = normalizeCategoryName(subcategoryParam);
+      return normalizeCategoryName(option.value) === target ||
+        normalizeCategoryName(option.label) === target;
+    });
     const list = products.filter((product) => {
       const haystack = `${product.name} ${product.category} ${product.subcategory || ""}`.toLowerCase();
       const productGender = String(product.gender || "").trim().toLowerCase();
@@ -191,18 +253,16 @@ const Shop = ({ offersOnly = false }) => {
         if (!isProductOnOffer(product)) return false;
       }
 
-      if (subTerm) {
-        if (
-          !haystack.includes(subTerm) &&
-          singularizeTerm(product.category) !== subTerm
-        ) {
-          return false;
-        }
-      } else if (catTerm && catTerm !== "all") {
-        const exactGroupMatch =
-          singularizeTerm(product.category) === catTerm ||
-          haystack.includes(catTerm);
-        if (!exactGroupMatch) return false;
+      if (catTerm && catTerm !== "all" && singularizeTerm(product.category) !== catTerm) {
+        return false;
+      }
+      if (subcategoryParam) {
+        const productSubcategory = normalizeCategoryName(product.subcategory);
+        const matches = selectedSubcategory
+          ? [selectedSubcategory.value, selectedSubcategory.label]
+            .some((value) => normalizeCategoryName(value) === productSubcategory)
+          : productSubcategory === normalizeCategoryName(subcategoryParam);
+        if (!matches) return false;
       }
 
       return true;
@@ -224,7 +284,7 @@ const Shop = ({ offersOnly = false }) => {
     }
 
     return sorted;
-  }, [products, searchQuery, categoryParam, subcategoryParam, selectedGenderFilters, offerOnly, sortBy, selectedPriceLimit, sizeFilters, colorFilters, ratingFilter]);
+  }, [products, searchQuery, categoryParam, subcategoryParam, subcategoryOptions, selectedGenderFilters, offerOnly, sortBy, selectedPriceLimit, sizeFilters, colorFilters, ratingFilter]);
 
   const updateParam = (key, value) => {
     const next = new URLSearchParams(searchParams);
@@ -388,6 +448,35 @@ const Shop = ({ offersOnly = false }) => {
                 />
               )) : <p className="text-xs text-[var(--brand-muted)]">No sizes available.</p>}
             </FilterSection>
+
+            {categoryParam && (
+              <FilterSection title={`${selectedCategoryData?.name || categoryParam} subcategories`}>
+                {subcategoryOptions.length ? subcategoryOptions.map((subcategory) => {
+                  const selectedValue = normalizeCategoryName(subcategoryParam);
+                  const isSelected = selectedValue === normalizeCategoryName(subcategory.value) ||
+                    selectedValue === normalizeCategoryName(subcategory.label);
+                  const count = products.filter((product) =>
+                    normalizeCategoryName(product.category) === normalizeCategoryName(categoryParam) &&
+                    [subcategory.value, subcategory.label].some((value) =>
+                      normalizeCategoryName(value) === normalizeCategoryName(product.subcategory))).length;
+                  return (
+                    <FilterCheckbox
+                      key={subcategory.value}
+                      label={subcategory.label}
+                      checked={isSelected}
+                      count={count}
+                      onChange={() => updateParam("subcategory", isSelected ? "" : subcategory.value)}
+                    />
+                  );
+                }) : categoriesLoading ? (
+                  <p className="text-xs text-[var(--brand-muted)]">Loading subcategories…</p>
+                ) : categoriesError ? (
+                  <p className="text-xs text-[var(--brand-danger)]" role="alert">{categoriesError}</p>
+                ) : (
+                  <p className="text-xs text-[var(--brand-muted)]">No subcategories available.</p>
+                )}
+              </FilterSection>
+            )}
 
             <FilterSection title="Rating">
               {[0, 4, 3, 2, 1].map((rating) => (

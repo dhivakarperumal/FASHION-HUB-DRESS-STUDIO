@@ -17,6 +17,7 @@ import CartDrawer from "./CartDrawer";
 import WishlistDrawer from "./WishlistDrawer";
 import { useAuth } from "../../PrivateRouter/AuthContext";
 import { StoreContext } from "../../PrivateRouter/StoreContext";
+import { getCategorySubcategories } from "../../utils/categoryFilters";
 import api from "../../api";
 
 const INFO_PAGES = [
@@ -204,9 +205,6 @@ const Navbar = () => {
     return getImageUrl(images[0]);
   };
 
-  const getCategorySubcategories = (category) =>
-    Array.isArray(category?.subcategory) ? category.subcategory.filter(Boolean) : [];
-
   return (
     <>
     <header className="sticky top-0 z-50 w-full [&_a]:cursor-pointer [&_button]:cursor-pointer">
@@ -350,12 +348,12 @@ const Navbar = () => {
                           {getCategorySubcategories(selectedCategory).length ? (
                             getCategorySubcategories(selectedCategory).map((subcategory) => (
                               <button
-                                key={subcategory}
+                                key={subcategory.value}
                                 type="button"
-                                onClick={() => handleCategoryClick(selectedCategory, subcategory)}
+                                onClick={() => handleCategoryClick(selectedCategory, subcategory.value)}
                                 className="block w-full rounded-xl px-3 py-2.5 text-left text-sm text-[var(--brand-gold-dark)] transition hover:bg-[var(--brand-surface)] hover:text-[var(--brand-gold-dark)]"
                               >
-                                {subcategory}
+                                {subcategory.label}
                               </button>
                             ))
                           ) : (
