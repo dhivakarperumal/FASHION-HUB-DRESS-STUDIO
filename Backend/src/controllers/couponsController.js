@@ -1,4 +1,5 @@
 import { db } from "../config/db.js";
+import { calculateCouponDiscount } from "../utils/couponDiscount.js";
 
 const DISCOUNT_TYPES = new Set(["percentage", "fixed"]);
 const COUPON_SCOPES = new Set([
@@ -147,6 +148,219 @@ async function getCouponById(id) {
     [id],
   );
   return row ? formatCoupon(row) : null;
+}
+
+function parseCheckoutItems(value) {
+  if (!Array.isArray(value) || value.length < 1 || value.length > 100) {
+    throw new TypeError("Your cart is empty or contains too many items.");
+  }
+
+  const items = value.map((item) => {
+    const productId = Number(item?.productId);
+    const quantity = Number(item?.quantity);
+    const unitPrice = Number(item?.unitPrice);
+    if (
+      !Number.isSafeInteger(productId) || productId < 1 ||
+      !Number.isSafeInteger(quantity) || quantity < 1 || quantity > 999 ||
+      !Number.isFinite(unitPrice) || unitPrice < 0
+    ) {
+      throw new TypeError("Your cart contains an invalid product or quantity.");
+    }
+    return { productId, quantity, unitPrice };
+  });
+
+  return items;
+}
+
+function parseProductData(value) {
+  if (typeof value === "string") return JSON.parse(value);
+  return value && typeof value === "object" ? value : {};
+}
+
+async function hasPreviousCustomerOrder(userId) {
+  const [tableRows] = await db.execute(
+    `SELECT COUNT(*) AS exists_flag
+     FROM information_schema.tables
+     WHERE table_schema = DATABASE() AND table_name = 'orders'`,
+  );
+  if (!Number(tableRows[0]?.exists_flag)) return false;
+
+  const [columnRows] = await db.execute(
+    `SELECT column_name, data_type
+     FROM information_schema.columns
+     WHERE table_schema = DATABASE() AND table_name = 'orders'`,
+  );
+  const columns = new Map(columnRows.map((row) => [
+    String(row.column_name).toLowerCase(),
+    String(row.data_type).toLowerCase(),
+  ]));
+  const [[customer]] = await db.execute(
+    "SELECT id, email, phone FROM users WHERE user_id = ? LIMIT 1",
+    [userId],
+  );
+  if (!customer) throw new TypeError("We could not verify this account's order history. Please contact the shop.");
+
+  const identityFilters = [];
+  const values = [];
+  for (const column of ["user_id", "customer_user_id"]) {
+    if (columns.has(column)) {
+      identityFilters.push(`\`${column}\` = ?`);
+      values.push(userId);
+    }
+  }
+  if (columns.has("customer_id")) {
+    const type = columns.get("customer_id");
+    const value = ["int", "bigint", "smallint", "mediumint", "tinyint"].includes(type)
+      ? customer.id
+      : userId;
+    identityFilters.push("`customer_id` = ?");
+    values.push(value);
+  }
+  for (const [column, value] of [
+    ["email", customer.email],
+    ["customer_email", customer.email],
+    ["phone", customer.phone],
+    ["customer_phone", customer.phone],
+  ]) {
+    if (columns.has(column) && value) {
+      identityFilters.push(`\`${column}\` = ?`);
+      values.push(value);
+    }
+  }
+  if (!identityFilters.length) {
+    throw new TypeError("We could not verify this account's order history. Please contact the shop.");
+  }
+
+  const statusColumn = columns.has("order_status")
+    ? "order_status"
+    : columns.has("status")
+      ? "status"
+      : null;
+  const identityFilter = identityFilters.join(" OR ");
+  const statusFilter = statusColumn
+    ? ` AND LOWER(COALESCE(\`${statusColumn}\`, '')) NOT IN ('cancelled', 'canceled')`
+    : "";
+  const [rows] = await db.execute(
+    `SELECT COUNT(*) AS order_count FROM orders WHERE (${identityFilter})${statusFilter}`,
+    values,
+  );
+  return Number(rows[0]?.order_count) > 0;
+}
+
+export async function validateCoupon(request, response) {
+  const code = typeof request.body?.code === "string" ? request.body.code.trim().toUpperCase() : "";
+  if (!/^[A-Z0-9][A-Z0-9_-]{0,63}$/.test(code)) {
+    return response.status(400).json({ message: "Enter a valid coupon code." });
+  }
+
+  let items;
+  try {
+    items = parseCheckoutItems(request.body?.items);
+  } catch (error) {
+    return response.status(400).json({ message: error.message });
+  }
+
+  try {
+    const [[coupon]] = await db.execute(
+      `SELECT id, code, name, discount_type, discount_value, min_order_value,
+              start_date > NOW() AS not_started, expiry_date < NOW() AS expired,
+              usage_limit_global, usage_count, status, coupon_scope,
+              applicable_product_ids, applicable_category_ids
+       FROM coupons WHERE UPPER(code) = ? LIMIT 1`,
+      [code],
+    );
+    if (!coupon) return response.status(404).json({ message: "This coupon code is not valid." });
+    if (String(coupon.status).toLowerCase() !== "active") {
+      return response.status(400).json({ message: "This coupon is not active." });
+    }
+    if (Number(coupon.not_started)) return response.status(400).json({ message: "This coupon is not valid yet." });
+    if (Number(coupon.expired)) return response.status(400).json({ message: "This coupon has expired." });
+    if (coupon.usage_limit_global != null && Number(coupon.usage_count) >= Number(coupon.usage_limit_global)) {
+      return response.status(400).json({ message: "This coupon has reached its usage limit." });
+    }
+
+    if (["first_order_only", "new_customers_only"].includes(coupon.coupon_scope)) {
+      if (!request.user?.userId) {
+        return response.status(401).json({ message: "Sign in to use this first-order coupon." });
+      }
+      if (await hasPreviousCustomerOrder(request.user.userId)) {
+        return response.status(400).json({ message: "This coupon is only available for your first order." });
+      }
+    }
+
+    const productIds = [...new Set(items.map((item) => item.productId))];
+    const [productRows] = await db.execute(
+      `SELECT id, selling_price, status, product_data
+       FROM products WHERE id IN (${productIds.map(() => "?").join(", ")})`,
+      productIds,
+    );
+    const products = new Map(productRows.map((row) => [Number(row.id), row]));
+    for (const item of items) {
+      const product = products.get(item.productId);
+      if (!product || String(product.status).toLowerCase() !== "active") {
+        return response.status(400).json({ message: "A product in your cart is no longer available. Refresh your cart and try again." });
+      }
+      const productData = parseProductData(product.product_data);
+      const currentPrice = [
+        productData.final_selling_price,
+        productData.offer_price,
+        product.selling_price,
+      ].map(Number).find((price) => Number.isFinite(price) && price > 0) ?? 0;
+      if (!Number.isFinite(currentPrice) || currentPrice < 0) {
+        throw new TypeError("A product in your cart has an invalid price.");
+      }
+      if (Math.round(currentPrice * 100) !== Math.round(item.unitPrice * 100)) {
+        return response.status(409).json({ message: "A product price has changed. Refresh your cart before applying this coupon." });
+      }
+      item.unitPrice = currentPrice;
+      item.categoryId = String(productData.categoryId ?? "");
+    }
+
+    const subtotal = items.reduce((total, item) => total + item.unitPrice * item.quantity, 0);
+    const applicableProductIds = parseStoredArray(coupon.applicable_product_ids, "Product ids").map(Number);
+    const applicableCategoryIds = parseStoredArray(coupon.applicable_category_ids, "Category ids").map(String);
+    const scope = String(coupon.coupon_scope).toLowerCase();
+    const discountItems = items.map((item) => ({
+      ...item,
+      eligible: scope === "all" ||
+        scope === "first_order_only" ||
+        scope === "new_customers_only" ||
+        (scope === "specific_products" && applicableProductIds.includes(item.productId)) ||
+        (scope === "specific_categories" && applicableCategoryIds.includes(item.categoryId)),
+    }));
+    const { eligibleSubtotal, discountAmount } = calculateCouponDiscount(coupon, discountItems);
+
+    if (subtotal < Number(coupon.min_order_value)) {
+      return response.status(400).json({
+        message: `Add ${formatMoney(Number(coupon.min_order_value) - subtotal)} more to use this coupon.`,
+      });
+    }
+    if (eligibleSubtotal <= 0) {
+      return response.status(400).json({ message: "This coupon does not apply to the products in your cart." });
+    }
+    if (discountAmount <= 0) {
+      return response.status(400).json({ message: "This coupon does not provide a discount for your cart." });
+    }
+
+    return response.json({
+      coupon: { code: coupon.code, name: coupon.name, discount_type: coupon.discount_type },
+      subtotal: roundMoney(subtotal),
+      eligibleSubtotal,
+      discountAmount,
+    });
+  } catch (error) {
+    if (error instanceof TypeError) return response.status(400).json({ message: error.message });
+    console.error("Could not validate coupon:", error);
+    return response.status(500).json({ message: "Could not validate this coupon right now." });
+  }
+}
+
+function roundMoney(value) {
+  return Math.round((value + Number.EPSILON) * 100) / 100;
+}
+
+function formatMoney(value) {
+  return `₹${roundMoney(value).toFixed(2)}`;
 }
 
 export async function getCoupons(_request, response) {

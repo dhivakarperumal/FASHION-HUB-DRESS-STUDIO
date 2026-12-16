@@ -1,5 +1,5 @@
 import { useContext, useEffect, useState } from "react";
-import { CreditCard, LocateFixed, LockKeyhole, MapPin, Minus, PackageCheck, Plus } from "lucide-react";
+import { CreditCard, LocateFixed, LockKeyhole, MapPin, Minus, PackageCheck, Plus, Tag } from "lucide-react";
 import { Link } from "react-router-dom";
 import { StoreContext } from "../../PrivateRouter/StoreContext";
 import { useAuth } from "../../PrivateRouter/AuthContext";
@@ -65,6 +65,10 @@ const Checkout = () => {
   const [pricingSettingsLoading, setPricingSettingsLoading] = useState(true);
   const [pricingSettingsError, setPricingSettingsError] = useState("");
   const [pricingSettingsRetryKey, setPricingSettingsRetryKey] = useState(0);
+  const [couponCode, setCouponCode] = useState("");
+  const [appliedCoupon, setAppliedCoupon] = useState(null);
+  const [couponApplying, setCouponApplying] = useState(false);
+  const [couponError, setCouponError] = useState("");
   const [address, setAddress] = useState({
     name: user?.name || user?.username || "",
     email: user?.email || "",
@@ -147,10 +151,21 @@ const Checkout = () => {
     (total, item) => total + Number(item.offer_price ?? item.price ?? 0) * Number(item.quantity || 0),
     0
   );
+  const cartSignature = JSON.stringify(checkoutItems.map((item) => [
+    Number(item.product_id),
+    Number(item.quantity),
+    Number(item.offer_price ?? item.price ?? 0),
+    String(item.variant_color ?? item.color ?? ""),
+    String(item.variant_size ?? item.size ?? ""),
+  ]).sort((left, right) => JSON.stringify(left).localeCompare(JSON.stringify(right))));
+  const activeCoupon = appliedCoupon?.cartSignature === cartSignature ? appliedCoupon : null;
+  const couponCartChanged = Boolean(appliedCoupon && !activeCoupon);
+  const discountAmount = activeCoupon?.discountAmount || 0;
+  const discountedSubtotal = Math.max(0, subtotal - discountAmount);
   const deliverySettings = pricingSettings?.delivery;
   const deliveryEstimate = calculateDeliveryEstimate(
     deliverySettings,
-    subtotal,
+    discountedSubtotal,
     customerLocation,
     expressDeliverySelected,
   );
@@ -177,14 +192,52 @@ const Checkout = () => {
   const taxRate = pricingSettings?.tax.enabled ? pricingSettings.tax.rate : 0;
   const taxAmount = pricingSettings
     ? Math.round((pricingSettings.tax.mode === "Tax Inclusive"
-      ? subtotal * taxRate / (100 + taxRate)
-      : subtotal * taxRate / 100) * 100) / 100
+      ? discountedSubtotal * taxRate / (100 + taxRate)
+      : discountedSubtotal * taxRate / 100) * 100) / 100
     : null;
   const orderTotal = pricingSettings && deliveryCharge !== null
     ? Math.round(((pricingSettings.tax.mode === "Tax Inclusive"
-      ? subtotal
-      : subtotal + taxAmount) + deliveryCharge) * 100) / 100
+      ? discountedSubtotal
+      : discountedSubtotal + taxAmount) + deliveryCharge) * 100) / 100
     : null;
+  const applyCoupon = async (event) => {
+    event.preventDefault();
+    setCouponApplying(true);
+    setCouponError("");
+    setAppliedCoupon(null);
+    try {
+      const response = await api.post("/coupons/validate", {
+        code: couponCode,
+        items: checkoutItems.map((item) => ({
+          productId: item.product_id,
+          quantity: item.quantity,
+          unitPrice: item.offer_price ?? item.price,
+        })),
+      });
+      const discount = Number(response.data?.discountAmount);
+      const validatedSubtotal = Number(response.data?.subtotal);
+      if (!Number.isFinite(discount) || discount <= 0 ||
+          !Number.isFinite(validatedSubtotal) ||
+          Math.abs(validatedSubtotal - subtotal) > 0.01) {
+        throw new Error("The coupon response was invalid. Please refresh your cart and try again.");
+      }
+      setAppliedCoupon({
+        ...response.data.coupon,
+        discountAmount: discount,
+        cartSignature,
+      });
+      setCouponCode(String(response.data.coupon?.code || couponCode).toUpperCase());
+    } catch (error) {
+      setCouponError(error.response?.data?.message || error.message || "Could not apply this coupon.");
+    } finally {
+      setCouponApplying(false);
+    }
+  };
+  const removeCoupon = () => {
+    setAppliedCoupon(null);
+    setCouponCode("");
+    setCouponError("");
+  };
   const useCurrentLocation = async () => {
     setLocatingCustomer(true);
     setLocationError("");
@@ -452,8 +505,53 @@ const Checkout = () => {
                   })}
                 </div>
                 <div className="border-t border-[var(--brand-border)] bg-[#fffaf7] p-4 sm:p-5">
+                  <form onSubmit={applyCoupon} className="mb-4 rounded-xl border border-[var(--brand-border)] bg-white p-3.5">
+                    <label htmlFor="checkout-coupon" className="mb-2 flex items-center gap-2 text-xs font-bold text-[var(--brand-text)]">
+                      <Tag size={15} aria-hidden="true" /> Coupon code
+                    </label>
+                    <div className="flex gap-2">
+                      <input
+                        id="checkout-coupon"
+                        value={couponCode}
+                        onChange={(event) => {
+                          setCouponCode(event.target.value);
+                          setAppliedCoupon(null);
+                          setCouponError("");
+                        }}
+                        placeholder="Enter coupon code"
+                        autoComplete="off"
+                        className="min-h-10 min-w-0 flex-1 rounded-lg border border-[var(--brand-border)] px-3 text-sm uppercase outline-none focus:border-[var(--brand-primary)]"
+                      />
+                      {activeCoupon ? (
+                        <button type="button" onClick={removeCoupon} className="rounded-lg border border-[var(--brand-border)] px-3 text-sm font-bold text-[var(--brand-text)] hover:bg-[var(--brand-background)]">
+                          Remove
+                        </button>
+                      ) : (
+                        <button type="submit" disabled={couponApplying || !couponCode.trim()} className="min-w-20 rounded-lg bg-[var(--brand-primary)] px-3 text-sm font-bold text-white transition hover:bg-[var(--brand-primary-dark)] disabled:cursor-not-allowed disabled:opacity-50">
+                          {couponApplying ? "Applying..." : "Apply"}
+                        </button>
+                      )}
+                    </div>
+                    {activeCoupon && (
+                      <p className="mt-2 text-xs font-semibold text-green-700" role="status">
+                        {activeCoupon.code} applied{activeCoupon.name ? ` — ${activeCoupon.name}` : ""}.
+                      </p>
+                    )}
+                    {couponCartChanged && (
+                      <p className="mt-2 text-xs text-amber-700" role="status">
+                        Your cart changed. Apply the coupon again to update the discount.
+                      </p>
+                    )}
+                    {couponError && <p className="mt-2 text-xs font-semibold text-red-700" role="alert">{couponError}</p>}
+                  </form>
                   <dl className="space-y-2.5 text-sm">
                     <div className="flex justify-between gap-4"><dt className="text-[var(--brand-muted)]">Subtotal</dt><dd className="font-semibold text-[var(--brand-text)]">{formatCurrency(subtotal)}</dd></div>
+                    {activeCoupon && (
+                      <div className="flex justify-between gap-4 text-green-700">
+                        <dt>Coupon discount</dt>
+                        <dd className="font-semibold">−{formatCurrency(discountAmount)}</dd>
+                      </div>
+                    )}
                     <div className="flex justify-between gap-4">
                       <dt className="text-[var(--brand-muted)]">
                         {!pricingSettings ? "GST" : !pricingSettings.tax.enabled ? "GST (disabled)" : `GST (${taxRate}%${pricingSettings.tax.mode === "Tax Inclusive" ? ", included" : ""})`}
@@ -470,7 +568,7 @@ const Checkout = () => {
                       <p className="text-right text-xs leading-5 text-[var(--brand-muted)]" role="note">
                         {`${formatCurrency(baseCharge || 0)} base + ${formatCurrency(distanceCharge || 0)} distance + ${formatCurrency(expressCharge || 0)} express = ${formatCurrency(deliveryCharge)} total`}
                         {freeDelivery
-                          ? `. Free delivery: ${formatCurrency(subtotal)} subtotal meets the ${formatCurrency(pricingSettings.delivery.freeDeliveryMinimum)} minimum.`
+                          ? `. Free delivery: ${formatCurrency(discountedSubtotal)} subtotal after discounts meets the ${formatCurrency(pricingSettings.delivery.freeDeliveryMinimum)} minimum.`
                           : deliveryCharge === 0 ? ". No delivery fees are configured." : "."}
                       </p>
                     )}
