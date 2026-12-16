@@ -143,7 +143,7 @@ const ProfilePage = () => {
                 <ProfileInformationTab profile={profile} setProfile={setProfile} />
               </div>
               <div hidden={activeSection !== "orders"}>
-                <OrdersTab profile={profile} savedAddresses={savedAddresses} orderToOpen={orderToOpen} />
+                <OrdersTab orderToOpen={orderToOpen} />
               </div>
               <div hidden={activeSection !== "address"}>
                 <AddressesTab profile={profile} />
