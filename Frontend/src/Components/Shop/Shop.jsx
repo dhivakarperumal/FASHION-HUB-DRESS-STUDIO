@@ -1,6 +1,6 @@
 import React, { useContext, useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
-import { Search, X, LayoutGrid, LoaderCircle, RefreshCw } from "lucide-react";
+import { Search, X, LayoutGrid, LoaderCircle, RefreshCw, SlidersHorizontal } from "lucide-react";
 import api from "../../api";
 import PageContainer from "../CommenComponents/PageContainer";
 import PageHeader from "../CommenComponents/PageHeader";
@@ -96,12 +96,23 @@ const Shop = ({ offersOnly = false }) => {
   const [sizeFilters, setSizeFilters] = useState([]);
   const [colorFilters, setColorFilters] = useState([]);
   const [ratingFilter, setRatingFilter] = useState(0);
+  const [filtersOpen, setFiltersOpen] = useState(() =>
+    typeof window !== "undefined" && window.matchMedia("(min-width: 1024px)").matches,
+  );
 
   const searchQuery = searchParams.get("search") || "";
   const categoryParam = searchParams.get("category") || "";
   const subcategoryParam = searchParams.get("subcategory") || "";
   const genderParam = searchParams.get("gender") || "";
   const offerOnly = offersOnly || searchParams.get("offer") === "true";
+
+  useEffect(() => {
+    const desktopViewport = window.matchMedia("(min-width: 1024px)");
+    const syncFilterVisibility = () => setFiltersOpen(desktopViewport.matches);
+    syncFilterVisibility();
+    desktopViewport.addEventListener("change", syncFilterVisibility);
+    return () => desktopViewport.removeEventListener("change", syncFilterVisibility);
+  }, []);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -375,11 +386,21 @@ const Shop = ({ offersOnly = false }) => {
                 <option value="discount">Biggest Discount</option>
               </select>
             </div>
+            <button
+              type="button"
+              onClick={() => setFiltersOpen((open) => !open)}
+              aria-expanded={filtersOpen}
+              aria-controls="shop-filters"
+              className="inline-flex h-10 shrink-0 items-center justify-center gap-2 rounded-lg border border-[var(--brand-border)] bg-white px-3 text-xs font-semibold text-[var(--brand-primary-dark)] transition hover:border-[var(--brand-primary)] hover:bg-[var(--brand-surface)]"
+            >
+              <SlidersHorizontal size={15} aria-hidden="true" />
+              {filtersOpen ? "Hide filters" : "Show filters"}
+            </button>
           </div>
         </div>
 
-        <div className="grid items-start gap-5 lg:grid-cols-[260px_minmax(0,1fr)]">
-          <aside className="space-y-4 lg:sticky lg:top-24">
+        <div className={`grid items-start gap-5 ${filtersOpen ? "lg:grid-cols-[260px_minmax(0,1fr)]" : "lg:grid-cols-1"}`}>
+          <aside id="shop-filters" className={`${filtersOpen ? "block" : "hidden"} space-y-4 lg:sticky lg:top-24`}>
             <section className="overflow-hidden rounded-xl border border-[var(--brand-border)] bg-white shadow-sm">
               <h2 className="flex items-center gap-2 bg-gradient-to-r from-[var(--brand-primary)] to-[var(--brand-primary-dark)] px-4 py-3 text-sm font-bold text-white">
                 <LayoutGrid size={16} /> Categories
