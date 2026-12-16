@@ -31,6 +31,11 @@ function normalizeVariant(value) {
   return String(value ?? "").trim().toLocaleLowerCase();
 }
 
+function findMatchingKey(record, requestedKey) {
+  const normalizedKey = normalizeVariant(requestedKey);
+  return Object.keys(record).find((key) => normalizeVariant(key) === normalizedKey);
+}
+
 export function decrementVariantStock(product, item) {
   const quantity = Number(item.quantity);
   if (!Number.isSafeInteger(quantity) || quantity < 1) {
@@ -72,8 +77,10 @@ export function decrementVariantStock(product, item) {
       ? { ...variant.sizesStock }
       : {};
     const stockColor = String(variant.colorName ?? variant.color ?? color).trim();
-    const stockKey = `${size}-${stockColor}`;
-    const rawAvailable = sizesStock[size] ?? quantities[stockKey];
+    const sizeKey = findMatchingKey(sizesStock, size) || size;
+    const stockKey = `${sizeKey}-${stockColor}`;
+    const quantityKey = findMatchingKey(quantities, stockKey);
+    const rawAvailable = sizesStock[sizeKey] ?? (quantityKey ? quantities[quantityKey] : undefined);
     if (rawAvailable == null || rawAvailable === "") {
       throw new InventoryError(`${item.product_name || "A product"} is no longer available in the selected size.`);
     }
@@ -83,9 +90,9 @@ export function decrementVariantStock(product, item) {
     }
 
     const remaining = available - quantity;
-    sizesStock[size] = remaining;
+    sizesStock[sizeKey] = remaining;
     variant.sizesStock = sizesStock;
-    quantities[stockKey] = remaining;
+    quantities[quantityKey || stockKey] = remaining;
     for (const key of ["stock", "total_stock"]) {
       if (variant[key] != null) {
         variant[key] = Math.max(0, readStock(variant[key]) - quantity);
@@ -93,13 +100,18 @@ export function decrementVariantStock(product, item) {
     }
     productData.variants = variants;
   } else {
-    const legacyStockKey = `${size}-${color}`;
-    if (Object.hasOwn(quantities, legacyStockKey)) {
+    const legacyStockKey = findMatchingKey(quantities, `${size}-${color}`);
+    const hasVariantInventory = Object.keys(quantities).length > 0 ||
+      (Array.isArray(productData.selectedSizes) && productData.selectedSizes.length > 0) ||
+      (Array.isArray(productData.selectedColors) && productData.selectedColors.length > 0);
+    if (legacyStockKey) {
       const available = readStock(quantities[legacyStockKey]);
       if (available < quantity) {
         throw new InventoryError(`${item.product_name || "A product"} no longer has enough stock in the selected variant.`);
       }
       quantities[legacyStockKey] = available - quantity;
+    } else if (hasVariantInventory) {
+      throw new InventoryError(`${item.product_name || "A product"} is no longer available in the selected variant.`);
     }
   }
 

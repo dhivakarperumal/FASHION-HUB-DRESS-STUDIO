@@ -63,6 +63,48 @@ test("supports legacy variant quantities and case-insensitive color names", () =
   assert.equal(data.quantities["S-Red"], 2);
 });
 
+test("decrements legacy flat variant stock when size and color casing differ", () => {
+  const product = {
+    stock: 41,
+    product_data: JSON.stringify({
+      selectedColors: ["Black"],
+      selectedSizes: ["M"],
+      quantities: { "M-Black": 4 },
+    }),
+  };
+  const updated = decrementVariantStock(product, {
+    product_name: "Coat Suit",
+    color: "black",
+    size: "m",
+    quantity: 1,
+  });
+  const data = JSON.parse(updated.product_data);
+
+  assert.equal(updated.stock, 40);
+  assert.equal(data.quantities["M-Black"], 3);
+});
+
+test("does not decrement only total stock when selected legacy variant is missing", () => {
+  const product = {
+    stock: 41,
+    product_data: JSON.stringify({
+      selectedColors: ["Black"],
+      selectedSizes: ["M"],
+      quantities: { "L-Black": 4 },
+    }),
+  };
+
+  assert.throws(
+    () => decrementVariantStock(product, {
+      product_name: "Coat Suit",
+      color: "Black",
+      size: "M",
+      quantity: 1,
+    }),
+    InventoryError,
+  );
+});
+
 test("decrements non-variant stock for products without variants", () => {
   const updated = decrementVariantStock(
     { stock: 4, product_data: JSON.stringify({ name: "Scarf" }) },
