@@ -269,7 +269,7 @@ const Footer = () => {
               src="https://www.google.com/maps?q=Chennai%2C%20Tamil%20Nadu%2C%20India&output=embed"
               loading="lazy"
               referrerPolicy="no-referrer-when-downgrade"
-              className="h-40 w-full rounded-xl border border-[var(--brand-gold)]/30 sm:h-44 lg:h-48"
+              className="h-28 w-full rounded-xl border border-[var(--brand-gold)]/30 sm:h-32 lg:h-36"
             />
             <a
               href="https://www.google.com/maps/search/?api=1&query=Chennai%2C%20Tamil%20Nadu%2C%20India"
