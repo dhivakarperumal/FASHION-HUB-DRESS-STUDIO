@@ -195,10 +195,10 @@ const Checkout = () => {
       ? discountedSubtotal * taxRate / (100 + taxRate)
       : discountedSubtotal * taxRate / 100) * 100) / 100
     : null;
-  const orderTotal = pricingSettings && deliveryCharge !== null
+  const orderTotal = pricingSettings
     ? Math.round(((pricingSettings.tax.mode === "Tax Inclusive"
       ? discountedSubtotal
-      : discountedSubtotal + taxAmount) + deliveryCharge) * 100) / 100
+      : discountedSubtotal + taxAmount) + (deliveryCharge ?? 0)) * 100) / 100
     : null;
   const applyCoupon = async (event) => {
     event.preventDefault();
@@ -317,50 +317,7 @@ const Checkout = () => {
                     </span>
                   </div>
 
-                  <div className="grid gap-x-5 gap-y-4 sm:grid-cols-2">
-                    <label className="block text-xs font-bold text-[var(--brand-text)]">
-                      Full name *
-                      <input className={inputClass} value={address.name} onChange={(event) => updateAddress("name", event.target.value)} placeholder="Enter your full name" autoComplete="name" required />
-                    </label>
-                    <label className="block text-xs font-bold text-[var(--brand-text)]">
-                      Email address *
-                      <input className={inputClass} type="email" value={address.email} onChange={(event) => updateAddress("email", event.target.value)} placeholder="Enter your email address" autoComplete="email" required />
-                    </label>
-                    <label className="block text-xs font-bold text-[var(--brand-text)]">
-                      Phone number *
-                      <input className={inputClass} type="tel" value={address.phone} onChange={(event) => updateAddress("phone", event.target.value)} placeholder="Enter your phone number" autoComplete="tel" required />
-                    </label>
-                    <label className="block text-xs font-bold text-[var(--brand-text)]">
-                      Street address *
-                      <input className={inputClass} value={address.street} onChange={(event) => updateAddress("street", event.target.value)} placeholder="House number and street name" autoComplete="street-address" required />
-                    </label>
-                    <label className="block text-xs font-bold text-[var(--brand-text)]">
-                      City *
-                      <input className={inputClass} value={address.city} onChange={(event) => updateAddress("city", event.target.value)} placeholder="Enter your city" autoComplete="address-level2" required />
-                    </label>
-                    <label className="block text-xs font-bold text-[var(--brand-text)]">
-                      State *
-                      <select className={inputClass} value={address.state} onChange={(event) => updateAddress("state", event.target.value)} autoComplete="address-level1" required>
-                        <option value="" disabled>Select your state</option>
-                        {STATES.map((state) => <option key={state} value={state}>{state}</option>)}
-                      </select>
-                    </label>
-                    <label className="block text-xs font-bold text-[var(--brand-text)]">
-                      Country *
-                      <select className={inputClass} value={address.country} onChange={(event) => updateAddress("country", event.target.value)} autoComplete="country-name" required>
-                        <option value="" disabled>Select your country</option>
-                        <option value="India">India</option>
-                        {address.country && address.country !== "India" && (
-                          <option value={address.country}>{address.country}</option>
-                        )}
-                      </select>
-                    </label>
-                    <label className="block text-xs font-bold text-[var(--brand-text)]">
-                      PIN code *
-                      <input className={inputClass} inputMode="numeric" pattern="[0-9]{6}" maxLength={6} value={address.pinCode} onChange={(event) => updateAddress("pinCode", event.target.value)} placeholder="Enter 6-digit PIN code" autoComplete="postal-code" required />
-                    </label>
-                  </div>
-                  <div className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[var(--brand-border)] bg-[var(--brand-background)] p-4">
+                  <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[var(--brand-border)] bg-[var(--brand-background)] p-4">
                     <div className="min-w-0 flex-1">
                       <p className="text-sm font-bold text-[var(--brand-text)]">Calculate delivery from your location</p>
                       <p className="mt-1 text-xs leading-5 text-[var(--brand-muted)]">
@@ -405,6 +362,50 @@ const Checkout = () => {
                         Your location is used only in this browser for this estimate and is not saved.
                       </p>
                     )}
+                  </div>
+
+                  <div className="grid gap-x-5 gap-y-4 sm:grid-cols-2">
+                    <label className="block text-xs font-bold text-[var(--brand-text)]">
+                      Full name *
+                      <input className={inputClass} value={address.name} onChange={(event) => updateAddress("name", event.target.value)} placeholder="Enter your full name" autoComplete="name" required />
+                    </label>
+                    <label className="block text-xs font-bold text-[var(--brand-text)]">
+                      Email address *
+                      <input className={inputClass} type="email" value={address.email} onChange={(event) => updateAddress("email", event.target.value)} placeholder="Enter your email address" autoComplete="email" required />
+                    </label>
+                    <label className="block text-xs font-bold text-[var(--brand-text)]">
+                      Phone number *
+                      <input className={inputClass} type="tel" value={address.phone} onChange={(event) => updateAddress("phone", event.target.value)} placeholder="Enter your phone number" autoComplete="tel" required />
+                    </label>
+                    <label className="block text-xs font-bold text-[var(--brand-text)]">
+                      Street address *
+                      <input className={inputClass} value={address.street} onChange={(event) => updateAddress("street", event.target.value)} placeholder="House number and street name" autoComplete="street-address" required />
+                    </label>
+                    <label className="block text-xs font-bold text-[var(--brand-text)]">
+                      City *
+                      <input className={inputClass} value={address.city} onChange={(event) => updateAddress("city", event.target.value)} placeholder="Enter your city" autoComplete="address-level2" required />
+                    </label>
+                    <label className="block text-xs font-bold text-[var(--brand-text)]">
+                      State *
+                      <select className={inputClass} value={address.state} onChange={(event) => updateAddress("state", event.target.value)} autoComplete="address-level1" required>
+                        <option value="" disabled>Select your state</option>
+                        {STATES.map((state) => <option key={state} value={state}>{state}</option>)}
+                      </select>
+                    </label>
+                    <label className="block text-xs font-bold text-[var(--brand-text)]">
+                      Country *
+                      <select className={inputClass} value={address.country} onChange={(event) => updateAddress("country", event.target.value)} autoComplete="country-name" required>
+                        <option value="" disabled>Select your country</option>
+                        <option value="India">India</option>
+                        {address.country && address.country !== "India" && (
+                          <option value={address.country}>{address.country}</option>
+                        )}
+                      </select>
+                    </label>
+                    <label className="block text-xs font-bold text-[var(--brand-text)]">
+                      PIN code *
+                      <input className={inputClass} inputMode="numeric" pattern="[0-9]{6}" maxLength={6} value={address.pinCode} onChange={(event) => updateAddress("pinCode", event.target.value)} placeholder="Enter 6-digit PIN code" autoComplete="postal-code" required />
+                    </label>
                   </div>
                   {pricingSettings?.delivery.expressDelivery && (
                     <label className="mt-5 flex cursor-pointer items-center justify-between gap-4 rounded-xl border border-[var(--brand-border)] px-4 py-3">
@@ -561,7 +562,7 @@ const Checkout = () => {
                     <div className="flex justify-between gap-4">
                       <dt className="text-[var(--brand-muted)]">Delivery charges</dt>
                       <dd className="font-semibold text-[var(--brand-text)]">
-                        {deliveryCharge === null ? (deliveryUnavailableReason ? "Unavailable" : "—") : formatCurrency(deliveryCharge)}
+                        {formatCurrency(deliveryCharge ?? 0)}
                       </dd>
                     </div>
                     {deliveryCharge !== null && pricingSettings && (
@@ -575,7 +576,7 @@ const Checkout = () => {
                     <div className="flex justify-between gap-4 border-t border-[var(--brand-border)] pt-3 text-base">
                       <dt className="font-extrabold text-[var(--brand-primary-dark)]">Order total</dt>
                       <dd className="font-black text-[var(--brand-primary-dark)]">
-                        {orderTotal == null ? (pricingSettingsLoading ? "Loading..." : "Unavailable") : formatCurrency(orderTotal)}
+                        {orderTotal == null ? (pricingSettingsLoading ? "Loading..." : formatCurrency(0)) : formatCurrency(orderTotal)}
                       </dd>
                     </div>
                   </dl>
