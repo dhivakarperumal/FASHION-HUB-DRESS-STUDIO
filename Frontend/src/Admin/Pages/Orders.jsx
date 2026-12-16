@@ -1059,34 +1059,26 @@ const OrdersContent = ({ view = "all" }) => {
           <div className="overflow-x-auto">
             <table className="w-full min-w-[780px] border-collapse text-left text-sm">
               <thead>
-                <tr className="bg-gradient-to-r from-[var(--brand-gold-light)] via-[var(--brand-gold)] to-[var(--brand-gold-light)] text-[11px] font-extrabold uppercase tracking-[0.12em] text-[var(--brand-primary-dark)]">
-                  <th className="border-b border-[var(--brand-gold-dark)]/25 px-4 py-4 text-center">
-                    S No
-                  </th>
-                  <th className="border-b border-[var(--brand-gold-dark)]/25 px-5 py-4">
-                    Order ID
-                  </th>
-                  <th className="border-b border-[var(--brand-gold-dark)]/25 px-5 py-4">
-                    Customer
-                  </th>
-                  <th className="border-b border-[var(--brand-gold-dark)]/25 px-5 py-4">
-                    Order Type
-                  </th>
-                  <th className="border-b border-[var(--brand-gold-dark)]/25 px-5 py-4">
-                    Payment
-                  </th>
-                  <th className="border-b border-[var(--brand-gold-dark)]/25 px-5 py-4">
-                    Amount
-                  </th>
-                  <th className="border-b border-[var(--brand-gold-dark)]/25 px-5 py-4">
-                    Status
-                  </th>
-                  <th className="border-b border-[var(--brand-gold-dark)]/25 px-5 py-4">
-                    Date
-                  </th>
-                  <th className="border-b border-[var(--brand-gold-dark)]/25 px-5 py-4 text-right">
-                    Action
-                  </th>
+                <tr className="bg-gradient-to-r from-[var(--brand-primary-dark)] via-[var(--brand-primary)] to-[var(--brand-primary)] text-[11px] font-extrabold uppercase tracking-[0.14em] text-[var(--brand-surface)]">
+                  {[
+                    { label: "S No", className: "px-4 text-center" },
+                    { label: "Order ID", className: "px-5" },
+                    { label: "Customer", className: "px-5" },
+                    { label: "Order Type", className: "px-5" },
+                    { label: "Payment", className: "px-5" },
+                    { label: "Amount", className: "px-5" },
+                    { label: "Status", className: "px-5" },
+                    { label: "Date", className: "px-5" },
+                    { label: "Action", className: "px-5 text-right" },
+                  ].map((heading) => (
+                    <th
+                      key={heading.label}
+                      scope="col"
+                      className={`whitespace-nowrap border-b border-[var(--brand-surface)]/15 py-4 ${heading.className}`}
+                    >
+                      {heading.label}
+                    </th>
+                  ))}
                 </tr>
               </thead>
               <tbody className="divide-y divide-[var(--brand-border)]/50">

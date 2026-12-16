@@ -2,7 +2,6 @@ import { randomUUID } from "node:crypto";
 import { db } from "../config/db.js";
 import { DEFAULT_CODE_SETTINGS, getSettingByKey } from "../modules/settingsModule.js";
 import {
-  deleteUnusedManualAddresses,
   getOrderAddressesByOrderIds,
   insertOrderAddresses,
 } from "../utils/orderAddresses.js";
@@ -131,9 +130,32 @@ function billFromRow(row, products, customers) {
   };
 }
 
+export async function getBillingCustomerByPhone(request, response) {
+  const phone = String(request.query.phone || "").replace(/\D/g, "");
+  if (!/^\d{7,15}$/.test(phone)) {
+    return response.status(400).json({ message: "Enter a valid mobile number." });
+  }
+
+  const normalizedPhone = `REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(phone, ' ', ''), '-', ''), '(', ''), ')', ''), '+', ''), '.', '')`;
+  try {
+    const [rows] = await db.execute(
+      `SELECT customer_id, name, email, phone, address, city, district, state, pincode
+       FROM \`address\`
+       WHERE user_id = ? AND ${normalizedPhone} = ?
+       ORDER BY created_at DESC, id DESC
+       LIMIT 1`,
+      [request.user.userId, phone],
+    );
+    return response.json({ customer: rows[0] || null });
+  } catch (error) {
+    console.error("Could not look up a billing customer by phone:", error);
+    return response.status(500).json({ message: "Could not look up that customer." });
+  }
+}
+
 export async function getBillings(request, response) {
   const { startDate = "", endDate = "" } = request.query;
-  const conditions = ["owner_user_id = ?", "LOWER(order_type) = 'shop'"];
+  const conditions = ["user_id = ?", "LOWER(order_type) = 'shop'"];
   const params = [request.user.userId];
   if (startDate) {
     conditions.push("DATE(created_at) >= ?");
@@ -188,7 +210,7 @@ export async function createBilling(request, response) {
     if (sourceOrderId !== null) {
       const [existing] = await connection.execute(
         `SELECT id, invoice_no, order_no FROM orders
-         WHERE owner_user_id = ? AND order_type = 'Shop' AND source_tack_order_id = ?
+         WHERE user_id = ? AND order_type = 'Shop' AND source_tack_order_id = ?
          LIMIT 1`,
         [ownerUserId, sourceOrderId],
       );
@@ -219,7 +241,7 @@ export async function createBilling(request, response) {
     const paymentMethod = [...new Set(payments.map((payment) => payment.method))].join(", ").slice(0, 64) || "Other";
     const [insert] = await connection.execute(
       `INSERT INTO orders
-        (owner_user_id, invoice_no, customer_name, customer_phone, customers, products, payments,
+        (user_id, invoice_no, customer_name, customer_phone, customers, products, payments,
           order_type, order_status, payment_status, payment_method, payment_type, sub_total,
           discount_amount, gst_amount, gst_rate, tax_mode, total_amount, paid_amount, balance_due,
           source_tack_order_id)
@@ -248,7 +270,7 @@ export async function createBilling(request, response) {
     const codeSettings = await getSettingByKey("codes", DEFAULT_CODE_SETTINGS);
     const orderNo = formatOrderNumber(codeSettings, insert.insertId);
     await connection.execute(
-      "UPDATE orders SET order_no = ? WHERE id = ? AND owner_user_id = ?",
+      "UPDATE orders SET order_no = ? WHERE id = ? AND user_id = ?",
       [orderNo, insert.insertId, ownerUserId],
     );
     await insertOrderAddresses(connection, insert.insertId, ownerUserId, customers);
@@ -289,7 +311,7 @@ export async function updateBilling(request, response) {
     const [existing] = await connection.execute(
       `SELECT id, paid_amount, payments
        FROM orders
-       WHERE id = ? AND owner_user_id = ? AND LOWER(order_type) = 'shop'
+       WHERE id = ? AND user_id = ? AND LOWER(order_type) = 'shop'
        FOR UPDATE`,
       [id, request.user.userId],
     );
@@ -311,7 +333,7 @@ export async function updateBilling(request, response) {
        SET customer_name = ?, customer_phone = ?, customers = '[]', products = '[]', sub_total = ?,
            discount_amount = ?, gst_amount = ?, gst_rate = ?, tax_mode = ?, total_amount = ?,
            balance_due = ?
-       WHERE id = ? AND owner_user_id = ? AND LOWER(order_type) = 'shop'`,
+       WHERE id = ? AND user_id = ? AND LOWER(order_type) = 'shop'`,
       [
         customer.name,
         customer.phone,
@@ -326,8 +348,7 @@ export async function updateBilling(request, response) {
         request.user.userId,
       ],
     );
-    await connection.execute("DELETE FROM order_addresses WHERE order_id = ?", [id]);
-    await deleteUnusedManualAddresses(connection);
+    await connection.execute("DELETE FROM `address` WHERE order_id = ?", [id]);
     await insertOrderAddresses(connection, id, request.user.userId, body.customers);
     await connection.execute("DELETE FROM order_items WHERE order_id = ?", [id]);
     await insertOrderItems(connection, id, products);
@@ -353,7 +374,7 @@ export async function deleteBilling(request, response) {
     const [rows] = await connection.execute(
       `SELECT paid_amount, payments
        FROM orders
-       WHERE id = ? AND owner_user_id = ? AND LOWER(order_type) = 'shop'
+       WHERE id = ? AND user_id = ? AND LOWER(order_type) = 'shop'
        LIMIT 1
        FOR UPDATE`,
       [id, request.user.userId],
@@ -368,10 +389,9 @@ export async function deleteBilling(request, response) {
     }
     await connection.execute(
       `DELETE FROM orders
-       WHERE id = ? AND owner_user_id = ? AND LOWER(order_type) = 'shop'`,
+       WHERE id = ? AND user_id = ? AND LOWER(order_type) = 'shop'`,
       [id, request.user.userId],
     );
-    await deleteUnusedManualAddresses(connection);
     await connection.commit();
     return response.json({ message: "Bill deleted." });
   } catch (error) {

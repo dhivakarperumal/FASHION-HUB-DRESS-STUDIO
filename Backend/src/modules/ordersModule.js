@@ -1,9 +1,5 @@
 import { db } from "../config/db.js";
-import {
-  getAddressDedupeKey,
-  insertOrderAddresses,
-  upsertAddressRecord,
-} from "../utils/orderAddresses.js";
+import { insertOrderAddresses } from "../utils/orderAddresses.js";
 import { insertOrderItems } from "../utils/orderItems.js";
 
 function parseJson(value, fallback) {
@@ -54,20 +50,61 @@ async function ensureOrderNumberColumn() {
   );
   if (!Number(indexes[0]?.exists_flag)) {
     await db.query(
-      "ALTER TABLE orders ADD UNIQUE KEY orders_owner_order_no_unique (owner_user_id, order_no)",
+      "ALTER TABLE orders ADD UNIQUE KEY orders_owner_order_no_unique (user_id, order_no)",
     );
   }
 }
 
+async function ensureOrderUserIdColumn() {
+  const [columns] = await db.execute(
+    `SELECT column_name
+     FROM information_schema.columns
+     WHERE table_schema = DATABASE() AND table_name = 'orders'
+       AND column_name IN ('user_id', 'owner_user_id')`,
+  );
+  const names = new Set(columns.map((column) => column.column_name));
+  if (names.has("owner_user_id") && !names.has("user_id")) {
+    await db.query(
+      "ALTER TABLE orders CHANGE COLUMN owner_user_id user_id CHAR(36) NOT NULL",
+    );
+  } else if (names.has("owner_user_id") && names.has("user_id")) {
+    throw new Error("The orders table has both user_id and owner_user_id; resolve the duplicate columns before startup.");
+  } else if (!names.has("user_id")) {
+    throw new Error("The orders table has no user_id column.");
+  }
+}
+
 async function prepareLegacyAddressTable() {
-  if (!(await tableExists("address"))) return;
+  const addressExists = await tableExists("address");
+  const legacyExists = await tableExists("order_addresses_legacy");
+  if (!addressExists && legacyExists) {
+     const [indexes] = await db.execute(
+       `SELECT COUNT(*) AS exists_flag
+        FROM information_schema.statistics
+        WHERE table_schema = DATABASE() AND table_name = 'order_addresses_legacy'
+          AND index_name = 'address_order_customer_unique_v2'`,
+     );
+     if (Number(indexes[0]?.exists_flag)) {
+       await db.query("RENAME TABLE `order_addresses_legacy` TO `address`");
+     }
+     return;
+  }
+  if (!addressExists) return;
+  const [targetIndexes] = await db.execute(
+     `SELECT COUNT(*) AS exists_flag
+      FROM information_schema.statistics
+      WHERE table_schema = DATABASE() AND table_name = 'address'
+        AND index_name = 'address_order_customer_unique_v2'`,
+  );
+  if (Number(targetIndexes[0]?.exists_flag)) return;
+
   const [columns] = await db.execute(
     `SELECT COUNT(*) AS exists_flag
      FROM information_schema.columns
      WHERE table_schema = DATABASE() AND table_name = 'address' AND column_name = 'order_id'`,
   );
   if (!Number(columns[0]?.exists_flag)) return;
-  if (await tableExists("order_addresses_legacy")) {
+  if (legacyExists) {
     throw new Error("Both legacy and normalized address tables exist; address migration needs review.");
   }
   await db.query("RENAME TABLE `address` TO `order_addresses_legacy`");
@@ -105,7 +142,7 @@ async function migrateLegacyBillings() {
 
     await db.execute(
       `INSERT INTO orders
-         (owner_user_id, invoice_no, customer_name, customer_phone, customers, products, payments,
+         (user_id, invoice_no, customer_name, customer_phone, customers, products, payments,
           order_type, order_status, payment_status, payment_method, payment_type, sub_total,
           discount_amount, gst_amount, gst_rate, tax_mode, total_amount, paid_amount, balance_due,
           source_tack_order_id, created_at, updated_at)
@@ -173,7 +210,7 @@ async function migrateOrderItems() {
 
 async function migrateOrderAddresses() {
   const [orders] = await db.execute(
-    `SELECT id, owner_user_id, customers
+    `SELECT id, user_id, customers
      FROM orders
      WHERE customers IS NOT NULL AND customers <> '' AND customers <> '[]'`,
   );
@@ -187,16 +224,10 @@ async function migrateOrderAddresses() {
     try {
       await connection.beginTransaction();
       for (const [index, customer] of customers.entries()) {
-        const [[existing]] = await connection.execute(
-          "SELECT COUNT(*) AS customer_count FROM order_addresses WHERE order_id = ? AND customer_position = ?",
-          [order.id, index + 1],
-        );
-        if (Number(existing.customer_count) === 0) {
-          await insertOrderAddresses(connection, order.id, order.owner_user_id, [{
-            ...customer,
-            customer_position: index + 1,
-          }]);
-        }
+        await insertOrderAddresses(connection, order.id, order.user_id, [{
+          ...customer,
+          customer_position: index + 1,
+        }]);
       }
       await connection.execute("UPDATE orders SET customers = '[]' WHERE id = ?", [order.id]);
       await connection.commit();
@@ -211,35 +242,45 @@ async function migrateOrderAddresses() {
 
 async function migrateLegacyOrderAddresses() {
   if (!(await tableExists("order_addresses_legacy"))) return;
+  const [legacyColumns] = await db.execute(
+    `SELECT column_name
+     FROM information_schema.columns
+     WHERE table_schema = DATABASE() AND table_name = 'order_addresses_legacy'`,
+  );
+  const columnNames = new Set(legacyColumns.map((column) => column.column_name));
+  const locationColumns = ["city", "district", "state", "pincode"]
+    .map((column) => columnNames.has(column)
+      ? `old_address.\`${column}\` AS \`${column}\``
+      : `'' AS \`${column}\``)
+    .join(", ");
   const [rows] = await db.execute(
     `SELECT old_address.order_id, old_address.customer_position, old_address.customer_id,
             old_address.name, old_address.phone, old_address.email, old_address.address,
-            orders.owner_user_id
+            ${locationColumns},
+            orders.user_id
      FROM order_addresses_legacy old_address
      LEFT JOIN orders ON orders.id = old_address.order_id
      ORDER BY old_address.order_id, old_address.customer_position`,
   );
   for (const row of rows) {
-    if (!row.owner_user_id) {
+    if (!row.user_id) {
       throw new Error(`Legacy address for order ${row.order_id} has no order owner.`);
     }
     const connection = await db.getConnection();
     try {
       await connection.beginTransaction();
-      const [[existing]] = await connection.execute(
-        "SELECT COUNT(*) AS customer_count FROM order_addresses WHERE order_id = ? AND customer_position = ?",
-        [row.order_id, row.customer_position],
-      );
-      if (Number(existing.customer_count) === 0) {
-        await insertOrderAddresses(connection, row.order_id, row.owner_user_id, [{
-          customer_id: row.customer_id,
-          customer_position: row.customer_position,
-          name: row.name,
-          phone: row.phone,
-          email: row.email,
-          address: row.address,
-        }]);
-      }
+      await insertOrderAddresses(connection, row.order_id, row.user_id, [{
+        customer_id: row.customer_id,
+        customer_position: row.customer_position,
+        name: row.name,
+        phone: row.phone,
+        email: row.email,
+        address: row.address,
+        city: row.city,
+        district: row.district,
+        state: row.state,
+        pincode: row.pincode,
+      }]);
       await connection.commit();
     } catch (error) {
       await connection.rollback();
@@ -251,36 +292,38 @@ async function migrateLegacyOrderAddresses() {
   await db.query("DROP TABLE `order_addresses_legacy`");
 }
 
-async function migrateExistingOrderAddressContacts() {
+async function migrateExistingOrderAddresses() {
+  if (!(await tableExists("order_addresses"))) return;
   const [rows] = await db.execute(
-    `SELECT oa.id, oa.customer_id, oa.name AS legacy_name, oa.phone AS legacy_phone,
-            oa.email AS legacy_email, a.dedupe_key, a.name, a.email, a.phone, a.address, a.city,
-            a.district, a.state, a.pincode, a.user_id
+    `SELECT oa.order_id, oa.customer_position, oa.customer_id,
+            COALESCE(NULLIF(oa.name, ''), a.name, '') AS name,
+            COALESCE(NULLIF(oa.email, ''), a.email, '') AS email,
+            COALESCE(NULLIF(oa.phone, ''), a.phone, '') AS phone,
+            a.address, a.city, a.district, a.state, a.pincode, orders.user_id
      FROM order_addresses oa
-     JOIN \`address\` a ON a.id = oa.address_id
-     WHERE oa.name <> '' OR oa.phone <> '' OR oa.email <> ''`,
+     LEFT JOIN \`address\` a ON a.id = oa.address_id
+     LEFT JOIN orders ON orders.id = oa.order_id
+     ORDER BY oa.order_id, oa.customer_position`,
   );
   for (const row of rows) {
-    const dedupeKey = getAddressDedupeKey(row);
-    if (!dedupeKey || row.dedupe_key === dedupeKey) continue;
+    if (!row.user_id) {
+      throw new Error(`Address for order ${row.order_id} has no order owner.`);
+    }
     const connection = await db.getConnection();
     try {
       await connection.beginTransaction();
-      const addressId = await upsertAddressRecord(connection, row.user_id, {
+      await insertOrderAddresses(connection, row.order_id, row.user_id, [{
+        customer_position: row.customer_position,
         customer_id: row.customer_id,
-        name: row.legacy_name || row.name,
-        email: row.legacy_email || row.email,
-        phone: row.legacy_phone || row.phone,
+        name: row.name,
+        email: row.email,
+        phone: row.phone,
         address: row.address,
         city: row.city,
         district: row.district,
         state: row.state,
         pincode: row.pincode,
-      });
-      await connection.execute(
-        "UPDATE order_addresses SET address_id = ? WHERE id = ?",
-        [addressId, row.id],
-      );
+      }]);
       await connection.commit();
     } catch (error) {
       await connection.rollback();
@@ -289,114 +332,7 @@ async function migrateExistingOrderAddressContacts() {
       connection.release();
     }
   }
-}
-
-function getAddressCompleteness(address) {
-  return [
-    address.name,
-    address.email,
-    address.phone,
-    address.address,
-    address.city,
-    address.district,
-    address.state,
-    address.pincode,
-  ].filter((value) => String(value || "").trim()).length;
-}
-
-async function reconcileAddressDeduplication() {
-  const [rows] = await db.execute(
-    `SELECT id, user_id, dedupe_key, name, email, phone, address,
-            city, district, state, pincode
-     FROM \`address\`
-     ORDER BY id`,
-  );
-  const groups = new Map();
-  let needsReconciliation = false;
-  for (const row of rows) {
-    const dedupeKey = getAddressDedupeKey(row);
-    if ((row.dedupe_key || null) !== dedupeKey) needsReconciliation = true;
-    if (!dedupeKey) continue;
-    const groupKey = JSON.stringify([row.user_id, dedupeKey]);
-    const group = groups.get(groupKey) || { userId: row.user_id, dedupeKey, rows: [] };
-    group.rows.push(row);
-    groups.set(groupKey, group);
-    if (group.rows.length > 1) needsReconciliation = true;
-  }
-  if (!needsReconciliation) return;
-
-  const connection = await db.getConnection();
-  try {
-    await connection.beginTransaction();
-    await connection.execute("UPDATE `address` SET dedupe_key = NULL WHERE dedupe_key IS NOT NULL");
-    for (const group of groups.values()) {
-      group.rows.sort((left, right) => (
-        getAddressCompleteness(right) - getAddressCompleteness(left)
-        || Number(left.id) - Number(right.id)
-      ));
-      const [canonical, ...duplicates] = group.rows;
-      const merged = { ...canonical };
-      for (const duplicate of duplicates) {
-        for (const field of ["name", "email", "phone", "address", "city", "district", "state", "pincode"]) {
-          if (!String(merged[field] || "").trim() && String(duplicate[field] || "").trim()) {
-            merged[field] = duplicate[field];
-          }
-        }
-      }
-
-      if (duplicates.length) {
-        const duplicateIds = duplicates.map((row) => row.id);
-        const placeholders = duplicateIds.map(() => "?").join(", ");
-        await connection.execute(
-          `UPDATE order_addresses AS oa
-           INNER JOIN \`address\` AS source ON source.id = oa.address_id
-           SET oa.name = IF(oa.name = '', source.name, oa.name),
-               oa.email = IF(oa.email = '', source.email, oa.email),
-               oa.phone = IF(oa.phone = '', source.phone, oa.phone)
-           WHERE oa.address_id IN (${placeholders})`,
-          duplicateIds,
-        );
-        await connection.execute(
-          `UPDATE order_addresses
-           SET address_id = ?
-           WHERE address_id IN (${placeholders})`,
-          [canonical.id, ...duplicateIds],
-        );
-      }
-
-      await connection.execute(
-        `UPDATE \`address\`
-         SET dedupe_key = ?, name = ?, email = ?, phone = ?, address = ?,
-             city = ?, district = ?, state = ?, pincode = ?
-         WHERE id = ?`,
-        [
-          group.dedupeKey,
-          merged.name,
-          merged.email,
-          merged.phone,
-          merged.address,
-          merged.city,
-          merged.district,
-          merged.state,
-          merged.pincode,
-          canonical.id,
-        ],
-      );
-      if (duplicates.length) {
-        const placeholders = duplicates.map(() => "?").join(", ");
-        await connection.execute(
-          `DELETE FROM \`address\` WHERE id IN (${placeholders})`,
-          duplicates.map((row) => row.id),
-        );
-      }
-    }
-    await connection.commit();
-  } catch (error) {
-    await connection.rollback();
-    throw error;
-  } finally {
-    connection.release();
-  }
+  await db.query("DROP TABLE order_addresses");
 }
 
 async function ensureAddressColumns() {
@@ -410,6 +346,9 @@ async function ensureAddressColumns() {
     ["name", "VARCHAR(255) NOT NULL DEFAULT ''"],
     ["email", "VARCHAR(254) NOT NULL DEFAULT ''"],
     ["phone", "VARCHAR(64) NOT NULL DEFAULT ''"],
+    ["order_id", "BIGINT UNSIGNED NULL"],
+    ["customer_position", "INT UNSIGNED NULL"],
+    ["customer_id", "VARCHAR(80) NULL"],
     ["city", "VARCHAR(255) NOT NULL DEFAULT ''"],
     ["district", "VARCHAR(255) NOT NULL DEFAULT ''"],
     ["state", "VARCHAR(255) NOT NULL DEFAULT ''"],
@@ -422,13 +361,67 @@ async function ensureAddressColumns() {
   }
 }
 
+async function ensureAddressIndexes() {
+  const [indexes] = await db.execute(
+    `SELECT index_name
+     FROM information_schema.statistics
+     WHERE table_schema = DATABASE() AND table_name = 'address'`,
+  );
+  const existing = new Set(indexes.map((index) => index.index_name));
+  if (!existing.has("address_order_customer_unique_v2")) {
+    await db.query(
+      "ALTER TABLE `address` ADD UNIQUE KEY address_order_customer_unique_v2 (order_id, customer_position)",
+    );
+  }
+  if (!existing.has("address_user_idx")) {
+    await db.query("ALTER TABLE `address` ADD INDEX address_user_idx (user_id)");
+  }
+}
+
+async function finalizeAddressTable() {
+  await db.query(
+    "DELETE FROM `address` WHERE order_id IS NULL OR customer_position IS NULL",
+  );
+  const [indexes] = await db.execute(
+    `SELECT COUNT(*) AS exists_flag
+     FROM information_schema.statistics
+     WHERE table_schema = DATABASE() AND table_name = 'address'
+       AND index_name = 'address_user_dedupe_unique'`,
+  );
+  if (Number(indexes[0]?.exists_flag)) {
+    await db.query("ALTER TABLE `address` DROP INDEX address_user_dedupe_unique");
+  }
+  const [columns] = await db.execute(
+    `SELECT COUNT(*) AS exists_flag
+     FROM information_schema.columns
+     WHERE table_schema = DATABASE() AND table_name = 'address'
+       AND column_name = 'dedupe_key'`,
+  );
+  if (Number(columns[0]?.exists_flag)) {
+    await db.query("ALTER TABLE `address` DROP COLUMN dedupe_key");
+  }
+  await db.query(
+    "ALTER TABLE `address` MODIFY order_id BIGINT UNSIGNED NOT NULL, MODIFY customer_position INT UNSIGNED NOT NULL",
+  );
+  const [constraints] = await db.execute(
+    `SELECT COUNT(*) AS exists_flag
+     FROM information_schema.referential_constraints
+     WHERE constraint_schema = DATABASE() AND constraint_name = 'address_order_reference_fk'`,
+  );
+  if (!Number(constraints[0]?.exists_flag)) {
+    await db.query(
+      "ALTER TABLE `address` ADD CONSTRAINT address_order_reference_fk FOREIGN KEY (order_id) REFERENCES orders(id) ON DELETE CASCADE",
+    );
+  }
+}
+
 export async function initializeOrdersModule() {
   await prepareLegacyAddressTable();
   await db.query(`
     CREATE TABLE IF NOT EXISTS orders (
       id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
       order_no VARCHAR(80) NULL,
-      owner_user_id CHAR(36) NOT NULL,
+      user_id CHAR(36) NOT NULL,
       invoice_no VARCHAR(80) NULL,
       customer_name VARCHAR(255) NOT NULL DEFAULT 'Walk-in Customer',
       customer_phone VARCHAR(64) NOT NULL DEFAULT '',
@@ -451,13 +444,14 @@ export async function initializeOrdersModule() {
       source_tack_order_id BIGINT UNSIGNED NULL,
       created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
       updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-      UNIQUE KEY orders_owner_invoice_unique (owner_user_id, invoice_no),
-      UNIQUE KEY orders_owner_order_no_unique (owner_user_id, order_no),
-      UNIQUE KEY orders_owner_tack_order_unique (owner_user_id, source_tack_order_id),
-      INDEX orders_owner_created_idx (owner_user_id, created_at),
+      UNIQUE KEY orders_owner_invoice_unique (user_id, invoice_no),
+      UNIQUE KEY orders_owner_order_no_unique (user_id, order_no),
+      UNIQUE KEY orders_owner_tack_order_unique (user_id, source_tack_order_id),
+      INDEX orders_owner_created_idx (user_id, created_at),
       INDEX orders_type_status_idx (order_type, order_status)
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
   `);
+  await ensureOrderUserIdColumn();
   await ensureOrderNumberColumn();
   await db.query(`
     CREATE TABLE IF NOT EXISTS order_items (
@@ -483,7 +477,9 @@ export async function initializeOrdersModule() {
     CREATE TABLE IF NOT EXISTS \`address\` (
       id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
       user_id CHAR(36) NOT NULL,
-      dedupe_key CHAR(64) NULL,
+      order_id BIGINT UNSIGNED NOT NULL,
+      customer_position INT UNSIGNED NOT NULL,
+      customer_id VARCHAR(80) NULL,
       name VARCHAR(255) NOT NULL DEFAULT '',
       email VARCHAR(254) NOT NULL DEFAULT '',
       phone VARCHAR(64) NOT NULL DEFAULT '',
@@ -493,34 +489,18 @@ export async function initializeOrdersModule() {
       state VARCHAR(255) NOT NULL DEFAULT '',
       pincode VARCHAR(32) NOT NULL DEFAULT '',
       created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
-      UNIQUE KEY address_user_dedupe_unique (user_id, dedupe_key),
-      INDEX address_user_idx (user_id)
+      UNIQUE KEY address_order_customer_unique_v2 (order_id, customer_position),
+      INDEX address_user_idx (user_id),
+      CONSTRAINT address_order_reference_fk
+        FOREIGN KEY (order_id) REFERENCES orders(id) ON DELETE CASCADE
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
   `);
   await ensureAddressColumns();
-  await db.query(`
-    CREATE TABLE IF NOT EXISTS order_addresses (
-      id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
-      order_id BIGINT UNSIGNED NOT NULL,
-      customer_position INT UNSIGNED NOT NULL,
-      address_id BIGINT UNSIGNED NOT NULL,
-      customer_id VARCHAR(80) NULL,
-      name VARCHAR(255) NOT NULL DEFAULT '',
-      phone VARCHAR(64) NOT NULL DEFAULT '',
-      email VARCHAR(254) NOT NULL DEFAULT '',
-      created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
-      UNIQUE KEY order_addresses_customer_unique (order_id, customer_position),
-      INDEX order_addresses_address_idx (address_id),
-      CONSTRAINT order_addresses_order_fk
-        FOREIGN KEY (order_id) REFERENCES orders(id) ON DELETE CASCADE,
-      CONSTRAINT order_addresses_address_fk
-        FOREIGN KEY (address_id) REFERENCES \`address\`(id)
-    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
-  `);
+  await ensureAddressIndexes();
   await migrateLegacyBillings();
   await migrateOrderItems();
+  await migrateExistingOrderAddresses();
   await migrateLegacyOrderAddresses();
   await migrateOrderAddresses();
-  await migrateExistingOrderAddressContacts();
-  await reconcileAddressDeduplication();
+  await finalizeAddressTable();
 }

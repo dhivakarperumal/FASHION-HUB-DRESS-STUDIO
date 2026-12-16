@@ -61,7 +61,7 @@ const EMPTY_PRODUCT = {
 const inputClass = "mt-1 block w-full rounded-lg border border-[var(--brand-border)] px-3 py-2.5 text-sm text-[var(--brand-text)] outline-none focus:border-[var(--brand-primary)] focus:ring-2 focus:ring-[var(--brand-primary)]";
 const labelClass = "block text-xs font-semibold text-[var(--brand-text)]";
 
-function TextField({ label, value, onChange, type = "text", required = false, placeholder = "" }) {
+function TextField({ label, value, onChange, onBlur, type = "text", required = false, placeholder = "" }) {
   return (
     <label className={labelClass}>
       {label}
@@ -70,6 +70,7 @@ function TextField({ label, value, onChange, type = "text", required = false, pl
         type={type}
         value={value}
         onChange={(event) => onChange(event.target.value)}
+        onBlur={onBlur}
         required={required}
         placeholder={placeholder}
       />
@@ -1119,6 +1120,35 @@ export default function BillingManagement() {
       : row));
   };
 
+  const lookupBillingCustomer = async (index, phone) => {
+    const phoneDigits = String(phone || "").replace(/\D/g, "");
+    if (phoneDigits.length < 7 || phoneDigits.length > 15) return;
+    try {
+      const { data } = await api.get("/billings/customer", { params: { phone: phoneDigits } });
+      const savedCustomer = data?.customer;
+      if (!savedCustomer) return;
+      setCustomers((rows) => rows.map((row, rowIndex) => {
+        if (rowIndex !== index || String(row.phone || "").replace(/\D/g, "") !== phoneDigits) return row;
+        return {
+          ...row,
+          customer_id: savedCustomer.customer_id == null ? row.customer_id : String(savedCustomer.customer_id),
+          name: savedCustomer.name || row.name,
+          phone: savedCustomer.phone || row.phone,
+          email: savedCustomer.email || row.email,
+          address: savedCustomer.address || row.address,
+          city: savedCustomer.city || row.city,
+          district: savedCustomer.district || row.district,
+          state: savedCustomer.state || row.state,
+          pincode: savedCustomer.pincode || row.pincode
+        };
+      }));
+      toast.success("Customer details filled from the address records.");
+    } catch (error) {
+      console.error("Failed to look up customer by phone:", error);
+      toast.error(error.response?.data?.message || "Could not look up that customer.");
+    }
+  };
+
   const selectBillingCustomer = (index, customerId) => {
     if (!customerId) {
       setCustomers((rows) => rows.map((row, rowIndex) => rowIndex === index
@@ -1675,7 +1705,7 @@ export default function BillingManagement() {
                   </label>
                   <div className="grid gap-3 md:grid-cols-2">
                     <TextField label="Customer Name" value={customer.name} onChange={(value) => updateBillingCustomer(index, "name", value)} required placeholder="Enter customer name" />
-                    <TextField label="Phone Number" value={customer.phone} onChange={(value) => updateBillingCustomer(index, "phone", value)} type="tel" required placeholder="Enter phone number" />
+                    <TextField label="Phone Number" value={customer.phone} onChange={(value) => updateBillingCustomer(index, "phone", value)} onBlur={() => lookupBillingCustomer(index, customer.phone)} type="tel" required placeholder="Enter phone number" />
                     <TextField label="Email Address" value={customer.email} onChange={(value) => updateBillingCustomer(index, "email", value)} type="email" placeholder="Enter email address" />
                     <TextField label="City" value={customer.city} onChange={(value) => updateBillingCustomer(index, "city", value)} placeholder="Enter city" />
                     <TextField label="District" value={customer.district} onChange={(value) => updateBillingCustomer(index, "district", value)} placeholder="Enter district" />
