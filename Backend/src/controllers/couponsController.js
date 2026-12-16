@@ -249,110 +249,133 @@ async function hasPreviousCustomerOrder(userId) {
 
 export async function validateCoupon(request, response) {
   const code = typeof request.body?.code === "string" ? request.body.code.trim().toUpperCase() : "";
-  if (!/^[A-Z0-9][A-Z0-9_-]{0,63}$/.test(code)) {
-    return response.status(400).json({ message: "Enter a valid coupon code." });
-  }
-
-  let items;
   try {
-    items = parseCheckoutItems(request.body?.items);
-  } catch (error) {
-    return response.status(400).json({ message: error.message });
-  }
-
-  try {
-    const [[coupon]] = await db.execute(
-      `SELECT id, code, name, discount_type, discount_value, min_order_value,
-              start_date > NOW() AS not_started, expiry_date < NOW() AS expired,
-              usage_limit_global, usage_count, status, coupon_scope,
-              applicable_product_ids, applicable_category_ids
-       FROM coupons WHERE UPPER(code) = ? LIMIT 1`,
-      [code],
-    );
-    if (!coupon) return response.status(404).json({ message: "This coupon code is not valid." });
-    if (String(coupon.status).toLowerCase() !== "active") {
-      return response.status(400).json({ message: "This coupon is not active." });
-    }
-    if (Number(coupon.not_started)) return response.status(400).json({ message: "This coupon is not valid yet." });
-    if (Number(coupon.expired)) return response.status(400).json({ message: "This coupon has expired." });
-    if (coupon.usage_limit_global != null && Number(coupon.usage_count) >= Number(coupon.usage_limit_global)) {
-      return response.status(400).json({ message: "This coupon has reached its usage limit." });
-    }
-
-    if (["first_order_only", "new_customers_only"].includes(coupon.coupon_scope)) {
-      if (!request.user?.userId) {
-        return response.status(401).json({ message: "Sign in to use this first-order coupon." });
-      }
-      if (await hasPreviousCustomerOrder(request.user.userId)) {
-        return response.status(400).json({ message: "This coupon is only available for your first order." });
-      }
-    }
-
-    const productIds = [...new Set(items.map((item) => item.productId))];
-    const [productRows] = await db.execute(
-      `SELECT id, selling_price, status, product_data
-       FROM products WHERE id IN (${productIds.map(() => "?").join(", ")})`,
-      productIds,
-    );
-    const products = new Map(productRows.map((row) => [Number(row.id), row]));
-    for (const item of items) {
-      const product = products.get(item.productId);
-      if (!product || String(product.status).toLowerCase() !== "active") {
-        return response.status(400).json({ message: "A product in your cart is no longer available. Refresh your cart and try again." });
-      }
-      const productData = parseProductData(product.product_data);
-      const currentPrice = [
-        productData.final_selling_price,
-        productData.offer_price,
-        product.selling_price,
-      ].map(Number).find((price) => Number.isFinite(price) && price > 0) ?? 0;
-      if (!Number.isFinite(currentPrice) || currentPrice < 0) {
-        throw new TypeError("A product in your cart has an invalid price.");
-      }
-      if (Math.round(currentPrice * 100) !== Math.round(item.unitPrice * 100)) {
-        return response.status(409).json({ message: "A product price has changed. Refresh your cart before applying this coupon." });
-      }
-      item.unitPrice = currentPrice;
-      item.categoryId = String(productData.categoryId ?? "");
-    }
-
-    const subtotal = items.reduce((total, item) => total + item.unitPrice * item.quantity, 0);
-    const applicableProductIds = parseStoredArray(coupon.applicable_product_ids, "Product ids").map(Number);
-    const applicableCategoryIds = parseStoredArray(coupon.applicable_category_ids, "Category ids").map(String);
-    const scope = String(coupon.coupon_scope).toLowerCase();
-    const discountItems = items.map((item) => ({
-      ...item,
-      eligible: scope === "all" ||
-        scope === "first_order_only" ||
-        scope === "new_customers_only" ||
-        (scope === "specific_products" && applicableProductIds.includes(item.productId)) ||
-        (scope === "specific_categories" && applicableCategoryIds.includes(item.categoryId)),
-    }));
-    const { eligibleSubtotal, discountAmount } = calculateCouponDiscount(coupon, discountItems);
-
-    if (subtotal < Number(coupon.min_order_value)) {
-      return response.status(400).json({
-        message: `Add ${formatMoney(Number(coupon.min_order_value) - subtotal)} more to use this coupon.`,
-      });
-    }
-    if (eligibleSubtotal <= 0) {
-      return response.status(400).json({ message: "This coupon does not apply to the products in your cart." });
-    }
-    if (discountAmount <= 0) {
-      return response.status(400).json({ message: "This coupon does not provide a discount for your cart." });
-    }
-
+    const quote = await getCouponQuote({
+      code,
+      userId: request.user?.userId,
+      items: request.body?.items,
+    });
+    const { coupon, ...totals } = quote;
     return response.json({
-      coupon: { code: coupon.code, name: coupon.name, discount_type: coupon.discount_type },
-      subtotal: roundMoney(subtotal),
-      eligibleSubtotal,
-      discountAmount,
+      coupon: {
+        code: coupon.code,
+        name: coupon.name,
+        discount_type: coupon.discount_type,
+      },
+      ...totals,
     });
   } catch (error) {
+    if (error instanceof CouponValidationError) {
+      return response.status(error.status).json({ message: error.message });
+    }
     if (error instanceof TypeError) return response.status(400).json({ message: error.message });
     console.error("Could not validate coupon:", error);
     return response.status(500).json({ message: "Could not validate this coupon right now." });
   }
+}
+
+export class CouponValidationError extends Error {
+  constructor(message, status = 400) {
+    super(message);
+    this.name = "CouponValidationError";
+    this.status = status;
+  }
+}
+
+export async function getCouponQuote({ code: rawCode, userId, items: rawItems }) {
+  const code = typeof rawCode === "string" ? rawCode.trim().toUpperCase() : "";
+  if (!/^[A-Z0-9][A-Z0-9_-]{0,63}$/.test(code)) {
+    throw new CouponValidationError("Enter a valid coupon code.");
+  }
+  const items = parseCheckoutItems(rawItems);
+  const [[coupon]] = await db.execute(
+    `SELECT id, code, name, discount_type, discount_value, min_order_value,
+            start_date > NOW() AS not_started, expiry_date < NOW() AS expired,
+            usage_limit_global, usage_count, status, coupon_scope,
+            applicable_product_ids, applicable_category_ids
+     FROM coupons WHERE UPPER(code) = ? LIMIT 1`,
+    [code],
+  );
+  if (!coupon) throw new CouponValidationError("This coupon code is not valid.", 404);
+  if (String(coupon.status).toLowerCase() !== "active") {
+    throw new CouponValidationError("This coupon is not active.");
+  }
+  if (Number(coupon.not_started)) throw new CouponValidationError("This coupon is not valid yet.");
+  if (Number(coupon.expired)) throw new CouponValidationError("This coupon has expired.");
+  if (coupon.usage_limit_global != null && Number(coupon.usage_count) >= Number(coupon.usage_limit_global)) {
+    throw new CouponValidationError("This coupon has reached its usage limit.");
+  }
+  if (["first_order_only", "new_customers_only"].includes(coupon.coupon_scope)) {
+    if (!userId) throw new CouponValidationError("Sign in to use this first-order coupon.", 401);
+    if (await hasPreviousCustomerOrder(userId)) {
+      throw new CouponValidationError("This coupon is only available for your first order.");
+    }
+  }
+
+  const productIds = [...new Set(items.map((item) => item.productId))];
+  const [productRows] = await db.execute(
+    `SELECT id, selling_price, status, product_data
+     FROM products WHERE id IN (${productIds.map(() => "?").join(", ")})`,
+    productIds,
+  );
+  const products = new Map(productRows.map((row) => [Number(row.id), row]));
+  for (const item of items) {
+    const product = products.get(item.productId);
+    if (!product || String(product.status).toLowerCase() !== "active") {
+      throw new CouponValidationError("A product in your cart is no longer available. Refresh your cart and try again.");
+    }
+    const productData = parseProductData(product.product_data);
+    const currentPrice = [
+      productData.final_selling_price,
+      productData.offer_price,
+      product.selling_price,
+    ].map(Number).find((price) => Number.isFinite(price) && price > 0) ?? 0;
+    if (!Number.isFinite(currentPrice) || currentPrice < 0) {
+      throw new TypeError("A product in your cart has an invalid price.");
+    }
+    if (Math.round(currentPrice * 100) !== Math.round(item.unitPrice * 100)) {
+      throw new CouponValidationError("A product price has changed. Refresh your cart before applying this coupon.", 409);
+    }
+    item.unitPrice = currentPrice;
+    item.categoryId = String(productData.categoryId ?? "");
+  }
+
+  const subtotal = items.reduce((total, item) => total + item.unitPrice * item.quantity, 0);
+  const applicableProductIds = parseStoredArray(coupon.applicable_product_ids, "Product ids").map(Number);
+  const applicableCategoryIds = parseStoredArray(coupon.applicable_category_ids, "Category ids").map(String);
+  const scope = String(coupon.coupon_scope).toLowerCase();
+  const discountItems = items.map((item) => ({
+    ...item,
+    eligible: scope === "all" ||
+      scope === "first_order_only" ||
+      scope === "new_customers_only" ||
+      (scope === "specific_products" && applicableProductIds.includes(item.productId)) ||
+      (scope === "specific_categories" && applicableCategoryIds.includes(item.categoryId)),
+  }));
+  const { eligibleSubtotal, discountAmount } = calculateCouponDiscount(coupon, discountItems);
+  if (subtotal < Number(coupon.min_order_value)) {
+    throw new CouponValidationError(
+      `Add ${formatMoney(Number(coupon.min_order_value) - subtotal)} more to use this coupon.`,
+    );
+  }
+  if (eligibleSubtotal <= 0) {
+    throw new CouponValidationError("This coupon does not apply to the products in your cart.");
+  }
+  if (discountAmount <= 0) {
+    throw new CouponValidationError("This coupon does not provide a discount for your cart.");
+  }
+
+  return {
+    coupon: {
+      id: Number(coupon.id),
+      code: coupon.code,
+      name: coupon.name,
+      discount_type: coupon.discount_type,
+    },
+    subtotal: roundMoney(subtotal),
+    eligibleSubtotal,
+    discountAmount,
+  };
 }
 
 function roundMoney(value) {

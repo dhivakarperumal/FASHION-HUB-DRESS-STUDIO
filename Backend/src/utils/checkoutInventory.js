@@ -1,0 +1,114 @@
+export class InventoryError extends Error {
+  constructor(message) {
+    super(message);
+    this.name = "InventoryError";
+  }
+}
+
+function parseProductData(value) {
+  if (typeof value === "string") {
+    try {
+      return JSON.parse(value);
+    } catch (error) {
+      throw new Error("The product inventory data is invalid.", { cause: error });
+    }
+  }
+  if (!value || typeof value !== "object" || Array.isArray(value)) {
+    throw new Error("The product inventory data is invalid.");
+  }
+  return value;
+}
+
+function readStock(value) {
+  const stock = Number(value);
+  if (!Number.isSafeInteger(stock) || stock < 0) {
+    throw new Error("The product inventory contains an invalid stock quantity.");
+  }
+  return stock;
+}
+
+function normalizeVariant(value) {
+  return String(value ?? "").trim().toLocaleLowerCase();
+}
+
+export function decrementVariantStock(product, item) {
+  const quantity = Number(item.quantity);
+  if (!Number.isSafeInteger(quantity) || quantity < 1) {
+    throw new Error("The checkout contains an invalid product quantity.");
+  }
+
+  const stock = readStock(product.stock);
+  if (stock < quantity) {
+    throw new InventoryError(`${item.product_name || "A product"} no longer has enough stock.`);
+  }
+
+  const productData = parseProductData(product.product_data);
+  const variants = Array.isArray(productData.variants) ? productData.variants : [];
+  const color = String(item.color ?? item.variant_color ?? "").trim();
+  const size = String(item.size ?? item.variant_size ?? "").trim();
+  const quantities = {};
+  if (productData.quantities && typeof productData.quantities === "object" &&
+      !Array.isArray(productData.quantities)) {
+    for (const [key, value] of Object.entries(productData.quantities)) {
+      if (value && typeof value === "object" && !Array.isArray(value)) {
+        for (const [nestedSize, nestedQuantity] of Object.entries(value)) {
+          quantities[`${nestedSize}-${key}`] = nestedQuantity;
+        }
+      } else {
+        quantities[key] = value;
+      }
+    }
+  }
+
+  if (variants.length) {
+    const variant = variants.find((candidate) =>
+      normalizeVariant(candidate.colorName ?? candidate.color) === normalizeVariant(color));
+    if (!variant) {
+      throw new InventoryError(`${item.product_name || "A product"} is no longer available in the selected color.`);
+    }
+
+    const sizesStock = variant.sizesStock && typeof variant.sizesStock === "object" &&
+      !Array.isArray(variant.sizesStock)
+      ? { ...variant.sizesStock }
+      : {};
+    const stockColor = String(variant.colorName ?? variant.color ?? color).trim();
+    const stockKey = `${size}-${stockColor}`;
+    const rawAvailable = sizesStock[size] ?? quantities[stockKey];
+    if (rawAvailable == null || rawAvailable === "") {
+      throw new InventoryError(`${item.product_name || "A product"} is no longer available in the selected size.`);
+    }
+    const available = readStock(rawAvailable);
+    if (available < quantity) {
+      throw new InventoryError(`${item.product_name || "A product"} no longer has enough stock in the selected variant.`);
+    }
+
+    const remaining = available - quantity;
+    sizesStock[size] = remaining;
+    variant.sizesStock = sizesStock;
+    quantities[stockKey] = remaining;
+    for (const key of ["stock", "total_stock"]) {
+      if (variant[key] != null) {
+        variant[key] = Math.max(0, readStock(variant[key]) - quantity);
+      }
+    }
+    productData.variants = variants;
+  } else {
+    const legacyStockKey = `${size}-${color}`;
+    if (Object.hasOwn(quantities, legacyStockKey)) {
+      const available = readStock(quantities[legacyStockKey]);
+      if (available < quantity) {
+        throw new InventoryError(`${item.product_name || "A product"} no longer has enough stock in the selected variant.`);
+      }
+      quantities[legacyStockKey] = available - quantity;
+    }
+  }
+
+  const remainingStock = stock - quantity;
+  productData.stock = String(remainingStock);
+  productData.total_stock = String(remainingStock);
+  if (Object.keys(quantities).length) productData.quantities = quantities;
+  return {
+    stock: remainingStock,
+    product_data: JSON.stringify(productData),
+  };
+}

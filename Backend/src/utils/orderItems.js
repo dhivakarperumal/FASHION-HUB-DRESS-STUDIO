@@ -28,8 +28,8 @@ export async function insertOrderItems(connection, orderId, products) {
         : [];
     await connection.execute(
       `INSERT INTO order_items
-         (order_id, line_number, product_id, product_name, category, quantity, unit_price, color, size, images)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+         (order_id, line_number, product_id, product_name, category, quantity, unit_price, color, size, cart_item_id, images)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       [
         orderId,
         index + 1,
@@ -40,6 +40,9 @@ export async function insertOrderItems(connection, orderId, products) {
         price,
         String(product.color || product.variant_color || "").slice(0, 255),
         String(product.size || product.variant_size || "").slice(0, 128),
+        Number.isSafeInteger(Number(product.cart_item_id)) && Number(product.cart_item_id) > 0
+          ? Number(product.cart_item_id)
+          : null,
         JSON.stringify(images),
       ],
     );
