@@ -151,16 +151,19 @@ const Checkout = () => {
                     const quantity = Number(item.quantity || 0);
                     const price = Number(item.offer_price ?? item.price ?? 0);
                     return (
-                      <article key={item.id} className="flex gap-3 border-b border-[var(--brand-border)]/70 pb-4 last:border-0 last:pb-0">
+                      <article key={item.id} className="flex items-start gap-3 border-b border-[var(--brand-border)]/70 pb-4 last:border-0 last:pb-0">
                         <img src={resolveBackendImageUrl(item.image)} alt={item.name || "Product"} className="h-24 w-20 shrink-0 rounded-xl border border-[var(--brand-border)] bg-[var(--brand-background)] object-cover" />
-                        <div className="min-w-0 flex-1">
-                          <h3 className="line-clamp-2 text-sm font-bold text-[var(--brand-primary-dark)]">{item.name || "Fashion Hub style"}</h3>
-                          {(item.variant_color || item.colorName || item.variant_size || item.size) && (
-                            <p className="mt-1 truncate text-[11px] text-[var(--brand-muted)]">
-                              {[item.variant_color || item.colorName, item.variant_size || item.size].filter(Boolean).join(" · ")}
-                            </p>
-                          )}
-                          <div className="mt-2 flex items-center gap-2">
+                        <div className="flex min-w-0 flex-1 items-start justify-between gap-3">
+                          <div className="min-w-0">
+                            <h3 className="line-clamp-2 text-sm font-bold text-[var(--brand-primary-dark)]">{item.name || "Fashion Hub style"}</h3>
+                            {(item.variant_color || item.colorName || item.variant_size || item.size) && (
+                              <p className="mt-1 truncate text-[11px] text-[var(--brand-muted)]">
+                                {[item.variant_color || item.colorName, item.variant_size || item.size].filter(Boolean).join(" · ")}
+                              </p>
+                            )}
+                            <p className="mt-2 text-xs text-[var(--brand-muted)]">{formatCurrency(price)} each</p>
+                          </div>
+                          <div className="flex shrink-0 flex-col items-end gap-1">
                             <div className="flex items-center overflow-hidden rounded-lg border border-[var(--brand-border)]">
                               <button
                                 type="button"
@@ -184,9 +187,13 @@ const Checkout = () => {
                                 <Plus size={14} aria-hidden="true" />
                               </button>
                             </div>
-                            <span className="text-xs text-[var(--brand-muted)]">Qty</span>
+                            <p className="text-right text-[10px] text-[var(--brand-muted)]">
+                              {formatCurrency(price)} × {quantity}
+                            </p>
+                            <p className="text-right text-sm font-extrabold text-[var(--brand-primary)]">
+                              {formatCurrency(price * quantity)}
+                            </p>
                           </div>
-                          <p className="mt-1 text-sm font-extrabold text-[var(--brand-primary)]">{formatCurrency(price * quantity)}</p>
                         </div>
                       </article>
                     );
