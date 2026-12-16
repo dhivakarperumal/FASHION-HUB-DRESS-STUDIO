@@ -5,6 +5,7 @@ import {
   FiBookOpen,
   FiHash,
   FiLayers,
+  FiPercent,
   FiTag,
   FiUser
 } from "react-icons/fi";
@@ -41,6 +42,20 @@ const settingsLinks = [
     icon: <FiLayers />
   },
   {
+    title: "Coupon Management",
+    description: "Create and manage discount codes, validity periods, usage limits, and product eligibility.",
+    path: "/admin/coupons",
+    label: "Manage coupons",
+    icon: <FiTag />
+  },
+  {
+    title: "Offers Management",
+    description: "Create promotions, set discount percentages, and choose which offers appear in the website header.",
+    path: "/admin/offers",
+    label: "Manage offers",
+    icon: <FiPercent />
+  },
+  {
     title: "Offers & Banners",
     description: "Manage hero banners and promotional offer visuals displayed on the storefront.",
     path: "/admin/banners",
@@ -64,10 +79,10 @@ const Settings = () => {
 
   return (
     <main className="space-y-6">
-      <header className="rounded-2xl bg-gradient-to-r from-[#003B3B] via-[#00594f] to-[#087568] px-5 py-6 text-white shadow-lg sm:px-7">
-        <p className="text-xs font-bold uppercase tracking-[0.18em] text-emerald-200">Studio preferences</p>
+      <header className="rounded-2xl bg-gradient-to-r from-[var(--brand-primary-dark)] via-[var(--brand-primary-dark)] to-[var(--brand-primary)] px-5 py-6 text-[var(--brand-surface)] shadow-lg sm:px-7">
+        <p className="text-xs font-bold uppercase tracking-[0.18em] text-[var(--brand-gold-light)]">Studio preferences</p>
         <h1 className="mt-1 text-2xl font-black sm:text-3xl">All Settings</h1>
-        <p className="mt-2 max-w-2xl text-sm text-white/75">
+        <p className="mt-2 max-w-2xl text-sm text-[var(--brand-surface)]/75">
           Access and manage the configuration tools for your Fashion Hub &amp; Dress Studio workspace.
         </p>
       </header>
@@ -77,14 +92,14 @@ const Settings = () => {
           <Link
             key={setting.path}
             to={setting.path}
-            className="group rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:border-emerald-300 hover:shadow-md"
+            className="group rounded-2xl border border-[var(--brand-border)] bg-[var(--brand-surface)] p-5 shadow-sm transition hover:-translate-y-0.5 hover:border-[var(--brand-gold)] hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-primary)] focus-visible:ring-offset-2"
           >
-            <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-emerald-50 text-xl text-[#00695C]">
+            <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-[var(--brand-primary-dark)] text-xl text-[var(--brand-gold-light)]">
               {setting.icon || <FiSettings />}
             </span>
-            <h2 className="mt-4 text-base font-extrabold text-slate-900">{setting.title}</h2>
-            <p className="mt-2 min-h-10 text-sm leading-relaxed text-slate-500">{setting.description}</p>
-            <span className="mt-4 inline-flex items-center gap-2 text-sm font-bold text-[#00695C]">
+            <h2 className="mt-4 text-base font-extrabold text-[var(--brand-text)]">{setting.title}</h2>
+            <p className="mt-2 min-h-10 text-sm leading-relaxed text-[var(--brand-muted)]">{setting.description}</p>
+            <span className="mt-4 inline-flex items-center gap-2 text-sm font-bold text-[var(--brand-primary)] transition-colors group-hover:text-[var(--brand-primary-dark)]">
               {setting.label}
               <FiArrowRight className="transition-transform group-hover:translate-x-1" />
             </span>

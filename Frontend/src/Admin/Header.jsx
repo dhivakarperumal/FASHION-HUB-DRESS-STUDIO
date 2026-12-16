@@ -842,7 +842,7 @@ const Header = ({
           <div className="relative" ref={profileRef}>
             <button
               onClick={() => setShowDropdown(p => !p)}
-              className={`flex items-center gap-2.5 px-2.5 py-2 rounded-2xl transition-all active:scale-95
+              className={`group flex items-center gap-2.5 px-2.5 py-2 rounded-2xl transition-all active:scale-95
               ${showDropdown
                 ? 'bg-[var(--brand-primary)] border border-[var(--brand-primary)] shadow-md'
                 : 'bg-[var(--brand-surface)] border border-[var(--brand-border)] hover:bg-[var(--brand-primary)] hover:border-[var(--brand-primary)]'}`}
@@ -852,17 +852,17 @@ const Header = ({
               </div>
 
               <div className="hidden md:block text-left leading-tight">
-                <p className="text-xs font-black text-[var(--brand-text)]">
+                <p className={`text-xs font-black transition-colors ${showDropdown ? "text-[var(--brand-surface)]" : "text-[var(--brand-text)] group-hover:text-[var(--brand-surface)]"}`}>
                   {userName}
                 </p>
-                <p className="text-[9px] text-[var(--brand-primary)] font-bold uppercase tracking-widest opacity-90">
+                <p className={`text-[9px] font-bold uppercase tracking-widest transition-colors ${showDropdown ? "text-[var(--brand-gold-light)]" : "text-[var(--brand-primary)] group-hover:text-[var(--brand-gold-light)]"}`}>
                   {userRole}
                 </p>
               </div>
 
               <ChevronDown
-                className={`hidden sm:block w-3.5 h-3.5 text-[var(--brand-muted)] transition-transform duration-300
-                ${showDropdown ? "rotate-180" : ""}`}
+                className={`hidden sm:block w-3.5 h-3.5 transition-all duration-300
+                ${showDropdown ? "rotate-180 text-[var(--brand-surface)]" : "text-[var(--brand-muted)] group-hover:text-[var(--brand-surface)]"}`}
               />
             </button>
 
@@ -884,20 +884,20 @@ const Header = ({
                   <Link
                     to="/admin/profile"
                     className="flex items-center gap-3 px-3 py-2.5 
-                    rounded-xl hover:bg-[var(--brand-primary)] hover:text-[var(--brand-primary-dark)]
+                    group rounded-xl hover:bg-[var(--brand-primary)] hover:text-[var(--brand-surface)]
                     text-sm text-[var(--brand-text)] transition font-bold"
                   >
-                    <User className="w-4 h-4 opacity-50" /> Profile
+                    <User className="w-4 h-4 text-[var(--brand-muted)] transition-colors group-hover:text-[var(--brand-gold-light)]" /> Profile
                   </Link>
 
                   <Link
                     to="/admin/settings"
                     onClick={() => setShowDropdown(false)}
                     className="flex items-center gap-3 px-3 py-2.5 
-                    rounded-xl hover:bg-[var(--brand-primary)] hover:text-[var(--brand-primary-dark)]
+                    group rounded-xl hover:bg-[var(--brand-primary)] hover:text-[var(--brand-surface)]
                     text-sm text-[var(--brand-text)] transition font-bold"
                   >
-                    <Settings className="w-4 h-4 opacity-50" /> All Settings
+                    <Settings className="w-4 h-4 text-[var(--brand-muted)] transition-colors group-hover:text-[var(--brand-gold-light)]" /> All Settings
                   </Link>
 
                   <button

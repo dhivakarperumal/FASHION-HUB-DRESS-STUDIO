@@ -90,7 +90,7 @@ const CodeSettings = () => {
         <Link to="/admin/settings" className="inline-flex items-center gap-2 text-sm font-semibold text-[var(--brand-surface)]/80 transition hover:text-[var(--brand-surface)]">
           <FiArrowLeft /> All Settings
         </Link>
-        <p className="mt-4 text-xs font-bold uppercase tracking-[0.18em] text-[var(--brand-primary)]">Admin preferences</p>
+        <p className="mt-4 text-xs font-bold uppercase tracking-[0.18em] text-[var(--brand-gold-light)]">Admin preferences</p>
         <h1 className="mt-1 text-2xl font-black sm:text-3xl">Code Generation</h1>
         <p className="mt-2 max-w-2xl text-sm text-[var(--brand-surface)]/75">Choose the shop prefix, code for each record type, separator, and sequence length. New records use these saved settings.</p>
       </header>
@@ -162,7 +162,7 @@ const CodeSettings = () => {
                       required
                       className="min-w-0 rounded-lg border border-[var(--brand-border)] bg-[var(--brand-surface)] px-3 py-2 text-sm outline-none focus:border-[var(--brand-primary)] focus:ring-2 focus:ring-[var(--brand-primary)]"
                     />
-                    <span className="flex items-center gap-2 truncate rounded-lg bg-[var(--brand-primary)] px-3 py-2 font-mono text-sm font-bold text-[var(--brand-primary)]">
+                    <span className="flex items-center gap-2 truncate rounded-lg bg-[var(--brand-primary)]/10 px-3 py-2 font-mono text-sm font-bold text-[var(--brand-primary-dark)]">
                       <FiHash className="shrink-0" /> {preview}
                     </span>
                   </div>
