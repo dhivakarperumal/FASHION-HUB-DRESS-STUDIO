@@ -389,7 +389,7 @@ const ProductDetail = () => {
         breadcrumbTitle={productName}
       />
       <PageContainer className="py-5 sm:py-8">
-        <section className="grid gap-6 lg:grid-cols-[minmax(0,1.05fr)_minmax(360px,0.95fr)] lg:gap-9">
+        <section className="grid items-start gap-6 lg:grid-cols-[minmax(0,1.05fr)_minmax(360px,0.95fr)] lg:gap-9">
           <div className={`grid min-w-0 gap-3 ${galleryImages.length > 1 ? "sm:grid-cols-[76px_minmax(0,1fr)]" : ""}`}>
             {galleryImages.length > 1 && (
               <div className="order-2 flex gap-2 overflow-x-auto sm:order-1 sm:flex-col sm:overflow-y-auto">
@@ -464,7 +464,7 @@ const ProductDetail = () => {
             </div>
           </div>
 
-          <div className="flex min-w-0 flex-col rounded-[26px] border border-[var(--brand-gold)]/30 bg-white p-5 shadow-[0_14px_38px_rgba(74,15,53,0.07)] sm:p-7">
+          <div className="flex min-w-0 flex-col rounded-[26px] border border-[var(--brand-gold)]/30 bg-white p-5 shadow-[0_14px_38px_rgba(74,15,53,0.07)] sm:p-7 lg:max-h-[600px] lg:overflow-y-auto">
             <div className="flex flex-wrap gap-2">
               {[product.gender, product.category, product.subcategory, product.product_type]
                 .filter(Boolean)
