@@ -157,6 +157,8 @@ const Checkout = () => {
   const {
     distanceKm,
     distanceCharge,
+    baseCharge,
+    baseChargeWaived,
     deliveryCharge,
     outsideDeliveryRange,
     missingStoreLocation,
@@ -454,6 +456,14 @@ const Checkout = () => {
                         {!pricingSettings ? "GST" : !pricingSettings.tax.enabled ? "GST (disabled)" : `GST (${taxRate}%${pricingSettings.tax.mode === "Tax Inclusive" ? ", included" : ""})`}
                       </dt>
                       <dd className="font-semibold text-[var(--brand-text)]">{taxAmount == null ? "—" : formatCurrency(taxAmount)}</dd>
+                    </div>
+                    <div className="flex justify-between gap-4">
+                      <dt className="text-[var(--brand-muted)]">
+                        Base delivery charge{baseChargeWaived ? " (free delivery)" : ""}
+                      </dt>
+                      <dd className="font-semibold text-[var(--brand-text)]">
+                        {baseCharge == null ? "—" : formatCurrency(baseCharge)}
+                      </dd>
                     </div>
                     <div className="flex justify-between gap-4">
                       <dt className="text-[var(--brand-muted)]">Approx. distance</dt>

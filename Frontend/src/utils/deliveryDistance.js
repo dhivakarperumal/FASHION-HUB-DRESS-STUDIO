@@ -33,6 +33,9 @@ export function calculateDeliveryEstimate(settings, subtotal, customerLocation, 
     return {
       distanceKm: null,
       distanceCharge: null,
+      baseCharge: null,
+      baseChargeWaived: false,
+      expressCharge: null,
       deliveryCharge: null,
       outsideDeliveryRange: false,
       missingStoreLocation: false,
@@ -60,6 +63,7 @@ export function calculateDeliveryEstimate(settings, subtotal, customerLocation, 
   const baseCharge = settings.freeDeliveryMinimum > 0 && subtotal >= settings.freeDeliveryMinimum
     ? 0
     : settings.baseCharge;
+  const baseChargeWaived = baseCharge === 0 && settings.baseCharge > 0;
   const expressCharge = expressSelected && settings.expressDelivery
     ? settings.expressCharge
     : 0;
@@ -67,6 +71,9 @@ export function calculateDeliveryEstimate(settings, subtotal, customerLocation, 
   return {
     distanceKm,
     distanceCharge,
+    baseCharge,
+    baseChargeWaived,
+    expressCharge,
     deliveryCharge: deliveryUnavailable
       ? null
       : roundCurrency(baseCharge + (distanceCharge || 0) + expressCharge),

@@ -56,6 +56,26 @@ test("delivery estimate adds distance and express charges while free minimum wai
   );
   assert.equal(estimate.deliveryCharge, 1136.95);
   assert.equal(estimate.distanceCharge, 1111.95);
+  assert.equal(estimate.baseCharge, 0);
+  assert.equal(estimate.baseChargeWaived, true);
+  assert.equal(estimate.expressCharge, 25);
+});
+
+test("delivery estimate includes the base charge when the free minimum is not reached", () => {
+  const estimate = calculateDeliveryEstimate({
+    baseCharge: 50,
+    freeDeliveryMinimum: 500,
+    perKmCharge: 10,
+    maxDeliveryDistance: 200,
+    expressDelivery: false,
+    expressCharge: 25,
+    storeLatitude: 0,
+    storeLongitude: 0,
+  }, 499, { latitude: 0, longitude: 1 });
+
+  assert.equal(estimate.baseCharge, 50);
+  assert.equal(estimate.baseChargeWaived, false);
+  assert.equal(estimate.deliveryCharge, 1161.95);
 });
 
 test("delivery estimate is unavailable beyond the configured maximum distance", () => {
