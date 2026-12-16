@@ -49,6 +49,7 @@ const Orders = React.lazy(() => import("./Admin/Pages/Orders.jsx"));
 const UserManagement = React.lazy(() => import("./Admin/Pages/UserManagement.jsx"));
 const UserManagementDetails = React.lazy(() => import("./Admin/Pages/UserManagementDetails.jsx"));
 const Users = React.lazy(() => import("./Admin/Pages/Users.jsx"));
+const Reports = React.lazy(() => import("./Admin/Pages/Reports.jsx"));
 const Coupons = React.lazy(() => import("./Admin/Marketing/Coupons.jsx"));
 const OffersManagement = React.lazy(() => import("./Admin/Marketing/Offers.jsx"));
 
@@ -136,6 +137,7 @@ const router = createHashRouter([
       { path: "users/management/details", element: <UserManagementDetails /> },
       { path: "users/all", element: <Users /> },
       { path: "users/new", element: <Users /> },
+      { path: "reports", element: <Reports /> },
       { path: "catalog", element: <DressCatalog /> },
     ],
   },

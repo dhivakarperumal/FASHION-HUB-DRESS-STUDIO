@@ -11,6 +11,7 @@ import {
   deleteAdminUser,
   getMe,
   getUsers,
+  googleLogin,
   login,
   register,
   removeProfilePhoto,
@@ -60,6 +61,7 @@ function handleUploadError(error, _request, response, next) {
 
 authRouter.post("/register", register);
 authRouter.post("/login", login);
+authRouter.post("/google-login", googleLogin);
 
 authRouter.get("/me", requireAuth, getMe);
 authRouter.put("/me", requireAuth, updateMe);

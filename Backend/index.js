@@ -13,6 +13,7 @@ import dashboardRouter from "./src/routers/dashboardRoutes.js";
 import { categoriesRouter, productsRouter } from "./src/routers/productsRoutes.js";
 import ordersRouter from "./src/routers/ordersRoutes.js";
 import offersRouter from "./src/routers/offersRoutes.js";
+import reportsRouter from "./src/routers/reportsRoutes.js";
 import reviewsRouter from "./src/routers/reviewsRoutes.js";
 import settingsRouter from "./src/routers/settingsRoutes.js";
 import wishlistRouter from "./src/routers/wishlistRoutes.js";
@@ -29,7 +30,7 @@ import { initializeSettingsModule } from "./src/modules/settingsModule.js";
 import { initializeVideosModule } from "./src/modules/videosModule.js";
 import { initializeWishlistModule } from "./src/modules/wishlistModule.js";
 
-dotenv.config();
+dotenv.config({ path: path.join(path.dirname(fileURLToPath(import.meta.url)), ".env") });
 
 const app = express();
 const port = Number(process.env.PORT) || 5000;
@@ -47,6 +48,7 @@ app.use("/api", cartRouter);
 app.use("/api", wishlistRouter);
 app.use("/api/dashboard", dashboardRouter);
 app.use("/api/orders", ordersRouter);
+app.use("/api/reports", reportsRouter);
 app.use("/api/coupons", couponsRouter);
 app.use("/api/offers", offersRouter);
 app.use("/api", categoriesRouter);
