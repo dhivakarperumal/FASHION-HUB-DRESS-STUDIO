@@ -1,5 +1,5 @@
 import { useContext, useState } from "react";
-import { CreditCard, LockKeyhole, MapPin, PackageCheck } from "lucide-react";
+import { CreditCard, LockKeyhole, MapPin, Minus, PackageCheck, Plus } from "lucide-react";
 import { Link } from "react-router-dom";
 import { StoreContext } from "../../PrivateRouter/StoreContext";
 import { useAuth } from "../../PrivateRouter/AuthContext";
@@ -21,7 +21,7 @@ const STATES = [
 const inputClass = "mt-1.5 min-h-11 w-full rounded-xl border border-[var(--brand-border)] bg-white px-3.5 text-sm text-[var(--brand-text)] outline-none transition placeholder:text-[var(--brand-muted)] focus:border-[var(--brand-primary)] focus:ring-4 focus:ring-[var(--brand-primary)]/10";
 
 const Checkout = () => {
-  const { cart, loadingCart } = useContext(StoreContext);
+  const { cart, loadingCart, updateCartQuantity } = useContext(StoreContext);
   const { user } = useAuth();
   const [paymentMethod, setPaymentMethod] = useState("online");
   const [address, setAddress] = useState({
@@ -31,14 +31,14 @@ const Checkout = () => {
     street: "",
     city: "",
     state: "",
-    country: "India",
+    country: "",
     pinCode: "",
   });
 
   const checkoutItems = cart;
   const itemCount = checkoutItems.reduce((total, item) => total + Number(item.quantity || 0), 0);
   const subtotal = checkoutItems.reduce(
-    (total, item) => total + Number(item.price || 0) * Number(item.quantity || 0),
+    (total, item) => total + Number(item.offer_price ?? item.price ?? 0) * Number(item.quantity || 0),
     0
   );
   const updateAddress = (field, value) => {
@@ -82,40 +82,41 @@ const Checkout = () => {
                   <div className="grid gap-x-5 gap-y-4 sm:grid-cols-2">
                     <label className="block text-xs font-bold text-[var(--brand-text)]">
                       Full name *
-                      <input className={inputClass} value={address.name} onChange={(event) => updateAddress("name", event.target.value)} autoComplete="name" required />
+                      <input className={inputClass} value={address.name} onChange={(event) => updateAddress("name", event.target.value)} placeholder="Enter your full name" autoComplete="name" required />
                     </label>
                     <label className="block text-xs font-bold text-[var(--brand-text)]">
                       Email address *
-                      <input className={inputClass} type="email" value={address.email} onChange={(event) => updateAddress("email", event.target.value)} autoComplete="email" required />
+                      <input className={inputClass} type="email" value={address.email} onChange={(event) => updateAddress("email", event.target.value)} placeholder="Enter your email address" autoComplete="email" required />
                     </label>
                     <label className="block text-xs font-bold text-[var(--brand-text)]">
                       Phone number *
-                      <input className={inputClass} type="tel" value={address.phone} onChange={(event) => updateAddress("phone", event.target.value)} autoComplete="tel" required />
+                      <input className={inputClass} type="tel" value={address.phone} onChange={(event) => updateAddress("phone", event.target.value)} placeholder="Enter your phone number" autoComplete="tel" required />
                     </label>
                     <label className="block text-xs font-bold text-[var(--brand-text)]">
                       Street address *
-                      <input className={inputClass} value={address.street} onChange={(event) => updateAddress("street", event.target.value)} autoComplete="street-address" required />
+                      <input className={inputClass} value={address.street} onChange={(event) => updateAddress("street", event.target.value)} placeholder="House number and street name" autoComplete="street-address" required />
                     </label>
                     <label className="block text-xs font-bold text-[var(--brand-text)]">
                       City *
-                      <input className={inputClass} value={address.city} onChange={(event) => updateAddress("city", event.target.value)} autoComplete="address-level2" required />
+                      <input className={inputClass} value={address.city} onChange={(event) => updateAddress("city", event.target.value)} placeholder="Enter your city" autoComplete="address-level2" required />
                     </label>
                     <label className="block text-xs font-bold text-[var(--brand-text)]">
                       State *
                       <select className={inputClass} value={address.state} onChange={(event) => updateAddress("state", event.target.value)} autoComplete="address-level1" required>
-                        <option value="">Select State</option>
+                        <option value="" disabled>Select your state</option>
                         {STATES.map((state) => <option key={state} value={state}>{state}</option>)}
                       </select>
                     </label>
                     <label className="block text-xs font-bold text-[var(--brand-text)]">
                       Country *
                       <select className={inputClass} value={address.country} onChange={(event) => updateAddress("country", event.target.value)} autoComplete="country-name" required>
+                        <option value="" disabled>Select your country</option>
                         <option value="India">India</option>
                       </select>
                     </label>
                     <label className="block text-xs font-bold text-[var(--brand-text)]">
                       PIN code *
-                      <input className={inputClass} inputMode="numeric" pattern="[0-9]{6}" maxLength={6} value={address.pinCode} onChange={(event) => updateAddress("pinCode", event.target.value)} autoComplete="postal-code" required />
+                      <input className={inputClass} inputMode="numeric" pattern="[0-9]{6}" maxLength={6} value={address.pinCode} onChange={(event) => updateAddress("pinCode", event.target.value)} placeholder="Enter 6-digit PIN code" autoComplete="postal-code" required />
                     </label>
                   </div>
                 </section>
@@ -148,7 +149,7 @@ const Checkout = () => {
                 <div className="max-h-[390px] space-y-4 overflow-y-auto p-4 sm:p-5">
                   {checkoutItems.map((item) => {
                     const quantity = Number(item.quantity || 0);
-                    const price = Number(item.price || 0);
+                    const price = Number(item.offer_price ?? item.price ?? 0);
                     return (
                       <article key={item.id} className="flex gap-3 border-b border-[var(--brand-border)]/70 pb-4 last:border-0 last:pb-0">
                         <img src={resolveBackendImageUrl(item.image)} alt={item.name || "Product"} className="h-24 w-20 shrink-0 rounded-xl border border-[var(--brand-border)] bg-[var(--brand-background)] object-cover" />
@@ -159,7 +160,32 @@ const Checkout = () => {
                               {[item.variant_color || item.colorName, item.variant_size || item.size].filter(Boolean).join(" · ")}
                             </p>
                           )}
-                          <p className="mt-2 text-xs text-[var(--brand-muted)]">Qty: {quantity}</p>
+                          <div className="mt-2 flex items-center gap-2">
+                            <div className="flex items-center overflow-hidden rounded-lg border border-[var(--brand-border)]">
+                              <button
+                                type="button"
+                                onClick={() => updateCartQuantity(item.id, quantity - 1)}
+                                disabled={quantity <= 1}
+                                aria-label={`Decrease quantity of ${item.name || "product"}`}
+                                className="p-1.5 text-[var(--brand-text)] transition hover:bg-[var(--brand-surface)] disabled:cursor-not-allowed disabled:opacity-40"
+                              >
+                                <Minus size={14} aria-hidden="true" />
+                              </button>
+                              <span className="min-w-8 text-center text-xs font-semibold text-[var(--brand-text)]" aria-live="polite">
+                                {quantity}
+                              </span>
+                              <button
+                                type="button"
+                                onClick={() => updateCartQuantity(item.id, quantity + 1)}
+                                disabled={quantity >= 999}
+                                aria-label={`Increase quantity of ${item.name || "product"}`}
+                                className="p-1.5 text-[var(--brand-text)] transition hover:bg-[var(--brand-surface)] disabled:cursor-not-allowed disabled:opacity-40"
+                              >
+                                <Plus size={14} aria-hidden="true" />
+                              </button>
+                            </div>
+                            <span className="text-xs text-[var(--brand-muted)]">Qty</span>
+                          </div>
                           <p className="mt-1 text-sm font-extrabold text-[var(--brand-primary)]">{formatCurrency(price * quantity)}</p>
                         </div>
                       </article>
