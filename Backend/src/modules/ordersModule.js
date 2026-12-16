@@ -1,5 +1,9 @@
 import { db } from "../config/db.js";
-import { insertOrderAddresses } from "../utils/orderAddresses.js";
+import {
+  createAddressDedupeKey,
+  insertOrderAddresses,
+  saveAddressBookEntry,
+} from "../utils/orderAddresses.js";
 import { insertOrderItems } from "../utils/orderItems.js";
 
 function parseJson(value, fallback) {
@@ -116,36 +120,17 @@ async function ensureOrderUserIdColumn() {
 
 async function prepareLegacyAddressTable() {
   const addressExists = await tableExists("address");
-  const legacyExists = await tableExists("order_addresses_legacy");
-  if (!addressExists && legacyExists) {
-     const [indexes] = await db.execute(
-       `SELECT COUNT(*) AS exists_flag
-        FROM information_schema.statistics
-        WHERE table_schema = DATABASE() AND table_name = 'order_addresses_legacy'
-          AND index_name = 'address_order_customer_unique_v2'`,
-     );
-     if (Number(indexes[0]?.exists_flag)) {
-       await db.query("RENAME TABLE `order_addresses_legacy` TO `address`");
-     }
-     return;
-  }
   if (!addressExists) return;
-  const [targetIndexes] = await db.execute(
-     `SELECT COUNT(*) AS exists_flag
-      FROM information_schema.statistics
-      WHERE table_schema = DATABASE() AND table_name = 'address'
-        AND index_name = 'address_order_customer_unique_v2'`,
-  );
-  if (Number(targetIndexes[0]?.exists_flag)) return;
-
   const [columns] = await db.execute(
-    `SELECT COUNT(*) AS exists_flag
+    `SELECT column_name
      FROM information_schema.columns
-     WHERE table_schema = DATABASE() AND table_name = 'address' AND column_name = 'order_id'`,
+     WHERE table_schema = DATABASE() AND table_name = 'address'`,
   );
-  if (!Number(columns[0]?.exists_flag)) return;
+  const names = new Set(columns.map((column) => column.column_name));
+  if (!names.has("order_id")) return;
+  const legacyExists = await tableExists("order_addresses_legacy");
   if (legacyExists) {
-    throw new Error("Both legacy and normalized address tables exist; address migration needs review.");
+    throw new Error("Both address and order_addresses_legacy tables exist; address migration needs review.");
   }
   await db.query("RENAME TABLE `address` TO `order_addresses_legacy`");
 }
@@ -375,6 +360,31 @@ async function migrateExistingOrderAddresses() {
   await db.query("DROP TABLE order_addresses");
 }
 
+async function ensureOrderAddressSnapshotTable() {
+  await db.query(`
+    CREATE TABLE IF NOT EXISTS order_address_snapshots (
+      id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+      user_id CHAR(36) NOT NULL,
+      order_id BIGINT UNSIGNED NOT NULL,
+      customer_position INT UNSIGNED NOT NULL,
+      customer_id VARCHAR(80) NULL,
+      name VARCHAR(255) NOT NULL DEFAULT '',
+      email VARCHAR(254) NOT NULL DEFAULT '',
+      phone VARCHAR(64) NOT NULL DEFAULT '',
+      address TEXT NOT NULL,
+      city VARCHAR(255) NOT NULL DEFAULT '',
+      district VARCHAR(255) NOT NULL DEFAULT '',
+      state VARCHAR(255) NOT NULL DEFAULT '',
+      pincode VARCHAR(32) NOT NULL DEFAULT '',
+      created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+      UNIQUE KEY order_address_snapshot_unique (order_id, customer_position),
+      INDEX order_address_snapshot_user_idx (user_id),
+      CONSTRAINT order_address_snapshot_order_fk
+        FOREIGN KEY (order_id) REFERENCES orders(id) ON DELETE CASCADE
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
+  `);
+}
+
 async function ensureAddressColumns() {
   const [rows] = await db.execute(
     `SELECT column_name
@@ -383,16 +393,18 @@ async function ensureAddressColumns() {
   );
   const existing = new Set(rows.map((row) => row.column_name));
   const columns = [
+    ["customer_id", "VARCHAR(80) NULL"],
     ["name", "VARCHAR(255) NOT NULL DEFAULT ''"],
     ["email", "VARCHAR(254) NOT NULL DEFAULT ''"],
     ["phone", "VARCHAR(64) NOT NULL DEFAULT ''"],
-    ["order_id", "BIGINT UNSIGNED NULL"],
-    ["customer_position", "INT UNSIGNED NULL"],
-    ["customer_id", "VARCHAR(80) NULL"],
+    ["address", "TEXT NOT NULL"],
     ["city", "VARCHAR(255) NOT NULL DEFAULT ''"],
     ["district", "VARCHAR(255) NOT NULL DEFAULT ''"],
     ["state", "VARCHAR(255) NOT NULL DEFAULT ''"],
     ["pincode", "VARCHAR(32) NOT NULL DEFAULT ''"],
+    ["country", "VARCHAR(255) NOT NULL DEFAULT ''"],
+    ["is_default", "TINYINT(1) NOT NULL DEFAULT 0"],
+    ["dedupe_key", "CHAR(64) NULL"],
   ];
   for (const [name, definition] of columns) {
     if (!existing.has(name)) {
@@ -401,62 +413,222 @@ async function ensureAddressColumns() {
   }
 }
 
-async function ensureAddressIndexes() {
+async function migrateCurrentAddressesToOrderSnapshots() {
+  const [columns] = await db.execute(
+    `SELECT column_name
+     FROM information_schema.columns
+     WHERE table_schema = DATABASE() AND table_name = 'address'`,
+  );
+  const names = new Set(columns.map((column) => column.column_name));
+  if (!names.has("order_id") || !names.has("customer_position")) return;
+  await db.execute(
+    `INSERT IGNORE INTO order_address_snapshots
+       (user_id, order_id, customer_position, customer_id, name, email, phone,
+        address, city, district, state, pincode, created_at)
+     SELECT user_id, order_id, customer_position, customer_id, name, email, phone,
+            address, city, district, state, pincode, created_at
+     FROM \`address\`
+     WHERE order_id IS NOT NULL AND customer_position IS NOT NULL`,
+  );
+}
+
+async function normalizeAddressBookRows() {
+  const [[incompleteRows]] = await db.execute(
+    `SELECT COUNT(*) AS row_count
+     FROM \`address\`
+     WHERE dedupe_key IS NULL OR dedupe_key = ''`,
+  );
+  const [[duplicateRows]] = await db.execute(
+    `SELECT COUNT(*) AS row_count
+     FROM (
+       SELECT user_id, dedupe_key
+       FROM \`address\`
+       WHERE dedupe_key IS NOT NULL AND dedupe_key <> ''
+       GROUP BY user_id, dedupe_key
+       HAVING COUNT(*) > 1
+     ) duplicates`,
+  );
+  if (Number(incompleteRows.row_count) === 0 && Number(duplicateRows.row_count) === 0) return;
+
+  const [rows] = await db.execute(
+    `SELECT id, user_id, address, city, district, state, pincode, country, is_default
+     FROM \`address\`
+     ORDER BY id ASC`,
+  );
+  const firstByUserAndKey = new Map();
+  const duplicateIds = [];
+  for (const row of rows) {
+    let street = String(row.address || "").trim();
+    let country = String(row.country || "").trim();
+    if (!country) {
+      const suffix = /,\s*India\s*$/i.exec(street);
+      if (suffix) {
+        street = street.slice(0, suffix.index).trim();
+        country = "India";
+      }
+    }
+    const dedupeKey = createAddressDedupeKey({
+      street,
+      city: row.city,
+      district: row.district,
+      state: row.state,
+      country,
+      pincode: row.pincode,
+    });
+    const ownerKey = `${row.user_id}:${dedupeKey}`;
+    const first = firstByUserAndKey.get(ownerKey);
+    if (first) {
+      first.isDefault ||= Boolean(row.is_default);
+      duplicateIds.push(Number(row.id));
+      continue;
+    }
+    firstByUserAndKey.set(ownerKey, {
+      id: Number(row.id),
+      userId: row.user_id,
+      street,
+      country,
+      city: row.city,
+      district: row.district,
+      state: row.state,
+      pincode: row.pincode,
+      isDefault: Boolean(row.is_default),
+      dedupeKey,
+    });
+  }
+
+  for (const row of firstByUserAndKey.values()) {
+    await db.execute(
+      `UPDATE \`address\`
+       SET address = ?, country = ?, dedupe_key = ?, is_default = ?
+       WHERE id = ?`,
+      [row.street, row.country, row.dedupeKey, row.isDefault ? 1 : 0, row.id],
+    );
+  }
+  for (const id of duplicateIds) {
+    await db.execute("DELETE FROM `address` WHERE id = ?", [id]);
+  }
+
+  const [owners] = await db.execute(
+    `SELECT DISTINCT user_id
+     FROM \`address\`
+     WHERE is_default = 1`,
+  );
+  const defaultOwners = new Set(owners.map((row) => row.user_id));
+  const [addresses] = await db.execute(
+    `SELECT id, user_id
+     FROM \`address\`
+     ORDER BY id ASC`,
+  );
+  for (const row of addresses) {
+    if (defaultOwners.has(row.user_id)) continue;
+    await db.execute("UPDATE `address` SET is_default = 1 WHERE id = ?", [row.id]);
+    defaultOwners.add(row.user_id);
+  }
+}
+
+async function migrateLegacySavedAddresses() {
+  if (!(await tableExists("user_saved_addresses"))) return;
+  const [rows] = await db.execute(
+    `SELECT user_id, name, email, phone, street, city, state, country, pincode
+     FROM user_saved_addresses
+     ORDER BY id ASC`,
+  );
+  const connection = await db.getConnection();
+  try {
+    await connection.beginTransaction();
+    for (const row of rows) {
+      await saveAddressBookEntry(connection, row.user_id, row);
+    }
+    await connection.commit();
+  } catch (error) {
+    await connection.rollback();
+    throw error;
+  } finally {
+    connection.release();
+  }
+}
+
+async function migrateOrderSnapshotsToAddressBook() {
+  const [rows] = await db.execute(
+    `SELECT user_id, name, email, phone, address AS street, city, district,
+            state, pincode
+     FROM order_address_snapshots
+     ORDER BY id ASC`,
+  );
+  const connection = await db.getConnection();
+  try {
+    await connection.beginTransaction();
+    for (const row of rows) {
+      await saveAddressBookEntry(connection, row.user_id, row);
+    }
+    await connection.commit();
+  } catch (error) {
+    await connection.rollback();
+    throw error;
+  } finally {
+    connection.release();
+  }
+}
+
+async function runAddressMigrationOnce(migrationName, migrate) {
+  await db.query(`
+    CREATE TABLE IF NOT EXISTS address_book_migrations (
+      migration_name VARCHAR(100) NOT NULL PRIMARY KEY,
+      completed_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
+  `);
+  const [[migration]] = await db.execute(
+    "SELECT migration_name FROM address_book_migrations WHERE migration_name = ? LIMIT 1",
+    [migrationName],
+  );
+  if (migration) return;
+  await migrate();
+  await db.execute(
+    "INSERT IGNORE INTO address_book_migrations (migration_name) VALUES (?)",
+    [migrationName],
+  );
+}
+
+async function finalizeAddressTable() {
+  const [constraints] = await db.execute(
+    `SELECT DISTINCT constraint_name
+     FROM information_schema.key_column_usage
+     WHERE table_schema = DATABASE() AND table_name = 'address'
+       AND referenced_table_name = 'orders'`,
+  );
+  for (const { constraint_name: name } of constraints) {
+    if (!/^[a-zA-Z0-9_]+$/.test(name)) {
+      throw new Error("The address table contains an invalid order foreign-key name.");
+    }
+    await db.query(`ALTER TABLE \`address\` DROP FOREIGN KEY \`${name}\``);
+  }
   const [indexes] = await db.execute(
-    `SELECT index_name
+    `SELECT DISTINCT index_name
      FROM information_schema.statistics
      WHERE table_schema = DATABASE() AND table_name = 'address'`,
   );
-  const existing = new Set(indexes.map((index) => index.index_name));
-  if (!existing.has("address_order_customer_unique_v2")) {
-    await db.query(
-      "ALTER TABLE `address` ADD UNIQUE KEY address_order_customer_unique_v2 (order_id, customer_position)",
-    );
+  const existingIndexes = new Set(indexes.map((index) => index.index_name));
+  if (existingIndexes.has("address_order_customer_unique_v2")) {
+    await db.query("ALTER TABLE `address` DROP INDEX address_order_customer_unique_v2");
   }
-  if (!existing.has("address_user_idx")) {
+  const [columns] = await db.execute(
+    `SELECT column_name
+     FROM information_schema.columns
+     WHERE table_schema = DATABASE() AND table_name = 'address'`,
+  );
+  const names = new Set(columns.map((column) => column.column_name));
+  if (names.has("order_id")) await db.query("ALTER TABLE `address` DROP COLUMN order_id");
+  if (names.has("customer_position")) await db.query("ALTER TABLE `address` DROP COLUMN customer_position");
+  await db.query("ALTER TABLE `address` MODIFY dedupe_key CHAR(64) NOT NULL");
+  if (!existingIndexes.has("address_user_dedupe_unique")) {
+    await db.query("ALTER TABLE `address` ADD UNIQUE KEY address_user_dedupe_unique (user_id, dedupe_key)");
+  }
+  if (!existingIndexes.has("address_user_idx")) {
     await db.query("ALTER TABLE `address` ADD INDEX address_user_idx (user_id)");
   }
 }
 
-async function finalizeAddressTable() {
-  await db.query(
-    "DELETE FROM `address` WHERE order_id IS NULL OR customer_position IS NULL",
-  );
-  const [indexes] = await db.execute(
-    `SELECT COUNT(*) AS exists_flag
-     FROM information_schema.statistics
-     WHERE table_schema = DATABASE() AND table_name = 'address'
-       AND index_name = 'address_user_dedupe_unique'`,
-  );
-  if (Number(indexes[0]?.exists_flag)) {
-    await db.query("ALTER TABLE `address` DROP INDEX address_user_dedupe_unique");
-  }
-  const [columns] = await db.execute(
-    `SELECT COUNT(*) AS exists_flag
-     FROM information_schema.columns
-     WHERE table_schema = DATABASE() AND table_name = 'address'
-       AND column_name = 'dedupe_key'`,
-  );
-  if (Number(columns[0]?.exists_flag)) {
-    await db.query("ALTER TABLE `address` DROP COLUMN dedupe_key");
-  }
-  await db.query(
-    "ALTER TABLE `address` MODIFY order_id BIGINT UNSIGNED NOT NULL, MODIFY customer_position INT UNSIGNED NOT NULL",
-  );
-  const [constraints] = await db.execute(
-    `SELECT COUNT(*) AS exists_flag
-     FROM information_schema.referential_constraints
-     WHERE constraint_schema = DATABASE() AND constraint_name = 'address_order_reference_fk'`,
-  );
-  if (!Number(constraints[0]?.exists_flag)) {
-    await db.query(
-      "ALTER TABLE `address` ADD CONSTRAINT address_order_reference_fk FOREIGN KEY (order_id) REFERENCES orders(id) ON DELETE CASCADE",
-    );
-  }
-}
-
 export async function initializeOrdersModule() {
-  await prepareLegacyAddressTable();
   await db.query(`
     CREATE TABLE IF NOT EXISTS orders (
       id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
@@ -544,12 +716,13 @@ export async function initializeOrdersModule() {
     await db.query("ALTER TABLE order_items ADD INDEX order_items_cart_item_idx (cart_item_id)");
   }
   await ensureCheckoutColumns();
+  await ensureOrderAddressSnapshotTable();
+  await migrateExistingOrderAddresses();
+  await prepareLegacyAddressTable();
   await db.query(`
     CREATE TABLE IF NOT EXISTS \`address\` (
       id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
       user_id CHAR(36) NOT NULL,
-      order_id BIGINT UNSIGNED NOT NULL,
-      customer_position INT UNSIGNED NOT NULL,
       customer_id VARCHAR(80) NULL,
       name VARCHAR(255) NOT NULL DEFAULT '',
       email VARCHAR(254) NOT NULL DEFAULT '',
@@ -559,19 +732,22 @@ export async function initializeOrdersModule() {
       district VARCHAR(255) NOT NULL DEFAULT '',
       state VARCHAR(255) NOT NULL DEFAULT '',
       pincode VARCHAR(32) NOT NULL DEFAULT '',
+      country VARCHAR(255) NOT NULL DEFAULT '',
+      is_default TINYINT(1) NOT NULL DEFAULT 0,
+      dedupe_key CHAR(64) NOT NULL,
       created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
-      UNIQUE KEY address_order_customer_unique_v2 (order_id, customer_position),
-      INDEX address_user_idx (user_id),
-      CONSTRAINT address_order_reference_fk
-        FOREIGN KEY (order_id) REFERENCES orders(id) ON DELETE CASCADE
+      UNIQUE KEY address_user_dedupe_unique (user_id, dedupe_key),
+      INDEX address_user_idx (user_id)
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
   `);
   await ensureAddressColumns();
-  await ensureAddressIndexes();
   await migrateLegacyBillings();
   await migrateOrderItems();
-  await migrateExistingOrderAddresses();
   await migrateLegacyOrderAddresses();
   await migrateOrderAddresses();
+  await migrateCurrentAddressesToOrderSnapshots();
+  await normalizeAddressBookRows();
   await finalizeAddressTable();
+  await runAddressMigrationOnce("order_snapshots_to_address_book_v1", migrateOrderSnapshotsToAddressBook);
+  await runAddressMigrationOnce("legacy_saved_addresses_v1", migrateLegacySavedAddresses);
 }

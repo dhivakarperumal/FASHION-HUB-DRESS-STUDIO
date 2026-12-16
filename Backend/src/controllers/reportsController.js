@@ -394,7 +394,7 @@ async function getCustomersReport({ search, startDate, endDate, status, page, pa
        a.email AS address_email,
        a.city AS address_city
      FROM orders o
-     LEFT JOIN \`address\` a ON a.order_id = o.id AND a.customer_position = 1
+     LEFT JOIN order_address_snapshots a ON a.order_id = o.id AND a.customer_position = 1
      ${orderWhereSql}
      ORDER BY o.created_at DESC, o.id DESC`,
     orderParams,

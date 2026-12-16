@@ -1,4 +1,5 @@
 import { db } from "../config/db.js";
+import { createAddressDedupeKey, saveAddressBookEntry } from "../utils/orderAddresses.js";
 
 function normalizeSavedAddress(body = {}) {
   const address = {
@@ -53,8 +54,8 @@ function mapSavedAddress(row) {
 
 async function getAddresses(connection, userId) {
   const [rows] = await connection.execute(
-    `SELECT id, name, email, phone, street, city, state, country, pincode, is_default
-     FROM user_saved_addresses
+    `SELECT id, name, email, phone, address AS street, city, state, country, pincode, is_default
+     FROM \`address\`
      WHERE user_id = ?
      ORDER BY is_default DESC, id ASC`,
     [userId],
@@ -99,37 +100,15 @@ export async function createMySavedAddress(request, response) {
       transactionStarted = false;
       return response.status(404).json({ message: "User account not found." });
     }
-    const [[countRow]] = await connection.execute(
-      "SELECT COUNT(*) AS address_count FROM user_saved_addresses WHERE user_id = ?",
-      [request.user.userId],
-    );
-    const isDefault = Number(countRow.address_count) === 0 ? 1 : 0;
-    const address = result.address;
-    const [insertResult] = await connection.execute(
-      `INSERT INTO user_saved_addresses
-         (user_id, name, email, phone, street, city, state, country, pincode, is_default)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-      [
-        request.user.userId,
-        address.name,
-        address.email,
-        address.phone,
-        address.street,
-        address.city,
-        address.state,
-        address.country,
-        address.pincode,
-        isDefault,
-      ],
-    );
+    const saved = await saveAddressBookEntry(connection, request.user.userId, result.address);
     const addresses = await getAddresses(connection, request.user.userId);
     await connection.commit();
     transactionStarted = false;
-    const savedAddress = addresses.find((item) => item.id === String(insertResult.insertId));
-    return response.status(201).json({
+    const savedAddress = addresses.find((item) => item.id === saved.id);
+    return response.status(saved.inserted ? 201 : 200).json({
       address: savedAddress,
       addresses,
-      message: "Address saved.",
+      message: saved.inserted ? "Address saved." : "This address is already saved.",
     });
   } catch (error) {
     if (transactionStarted) await connection.rollback();
@@ -147,9 +126,26 @@ export async function updateMySavedAddress(request, response) {
   if (result.error) return response.status(400).json({ message: result.error });
 
   try {
+    const [[existing]] = await db.execute(
+      `SELECT id
+       FROM \`address\`
+       WHERE id = ? AND user_id = ?
+       LIMIT 1`,
+      [id, request.user.userId],
+    );
+    if (!existing) return response.status(404).json({ message: "Saved address not found." });
+    const dedupeKey = createAddressDedupeKey(result.address);
+    const [[duplicate]] = await db.execute(
+      `SELECT id
+       FROM \`address\`
+       WHERE user_id = ? AND dedupe_key = ? AND id <> ?
+       LIMIT 1`,
+      [request.user.userId, dedupeKey, id],
+    );
+    if (duplicate) return response.status(409).json({ message: "That address is already saved." });
     await db.execute(
-      `UPDATE user_saved_addresses
-       SET name = ?, email = ?, phone = ?, street = ?, city = ?, state = ?, country = ?, pincode = ?
+      `UPDATE \`address\`
+       SET name = ?, email = ?, phone = ?, address = ?, city = ?, state = ?, country = ?, pincode = ?, dedupe_key = ?
        WHERE id = ? AND user_id = ?`,
       [
         result.address.name,
@@ -160,6 +156,7 @@ export async function updateMySavedAddress(request, response) {
         result.address.state,
         result.address.country,
         result.address.pincode,
+        dedupeKey,
         id,
         request.user.userId,
       ],
@@ -169,6 +166,9 @@ export async function updateMySavedAddress(request, response) {
     if (!address) return response.status(404).json({ message: "Saved address not found." });
     return response.json({ address, addresses, message: "Address updated." });
   } catch (error) {
+    if (error.code === "ER_DUP_ENTRY") {
+      return response.status(409).json({ message: "That address is already saved." });
+    }
     console.error("Could not update saved address:", error);
     return response.status(500).json({ message: "Could not update this address." });
   }
@@ -186,7 +186,7 @@ export async function deleteMySavedAddress(request, response) {
     transactionStarted = true;
     const [[address]] = await connection.execute(
       `SELECT id, is_default
-       FROM user_saved_addresses
+       FROM \`address\`
        WHERE id = ? AND user_id = ?
        LIMIT 1
        FOR UPDATE`,
@@ -198,13 +198,13 @@ export async function deleteMySavedAddress(request, response) {
       return response.status(404).json({ message: "Saved address not found." });
     }
     await connection.execute(
-      "DELETE FROM user_saved_addresses WHERE id = ? AND user_id = ?",
+      "DELETE FROM `address` WHERE id = ? AND user_id = ?",
       [id, request.user.userId],
     );
     if (address.is_default) {
       const [[nextAddress]] = await connection.execute(
         `SELECT id
-         FROM user_saved_addresses
+         FROM \`address\`
          WHERE user_id = ?
          ORDER BY id ASC
          LIMIT 1
@@ -213,7 +213,7 @@ export async function deleteMySavedAddress(request, response) {
       );
       if (nextAddress) {
         await connection.execute(
-          "UPDATE user_saved_addresses SET is_default = 1 WHERE id = ? AND user_id = ?",
+          "UPDATE `address` SET is_default = 1 WHERE id = ? AND user_id = ?",
           [nextAddress.id, request.user.userId],
         );
       }

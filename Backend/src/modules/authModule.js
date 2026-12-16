@@ -81,27 +81,6 @@ export async function initializeAuthModule() {
     }
   }
 
-  await db.query(`
-    CREATE TABLE IF NOT EXISTS user_saved_addresses (
-      id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
-      user_id CHAR(36) NOT NULL,
-      name VARCHAR(255) NOT NULL,
-      email VARCHAR(254) NOT NULL,
-      phone VARCHAR(32) NOT NULL,
-      street TEXT NOT NULL,
-      city VARCHAR(255) NOT NULL,
-      state VARCHAR(255) NOT NULL,
-      country VARCHAR(255) NOT NULL,
-      pincode VARCHAR(6) NOT NULL,
-      is_default TINYINT(1) NOT NULL DEFAULT 0,
-      created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
-      updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-      INDEX user_saved_addresses_owner_idx (user_id, is_default, id),
-      CONSTRAINT user_saved_addresses_user_fk
-        FOREIGN KEY (user_id) REFERENCES users(user_id) ON DELETE CASCADE
-    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
-  `);
-
   const [nullableColumns] = await db.execute(
     `SELECT column_name, is_nullable
      FROM information_schema.columns

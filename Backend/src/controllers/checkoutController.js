@@ -1,6 +1,6 @@
 import { db } from "../config/db.js";
 import { getCouponQuote, CouponValidationError } from "./couponsController.js";
-import { insertOrderAddresses } from "../utils/orderAddresses.js";
+import { insertOrderAddresses, saveAddressBookEntry } from "../utils/orderAddresses.js";
 import { insertOrderItems } from "../utils/orderItems.js";
 import { decrementVariantStock, InventoryError } from "../utils/checkoutInventory.js";
 import {
@@ -312,6 +312,8 @@ function makeAddressRecord(userId, address) {
     email: address.email,
     phone: address.phone,
     address: [address.street, address.country].filter(Boolean).join(", "),
+    street: address.street,
+    country: address.country,
     city: address.city,
     district: "",
     state: address.state,
@@ -645,6 +647,7 @@ async function finalizeOrder(userId, orderId, paymentId) {
     await decrementOrderInventory(connection, items);
     const checkoutAddress = JSON.parse(order.checkout_address);
     await insertOrderAddresses(connection, order.id, userId, [checkoutAddress]);
+    await saveAddressBookEntry(connection, userId, checkoutAddress);
     await clearPurchasedCartItems(connection, userId, items);
 
     await incrementCouponUsage(connection, order.coupon_id);
@@ -826,6 +829,11 @@ export async function createCodCheckout(request, response) {
       await insertOrderAddresses(connection, order.id, request.user.userId, [
         makeAddressRecord(request.user.userId, input.address),
       ]);
+      await saveAddressBookEntry(
+        connection,
+        request.user.userId,
+        makeAddressRecord(request.user.userId, input.address),
+      );
       await clearPurchasedCartItems(connection, request.user.userId, items);
       await incrementCouponUsage(connection, quote.coupon?.id);
       await connection.commit();
