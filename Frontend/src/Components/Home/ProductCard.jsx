@@ -301,9 +301,9 @@ const ProductCard = ({
             role="dialog"
             aria-modal="true"
             aria-labelledby={`quick-view-title-${product.id}`}
-            className="relative z-10 max-h-[90vh] w-full max-w-4xl overflow-y-auto rounded-2xl border border-[var(--brand-primary)]/15 bg-white shadow-2xl"
+            className="relative z-10 flex max-h-[90vh] w-full max-w-6xl flex-col overflow-hidden rounded-2xl border border-[var(--brand-primary)]/15 bg-white shadow-2xl"
           >
-            <header className="flex items-start justify-between gap-4 border-b border-[var(--brand-primary)]/10 px-5 py-4 sm:px-6">
+            <header className="flex shrink-0 items-start justify-between gap-4 border-b border-[var(--brand-primary)]/10 px-5 py-4 sm:px-6">
               <div>
                 <p className="text-[10px] font-black uppercase tracking-[0.18em] text-[var(--brand-primary)]">Quick view</p>
                 <h2 id={`quick-view-title-${product.id}`} className="mt-1 font-serif text-xl font-bold text-[var(--brand-primary-dark)]">
@@ -321,7 +321,7 @@ const ProductCard = ({
               </button>
             </header>
 
-            <div className="grid gap-6 p-5 sm:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)] sm:p-7">
+            <div className="min-h-0 flex-1 grid gap-6 overflow-y-auto p-5 sm:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)] sm:p-7">
               <div className="space-y-2 self-start">
                 <div className="relative aspect-[4/5] max-h-[420px] overflow-hidden rounded-xl bg-[var(--brand-background)]">
                   <img
@@ -481,25 +481,25 @@ const ProductCard = ({
                   )}
                 </fieldset>
 
-                <div className="mt-6 flex flex-col gap-2 sm:flex-row">
-                  <button
-                    type="button"
-                    onClick={handleQuickViewSubmit}
-                    disabled={submitting || !inStock}
-                    className="min-h-11 flex-1 rounded-xl bg-[var(--brand-primary)] px-4 text-sm font-bold text-white transition hover:bg-[var(--brand-primary-dark)] disabled:cursor-not-allowed disabled:opacity-60"
-                  >
-                    {submitting ? "Adding..." : quickViewMode === "buy" ? "Buy Now" : "Add to Cart"}
-                  </button>
-                  <Link
-                    to={`/product/${product.id}`}
-                    onClick={() => setQuickViewOpen(false)}
-                    className="inline-flex min-h-11 items-center justify-center rounded-xl border border-[var(--brand-primary)]/25 px-4 text-sm font-bold text-[var(--brand-primary-dark)] transition hover:bg-[var(--brand-primary)]/5"
-                  >
-                    View details
-                  </Link>
-                </div>
               </div>
             </div>
+            <footer className="flex shrink-0 flex-col-reverse gap-2 border-t border-[var(--brand-primary)]/10 bg-white px-5 py-4 sm:flex-row sm:justify-end sm:px-6">
+              <Link
+                to={`/product/${product.id}`}
+                onClick={() => setQuickViewOpen(false)}
+                className="inline-flex min-h-11 items-center justify-center rounded-xl border border-[var(--brand-primary)]/25 px-4 text-sm font-bold text-[var(--brand-primary-dark)] transition hover:bg-[var(--brand-primary)]/5"
+              >
+                View details
+              </Link>
+              <button
+                type="button"
+                onClick={handleQuickViewSubmit}
+                disabled={submitting || !inStock}
+                className="min-h-11 rounded-xl bg-[var(--brand-primary)] px-4 text-sm font-bold text-white transition hover:bg-[var(--brand-primary-dark)] disabled:cursor-not-allowed disabled:opacity-60 sm:min-w-36"
+              >
+                {submitting ? "Adding..." : quickViewMode === "buy" ? "Buy Now" : "Add to Cart"}
+              </button>
+            </footer>
           </section>
         </div>,
         document.body,
