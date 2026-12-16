@@ -290,13 +290,14 @@ function ProductDetail() {
   return (
     <main className="space-y-6 pb-10 text-[var(--brand-text)]">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-xs font-medium text-[var(--brand-muted)] sm:text-sm">
-          <Link to="/admin/products/all" className="transition hover:text-[var(--brand-primary)]">Products</Link>
-          <span className="text-[var(--brand-border)]">/</span>
-          <Link to="/admin/products/all" className="transition hover:text-[var(--brand-primary)]">All Products</Link>
-          <span className="text-[var(--brand-border)]">/</span>
-          <span className="font-semibold text-[var(--brand-text)]">Product Details</span>
-        </nav>
+        <div className="min-w-0">
+          <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-xs font-medium text-[var(--brand-muted)] sm:text-sm">
+            <Link to="/admin/products/all" className="transition hover:text-[var(--brand-primary)]">Products</Link>
+            <span className="text-[var(--brand-border)]">/</span>
+            <Link to="/admin/products/all" className="transition hover:text-[var(--brand-primary)]">All Products</Link>
+          </nav>
+          <h2 className="mt-2 text-xl font-black tracking-tight text-[var(--brand-primary-dark)]">Product Details</h2>
+        </div>
         <Link to="/admin/products/all" className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-[var(--brand-border)] bg-[var(--brand-surface)] px-4 py-2 text-xs font-bold text-[var(--brand-text)] shadow-sm transition hover:border-[var(--brand-primary)] hover:bg-[var(--brand-primary)] hover:text-[var(--brand-surface)]">
           <FiArrowLeft /> Back to Products
         </Link>
