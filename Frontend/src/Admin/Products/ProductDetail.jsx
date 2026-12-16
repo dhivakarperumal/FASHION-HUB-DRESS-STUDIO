@@ -58,6 +58,16 @@ const displayValue = (value) => {
   if (value == null || value === "") return "";
   if (typeof value === "boolean") return value ? "Yes" : "No";
   if (Array.isArray(value)) return value.map(displayValue).filter(Boolean).join(", ");
+  if (typeof value === "object") {
+    return Object.entries(value)
+      .map(([key, item]) => {
+        const label = key.replace(/_/g, " ").replace(/\b\w/g, (letter) => letter.toUpperCase());
+        const text = displayValue(item);
+        return text ? `${label}: ${text}` : "";
+      })
+      .filter(Boolean)
+      .join("\n");
+  }
   return String(value);
 };
 
@@ -106,12 +116,12 @@ function ProductDetail() {
   const { id } = useParams();
   const navigate = useNavigate();
   const [product, setProduct] = useState(null);
-  const [priceHistory, setPriceHistory] = useState([]);
   const [loading, setLoading] = useState(true);
   const [loadedProductId, setLoadedProductId] = useState(null);
   const [refreshKey, setRefreshKey] = useState(0);
   const [errorMessage, setErrorMessage] = useState("");
   const [activeImage, setActiveImage] = useState(0);
+  const [activeVariantIndex, setActiveVariantIndex] = useState(-1);
   const [activeTab, setActiveTab] = useState("information");
   const [deleting, setDeleting] = useState(false);
 
@@ -126,6 +136,7 @@ function ProductDetail() {
         setProduct(data);
         setLoadedProductId(id);
         setActiveImage(0);
+        setActiveVariantIndex(-1);
         setActiveTab("information");
         setErrorMessage("");
       })
@@ -140,18 +151,6 @@ function ProductDetail() {
       })
       .finally(() => {
         if (active) setLoading(false);
-      });
-    return () => { active = false; };
-  }, [id, refreshKey]);
-
-  useEffect(() => {
-    let active = true;
-    api.get(`/products/${id}/price-history`)
-      .then(({ data }) => {
-        if (active) setPriceHistory(Array.isArray(data.history) ? data.history : []);
-      })
-      .catch((error) => {
-        if (active) console.error("Failed to load product price history:", error);
       });
     return () => { active = false; };
   }, [id, refreshKey]);
@@ -220,11 +219,21 @@ function ProductDetail() {
   }
 
   const variants = parseArray(product.variants);
+  const variantImages = variants.map((variant) => {
+    const colorName = variant.colorName || variant.color;
+    const colorImages = product.colorImages?.[variant.color] ?? product.colorImages?.[colorName];
+    return [
+      ...parseArray(variant.images),
+      ...parseArray(colorImages)
+    ].map(imagePath).filter(Boolean).filter((image, index, allImages) => allImages.indexOf(image) === index);
+  });
   const images = [
     ...parseArray(product.images).map(imagePath),
-    ...variants.flatMap((variant) => parseArray(variant.images).map(imagePath))
+    ...variantImages.flat()
   ].filter(Boolean).filter((image, index, allImages) => allImages.indexOf(image) === index);
-  const selectedImage = images[activeImage] || images[0] || "";
+  const activeVariantImages = activeVariantIndex >= 0 ? variantImages[activeVariantIndex] : null;
+  const galleryImages = activeVariantImages?.length ? activeVariantImages : images;
+  const selectedImage = galleryImages[activeImage] || galleryImages[0] || "";
   const offerPrice = Number(product.offer_price ?? product.final_selling_price ?? product.mrp ?? 0);
   const mrp = Number(product.mrp || 0);
   const discount = getDiscountPercentage(product);
@@ -306,20 +315,20 @@ function ProductDetail() {
                 <FiStar className="fill-[var(--brand-gold)] text-[var(--brand-gold)]" />{product.best_seller ? "Bestseller" : "Featured"}
               </span>
             )}
-            {images.length > 1 && (
+            {galleryImages.length > 1 && (
               <>
-                <button type="button" aria-label="Previous product image" onClick={() => setActiveImage((activeImage + images.length - 1) % images.length)} className="absolute left-3 top-1/2 grid h-10 w-10 -translate-y-1/2 place-items-center rounded-full border border-[var(--brand-surface)]/80 bg-[var(--brand-surface)]/95 text-[var(--brand-primary-dark)] shadow-lg transition hover:scale-105 hover:bg-[var(--brand-surface)]">
+                <button type="button" aria-label="Previous product image" onClick={() => setActiveImage((activeImage + galleryImages.length - 1) % galleryImages.length)} className="absolute left-3 top-1/2 grid h-10 w-10 -translate-y-1/2 place-items-center rounded-full border border-[var(--brand-surface)]/80 bg-[var(--brand-surface)]/95 text-[var(--brand-primary-dark)] shadow-lg transition hover:scale-105 hover:bg-[var(--brand-surface)]">
                   <FiChevronLeft size={20} />
                 </button>
-                <button type="button" aria-label="Next product image" onClick={() => setActiveImage((activeImage + 1) % images.length)} className="absolute right-3 top-1/2 grid h-10 w-10 -translate-y-1/2 place-items-center rounded-full border border-[var(--brand-surface)]/80 bg-[var(--brand-surface)]/95 text-[var(--brand-primary-dark)] shadow-lg transition hover:scale-105 hover:bg-[var(--brand-surface)]">
+                <button type="button" aria-label="Next product image" onClick={() => setActiveImage((activeImage + 1) % galleryImages.length)} className="absolute right-3 top-1/2 grid h-10 w-10 -translate-y-1/2 place-items-center rounded-full border border-[var(--brand-surface)]/80 bg-[var(--brand-surface)]/95 text-[var(--brand-primary-dark)] shadow-lg transition hover:scale-105 hover:bg-[var(--brand-surface)]">
                   <FiChevronRight size={20} />
                 </button>
               </>
             )}
           </div>
-          {images.length > 0 && (
+          {galleryImages.length > 0 && (
             <div className="mt-3 flex gap-2.5 overflow-x-auto pb-1">
-              {images.slice(0, 5).map((image, index) => (
+              {galleryImages.slice(0, 5).map((image, index) => (
                 <button key={`${image}-${index}`} type="button" onClick={() => setActiveImage(index)} aria-label={`Show product image ${index + 1}`} aria-pressed={activeImage === index} className={`h-[68px] w-[68px] shrink-0 overflow-hidden rounded-xl border-2 bg-[var(--brand-surface)] p-0.5 transition ${activeImage === index ? "border-[var(--brand-primary)] shadow-[0_0_0_3px_rgba(var(--brand-primary-rgb), 0.12)]" : "border-[var(--brand-border)] hover:border-[var(--brand-gold)]"}`}>
                   <img src={assetUrl(image)} alt="" className="h-full w-full rounded-lg object-cover" />
                 </button>
@@ -348,8 +357,46 @@ function ProductDetail() {
             {product.total_stock != null && <span className="inline-flex items-center gap-1.5 text-[var(--brand-muted)]"><FiPackage className="text-[var(--brand-primary)]" />{Number(product.total_stock).toLocaleString("en-IN")} in stock</span>}
           </div>
 
+          {variants.length > 0 && (
+            <div className="mt-5">
+              <p className="mb-2 text-xs font-bold uppercase tracking-wide text-[var(--brand-muted)]">
+                Color{activeVariantIndex >= 0 && `: ${variants[activeVariantIndex]?.colorName || variants[activeVariantIndex]?.color || ""}`}
+              </p>
+              <div className="flex flex-wrap gap-2">
+                {variants.map((variant, index) => {
+                  const colorName = variant.colorName || variant.color || `Color ${index + 1}`;
+                  const colorImage = variantImages[index]?.[0];
+                  return (
+                    <button
+                      key={`${colorName}-${index}`}
+                      type="button"
+                      onClick={() => {
+                        setActiveVariantIndex(index);
+                        setActiveImage(0);
+                      }}
+                      aria-label={`Show ${colorName} images`}
+                      aria-pressed={activeVariantIndex === index}
+                      title={colorName}
+                      className={`grid h-14 w-14 place-items-center overflow-hidden rounded-xl border-2 p-1 transition ${
+                        activeVariantIndex === index
+                          ? "border-[var(--brand-primary)] ring-2 ring-[var(--brand-primary)]/15"
+                          : "border-[var(--brand-border)] hover:border-[var(--brand-primary)]"
+                      }`}
+                    >
+                      {colorImage ? (
+                        <img src={assetUrl(colorImage)} alt="" className="h-full w-full rounded-lg object-cover" />
+                      ) : (
+                        <span className="h-8 w-8 rounded-full border border-[var(--brand-border)]" style={{ backgroundColor: variant.color || "transparent" }} />
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
           {(product.description || product.full_description) && (
-            <p className="mt-4 line-clamp-3 text-sm leading-6 text-[var(--brand-text)]">{product.description || product.full_description}</p>
+            <p className="mt-4 line-clamp-3 whitespace-pre-line text-sm leading-6 text-[var(--brand-text)]">{displayValue(product.description || product.full_description)}</p>
           )}
 
           <div className="mt-5 flex flex-wrap items-baseline gap-x-3 gap-y-1">
@@ -425,7 +472,7 @@ function ProductDetail() {
           {images.length ? (
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
               {images.map((image, index) => (
-                <button key={`${image}-${index}`} type="button" onClick={() => { setActiveImage(index); window.scrollTo({ top: 0, behavior: "smooth" }); }} className="aspect-square overflow-hidden rounded-xl border border-[var(--brand-border)] bg-[var(--brand-surface)] transition hover:border-[var(--brand-primary)] hover:shadow-md">
+                <button key={`${image}-${index}`} type="button" onClick={() => { setActiveVariantIndex(-1); setActiveImage(index); window.scrollTo({ top: 0, behavior: "smooth" }); }} className="aspect-square overflow-hidden rounded-xl border border-[var(--brand-border)] bg-[var(--brand-surface)] transition hover:border-[var(--brand-primary)] hover:shadow-md">
                   <img src={assetUrl(image)} alt={`${product.name} ${index + 1}`} className="h-full w-full object-cover" />
                 </button>
               ))}
@@ -486,7 +533,7 @@ function ProductDetail() {
           ]} />
           <section className="rounded-2xl border border-[var(--brand-border)]/80 bg-[var(--brand-surface)] p-5 shadow-[0_8px_24px_rgba(var(--brand-text-rgb), 0.045)]">
             <h2 className="mb-4 flex items-center gap-3 text-base font-bold text-[var(--brand-primary-dark)]"><span className="grid h-9 w-9 place-items-center rounded-xl bg-[var(--brand-gold)] text-[var(--brand-gold)]"><FiLayers /></span>Product Specifications</h2>
-            <p className="whitespace-pre-wrap text-sm leading-7 text-[var(--brand-text)]">{product.specifications || "No specifications have been added."}</p>
+            <p className="whitespace-pre-wrap text-sm leading-7 text-[var(--brand-text)]">{displayValue(product.specifications) || "No specifications have been added."}</p>
           </section>
         </div>
       )}

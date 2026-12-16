@@ -6,6 +6,11 @@ import {
   insertOrderAddresses,
 } from "../utils/orderAddresses.js";
 import { getOrderItemsByOrderIds, insertOrderItems } from "../utils/orderItems.js";
+import {
+  decrementVariantStock,
+  incrementVariantStock,
+  InventoryError,
+} from "../utils/checkoutInventory.js";
 
 const roundMoney = (value) => Math.round((value + Number.EPSILON) * 100) / 100;
 
@@ -61,7 +66,9 @@ async function getBillProducts(connection, ownerUserId, requestedProducts) {
   const products = [];
   for (const requested of requestedProducts) {
     const id = Number(requested?.product_id);
-    const quantity = Number(requested?.quantity) || 1;
+    const quantity = requested?.quantity == null || requested.quantity === ""
+      ? 1
+      : Number(requested.quantity);
     if (!Number.isSafeInteger(id) || id < 1 || !Number.isSafeInteger(quantity) || quantity < 1) {
       throw new Error("A product id or quantity is invalid.");
     }
@@ -96,6 +103,46 @@ async function getBillProducts(connection, ownerUserId, requestedProducts) {
     });
   }
   return products;
+}
+
+async function adjustBillingInventory(connection, ownerUserId, productsToRestore, productsToDeduct) {
+  const products = [...productsToRestore, ...productsToDeduct];
+  const productIds = [...new Set(products.map((product) => Number(product.product_id)))]
+    .sort((left, right) => left - right);
+  if (!productIds.length) return;
+
+  const [rows] = await connection.execute(
+    `SELECT id, stock, status, product_data
+     FROM products
+     WHERE owner_user_id = ? AND id IN (${productIds.map(() => "?").join(", ")})
+     ORDER BY id
+     FOR UPDATE`,
+    [ownerUserId, ...productIds],
+  );
+  const productStates = new Map(rows.map((row) => [Number(row.id), row]));
+  for (const item of productsToRestore) {
+    const productId = Number(item.product_id);
+    const product = productStates.get(productId);
+    if (!product) {
+      throw new InventoryError(`${item.product_name || "A product"} is no longer available.`);
+    }
+    productStates.set(productId, { ...product, ...incrementVariantStock(product, item) });
+  }
+  for (const item of productsToDeduct) {
+    const productId = Number(item.product_id);
+    const product = productStates.get(productId);
+    if (!product || String(product.status).toLowerCase() !== "active") {
+      throw new InventoryError(`${item.product_name || "A product"} is no longer available.`);
+    }
+    productStates.set(productId, { ...product, ...decrementVariantStock(product, item) });
+  }
+
+  for (const [productId, product] of productStates) {
+    await connection.execute(
+      "UPDATE products SET stock = ?, product_data = ? WHERE id = ? AND owner_user_id = ?",
+      [product.stock, product.product_data, productId, ownerUserId],
+    );
+  }
 }
 
 function validateBill(body) {
@@ -227,6 +274,7 @@ export async function createBilling(request, response) {
     const customers = body.customers;
     const customer = getCustomerSummary(customers);
     const products = await getBillProducts(connection, ownerUserId, body.products);
+    await adjustBillingInventory(connection, ownerUserId, [], products);
     const subtotal = roundMoney(products.reduce((sum, product) => sum + product.price * product.quantity, 0));
     if (validated.discount > subtotal) throw new Error("Discount cannot exceed the products subtotal.");
     const { gst, total } = getTotals(subtotal, validated.discount, validated.gstRate, validated.taxMode);
@@ -244,8 +292,8 @@ export async function createBilling(request, response) {
         (user_id, invoice_no, customer_name, customer_phone, customers, products, payments,
           order_type, order_status, payment_status, payment_method, payment_type, sub_total,
           discount_amount, gst_amount, gst_rate, tax_mode, total_amount, paid_amount, balance_due,
-          source_tack_order_id)
-       VALUES (?, ?, ?, ?, ?, ?, ?, 'Shop', 'Delivered', ?, ?, 'FULL_PAYMENT', ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+          source_tack_order_id, billing_inventory_deducted)
+       VALUES (?, ?, ?, ?, ?, ?, ?, 'Shop', 'Delivered', ?, ?, 'FULL_PAYMENT', ?, ?, ?, ?, ?, ?, ?, ?, ?, 1)`,
       [
         ownerUserId,
         invoiceNo,
@@ -309,7 +357,7 @@ export async function updateBilling(request, response) {
     connection = await db.getConnection();
     await connection.beginTransaction();
     const [existing] = await connection.execute(
-      `SELECT id, paid_amount, payments
+      `SELECT id, paid_amount, payments, billing_inventory_deducted
        FROM orders
        WHERE id = ? AND user_id = ? AND LOWER(order_type) = 'shop'
        FOR UPDATE`,
@@ -323,7 +371,15 @@ export async function updateBilling(request, response) {
       await connection.rollback();
       return response.status(409).json({ message: "A bill with payment history cannot be edited." });
     }
+    const previousItemsByOrder = await getOrderItemsByOrderIds(connection, [id]);
+    const previousProducts = previousItemsByOrder.get(String(id)) || [];
     const products = await getBillProducts(connection, request.user.userId, body.products);
+    await adjustBillingInventory(
+      connection,
+      request.user.userId,
+      Number(existing[0].billing_inventory_deducted) === 1 ? previousProducts : [],
+      products,
+    );
     const subtotal = roundMoney(products.reduce((sum, product) => sum + product.price * product.quantity, 0));
     if (validated.discount > subtotal) throw new Error("Discount cannot exceed the products subtotal.");
     const { gst, total } = getTotals(subtotal, validated.discount, validated.gstRate, validated.taxMode);
@@ -332,7 +388,7 @@ export async function updateBilling(request, response) {
       `UPDATE orders
        SET customer_name = ?, customer_phone = ?, customers = '[]', products = '[]', sub_total = ?,
            discount_amount = ?, gst_amount = ?, gst_rate = ?, tax_mode = ?, total_amount = ?,
-           balance_due = ?
+           balance_due = ?, billing_inventory_deducted = 1
        WHERE id = ? AND user_id = ? AND LOWER(order_type) = 'shop'`,
       [
         customer.name,
@@ -372,7 +428,7 @@ export async function deleteBilling(request, response) {
     connection = await db.getConnection();
     await connection.beginTransaction();
     const [rows] = await connection.execute(
-      `SELECT paid_amount, payments
+      `SELECT paid_amount, payments, billing_inventory_deducted
        FROM orders
        WHERE id = ? AND user_id = ? AND LOWER(order_type) = 'shop'
        LIMIT 1
@@ -387,6 +443,10 @@ export async function deleteBilling(request, response) {
       await connection.rollback();
       return response.status(409).json({ message: "A bill with payment history cannot be deleted." });
     }
+    if (Number(rows[0].billing_inventory_deducted) === 1) {
+      const itemsByOrder = await getOrderItemsByOrderIds(connection, [id]);
+      await adjustBillingInventory(connection, request.user.userId, itemsByOrder.get(String(id)) || [], []);
+    }
     await connection.execute(
       `DELETE FROM orders
        WHERE id = ? AND user_id = ? AND LOWER(order_type) = 'shop'`,
@@ -396,6 +456,9 @@ export async function deleteBilling(request, response) {
     return response.json({ message: "Bill deleted." });
   } catch (error) {
     if (connection) await connection.rollback();
+    if (error instanceof InventoryError) {
+      return response.status(409).json({ message: error.message });
+    }
     console.error("Could not delete shop order:", error);
     return response.status(500).json({ message: "Could not delete bill." });
   } finally {

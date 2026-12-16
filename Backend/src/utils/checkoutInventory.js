@@ -36,6 +36,16 @@ function findMatchingKey(record, requestedKey) {
   return Object.keys(record).find((key) => normalizeVariant(key) === normalizedKey);
 }
 
+function findVariantQuantityKey(quantities, size, variant, requestedColor) {
+  const colors = [variant.color, variant.colorName, requestedColor];
+  for (const color of colors) {
+    if (!color) continue;
+    const key = findMatchingKey(quantities, `${size}-${color}`);
+    if (key) return key;
+  }
+  return null;
+}
+
 export function decrementVariantStock(product, item) {
   const quantity = Number(item.quantity);
   if (!Number.isSafeInteger(quantity) || quantity < 1) {
@@ -67,7 +77,8 @@ export function decrementVariantStock(product, item) {
 
   if (variants.length) {
     const variant = variants.find((candidate) =>
-      normalizeVariant(candidate.colorName ?? candidate.color) === normalizeVariant(color));
+      [candidate.color, candidate.colorName].some((candidateColor) =>
+        normalizeVariant(candidateColor) === normalizeVariant(color)));
     if (!variant) {
       throw new InventoryError(`${item.product_name || "A product"} is no longer available in the selected color.`);
     }
@@ -76,10 +87,11 @@ export function decrementVariantStock(product, item) {
       !Array.isArray(variant.sizesStock)
       ? { ...variant.sizesStock }
       : {};
-    const stockColor = String(variant.colorName ?? variant.color ?? color).trim();
+    const stockColor = String(variant.color ?? variant.colorName ?? color).trim();
     const sizeKey = findMatchingKey(sizesStock, size) || size;
     const stockKey = `${sizeKey}-${stockColor}`;
-    const quantityKey = findMatchingKey(quantities, stockKey);
+    const quantityKey = findVariantQuantityKey(quantities, sizeKey, variant, color)
+      || findMatchingKey(quantities, stockKey);
     const rawAvailable = sizesStock[sizeKey] ?? (quantityKey ? quantities[quantityKey] : undefined);
     if (rawAvailable == null || rawAvailable === "") {
       throw new InventoryError(`${item.product_name || "A product"} is no longer available in the selected size.`);
@@ -121,6 +133,101 @@ export function decrementVariantStock(product, item) {
   if (Object.keys(quantities).length) productData.quantities = quantities;
   return {
     stock: remainingStock,
+    product_data: JSON.stringify(productData),
+  };
+}
+
+export function incrementVariantStock(product, item) {
+  const quantity = Number(item.quantity);
+  if (!Number.isSafeInteger(quantity) || quantity < 1) {
+    throw new Error("The billing record contains an invalid product quantity.");
+  }
+
+  const stock = readStock(product.stock);
+  const updatedStock = stock + quantity;
+  if (!Number.isSafeInteger(updatedStock)) {
+    throw new Error("The resulting product stock quantity is too large.");
+  }
+
+  const productData = parseProductData(product.product_data);
+  const variants = Array.isArray(productData.variants) ? productData.variants : [];
+  const color = String(item.color ?? item.variant_color ?? "").trim();
+  const size = String(item.size ?? item.variant_size ?? "").trim();
+  const quantities = {};
+  if (productData.quantities && typeof productData.quantities === "object" &&
+      !Array.isArray(productData.quantities)) {
+    for (const [key, value] of Object.entries(productData.quantities)) {
+      if (value && typeof value === "object" && !Array.isArray(value)) {
+        for (const [nestedSize, nestedQuantity] of Object.entries(value)) {
+          quantities[`${nestedSize}-${key}`] = nestedQuantity;
+        }
+      } else {
+        quantities[key] = value;
+      }
+    }
+  }
+
+  if (variants.length) {
+    const variant = variants.find((candidate) =>
+      [candidate.color, candidate.colorName].some((candidateColor) =>
+        normalizeVariant(candidateColor) === normalizeVariant(color)));
+    if (!variant) {
+      throw new InventoryError(`${item.product_name || "A product"} is no longer available in the selected color.`);
+    }
+
+    const sizesStock = variant.sizesStock && typeof variant.sizesStock === "object" &&
+      !Array.isArray(variant.sizesStock)
+      ? { ...variant.sizesStock }
+      : {};
+    const stockColor = String(variant.color ?? variant.colorName ?? color).trim();
+    const sizeKey = findMatchingKey(sizesStock, size) || size;
+    const stockKey = `${sizeKey}-${stockColor}`;
+    const quantityKey = findVariantQuantityKey(quantities, sizeKey, variant, color)
+      || findMatchingKey(quantities, stockKey);
+    const rawAvailable = sizesStock[sizeKey] ?? (quantityKey ? quantities[quantityKey] : undefined);
+    if (rawAvailable == null || rawAvailable === "") {
+      throw new InventoryError(`${item.product_name || "A product"} is no longer available in the selected size.`);
+    }
+
+    const available = readStock(rawAvailable);
+    const remaining = available + quantity;
+    if (!Number.isSafeInteger(remaining)) {
+      throw new Error("The resulting variant stock quantity is too large.");
+    }
+    sizesStock[sizeKey] = remaining;
+    variant.sizesStock = sizesStock;
+    quantities[quantityKey || stockKey] = remaining;
+    for (const key of ["stock", "total_stock"]) {
+      if (variant[key] != null) {
+        const variantStock = readStock(variant[key]) + quantity;
+        if (!Number.isSafeInteger(variantStock)) {
+          throw new Error("The resulting variant stock quantity is too large.");
+        }
+        variant[key] = variantStock;
+      }
+    }
+    productData.variants = variants;
+  } else {
+    const legacyStockKey = findMatchingKey(quantities, `${size}-${color}`);
+    const hasVariantInventory = Object.keys(quantities).length > 0 ||
+      (Array.isArray(productData.selectedSizes) && productData.selectedSizes.length > 0) ||
+      (Array.isArray(productData.selectedColors) && productData.selectedColors.length > 0);
+    if (legacyStockKey) {
+      const variantStock = readStock(quantities[legacyStockKey]) + quantity;
+      if (!Number.isSafeInteger(variantStock)) {
+        throw new Error("The resulting variant stock quantity is too large.");
+      }
+      quantities[legacyStockKey] = variantStock;
+    } else if (hasVariantInventory) {
+      throw new InventoryError(`${item.product_name || "A product"} is no longer available in the selected variant.`);
+    }
+  }
+
+  productData.stock = String(updatedStock);
+  productData.total_stock = String(updatedStock);
+  if (Object.keys(quantities).length) productData.quantities = quantities;
+  return {
+    stock: updatedStock,
     product_data: JSON.stringify(productData),
   };
 }

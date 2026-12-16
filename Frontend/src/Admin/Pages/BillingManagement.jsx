@@ -1,7 +1,7 @@
 import CustomSelect from "../../Components/CustomSelect.jsx";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
-import { FiActivity, FiArrowLeft, FiBox, FiCalendar, FiCheckCircle, FiChevronDown, FiChevronRight, FiCreditCard, FiDollarSign, FiDownload, FiEdit2, FiEye, FiFileText, FiGrid, FiImage, FiList, FiPlus, FiPrinter, FiSave, FiSearch, FiTrash2, FiUpload, FiUser, FiX } from "react-icons/fi";
+import { FiActivity, FiArrowLeft, FiBox, FiCalendar, FiCheckCircle, FiChevronDown, FiChevronRight, FiCreditCard, FiDollarSign, FiDownload, FiEdit2, FiEye, FiFileText, FiGrid, FiImage, FiList, FiMinus, FiPlus, FiPrinter, FiSave, FiSearch, FiTrash2, FiUpload, FiUser, FiX } from "react-icons/fi";
 import { toast } from "react-hot-toast";
 import api from "../../api";
 import DateRangeFilter from "../Components/DateRangeFilter";
@@ -95,9 +95,46 @@ function getProductVariants(product) {
     return {
       color,
       colorName: String(variant.colorName || color),
-      sizes: [...new Set(sizes.map((size) => String(size).trim()).filter(Boolean))]
+      sizes: [...new Set(sizes.map((size) => String(size).trim()).filter(Boolean))],
+      sizesStock: variant.sizesStock && typeof variant.sizesStock === "object" ? variant.sizesStock : {},
+      quantities: product?.quantities
     };
   }).filter((variant) => variant.color);
+}
+
+function getVariantSizeStock(variant, size) {
+  const normalize = (value) => String(value ?? "").trim().toLowerCase();
+  const requestedSize = normalize(size);
+  const sizeKey = Object.keys(variant?.sizesStock || {}).find((key) => normalize(key) === requestedSize);
+  let stock = sizeKey == null ? undefined : variant.sizesStock[sizeKey];
+  if (stock == null) {
+    const colors = [variant?.color, variant?.colorName];
+    for (const color of colors) {
+      if (!color) continue;
+      const stockKey = Object.keys(variant?.quantities || {}).find(
+        (key) => normalize(key) === normalize(`${size}-${color}`)
+      );
+      if (stockKey != null) {
+        stock = variant.quantities[stockKey];
+        break;
+      }
+      const colorKey = Object.keys(variant?.quantities || {}).find(
+        (key) => normalize(key) === normalize(color)
+      );
+      const colorStock = colorKey == null ? null : variant.quantities[colorKey];
+      if (colorStock && typeof colorStock === "object" && !Array.isArray(colorStock)) {
+        const nestedSizeKey = Object.keys(colorStock).find((key) => normalize(key) === requestedSize);
+        if (nestedSizeKey != null) {
+          stock = colorStock[nestedSizeKey];
+          break;
+        }
+      }
+    }
+  }
+  const quantity = Number(stock);
+  return stock == null || stock === "" || !Number.isSafeInteger(quantity) || quantity < 0
+    ? null
+    : quantity;
 }
 
 function getProductSizes(product) {
@@ -606,7 +643,14 @@ function CatalogProductFields({ product, catalogProducts, loading, onSelect, onC
             required
           >
             <option value="">Choose a size</option>
-            {sizes.map((size) => <option key={size} value={size}>{size}</option>)}
+            {sizes.map((size) => {
+              const stock = getVariantSizeStock(selectedVariant, size);
+              return (
+                <option key={size} value={size} disabled={stock === 0}>
+                  {stock == null ? size : `${size} (${stock} in stock)`}
+                </option>
+              );
+            })}
           </CustomSelect>
         </label>
       )}
@@ -1103,7 +1147,7 @@ export default function BillingManagement() {
     try {
       await api.delete(`/billings/${bill.id}`);
       toast.success("Bill deleted.");
-      await loadBills();
+      await Promise.all([loadBills(), loadCatalogProducts()]);
     } catch (error) {
       console.error("Failed to delete bill:", error);
       toast.error(error.response?.data?.message || "Could not delete bill.");
@@ -1112,6 +1156,14 @@ export default function BillingManagement() {
 
   const updateRow = (setter, rows, index, field, value) => {
     setter(rows.map((row, rowIndex) => rowIndex === index ? { ...row, [field]: value } : row));
+  };
+
+  const changeProductQuantity = (index, amount) => {
+    setProducts((rows) => rows.map((row, rowIndex) => {
+      if (rowIndex !== index) return row;
+      const currentQuantity = Number(row.quantity) || 1;
+      return { ...row, quantity: Math.max(1, currentQuantity + amount) };
+    }));
   };
 
   const updateBillingCustomer = (index, field, value) => {
@@ -1308,7 +1360,7 @@ export default function BillingManagement() {
       navigate("/admin/billings", { replace: true, state: null });
       resetForm();
       setShowForm(false);
-      await loadBills();
+      await Promise.all([loadBills(), loadCatalogProducts()]);
     } catch (error) {
       console.error("Failed to save bill:", error);
       toast.error(error.response?.data?.message || "Could not save bill.");
@@ -1817,7 +1869,34 @@ export default function BillingManagement() {
                           </div>
                         </td>
                         <td className="px-4 py-3 text-sm text-[var(--brand-text)]">{product.category || "—"}</td>
-                        <td className="px-4 py-3 text-right text-sm text-[var(--brand-text)]">{Number(product.quantity) || 1}</td>
+                        <td className="px-4 py-3 text-right text-sm text-[var(--brand-text)]">
+                          {tackOrderSourceId ? (
+                            Number(product.quantity) || 1
+                          ) : (
+                            <div className="inline-flex items-center gap-2 rounded-lg border border-[var(--brand-border)] bg-[var(--brand-surface)] p-1" role="group" aria-label={`Quantity for ${product.product_name}`}>
+                              <button
+                                type="button"
+                                onClick={() => changeProductQuantity(index, -1)}
+                                disabled={(Number(product.quantity) || 1) <= 1}
+                                aria-label={`Decrease quantity for ${product.product_name}`}
+                                className="grid h-8 w-8 place-items-center rounded-md text-[var(--brand-text)] transition hover:bg-[var(--brand-primary)] disabled:cursor-not-allowed disabled:opacity-40"
+                              >
+                                <FiMinus size={14} />
+                              </button>
+                              <span className="min-w-6 text-center font-semibold" aria-live="polite">
+                                {Number(product.quantity) || 1}
+                              </span>
+                              <button
+                                type="button"
+                                onClick={() => changeProductQuantity(index, 1)}
+                                aria-label={`Increase quantity for ${product.product_name}`}
+                                className="grid h-8 w-8 place-items-center rounded-md text-[var(--brand-text)] transition hover:bg-[var(--brand-primary)]"
+                              >
+                                <FiPlus size={14} />
+                              </button>
+                            </div>
+                          )}
+                        </td>
                         <td className="px-4 py-3 text-sm font-semibold text-[var(--brand-text)]">{currency(product.price)}</td>
                         <td className="px-4 py-3 text-right text-sm font-semibold text-[var(--brand-text)]">{currency((Number(product.price) || 0) * (Number(product.quantity) || 1))}</td>
                         {!tackOrderSourceId && <td className="px-4 py-3 text-right">
