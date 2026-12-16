@@ -9,6 +9,8 @@ export const DEFAULT_DELIVERY_SETTINGS = {
   expressDelivery: false,
   expressCharge: 0,
   estimatedDelivery: "3-7 business days",
+  storeLatitude: null,
+  storeLongitude: null,
 };
 
 function readLegacyAmount(value, fallback, label, max = 9999999999.99) {
@@ -73,6 +75,8 @@ async function getLegacyDeliverySettings() {
       "express delivery charge",
     ),
     estimatedDelivery: estimatedDelivery.trim(),
+    storeLatitude: null,
+    storeLongitude: null,
   };
 }
 
@@ -88,17 +92,34 @@ export async function initializeDeliverySettingsModule() {
       express_delivery TINYINT(1) NOT NULL DEFAULT 0,
       express_charge DECIMAL(12,2) NOT NULL DEFAULT 0.00,
       estimated_delivery VARCHAR(100) NOT NULL DEFAULT '3-7 business days',
+      store_latitude DECIMAL(10,7) NULL,
+      store_longitude DECIMAL(10,7) NULL,
       updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
   `);
+
+  for (const [columnName, definition] of [
+    ["store_latitude", "DECIMAL(10,7) NULL"],
+    ["store_longitude", "DECIMAL(10,7) NULL"],
+  ]) {
+    const [columns] = await db.execute(
+      `SELECT COUNT(*) AS column_exists
+       FROM INFORMATION_SCHEMA.COLUMNS
+       WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? AND COLUMN_NAME = ?`,
+      ["store_delivery_settings", columnName],
+    );
+    if (!Number(columns[0]?.column_exists)) {
+      await db.query(`ALTER TABLE store_delivery_settings ADD COLUMN ${columnName} ${definition}`);
+    }
+  }
 
   const legacy = await getLegacyDeliverySettings();
   await db.execute(
     `INSERT IGNORE INTO store_delivery_settings
        (id, base_delivery_charge, free_delivery_minimum, per_km_charge,
         max_delivery_distance, delivery_area, express_delivery, express_charge,
-        estimated_delivery)
-     VALUES (1, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        estimated_delivery, store_latitude, store_longitude)
+     VALUES (1, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     [
       legacy.baseCharge,
       legacy.freeDeliveryMinimum,
@@ -108,6 +129,8 @@ export async function initializeDeliverySettingsModule() {
       legacy.expressDelivery ? 1 : 0,
       legacy.expressCharge,
       legacy.estimatedDelivery,
+      legacy.storeLatitude,
+      legacy.storeLongitude,
     ],
   );
 }
@@ -116,7 +139,7 @@ export async function getDeliverySettings() {
   const [rows] = await db.execute(
     `SELECT base_delivery_charge, free_delivery_minimum, per_km_charge,
             max_delivery_distance, delivery_area, express_delivery, express_charge,
-            estimated_delivery
+            estimated_delivery, store_latitude, store_longitude
      FROM store_delivery_settings WHERE id = 1`,
   );
   if (!rows[0]) throw new Error("Delivery settings are not initialized.");
@@ -129,6 +152,8 @@ export async function getDeliverySettings() {
     expressDelivery: Boolean(Number(rows[0].express_delivery)),
     expressCharge: Number(rows[0].express_charge),
     estimatedDelivery: rows[0].estimated_delivery,
+    storeLatitude: rows[0].store_latitude == null ? null : Number(rows[0].store_latitude),
+    storeLongitude: rows[0].store_longitude == null ? null : Number(rows[0].store_longitude),
   };
 }
 
@@ -137,8 +162,8 @@ export async function saveDeliverySettings(settings) {
     `INSERT INTO store_delivery_settings
        (id, base_delivery_charge, free_delivery_minimum, per_km_charge,
         max_delivery_distance, delivery_area, express_delivery, express_charge,
-        estimated_delivery)
-     VALUES (1, ?, ?, ?, ?, ?, ?, ?, ?)
+        estimated_delivery, store_latitude, store_longitude)
+     VALUES (1, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
      ON DUPLICATE KEY UPDATE
        base_delivery_charge = VALUES(base_delivery_charge),
        free_delivery_minimum = VALUES(free_delivery_minimum),
@@ -147,7 +172,9 @@ export async function saveDeliverySettings(settings) {
        delivery_area = VALUES(delivery_area),
        express_delivery = VALUES(express_delivery),
        express_charge = VALUES(express_charge),
-       estimated_delivery = VALUES(estimated_delivery)`,
+       estimated_delivery = VALUES(estimated_delivery),
+       store_latitude = VALUES(store_latitude),
+       store_longitude = VALUES(store_longitude)`,
     [
       settings.baseCharge,
       settings.freeDeliveryMinimum,
@@ -157,6 +184,8 @@ export async function saveDeliverySettings(settings) {
       settings.expressDelivery ? 1 : 0,
       settings.expressCharge,
       settings.estimatedDelivery,
+      settings.storeLatitude,
+      settings.storeLongitude,
     ],
   );
   return settings;

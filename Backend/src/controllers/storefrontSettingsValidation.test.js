@@ -33,6 +33,8 @@ test("delivery settings normalize amounts and reject negative charges", () => {
     expressDelivery: true,
     expressCharge: "100",
     estimatedDelivery: "  3-7 business days  ",
+    storeLatitude: "13.0827",
+    storeLongitude: "80.2707",
   }), {
     baseCharge: 50,
     freeDeliveryMinimum: 5000,
@@ -42,6 +44,8 @@ test("delivery settings normalize amounts and reject negative charges", () => {
     expressDelivery: true,
     expressCharge: 100,
     estimatedDelivery: "3-7 business days",
+    storeLatitude: 13.0827,
+    storeLongitude: 80.2707,
   });
   assert.throws(
     () => normalizeDeliverySettings({
@@ -66,6 +70,37 @@ test("delivery settings normalize amounts and reject negative charges", () => {
       expressDelivery: false,
       expressCharge: 0,
       estimatedDelivery: "3-7 business days",
+      storeLatitude: null,
+      storeLongitude: null,
+    }),
+    { status: 400 },
+  );
+  assert.throws(
+    () => normalizeDeliverySettings({
+      baseCharge: 0,
+      freeDeliveryMinimum: 0,
+      perKmCharge: 0,
+      maxDeliveryDistance: 15,
+      deliveryArea: "Local",
+      expressDelivery: false,
+      expressCharge: 0,
+      estimatedDelivery: "3-7 business days",
+      storeLatitude: 91,
+      storeLongitude: 80,
+    }),
+    { status: 400 },
+  );
+  assert.throws(
+    () => normalizeDeliverySettings({
+      baseCharge: 0,
+      freeDeliveryMinimum: 0,
+      perKmCharge: 0,
+      maxDeliveryDistance: 15,
+      deliveryArea: "Local",
+      expressDelivery: false,
+      expressCharge: 0,
+      estimatedDelivery: "3-7 business days",
+      storeLatitude: 13,
     }),
     { status: 400 },
   );

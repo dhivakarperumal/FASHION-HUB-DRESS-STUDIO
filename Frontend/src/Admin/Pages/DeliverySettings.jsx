@@ -1,9 +1,10 @@
 import { useEffect, useState } from "react";
-import { FiArrowLeft, FiSave, FiTruck } from "react-icons/fi";
+import { FiArrowLeft, FiMapPin, FiSave, FiTruck } from "react-icons/fi";
 import { Link } from "react-router-dom";
 import { toast } from "react-hot-toast";
 import api from "../../api";
 import { formatCurrency } from "../../utils/currency";
+import { getCurrentCoordinates } from "../../utils/geolocation";
 
 function normalizeSettings(data) {
   const baseCharge = Number(data?.baseCharge);
@@ -11,6 +12,10 @@ function normalizeSettings(data) {
   const perKmCharge = Number(data?.perKmCharge);
   const maxDeliveryDistance = Number(data?.maxDeliveryDistance);
   const expressCharge = Number(data?.expressCharge);
+  const storeLatitude = data?.storeLatitude == null ? "" : String(Number(data.storeLatitude));
+  const storeLongitude = data?.storeLongitude == null ? "" : String(Number(data.storeLongitude));
+  const latitude = storeLatitude === "" ? null : Number(storeLatitude);
+  const longitude = storeLongitude === "" ? null : Number(storeLongitude);
   if (!Number.isFinite(baseCharge) || baseCharge < 0 ||
       !Number.isFinite(freeDeliveryMinimum) || freeDeliveryMinimum < 0 ||
       !Number.isFinite(perKmCharge) || perKmCharge < 0 ||
@@ -19,7 +24,10 @@ function normalizeSettings(data) {
       !["Local", "City", "Custom radius"].includes(data?.deliveryArea) ||
       typeof data?.expressDelivery !== "boolean" ||
       typeof data?.estimatedDelivery !== "string" ||
-      !data.estimatedDelivery.trim() || data.estimatedDelivery.length > 100) {
+      !data.estimatedDelivery.trim() || data.estimatedDelivery.length > 100 ||
+      (latitude === null) !== (longitude === null) ||
+      (latitude !== null && (!Number.isFinite(latitude) || latitude < -90 || latitude > 90)) ||
+      (longitude !== null && (!Number.isFinite(longitude) || longitude < -180 || longitude > 180))) {
     throw new Error("The delivery settings response was invalid.");
   }
   return {
@@ -31,6 +39,8 @@ function normalizeSettings(data) {
     expressDelivery: data.expressDelivery,
     expressCharge,
     estimatedDelivery: data.estimatedDelivery,
+    storeLatitude,
+    storeLongitude,
   };
 }
 
@@ -39,6 +49,7 @@ const DeliverySettings = () => {
   const [savedSettings, setSavedSettings] = useState(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [locatingShop, setLocatingShop] = useState(false);
   const [error, setError] = useState("");
   const [retryKey, setRetryKey] = useState(0);
 
@@ -72,12 +83,39 @@ const DeliverySettings = () => {
       settings.deliveryArea !== savedSettings.deliveryArea ||
       settings.expressDelivery !== savedSettings.expressDelivery ||
       Number(settings.expressCharge) !== savedSettings.expressCharge ||
-      settings.estimatedDelivery !== savedSettings.estimatedDelivery);
+      settings.estimatedDelivery !== savedSettings.estimatedDelivery ||
+      settings.storeLatitude !== savedSettings.storeLatitude ||
+      settings.storeLongitude !== savedSettings.storeLongitude);
   const sampleSubtotal = 5000;
-  const sampleDeliveryCharge = settings && settings.freeDeliveryMinimum > 0 &&
+  const sampleDistanceKm = settings?.maxDeliveryDistance > 0
+    ? Math.min(5, settings.maxDeliveryDistance)
+    : 5;
+  const sampleQualifiesForFreeDelivery = settings && settings.freeDeliveryMinimum > 0 &&
     sampleSubtotal >= Number(settings.freeDeliveryMinimum)
-    ? 0
-    : Number(settings?.baseCharge || 0);
+    ? true
+    : false;
+  const sampleBaseCharge = sampleQualifiesForFreeDelivery ? 0 : Number(settings?.baseCharge || 0);
+  const sampleDeliveryCharge = Math.round((
+    sampleBaseCharge + Number(settings?.perKmCharge || 0) * sampleDistanceKm
+  ) * 100) / 100;
+
+  const useCurrentLocation = async () => {
+    setLocatingShop(true);
+    try {
+      const location = await getCurrentCoordinates();
+      setSettings((current) => ({
+        ...current,
+        storeLatitude: location.latitude.toFixed(7),
+        storeLongitude: location.longitude.toFixed(7),
+      }));
+      toast.success("Shop location added. Save delivery settings to apply it.");
+    } catch (locationError) {
+      console.error("Could not get shop location:", locationError);
+      toast.error(locationError.message || "Could not get the shop location.");
+    } finally {
+      setLocatingShop(false);
+    }
+  };
 
   const saveSettings = async (event) => {
     event.preventDefault();
@@ -91,6 +129,8 @@ const DeliverySettings = () => {
       expressDelivery: settings.expressDelivery,
       expressCharge: Number(settings.expressCharge),
       estimatedDelivery: settings.estimatedDelivery.trim(),
+      storeLatitude: settings.storeLatitude === "" ? null : Number(settings.storeLatitude),
+      storeLongitude: settings.storeLongitude === "" ? null : Number(settings.storeLongitude),
     };
     if (![payload.baseCharge, payload.freeDeliveryMinimum, payload.perKmCharge, payload.expressCharge]
       .every((value) => Number.isFinite(value) && value >= 0)) {
@@ -103,6 +143,13 @@ const DeliverySettings = () => {
     }
     if (!payload.estimatedDelivery || payload.estimatedDelivery.length > 100) {
       toast.error("Estimated delivery must be 1 to 100 characters.");
+      return;
+    }
+    if ((payload.storeLatitude === null) !== (payload.storeLongitude === null) ||
+        (payload.storeLatitude !== null &&
+          (!Number.isFinite(payload.storeLatitude) || payload.storeLatitude < -90 || payload.storeLatitude > 90 ||
+           !Number.isFinite(payload.storeLongitude) || payload.storeLongitude < -180 || payload.storeLongitude > 180))) {
+      toast.error("Enter a valid shop latitude and longitude, or clear both fields.");
       return;
     }
 
@@ -148,6 +195,59 @@ const DeliverySettings = () => {
           </div>
         ) : settings && (
           <>
+            <section className="space-y-4 rounded-xl border border-[var(--brand-border)] bg-white p-4 sm:p-5">
+              <div className="flex flex-wrap items-start justify-between gap-4">
+                <div>
+                  <h2 className="text-sm font-bold text-[var(--brand-text)]">Shop location</h2>
+                  <p className="mt-1 text-xs leading-5 text-[var(--brand-muted)]">
+                    Used as the starting point for checkout distance and delivery-charge estimates.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={useCurrentLocation}
+                  disabled={locatingShop || saving}
+                  className="inline-flex min-h-10 items-center justify-center gap-2 rounded-lg bg-[var(--brand-primary-dark)] px-4 py-2 text-sm font-bold text-white transition hover:bg-[var(--brand-primary)] disabled:cursor-wait disabled:opacity-60"
+                >
+                  <FiMapPin aria-hidden="true" />
+                  {locatingShop ? "Getting location..." : "Use current location"}
+                </button>
+              </div>
+              <div className="grid gap-4 sm:grid-cols-2">
+                <label className="block text-sm font-semibold text-[var(--brand-text)]">
+                  Shop latitude
+                  <input
+                    type="number"
+                    min="-90"
+                    max="90"
+                    step="any"
+                    value={settings.storeLatitude}
+                    onChange={(event) => setSettings((current) => ({ ...current, storeLatitude: event.target.value }))}
+                    placeholder="e.g. 13.0827"
+                    className="mt-2 block w-full rounded-xl border border-[var(--brand-border)] bg-white px-4 py-3 text-sm font-normal text-[var(--brand-text)] outline-none focus:border-[var(--brand-primary)] focus:ring-2 focus:ring-[var(--brand-primary)]"
+                  />
+                </label>
+                <label className="block text-sm font-semibold text-[var(--brand-text)]">
+                  Shop longitude
+                  <input
+                    type="number"
+                    min="-180"
+                    max="180"
+                    step="any"
+                    value={settings.storeLongitude}
+                    onChange={(event) => setSettings((current) => ({ ...current, storeLongitude: event.target.value }))}
+                    placeholder="e.g. 80.2707"
+                    className="mt-2 block w-full rounded-xl border border-[var(--brand-border)] bg-white px-4 py-3 text-sm font-normal text-[var(--brand-text)] outline-none focus:border-[var(--brand-primary)] focus:ring-2 focus:ring-[var(--brand-primary)]"
+                  />
+                </label>
+              </div>
+              <p className="text-xs text-[var(--brand-muted)]">
+                {settings.storeLatitude && settings.storeLongitude
+                  ? `Shop coordinates: ${settings.storeLatitude}, ${settings.storeLongitude}. Save to update checkout.`
+                  : "Set both coordinates to enable distance-based checkout pricing."}
+              </p>
+            </section>
+
             <div className="grid gap-5 sm:grid-cols-2">
               <label className="block text-sm font-semibold text-[var(--brand-text)]">
                 Base delivery charge (₹)
@@ -251,8 +351,8 @@ const DeliverySettings = () => {
             <div className="rounded-xl border border-[var(--brand-border)] bg-white p-4">
               <p className="flex items-center gap-2 text-sm font-bold text-[var(--brand-text)]"><FiTruck /> Example estimate</p>
               <p className="mt-2 text-sm text-[var(--brand-muted)]">
-                For a {formatCurrency(sampleSubtotal)} order, delivery is {formatCurrency(sampleDeliveryCharge)}.
-                {settings.freeDeliveryMinimum > 0 && sampleDeliveryCharge === 0 ? " The order qualifies for free delivery." : ""}
+                For a {formatCurrency(sampleSubtotal)} order {sampleDistanceKm} km away, delivery is {formatCurrency(sampleDeliveryCharge)}.
+                {sampleQualifiesForFreeDelivery ? " The base delivery charge is waived; distance charges may still apply." : ""}
               </p>
               <p className="mt-1 text-xs text-[var(--brand-muted)]">
                 Service area: {settings.deliveryArea}. {settings.perKmCharge > 0
@@ -263,7 +363,7 @@ const DeliverySettings = () => {
               <p className="mt-1 text-xs text-[var(--brand-muted)]">Estimated arrival: {settings.estimatedDelivery || "Not set"}</p>
             </div>
             <p className="rounded-xl bg-[var(--brand-background)] p-3 text-xs leading-5 text-[var(--brand-muted)]">
-              Checkout currently applies the flat charge, free-delivery minimum, and express option. Per-kilometre charges and distance limits are saved here, but need customer and store coordinates before they can be calculated.
+              Checkout uses the approximate straight-line distance from this shop location to the customer’s current location. The per-kilometre charge is added to the base charge; meeting the free-delivery minimum waives only the base charge. Deliveries beyond the maximum distance are unavailable.
             </p>
 
             <div className="flex flex-wrap justify-end gap-3 border-t border-[var(--brand-border)] pt-5">

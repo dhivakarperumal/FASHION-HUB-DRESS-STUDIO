@@ -1,5 +1,5 @@
 import { useContext, useEffect, useState } from "react";
-import { CreditCard, LockKeyhole, MapPin, Minus, PackageCheck, Plus } from "lucide-react";
+import { CreditCard, LocateFixed, LockKeyhole, MapPin, Minus, PackageCheck, Plus } from "lucide-react";
 import { Link } from "react-router-dom";
 import { StoreContext } from "../../PrivateRouter/StoreContext";
 import { useAuth } from "../../PrivateRouter/AuthContext";
@@ -7,6 +7,8 @@ import PageContainer from "../CommenComponents/PageContainer";
 import PageHeader from "../CommenComponents/PageHeader";
 import { resolveBackendImageUrl } from "../Home/productDisplay";
 import { formatCurrency } from "../../utils/currency";
+import { calculateDeliveryEstimate } from "../../utils/deliveryDistance";
+import { getCurrentCoordinates } from "../../utils/geolocation";
 import api from "../../api";
 
 const STATES = [
@@ -26,6 +28,9 @@ const Checkout = () => {
   const { user } = useAuth();
   const [paymentMethod, setPaymentMethod] = useState("online");
   const [expressDeliverySelected, setExpressDeliverySelected] = useState(false);
+  const [customerLocation, setCustomerLocation] = useState(null);
+  const [locatingCustomer, setLocatingCustomer] = useState(false);
+  const [locationError, setLocationError] = useState("");
   const [pricingSettings, setPricingSettings] = useState(null);
   const [pricingSettingsLoading, setPricingSettingsLoading] = useState(true);
   const [pricingSettingsError, setPricingSettingsError] = useState("");
@@ -53,6 +58,12 @@ const Checkout = () => {
       const perKmCharge = Number(deliveryResponse.data?.perKmCharge);
       const maxDeliveryDistance = Number(deliveryResponse.data?.maxDeliveryDistance);
       const expressCharge = Number(deliveryResponse.data?.expressCharge);
+      const storeLatitude = deliveryResponse.data?.storeLatitude == null
+        ? null
+        : Number(deliveryResponse.data.storeLatitude);
+      const storeLongitude = deliveryResponse.data?.storeLongitude == null
+        ? null
+        : Number(deliveryResponse.data.storeLongitude);
       if (typeof taxResponse.data?.enabled !== "boolean" ||
           !Number.isFinite(taxRate) || taxRate < 0 || taxRate > 100 ||
           !["Tax Exclusive", "Tax Inclusive"].includes(taxResponse.data?.mode)) {
@@ -65,7 +76,10 @@ const Checkout = () => {
           !Number.isFinite(expressCharge) || expressCharge < 0 ||
           !["Local", "City", "Custom radius"].includes(deliveryResponse.data?.deliveryArea) ||
           typeof deliveryResponse.data?.expressDelivery !== "boolean" ||
-          typeof deliveryResponse.data?.estimatedDelivery !== "string") {
+          typeof deliveryResponse.data?.estimatedDelivery !== "string" ||
+          (storeLatitude === null) !== (storeLongitude === null) ||
+          (storeLatitude !== null && (!Number.isFinite(storeLatitude) || storeLatitude < -90 || storeLatitude > 90)) ||
+          (storeLongitude !== null && (!Number.isFinite(storeLongitude) || storeLongitude < -180 || storeLongitude > 180))) {
         throw new Error("The delivery settings response was invalid.");
       }
       if (active) {
@@ -80,6 +94,8 @@ const Checkout = () => {
             expressDelivery: deliveryResponse.data.expressDelivery,
             expressCharge,
             estimatedDelivery: deliveryResponse.data.estimatedDelivery,
+            storeLatitude,
+            storeLongitude,
           },
         });
         setPricingSettingsError("");
@@ -101,26 +117,53 @@ const Checkout = () => {
     (total, item) => total + Number(item.offer_price ?? item.price ?? 0) * Number(item.quantity || 0),
     0
   );
+  const deliverySettings = pricingSettings?.delivery;
+  const deliveryEstimate = calculateDeliveryEstimate(
+    deliverySettings,
+    subtotal,
+    customerLocation,
+    expressDeliverySelected,
+  );
+  const {
+    distanceKm,
+    distanceCharge,
+    deliveryCharge,
+    outsideDeliveryRange,
+    missingStoreLocation,
+    missingCustomerLocation,
+  } = deliveryEstimate;
+  const deliveryUnavailableReason = !pricingSettings
+    ? ""
+    : outsideDeliveryRange
+      ? `Your location is approximately ${distanceKm.toFixed(1)} km from the shop, beyond the ${deliverySettings.maxDeliveryDistance} km delivery limit.`
+      : missingStoreLocation
+        ? "The shop delivery location has not been configured. Please contact the shop."
+        : missingCustomerLocation
+          ? "Use your current location to check delivery distance and charges."
+          : "";
   const taxRate = pricingSettings?.tax.enabled ? pricingSettings.tax.rate : 0;
   const taxAmount = pricingSettings
     ? Math.round((pricingSettings.tax.mode === "Tax Inclusive"
       ? subtotal * taxRate / (100 + taxRate)
       : subtotal * taxRate / 100) * 100) / 100
     : null;
-  const deliveryCharge = pricingSettings
-    ? (pricingSettings.delivery.freeDeliveryMinimum > 0 &&
-      subtotal >= pricingSettings.delivery.freeDeliveryMinimum
-      ? 0
-      : pricingSettings.delivery.baseCharge) +
-      (expressDeliverySelected && pricingSettings.delivery.expressDelivery
-        ? pricingSettings.delivery.expressCharge
-        : 0)
-    : null;
-  const orderTotal = pricingSettings
+  const orderTotal = pricingSettings && deliveryCharge !== null
     ? Math.round(((pricingSettings.tax.mode === "Tax Inclusive"
       ? subtotal
       : subtotal + taxAmount) + deliveryCharge) * 100) / 100
     : null;
+  const useCurrentLocation = async () => {
+    setLocatingCustomer(true);
+    setLocationError("");
+    setCustomerLocation(null);
+    try {
+      setCustomerLocation(await getCurrentCoordinates());
+    } catch (error) {
+      setLocationError(error.message || "Could not get your current location.");
+    } finally {
+      setLocatingCustomer(false);
+    }
+  };
   const updateAddress = (field, value) => {
     setAddress((current) => ({ ...current, [field]: value }));
   };
@@ -198,6 +241,39 @@ const Checkout = () => {
                       PIN code *
                       <input className={inputClass} inputMode="numeric" pattern="[0-9]{6}" maxLength={6} value={address.pinCode} onChange={(event) => updateAddress("pinCode", event.target.value)} placeholder="Enter 6-digit PIN code" autoComplete="postal-code" required />
                     </label>
+                  </div>
+                  <div className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[var(--brand-border)] bg-[var(--brand-background)] p-4">
+                    <div className="min-w-0 flex-1">
+                      <p className="text-sm font-bold text-[var(--brand-text)]">Calculate delivery from your location</p>
+                      <p className="mt-1 text-xs leading-5 text-[var(--brand-muted)]">
+                        Uses approximate straight-line distance. Enter your delivery address above separately.
+                      </p>
+                      {distanceKm !== null && (
+                        <p className="mt-1 text-xs font-semibold text-[var(--brand-primary-dark)]" role="status">
+                          Approximate distance: {distanceKm.toFixed(1)} km
+                        </p>
+                      )}
+                    </div>
+                    <button
+                      type="button"
+                      onClick={useCurrentLocation}
+                      disabled={locatingCustomer}
+                      className="inline-flex min-h-10 shrink-0 items-center justify-center gap-2 rounded-lg bg-[var(--brand-primary-dark)] px-4 py-2 text-sm font-bold text-white transition hover:bg-[var(--brand-primary)] disabled:cursor-wait disabled:opacity-60"
+                    >
+                      <LocateFixed size={16} aria-hidden="true" />
+                      {locatingCustomer ? "Getting location..." : "Use current location"}
+                    </button>
+                    {locationError && <p className="basis-full text-xs font-semibold text-red-700" role="alert">{locationError}</p>}
+                    {deliveryUnavailableReason && (
+                      <p className={`basis-full text-xs font-semibold ${outsideDeliveryRange ? "text-red-700" : "text-[var(--brand-muted)]"}`} role={outsideDeliveryRange ? "alert" : "status"}>
+                        {deliveryUnavailableReason}
+                      </p>
+                    )}
+                    {customerLocation && (
+                      <p className="basis-full text-[10px] text-[var(--brand-muted)]">
+                        Your location is used only in this browser for this estimate; it is not saved.
+                      </p>
+                    )}
                   </div>
                   {pricingSettings?.delivery.expressDelivery && (
                     <label className="mt-5 flex cursor-pointer items-center justify-between gap-4 rounded-xl border border-[var(--brand-border)] px-4 py-3">
@@ -305,8 +381,22 @@ const Checkout = () => {
                       <dd className="font-semibold text-[var(--brand-text)]">{taxAmount == null ? "—" : formatCurrency(taxAmount)}</dd>
                     </div>
                     <div className="flex justify-between gap-4">
+                      <dt className="text-[var(--brand-muted)]">Approx. distance</dt>
+                      <dd className="font-semibold text-[var(--brand-text)]">{distanceKm === null ? "—" : `${distanceKm.toFixed(1)} km`}</dd>
+                    </div>
+                    {pricingSettings?.delivery.perKmCharge > 0 && (
+                      <div className="flex justify-between gap-4">
+                        <dt className="text-[var(--brand-muted)]">Distance charge</dt>
+                        <dd className="font-semibold text-[var(--brand-text)]">
+                          {distanceCharge === null || outsideDeliveryRange ? "Unavailable" : formatCurrency(distanceCharge)}
+                        </dd>
+                      </div>
+                    )}
+                    <div className="flex justify-between gap-4">
                       <dt className="text-[var(--brand-muted)]">{expressDeliverySelected ? "Delivery (incl. express)" : "Delivery charges"}</dt>
-                      <dd className="font-semibold text-[var(--brand-text)]">{deliveryCharge == null ? "—" : formatCurrency(deliveryCharge)}</dd>
+                      <dd className="font-semibold text-[var(--brand-text)]">
+                        {deliveryCharge === null ? (deliveryUnavailableReason ? "Unavailable" : "—") : formatCurrency(deliveryCharge)}
+                      </dd>
                     </div>
                     <div className="flex justify-between gap-4 border-t border-[var(--brand-border)] pt-3 text-base">
                       <dt className="font-extrabold text-[var(--brand-primary-dark)]">Order total</dt>
@@ -327,7 +417,7 @@ const Checkout = () => {
                     </div>
                   ) : pricingSettings ? (
                     <p className="mt-3 text-[10px] leading-4 text-[var(--brand-muted)]">
-                      Estimated delivery: {pricingSettings.delivery.estimatedDelivery}. Tax and delivery use the current store settings.
+                      Estimated delivery: {pricingSettings.delivery.estimatedDelivery}. Free-delivery minimum waives the base charge only; distance and selected express charges may still apply.
                     </p>
                   ) : null}
                   <button type="button" disabled className="mt-4 inline-flex min-h-12 w-full cursor-not-allowed items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[var(--brand-primary-dark)] to-[var(--brand-primary)] px-4 text-sm font-bold text-white opacity-60 shadow-md">
