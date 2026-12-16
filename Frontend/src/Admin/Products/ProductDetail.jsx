@@ -86,7 +86,7 @@ function DetailCard({ title, icon: Icon, fields, className = "" }) {
   return (
     <section className={`overflow-hidden rounded-2xl border border-[var(--brand-border)]/80 bg-[var(--brand-surface)] shadow-[0_8px_24px_rgba(var(--brand-text-rgb), 0.045)] ${className}`}>
       <h2 className="flex items-center gap-3 border-b border-[var(--brand-surface)] bg-gradient-to-r from-[var(--brand-surface)] to-[var(--brand-surface)] px-5 py-4 text-base font-bold text-[var(--brand-primary-dark)]">
-        {Icon && <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[var(--brand-gold)] text-[var(--brand-gold)]"><Icon /></span>}
+        {Icon && <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[var(--brand-gold)] text-[var(--brand-primary-dark)]"><Icon /></span>}
         {title}
       </h2>
       <dl className="divide-y divide-[var(--brand-surface)] px-5">
@@ -205,7 +205,7 @@ function ProductDetail() {
   if (!product) {
     return (
       <main className="mx-auto max-w-2xl rounded-[24px] border border-[var(--brand-border)] bg-[var(--brand-surface)] p-8 text-center shadow-[0_12px_35px_rgba(var(--brand-text-rgb), 0.07)]">
-        <span className="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-[var(--brand-primary)] text-[var(--brand-primary)]"><FiPackage className="text-2xl" /></span>
+        <span className="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-[var(--brand-primary)] text-[var(--brand-surface)]"><FiPackage className="text-2xl" /></span>
         <h1 className="mt-3 text-xl font-bold text-[var(--brand-primary-dark)]">Product details unavailable</h1>
         <p className="mt-2 text-sm text-[var(--brand-muted)]" role="alert">{errorMessage || "This product may have been removed."}</p>
         <div className="mt-5 flex justify-center gap-3">
@@ -297,7 +297,7 @@ function ProductDetail() {
           <span className="text-[var(--brand-border)]">/</span>
           <span className="font-semibold text-[var(--brand-text)]">Product Details</span>
         </nav>
-        <Link to="/admin/products/all" className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-[var(--brand-border)] bg-[var(--brand-surface)] px-4 py-2 text-xs font-bold text-[var(--brand-text)] shadow-sm transition hover:border-[var(--brand-primary)] hover:bg-[var(--brand-primary)] hover:text-[var(--brand-primary-dark)]">
+        <Link to="/admin/products/all" className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-[var(--brand-border)] bg-[var(--brand-surface)] px-4 py-2 text-xs font-bold text-[var(--brand-text)] shadow-sm transition hover:border-[var(--brand-primary)] hover:bg-[var(--brand-primary)] hover:text-[var(--brand-surface)]">
           <FiArrowLeft /> Back to Products
         </Link>
       </div>
@@ -311,8 +311,8 @@ function ProductDetail() {
               <div className="text-center text-sm font-medium text-[var(--brand-muted)]"><FiPackage className="mx-auto mb-2 text-4xl" />No product images</div>
             )}
             {(product.best_seller || product.featured) && (
-              <span className="absolute left-4 top-4 inline-flex items-center gap-1.5 rounded-full border border-[var(--brand-gold)] bg-[var(--brand-gold)] px-3.5 py-1.5 text-xs font-extrabold text-[var(--brand-gold)] shadow-sm">
-                <FiStar className="fill-[var(--brand-gold)] text-[var(--brand-gold)]" />{product.best_seller ? "Bestseller" : "Featured"}
+              <span className="absolute left-4 top-4 inline-flex items-center gap-1.5 rounded-full border border-[var(--brand-gold)] bg-[var(--brand-gold)] px-3.5 py-1.5 text-xs font-extrabold text-[var(--brand-primary-dark)] shadow-sm">
+                <FiStar className="fill-[var(--brand-primary-dark)] text-[var(--brand-primary-dark)]" />{product.best_seller ? "Bestseller" : "Featured"}
               </span>
             )}
             {galleryImages.length > 1 && (
@@ -340,7 +340,7 @@ function ProductDetail() {
         <section className="flex min-w-0 flex-col rounded-[24px] border border-[var(--brand-border)]/80 bg-gradient-to-br from-[var(--brand-surface)] to-[var(--brand-surface)]/60 p-5 shadow-[0_10px_30px_rgba(var(--brand-text-rgb), 0.07)] sm:p-7 xl:col-span-8">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <span className="rounded-lg border border-[var(--brand-surface)] bg-[var(--brand-surface)] px-3 py-1.5 text-[11px] font-bold tracking-wide text-[var(--brand-text)]">PRODUCT ID: #{product.product_code || product.id}</span>
-            <span className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-extrabold ${stockStatus.toLowerCase().includes("stock") && !stockStatus.toLowerCase().includes("out") ? "bg-[var(--brand-primary)] text-[var(--brand-primary)]" : "bg-[var(--brand-danger)] text-[var(--brand-danger)]"}`}>
+            <span className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-extrabold ${stockStatus.toLowerCase().includes("stock") && !stockStatus.toLowerCase().includes("out") ? "bg-[var(--brand-primary)] text-[var(--brand-surface)]" : "bg-[var(--brand-danger)] text-[var(--brand-surface)]"}`}>
               <span className="h-2 w-2 rounded-full bg-current" />{stockStatus}
             </span>
           </div>
@@ -402,7 +402,7 @@ function ProductDetail() {
           <div className="mt-5 flex flex-wrap items-baseline gap-x-3 gap-y-1">
             <span className="text-4xl font-black tracking-tight text-[var(--brand-danger)] sm:text-[42px]">{money(product.final_selling_price ?? offerPrice)}</span>
             {mrp > offerPrice && <span className="text-base text-[var(--brand-muted)] line-through">{money(mrp)}</span>}
-            {discount > 0 && <span className="rounded-full bg-[var(--brand-danger)] px-3 py-1 text-xs font-extrabold text-[var(--brand-danger)]">{discount.toFixed(0)}% OFF</span>}
+            {discount > 0 && <span className="rounded-full bg-[var(--brand-danger)] px-3 py-1 text-xs font-extrabold text-[var(--brand-surface)]">{discount.toFixed(0)}% OFF</span>}
           </div>
           <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-2 text-xs font-medium text-[var(--brand-muted)]">
             {product.purity && <span className="rounded-lg bg-[var(--brand-surface)] px-2.5 py-1.5">{product.metal_type || "Gold"} ({product.purity})</span>}
@@ -414,18 +414,18 @@ function ProductDetail() {
             <Link to={`/admin/products/edit/${id}`} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-[var(--brand-primary-dark)] px-3 py-3 text-sm font-bold text-[var(--brand-surface)] shadow-sm transition hover:-translate-y-0.5 hover:bg-[var(--brand-primary-dark)] hover:shadow-md">
               <FiEdit /> Edit Product
             </Link>
-            <button type="button" onClick={refreshProduct} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-[var(--brand-border)] bg-[var(--brand-surface)] px-3 py-3 text-sm font-semibold text-[var(--brand-text)] transition hover:border-[var(--brand-primary)] hover:bg-[var(--brand-primary)] hover:text-[var(--brand-primary-dark)]">
+            <button type="button" onClick={refreshProduct} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-[var(--brand-border)] bg-[var(--brand-surface)] px-3 py-3 text-sm font-semibold text-[var(--brand-text)] transition hover:border-[var(--brand-primary)] hover:bg-[var(--brand-primary)] hover:text-[var(--brand-surface)]">
               <FiRefreshCw /> Refresh
             </button>
-            <button type="button" onClick={handleDelete} disabled={deleting} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-[var(--brand-danger)] bg-[var(--brand-danger)] px-3 py-3 text-sm font-bold text-[var(--brand-danger)] transition hover:border-[var(--brand-danger)] hover:bg-[var(--brand-danger)] disabled:cursor-not-allowed disabled:opacity-60">
+            <button type="button" onClick={handleDelete} disabled={deleting} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-[var(--brand-danger)] bg-[var(--brand-danger)] px-3 py-3 text-sm font-bold text-[var(--brand-surface)] transition hover:border-[var(--brand-danger)] hover:bg-[var(--brand-danger)] disabled:cursor-not-allowed disabled:opacity-60">
               <FiTrash2 /> {deleting ? "Deleting..." : "Delete"}
             </button>
           </div>
           <div className="mt-2.5 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-            <Link to={`/product/${id}`} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-[var(--brand-border)] bg-[var(--brand-surface)] px-3 py-2.5 text-sm font-semibold text-[var(--brand-text)] transition hover:border-[var(--brand-primary)] hover:bg-[var(--brand-primary)] hover:text-[var(--brand-primary-dark)]">
+            <Link to={`/product/${id}`} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-[var(--brand-border)] bg-[var(--brand-surface)] px-3 py-2.5 text-sm font-semibold text-[var(--brand-text)] transition hover:border-[var(--brand-primary)] hover:bg-[var(--brand-primary)] hover:text-[var(--brand-surface)]">
               <FiExternalLink /> View on Website
             </Link>
-            <button type="button" onClick={handleShare} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-[var(--brand-border)] bg-[var(--brand-surface)] px-3 py-2.5 text-sm font-semibold text-[var(--brand-text)] transition hover:border-[var(--brand-primary)] hover:bg-[var(--brand-primary)] hover:text-[var(--brand-primary-dark)]">
+            <button type="button" onClick={handleShare} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-[var(--brand-border)] bg-[var(--brand-surface)] px-3 py-2.5 text-sm font-semibold text-[var(--brand-text)] transition hover:border-[var(--brand-primary)] hover:bg-[var(--brand-primary)] hover:text-[var(--brand-surface)]">
               <FiShare2 /> Share Product
             </button>
           </div>
@@ -436,7 +436,7 @@ function ProductDetail() {
       <nav aria-label="Product details sections" className="hide-scrollbar overflow-x-auto rounded-2xl border border-[var(--brand-border)]/80 bg-[var(--brand-surface)] p-1.5 shadow-[0_5px_18px_rgba(var(--brand-text-rgb), 0.045)]">
         <div className="flex min-w-max">
           {tabs.map(({ id: tabId, label, icon: Icon }) => (
-            <button key={tabId} type="button" onClick={() => setActiveTab(tabId)} aria-current={activeTab === tabId ? "page" : undefined} className={`inline-flex min-h-11 items-center gap-2 rounded-xl px-4 py-3 text-xs font-bold transition sm:px-5 ${activeTab === tabId ? "bg-[var(--brand-primary-dark)] text-[var(--brand-surface)] shadow-sm" : "text-[var(--brand-muted)] hover:bg-[var(--brand-primary)] hover:text-[var(--brand-primary-dark)]"}`}>
+            <button key={tabId} type="button" onClick={() => setActiveTab(tabId)} aria-current={activeTab === tabId ? "page" : undefined} className={`inline-flex min-h-11 items-center gap-2 rounded-xl px-4 py-3 text-xs font-bold transition sm:px-5 ${activeTab === tabId ? "bg-[var(--brand-primary-dark)] text-[var(--brand-surface)] shadow-sm" : "text-[var(--brand-muted)] hover:bg-[var(--brand-primary)] hover:text-[var(--brand-surface)]"}`}>
               <Icon className="text-sm" />{label}
             </button>
           ))}
@@ -468,7 +468,7 @@ function ProductDetail() {
 
       {activeTab === "images" && (
         <section className="rounded-2xl border border-[var(--brand-border)]/80 bg-[var(--brand-surface)] p-5 shadow-[0_8px_24px_rgba(var(--brand-text-rgb), 0.045)]">
-          <h2 className="mb-5 flex items-center gap-3 text-base font-bold text-[var(--brand-primary-dark)]"><span className="grid h-9 w-9 place-items-center rounded-xl bg-[var(--brand-gold)] text-[var(--brand-gold)]"><FiImage /></span>Product Images</h2>
+          <h2 className="mb-5 flex items-center gap-3 text-base font-bold text-[var(--brand-primary-dark)]"><span className="grid h-9 w-9 place-items-center rounded-xl bg-[var(--brand-gold)] text-[var(--brand-primary-dark)]"><FiImage /></span>Product Images</h2>
           {images.length ? (
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
               {images.map((image, index) => (
@@ -485,7 +485,7 @@ function ProductDetail() {
 
       {activeTab === "variants" && (
         <section className="rounded-2xl border border-[var(--brand-border)]/80 bg-[var(--brand-surface)] p-5 shadow-[0_8px_24px_rgba(var(--brand-text-rgb), 0.045)]">
-          <h2 className="mb-5 flex items-center gap-3 text-base font-bold text-[var(--brand-primary-dark)]"><span className="grid h-9 w-9 place-items-center rounded-xl bg-[var(--brand-gold)] text-[var(--brand-gold)]"><FiGrid /></span>Variants & Size Stock</h2>
+          <h2 className="mb-5 flex items-center gap-3 text-base font-bold text-[var(--brand-primary-dark)]"><span className="grid h-9 w-9 place-items-center rounded-xl bg-[var(--brand-gold)] text-[var(--brand-primary-dark)]"><FiGrid /></span>Variants & Size Stock</h2>
           {variants.length ? (
             <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
               {variants.map((variant, index) => {
@@ -532,7 +532,7 @@ function ProductDetail() {
             ["Age", product.age]
           ]} />
           <section className="rounded-2xl border border-[var(--brand-border)]/80 bg-[var(--brand-surface)] p-5 shadow-[0_8px_24px_rgba(var(--brand-text-rgb), 0.045)]">
-            <h2 className="mb-4 flex items-center gap-3 text-base font-bold text-[var(--brand-primary-dark)]"><span className="grid h-9 w-9 place-items-center rounded-xl bg-[var(--brand-gold)] text-[var(--brand-gold)]"><FiLayers /></span>Product Specifications</h2>
+            <h2 className="mb-4 flex items-center gap-3 text-base font-bold text-[var(--brand-primary-dark)]"><span className="grid h-9 w-9 place-items-center rounded-xl bg-[var(--brand-gold)] text-[var(--brand-primary-dark)]"><FiLayers /></span>Product Specifications</h2>
             <p className="whitespace-pre-wrap text-sm leading-7 text-[var(--brand-text)]">{displayValue(product.specifications) || "No specifications have been added."}</p>
           </section>
         </div>
