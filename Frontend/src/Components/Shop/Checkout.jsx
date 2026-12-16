@@ -25,6 +25,7 @@ const Checkout = () => {
   const { cart, loadingCart, updateCartQuantity } = useContext(StoreContext);
   const { user } = useAuth();
   const [paymentMethod, setPaymentMethod] = useState("online");
+  const [expressDeliverySelected, setExpressDeliverySelected] = useState(false);
   const [pricingSettings, setPricingSettings] = useState(null);
   const [pricingSettingsLoading, setPricingSettingsLoading] = useState(true);
   const [pricingSettingsError, setPricingSettingsError] = useState("");
@@ -49,6 +50,9 @@ const Checkout = () => {
       const taxRate = Number(taxResponse.data?.rate);
       const deliveryBaseCharge = Number(deliveryResponse.data?.baseCharge);
       const freeDeliveryMinimum = Number(deliveryResponse.data?.freeDeliveryMinimum);
+      const perKmCharge = Number(deliveryResponse.data?.perKmCharge);
+      const maxDeliveryDistance = Number(deliveryResponse.data?.maxDeliveryDistance);
+      const expressCharge = Number(deliveryResponse.data?.expressCharge);
       if (typeof taxResponse.data?.enabled !== "boolean" ||
           !Number.isFinite(taxRate) || taxRate < 0 || taxRate > 100 ||
           !["Tax Exclusive", "Tax Inclusive"].includes(taxResponse.data?.mode)) {
@@ -56,6 +60,11 @@ const Checkout = () => {
       }
       if (!Number.isFinite(deliveryBaseCharge) || deliveryBaseCharge < 0 ||
           !Number.isFinite(freeDeliveryMinimum) || freeDeliveryMinimum < 0 ||
+          !Number.isFinite(perKmCharge) || perKmCharge < 0 ||
+          !Number.isFinite(maxDeliveryDistance) || maxDeliveryDistance < 0 || maxDeliveryDistance > 20015 ||
+          !Number.isFinite(expressCharge) || expressCharge < 0 ||
+          !["Local", "City", "Custom radius"].includes(deliveryResponse.data?.deliveryArea) ||
+          typeof deliveryResponse.data?.expressDelivery !== "boolean" ||
           typeof deliveryResponse.data?.estimatedDelivery !== "string") {
         throw new Error("The delivery settings response was invalid.");
       }
@@ -65,6 +74,11 @@ const Checkout = () => {
           delivery: {
             baseCharge: deliveryBaseCharge,
             freeDeliveryMinimum,
+            perKmCharge,
+            maxDeliveryDistance,
+            deliveryArea: deliveryResponse.data.deliveryArea,
+            expressDelivery: deliveryResponse.data.expressDelivery,
+            expressCharge,
             estimatedDelivery: deliveryResponse.data.estimatedDelivery,
           },
         });
@@ -94,10 +108,13 @@ const Checkout = () => {
       : subtotal * taxRate / 100) * 100) / 100
     : null;
   const deliveryCharge = pricingSettings
-    ? pricingSettings.delivery.freeDeliveryMinimum > 0 &&
+    ? (pricingSettings.delivery.freeDeliveryMinimum > 0 &&
       subtotal >= pricingSettings.delivery.freeDeliveryMinimum
       ? 0
-      : pricingSettings.delivery.baseCharge
+      : pricingSettings.delivery.baseCharge) +
+      (expressDeliverySelected && pricingSettings.delivery.expressDelivery
+        ? pricingSettings.delivery.expressCharge
+        : 0)
     : null;
   const orderTotal = pricingSettings
     ? Math.round(((pricingSettings.tax.mode === "Tax Inclusive"
@@ -182,6 +199,22 @@ const Checkout = () => {
                       <input className={inputClass} inputMode="numeric" pattern="[0-9]{6}" maxLength={6} value={address.pinCode} onChange={(event) => updateAddress("pinCode", event.target.value)} placeholder="Enter 6-digit PIN code" autoComplete="postal-code" required />
                     </label>
                   </div>
+                  {pricingSettings?.delivery.expressDelivery && (
+                    <label className="mt-5 flex cursor-pointer items-center justify-between gap-4 rounded-xl border border-[var(--brand-border)] px-4 py-3">
+                      <span>
+                        <span className="block text-sm font-bold text-[var(--brand-text)]">Express delivery</span>
+                        <span className="mt-1 block text-xs text-[var(--brand-muted)]">
+                          Add {formatCurrency(pricingSettings.delivery.expressCharge)} to this order.
+                        </span>
+                      </span>
+                      <input
+                        type="checkbox"
+                        checked={expressDeliverySelected}
+                        onChange={(event) => setExpressDeliverySelected(event.target.checked)}
+                        className="h-5 w-5 accent-[var(--brand-primary)]"
+                      />
+                    </label>
+                  )}
                 </section>
 
                 <section className="rounded-2xl border border-[var(--brand-border)] bg-white p-5 shadow-[0_8px_24px_rgba(74,15,53,0.05)] sm:p-7">
@@ -272,7 +305,7 @@ const Checkout = () => {
                       <dd className="font-semibold text-[var(--brand-text)]">{taxAmount == null ? "—" : formatCurrency(taxAmount)}</dd>
                     </div>
                     <div className="flex justify-between gap-4">
-                      <dt className="text-[var(--brand-muted)]">Delivery charges</dt>
+                      <dt className="text-[var(--brand-muted)]">{expressDeliverySelected ? "Delivery (incl. express)" : "Delivery charges"}</dt>
                       <dd className="font-semibold text-[var(--brand-text)]">{deliveryCharge == null ? "—" : formatCurrency(deliveryCharge)}</dd>
                     </div>
                     <div className="flex justify-between gap-4 border-t border-[var(--brand-border)] pt-3 text-base">

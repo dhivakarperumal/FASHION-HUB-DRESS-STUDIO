@@ -27,16 +27,44 @@ test("delivery settings normalize amounts and reject negative charges", () => {
   assert.deepEqual(normalizeDeliverySettings({
     baseCharge: "49.995",
     freeDeliveryMinimum: "5000",
+    perKmCharge: "2.5",
+    maxDeliveryDistance: "25",
+    deliveryArea: "City",
+    expressDelivery: true,
+    expressCharge: "100",
     estimatedDelivery: "  3-7 business days  ",
   }), {
     baseCharge: 50,
     freeDeliveryMinimum: 5000,
+    perKmCharge: 2.5,
+    maxDeliveryDistance: 25,
+    deliveryArea: "City",
+    expressDelivery: true,
+    expressCharge: 100,
     estimatedDelivery: "3-7 business days",
   });
   assert.throws(
     () => normalizeDeliverySettings({
       baseCharge: -1,
       freeDeliveryMinimum: 0,
+      perKmCharge: 0,
+      maxDeliveryDistance: 15,
+      deliveryArea: "Local",
+      expressDelivery: false,
+      expressCharge: 0,
+      estimatedDelivery: "3-7 business days",
+    }),
+    { status: 400 },
+  );
+  assert.throws(
+    () => normalizeDeliverySettings({
+      baseCharge: 0,
+      freeDeliveryMinimum: 0,
+      perKmCharge: 0,
+      maxDeliveryDistance: 20016,
+      deliveryArea: "Local",
+      expressDelivery: false,
+      expressCharge: 0,
       estimatedDelivery: "3-7 business days",
     }),
     { status: 400 },

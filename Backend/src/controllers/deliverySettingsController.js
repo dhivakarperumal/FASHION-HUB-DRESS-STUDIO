@@ -9,19 +9,25 @@ function badRequest(message) {
   return error;
 }
 
-function readAmount(value, label) {
+function readAmount(value, label, max = 9999999999.99) {
   if ((typeof value !== "number" && typeof value !== "string") ||
       (typeof value === "string" && !value.trim())) {
     throw badRequest(`${label} must be a non-negative number.`);
   }
   const amount = Number(value);
-  if (!Number.isFinite(amount) || amount < 0 || amount > 9999999999.99) {
-    throw badRequest(`${label} must be between 0 and 9,999,999,999.99.`);
+  if (!Number.isFinite(amount) || amount < 0 || amount > max) {
+    throw badRequest(`${label} must be between 0 and ${max}.`);
   }
   return Math.round((amount + Number.EPSILON) * 100) / 100;
 }
 
 export function normalizeDeliverySettings(body) {
+  if (!["Local", "City", "Custom radius"].includes(body.deliveryArea)) {
+    throw badRequest("Delivery service area is invalid.");
+  }
+  if (typeof body.expressDelivery !== "boolean") {
+    throw badRequest("Offer express delivery must be true or false.");
+  }
   if (typeof body.estimatedDelivery !== "string" ||
       !body.estimatedDelivery.trim() ||
       body.estimatedDelivery.trim().length > 100) {
@@ -30,6 +36,11 @@ export function normalizeDeliverySettings(body) {
   return {
     baseCharge: readAmount(body.baseCharge, "Base delivery charge"),
     freeDeliveryMinimum: readAmount(body.freeDeliveryMinimum, "Free delivery minimum"),
+    perKmCharge: readAmount(body.perKmCharge, "Charge per kilometre"),
+    maxDeliveryDistance: readAmount(body.maxDeliveryDistance, "Maximum delivery distance", 20015),
+    deliveryArea: body.deliveryArea,
+    expressDelivery: body.expressDelivery,
+    expressCharge: readAmount(body.expressCharge, "Express delivery charge"),
     estimatedDelivery: body.estimatedDelivery.trim(),
   };
 }

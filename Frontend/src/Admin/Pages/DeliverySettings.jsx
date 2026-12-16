@@ -8,13 +8,30 @@ import { formatCurrency } from "../../utils/currency";
 function normalizeSettings(data) {
   const baseCharge = Number(data?.baseCharge);
   const freeDeliveryMinimum = Number(data?.freeDeliveryMinimum);
+  const perKmCharge = Number(data?.perKmCharge);
+  const maxDeliveryDistance = Number(data?.maxDeliveryDistance);
+  const expressCharge = Number(data?.expressCharge);
   if (!Number.isFinite(baseCharge) || baseCharge < 0 ||
       !Number.isFinite(freeDeliveryMinimum) || freeDeliveryMinimum < 0 ||
+      !Number.isFinite(perKmCharge) || perKmCharge < 0 ||
+      !Number.isFinite(maxDeliveryDistance) || maxDeliveryDistance < 0 || maxDeliveryDistance > 20015 ||
+      !Number.isFinite(expressCharge) || expressCharge < 0 ||
+      !["Local", "City", "Custom radius"].includes(data?.deliveryArea) ||
+      typeof data?.expressDelivery !== "boolean" ||
       typeof data?.estimatedDelivery !== "string" ||
       !data.estimatedDelivery.trim() || data.estimatedDelivery.length > 100) {
     throw new Error("The delivery settings response was invalid.");
   }
-  return { baseCharge, freeDeliveryMinimum, estimatedDelivery: data.estimatedDelivery };
+  return {
+    baseCharge,
+    freeDeliveryMinimum,
+    perKmCharge,
+    maxDeliveryDistance,
+    deliveryArea: data.deliveryArea,
+    expressDelivery: data.expressDelivery,
+    expressCharge,
+    estimatedDelivery: data.estimatedDelivery,
+  };
 }
 
 const DeliverySettings = () => {
@@ -50,6 +67,11 @@ const DeliverySettings = () => {
   const hasChanges = settings && savedSettings &&
     (Number(settings.baseCharge) !== savedSettings.baseCharge ||
       Number(settings.freeDeliveryMinimum) !== savedSettings.freeDeliveryMinimum ||
+      Number(settings.perKmCharge) !== savedSettings.perKmCharge ||
+      Number(settings.maxDeliveryDistance) !== savedSettings.maxDeliveryDistance ||
+      settings.deliveryArea !== savedSettings.deliveryArea ||
+      settings.expressDelivery !== savedSettings.expressDelivery ||
+      Number(settings.expressCharge) !== savedSettings.expressCharge ||
       settings.estimatedDelivery !== savedSettings.estimatedDelivery);
   const sampleSubtotal = 5000;
   const sampleDeliveryCharge = settings && settings.freeDeliveryMinimum > 0 &&
@@ -63,10 +85,20 @@ const DeliverySettings = () => {
     const payload = {
       baseCharge: Number(settings.baseCharge),
       freeDeliveryMinimum: Number(settings.freeDeliveryMinimum),
+      perKmCharge: Number(settings.perKmCharge),
+      maxDeliveryDistance: Number(settings.maxDeliveryDistance),
+      deliveryArea: settings.deliveryArea,
+      expressDelivery: settings.expressDelivery,
+      expressCharge: Number(settings.expressCharge),
       estimatedDelivery: settings.estimatedDelivery.trim(),
     };
-    if (![payload.baseCharge, payload.freeDeliveryMinimum].every((value) => Number.isFinite(value) && value >= 0)) {
+    if (![payload.baseCharge, payload.freeDeliveryMinimum, payload.perKmCharge, payload.expressCharge]
+      .every((value) => Number.isFinite(value) && value >= 0)) {
       toast.error("Delivery charges and minimum must be non-negative numbers.");
+      return;
+    }
+    if (!Number.isFinite(payload.maxDeliveryDistance) || payload.maxDeliveryDistance < 0 || payload.maxDeliveryDistance > 20015) {
+      toast.error("Maximum delivery distance must be between 0 and 20,015 km.");
       return;
     }
     if (!payload.estimatedDelivery || payload.estimatedDelivery.length > 100) {
@@ -97,7 +129,7 @@ const DeliverySettings = () => {
         </Link>
         <p className="mt-4 text-xs font-bold uppercase tracking-[0.18em] text-[var(--brand-gold-light)]">Checkout configuration</p>
         <h1 className="mt-1 text-2xl font-black sm:text-3xl">Delivery Charges</h1>
-        <p className="mt-2 max-w-2xl text-sm text-[var(--brand-surface)]/75">Set a flat delivery fee, an optional free-delivery minimum, and the estimated delivery time.</p>
+        <p className="mt-2 max-w-2xl text-sm text-[var(--brand-surface)]/75">Set delivery pricing, service area, express delivery, and the estimated delivery time.</p>
       </header>
 
       <form onSubmit={saveSettings} className="space-y-6 rounded-2xl border border-[var(--brand-border)] bg-[var(--brand-surface)] p-5 shadow-sm sm:p-7">
@@ -142,6 +174,66 @@ const DeliverySettings = () => {
                 />
                 <span className="mt-1 block text-xs font-normal text-[var(--brand-muted)]">Set to 0 to disable free delivery.</span>
               </label>
+              <label className="block text-sm font-semibold text-[var(--brand-text)]">
+                Charge per kilometre (₹)
+                <input
+                  type="number"
+                  min="0"
+                  step="0.01"
+                  required
+                  value={settings.perKmCharge}
+                  onChange={(event) => setSettings((current) => ({ ...current, perKmCharge: event.target.value }))}
+                  className="mt-2 block w-full rounded-xl border border-[var(--brand-border)] bg-white px-4 py-3 text-sm font-normal text-[var(--brand-text)] outline-none focus:border-[var(--brand-primary)] focus:ring-2 focus:ring-[var(--brand-primary)]"
+                />
+              </label>
+              <label className="block text-sm font-semibold text-[var(--brand-text)]">
+                Maximum delivery distance (km)
+                <input
+                  type="number"
+                  min="0"
+                  max="20015"
+                  step="0.1"
+                  required
+                  value={settings.maxDeliveryDistance}
+                  onChange={(event) => setSettings((current) => ({ ...current, maxDeliveryDistance: event.target.value }))}
+                  className="mt-2 block w-full rounded-xl border border-[var(--brand-border)] bg-white px-4 py-3 text-sm font-normal text-[var(--brand-text)] outline-none focus:border-[var(--brand-primary)] focus:ring-2 focus:ring-[var(--brand-primary)]"
+                />
+                <span className="mt-1 block text-xs font-normal text-[var(--brand-muted)]">Set to 0 to disable the distance limit.</span>
+              </label>
+              <label className="block text-sm font-semibold text-[var(--brand-text)]">
+                Delivery service area
+                <select
+                  value={settings.deliveryArea}
+                  onChange={(event) => setSettings((current) => ({ ...current, deliveryArea: event.target.value }))}
+                  className="mt-2 block w-full rounded-xl border border-[var(--brand-border)] bg-white px-4 py-3 text-sm font-normal text-[var(--brand-text)] outline-none focus:border-[var(--brand-primary)] focus:ring-2 focus:ring-[var(--brand-primary)]"
+                >
+                  <option value="Local">Local</option>
+                  <option value="City">City</option>
+                  <option value="Custom radius">Custom radius</option>
+                </select>
+              </label>
+              <label className="flex min-h-12 cursor-pointer items-center justify-between gap-4 rounded-xl border border-[var(--brand-border)] px-4 py-3 text-sm font-semibold text-[var(--brand-text)]">
+                Offer express delivery
+                <input
+                  type="checkbox"
+                  checked={settings.expressDelivery}
+                  onChange={(event) => setSettings((current) => ({ ...current, expressDelivery: event.target.checked }))}
+                  className="h-5 w-5 accent-[var(--brand-primary)]"
+                />
+              </label>
+              <label className="block text-sm font-semibold text-[var(--brand-text)]">
+                Express delivery charge (₹)
+                <input
+                  type="number"
+                  min="0"
+                  step="0.01"
+                  required
+                  disabled={!settings.expressDelivery}
+                  value={settings.expressCharge}
+                  onChange={(event) => setSettings((current) => ({ ...current, expressCharge: event.target.value }))}
+                  className="mt-2 block w-full rounded-xl border border-[var(--brand-border)] bg-white px-4 py-3 text-sm font-normal text-[var(--brand-text)] outline-none focus:border-[var(--brand-primary)] focus:ring-2 focus:ring-[var(--brand-primary)] disabled:opacity-50"
+                />
+              </label>
               <label className="block text-sm font-semibold text-[var(--brand-text)] sm:col-span-2">
                 Estimated delivery
                 <input
@@ -162,8 +254,17 @@ const DeliverySettings = () => {
                 For a {formatCurrency(sampleSubtotal)} order, delivery is {formatCurrency(sampleDeliveryCharge)}.
                 {settings.freeDeliveryMinimum > 0 && sampleDeliveryCharge === 0 ? " The order qualifies for free delivery." : ""}
               </p>
+              <p className="mt-1 text-xs text-[var(--brand-muted)]">
+                Service area: {settings.deliveryArea}. {settings.perKmCharge > 0
+                  ? `Distance charges are ${formatCurrency(settings.perKmCharge)} per km, up to ${settings.maxDeliveryDistance} km.`
+                  : "Distance-based charges are disabled."}
+                {settings.expressDelivery ? ` Express delivery adds ${formatCurrency(settings.expressCharge)}.` : " Express delivery is disabled."}
+              </p>
               <p className="mt-1 text-xs text-[var(--brand-muted)]">Estimated arrival: {settings.estimatedDelivery || "Not set"}</p>
             </div>
+            <p className="rounded-xl bg-[var(--brand-background)] p-3 text-xs leading-5 text-[var(--brand-muted)]">
+              Checkout currently applies the flat charge, free-delivery minimum, and express option. Per-kilometre charges and distance limits are saved here, but need customer and store coordinates before they can be calculated.
+            </p>
 
             <div className="flex flex-wrap justify-end gap-3 border-t border-[var(--brand-border)] pt-5">
               <button
