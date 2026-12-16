@@ -9,8 +9,8 @@ export class RazorpayError extends Error {
 }
 
 function getCredentials() {
-  const keyId = process.env.RAZORPAY_KEY_ID;
-  const keySecret = process.env.RAZORPAY_KEY_SECRET;
+  const keyId = process.env.RAZORPAY_KEY_ID?.trim();
+  const keySecret = process.env.RAZORPAY_KEY_SECRET?.trim();
   if (!keyId || !keySecret) {
     throw new RazorpayError("Online payments are not configured. Please choose cash on delivery or contact the shop.", 503);
   }
@@ -41,6 +41,12 @@ async function razorpayRequest(path, { method = "GET", body } = {}) {
   }
   if (!response.ok) {
     const message = payload?.error?.description || "The payment provider could not process this request.";
+    if (response.status === 401 || /authentication failed/i.test(message)) {
+      throw new RazorpayError(
+        "Razorpay rejected the server credentials. Set a matching RAZORPAY_KEY_ID and RAZORPAY_KEY_SECRET from the same account and mode (test or live), then restart the backend.",
+        503,
+      );
+    }
     throw new RazorpayError(message, response.status >= 400 && response.status < 500 ? 400 : 502);
   }
   return payload;
