@@ -12,8 +12,8 @@ const OfferBanner = () => (
           className="absolute inset-0 -z-20 h-full w-full object-cover object-center"
         />
         <div className="absolute inset-0 -z-10 bg-[#36001f]/10" />
-        <div className="grid w-full items-center justify-items-center gap-2 text-center sm:grid-cols-[0.82fr_1.3fr_1fr] sm:gap-5 sm:text-left">
-          <div className="sm:justify-self-end sm:pr-2 lg:pr-5">
+        <div className="grid w-full items-center justify-items-center gap-2 text-center sm:grid-cols-[32%_32%_36%] sm:gap-0 sm:text-left">
+          <div className="sm:justify-self-start sm:pl-1 lg:pl-8">
             <p className="font-serif text-[32px] italic leading-[0.82] text-[#ffd96a] sm:text-[34px] lg:text-[42px]">
               Special Offer
             </p>
