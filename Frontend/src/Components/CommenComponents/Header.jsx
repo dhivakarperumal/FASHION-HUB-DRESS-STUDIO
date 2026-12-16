@@ -29,14 +29,14 @@ const Header = () => {
   }, []);
 
   useEffect(() => {
-    if (headerOffers.length < 2) return undefined;
+    if (headerOffers.length < 2 || currentOfferIndex >= headerOffers.length - 1) return undefined;
 
-    const intervalId = window.setInterval(() => {
-      setCurrentOfferIndex((current) => (current + 1) % headerOffers.length);
+    const timeoutId = window.setTimeout(() => {
+      setCurrentOfferIndex((current) => Math.min(current + 1, headerOffers.length - 1));
     }, 3500);
 
-    return () => window.clearInterval(intervalId);
-  }, [headerOffers.length]);
+    return () => window.clearTimeout(timeoutId);
+  }, [currentOfferIndex, headerOffers.length]);
 
   return (
     <header className="relative hidden overflow-hidden border-b border-[var(--brand-gold)]/25 bg-[#351027] text-[#fff7e8] md:block">
