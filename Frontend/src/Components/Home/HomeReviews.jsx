@@ -1,6 +1,5 @@
-import { useEffect, useMemo, useState } from "react";
-import { ArrowUpRight, BadgeCheck, LoaderCircle, Quote, RefreshCw, Star } from "lucide-react";
-import { Link } from "react-router-dom";
+import { useEffect, useRef, useState } from "react";
+import { ChevronLeft, ChevronRight, LoaderCircle, RefreshCw, Star } from "lucide-react";
 import api from "../../api";
 import PageContainer from "../CommenComponents/PageContainer";
 
@@ -15,6 +14,7 @@ const HomeReviews = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [retryKey, setRetryKey] = useState(0);
+  const reviewsTrackRef = useRef(null);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -39,183 +39,136 @@ const HomeReviews = () => {
     return () => controller.abort();
   }, [retryKey]);
 
-  const averageRating = useMemo(() => {
-    if (reviews.length === 0) return 0;
-    return reviews.reduce((total, review) => total + (Number(review.rating) || 0), 0) / reviews.length;
-  }, [reviews]);
-
   const retry = () => {
     setError("");
     setLoading(true);
     setRetryKey((current) => current + 1);
   };
 
+  const scrollReviews = (direction) => {
+    const track = reviewsTrackRef.current;
+    if (!track) return;
+    const card = track.firstElementChild;
+    const gap = Number.parseFloat(window.getComputedStyle(track).columnGap) || 16;
+    track.scrollBy({
+      left: direction * ((card?.getBoundingClientRect().width || track.clientWidth * 0.8) + gap),
+      behavior: "smooth",
+    });
+  };
+
   return (
-    <section className="relative overflow-hidden border-y border-[var(--brand-gold)]/40 bg-gradient-to-br from-white via-[var(--brand-background)] to-white py-12 sm:py-16">
-      <div
+    <section className="relative overflow-hidden border-y border-[var(--brand-gold)]/40 bg-[#fffaf2] py-5 sm:py-6">
+      <div aria-hidden="true" className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-transparent via-[var(--brand-gold)]/60 to-transparent" />
+      <svg
         aria-hidden="true"
-        className="pointer-events-none absolute -right-20 -top-20 h-64 w-64 rounded-full bg-[var(--brand-gold)]/10 blur-3xl"
-      />
-      <PageContainer className="relative">
-        <header className="mb-8 flex flex-col gap-5 sm:mb-10 sm:flex-row sm:items-end sm:justify-between">
-          <div>
-            <p className="mb-2 text-xs font-black uppercase tracking-[0.24em] text-[var(--brand-gold)]">
-              Worn with love
-            </p>
-            <h2 className="font-serif text-3xl font-bold text-[var(--brand-primary-dark)] sm:text-4xl">
-              Stories from our customers
-            </h2>
-            <p className="mt-2 max-w-xl text-sm leading-relaxed text-[var(--brand-muted)] sm:text-base">
-              Real experiences, shared by the people who make Fashion Hub special.
-            </p>
-          </div>
-          {!loading && !error && reviews.length > 0 && (
-            <div className="flex items-center gap-3 self-start rounded-2xl border border-[var(--brand-gold)]/40 bg-white/80 px-4 py-3 shadow-sm sm:self-auto">
-              <span className="font-serif text-3xl font-bold text-[var(--brand-primary)]">
-                {averageRating.toFixed(1)}
-              </span>
-              <span>
-                <span className="flex text-[var(--brand-gold)]" aria-label={`${averageRating.toFixed(1)} out of 5 stars`}>
-                  {[1, 2, 3, 4, 5].map((star) => (
-                    <Star
-                      key={star}
-                      size={15}
-                      className={star <= Math.round(averageRating) ? "fill-current" : "opacity-30"}
-                      aria-hidden="true"
-                    />
-                  ))}
-                </span>
-                <span className="mt-1 block text-xs font-semibold text-[var(--brand-muted)]">
-                  From {reviews.length} published {reviews.length === 1 ? "review" : "reviews"}
-                </span>
-              </span>
-            </div>
-          )}
+        viewBox="0 0 1440 90"
+        preserveAspectRatio="none"
+        className="pointer-events-none absolute bottom-0 left-0 h-12 w-full text-[#4a0f35]"
+      >
+        <path d="M0 58 C180 92 330 16 520 50 C720 88 870 18 1080 52 C1240 78 1340 42 1440 18 L1440 90 L0 90 Z" fill="currentColor" />
+        <path d="M0 48 C180 82 330 6 520 40 C720 78 870 8 1080 42 C1240 68 1340 32 1440 8" fill="none" stroke="#d4a017" strokeWidth="7" />
+        <path d="M0 58 C180 92 330 16 520 50 C720 88 870 18 1080 52 C1240 78 1340 42 1440 18" fill="none" stroke="#fffaf2" strokeWidth="4" />
+      </svg>
+
+      <PageContainer className="relative z-10">
+        <header className="mb-3 flex items-center justify-center gap-3 text-center sm:mb-4">
+          <span aria-hidden="true" className="hidden h-px w-24 bg-gradient-to-r from-transparent to-[var(--brand-gold)] sm:block" />
+          <h2 className="font-serif text-[21px] font-bold leading-tight text-[var(--brand-primary-dark)] sm:text-[27px]">
+            What Our Customers Say
+          </h2>
+          <span aria-hidden="true" className="hidden h-px w-24 bg-gradient-to-l from-transparent to-[var(--brand-gold)] sm:block" />
         </header>
 
         {loading ? (
-          <div className="flex min-h-40 items-center justify-center gap-2 text-sm text-[var(--brand-muted)]" role="status">
+          <div className="flex min-h-28 items-center justify-center gap-2 text-sm text-[var(--brand-muted)]" role="status">
             <LoaderCircle size={18} className="animate-spin" aria-hidden="true" />
             Loading customer stories…
           </div>
         ) : error ? (
-          <div className="rounded-2xl border border-[var(--brand-danger)]/25 bg-white/80 p-6 text-center" role="alert">
+          <div className="rounded-xl border border-[var(--brand-danger)]/25 bg-white p-4 text-center" role="alert">
             <p className="text-sm text-[var(--brand-danger)]">{error}</p>
             <button
               type="button"
               onClick={retry}
-              className="mt-4 inline-flex items-center gap-2 rounded-full border border-[var(--brand-primary)] px-4 py-2 text-sm font-bold text-[var(--brand-primary)] transition hover:bg-[var(--brand-primary)] hover:text-white"
+              className="mt-3 inline-flex items-center gap-2 rounded-full border border-[var(--brand-primary)] px-4 py-2 text-sm font-bold text-[var(--brand-primary)]"
             >
               <RefreshCw size={15} aria-hidden="true" />
               Try again
             </button>
           </div>
         ) : reviews.length === 0 ? (
-          <div className="rounded-2xl border border-[var(--brand-gold)]/30 bg-white/70 px-6 py-10 text-center">
-            <Quote className="mx-auto mb-3 text-[var(--brand-gold)]" size={28} aria-hidden="true" />
-            <p className="font-serif text-xl font-bold text-[var(--brand-primary-dark)]">
-              Your story could be next
-            </p>
-            <p className="mt-2 text-sm text-[var(--brand-muted)]">
-              Customer reviews will appear here once they are published.
-            </p>
+          <div className="mx-auto max-w-lg rounded-xl border border-[var(--brand-gold)]/30 bg-white px-5 py-5 text-center">
+            <Quote className="mx-auto mb-2 text-[var(--brand-gold)]" size={22} aria-hidden="true" />
+            <p className="text-sm font-bold text-[var(--brand-primary-dark)]">Your story could be next</p>
           </div>
         ) : (
-          <>
-            <div className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
-              {reviews.slice(0, 6).map((review) => {
+          <div className="relative">
+            <button
+              type="button"
+              onClick={() => scrollReviews(-1)}
+              aria-label="Previous customer review"
+              className="absolute -left-3 top-1/2 z-20 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border-2 border-[var(--brand-gold)] bg-white text-[var(--brand-primary-dark)] shadow-md transition hover:bg-[var(--brand-primary)] hover:text-white sm:-left-5"
+            >
+              <ChevronLeft size={22} aria-hidden="true" />
+            </button>
+            <button
+              type="button"
+              onClick={() => scrollReviews(1)}
+              aria-label="Next customer review"
+              className="absolute -right-3 top-1/2 z-20 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border-2 border-[var(--brand-gold)] bg-white text-[var(--brand-primary-dark)] shadow-md transition hover:bg-[var(--brand-primary)] hover:text-white sm:-right-5"
+            >
+              <ChevronRight size={22} aria-hidden="true" />
+            </button>
+
+            <div
+              ref={reviewsTrackRef}
+              className="flex snap-x snap-mandatory gap-3 overflow-x-auto scroll-smooth pb-8 pt-1 sm:gap-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+              aria-label="Customer reviews"
+            >
+              {reviews.slice(0, 9).map((review) => {
                 const reviewer = review.user_name?.trim() || "Customer";
                 const rating = Math.min(5, Math.max(0, Number(review.rating) || 0));
-                const reviewDate = new Date(review.created_at);
-                const dateLabel = Number.isNaN(reviewDate.getTime())
-                  ? ""
-                  : reviewDate.toLocaleDateString(undefined, {
-                      month: "short",
-                      year: "numeric",
-                    });
 
                 return (
                   <article
                     key={review.id}
-                    className="group relative flex min-h-64 flex-col overflow-hidden rounded-2xl border border-[var(--brand-gold)]/25 bg-white p-5 shadow-[0_8px_24px_rgba(74,15,53,0.06)] transition duration-300 hover:-translate-y-1 hover:shadow-[0_16px_34px_rgba(74,15,53,0.12)] sm:p-6"
+                    className="flex min-h-[128px] w-[82%] shrink-0 snap-start items-center gap-3 rounded-[18px] border-2 border-[var(--brand-gold)]/70 bg-white px-3 py-3 shadow-[0_5px_14px_rgba(74,15,53,0.08)] sm:w-[48%] lg:w-[calc((100%-3rem)/4)] 2xl:w-[calc((100%-4rem)/5)]"
                   >
-                    <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-[var(--brand-primary-dark)] via-[var(--brand-gold)] to-[var(--brand-primary)]" />
-                    <div className="mb-4 flex items-start justify-between gap-3">
-                      <span className="flex gap-0.5 text-[var(--brand-gold)]" aria-label={`${rating} out of 5 stars`}>
+                    {review.review_image ? (
+                      <img
+                        src={resolveReviewImage(review.review_image)}
+                        alt=""
+                        loading="lazy"
+                        className="h-[76px] w-[76px] shrink-0 rounded-full object-cover ring-2 ring-[var(--brand-gold)]/30"
+                      />
+                    ) : (
+                      <span className="flex h-[76px] w-[76px] shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[var(--brand-primary)] to-[var(--brand-primary-dark)] font-serif text-2xl font-bold text-white ring-2 ring-[var(--brand-gold)]/30">
+                        {reviewer.charAt(0).toUpperCase()}
+                      </span>
+                    )}
+                    <div className="min-w-0 flex-1">
+                      <h3 className="truncate text-[13px] font-black text-[#241914] sm:text-[15px]">
+                        {reviewer}
+                      </h3>
+                      <span className="mt-1 flex text-[var(--brand-gold)]" aria-label={`${rating} out of 5 stars`}>
                         {[1, 2, 3, 4, 5].map((star) => (
                           <Star
                             key={star}
-                            size={16}
+                            size={15}
                             className={star <= rating ? "fill-current" : "opacity-25"}
                             aria-hidden="true"
                           />
                         ))}
                       </span>
-                      <Quote size={22} className="shrink-0 text-[var(--brand-gold)]/45" aria-hidden="true" />
+                      <p className="mt-1 line-clamp-3 text-[11px] leading-[1.35] text-[#30271b] sm:text-[12px]">
+                        {review.comment ? `“${review.comment}”` : "A wonderful shopping experience!"}
+                      </p>
                     </div>
-
-                    <p className="flex-1 whitespace-pre-line text-sm leading-6 text-[var(--brand-text)] sm:text-[15px]">
-                      “{review.comment}”
-                    </p>
-
-                    {review.review_image && (
-                      <img
-                        src={resolveReviewImage(review.review_image)}
-                        alt={`Review shared by ${reviewer}`}
-                        loading="lazy"
-                        className="mt-4 h-32 w-full rounded-xl object-cover"
-                      />
-                    )}
-
-                    {review.admin_reply && (
-                      <div className="mt-4 rounded-xl bg-[var(--brand-background)] px-3 py-2.5">
-                        <p className="text-[10px] font-black uppercase tracking-wider text-[var(--brand-primary)]">
-                          A note from our team
-                        </p>
-                        <p className="mt-1 text-xs leading-relaxed text-[var(--brand-muted)]">
-                          {review.admin_reply}
-                        </p>
-                      </div>
-                    )}
-
-                    <footer className="mt-5 flex items-center justify-between gap-3 border-t border-[var(--brand-border)] pt-4">
-                      <div className="flex min-w-0 items-center gap-3">
-                        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[var(--brand-primary)] to-[var(--brand-primary-dark)] font-serif font-bold text-white">
-                          {reviewer.charAt(0).toUpperCase()}
-                        </span>
-                        <span className="min-w-0">
-                          <span className="flex items-center gap-1 text-sm font-bold text-[var(--brand-primary-dark)]">
-                            <span className="truncate">{reviewer}</span>
-                            <BadgeCheck size={14} className="shrink-0 text-[var(--brand-gold)]" aria-label="Published customer review" />
-                          </span>
-                          <span className="block truncate text-xs text-[var(--brand-muted)]">
-                            {review.product_name || "Fashion Hub Dress Studio"}
-                          </span>
-                        </span>
-                      </div>
-                      {dateLabel && (
-                        <time
-                          dateTime={reviewDate.toISOString()}
-                          className="shrink-0 text-[11px] font-medium text-[var(--brand-muted)]"
-                        >
-                          {dateLabel}
-                        </time>
-                      )}
-                    </footer>
                   </article>
                 );
               })}
             </div>
-            <div className="mt-8 text-center">
-              <Link
-                to="/explore?tab=reviews"
-                className="inline-flex items-center gap-2 rounded-full border border-[var(--brand-primary)] px-5 py-2.5 text-sm font-bold text-[var(--brand-primary)] transition hover:bg-[var(--brand-primary)] hover:text-white"
-              >
-                Read all reviews
-                <ArrowUpRight size={16} aria-hidden="true" />
-              </Link>
-            </div>
-          </>
+          </div>
         )}
       </PageContainer>
     </section>

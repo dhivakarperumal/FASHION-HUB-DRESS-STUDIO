@@ -1,6 +1,7 @@
 import React from "react";
 import { ArrowRight, Gem, Heart, Shirt, Star } from "lucide-react";
 import PageContainer from "../CommenComponents/PageContainer";
+import ShowcaseHeading from "./ShowcaseHeading";
 
 const studioValues = [
   { label: "Premium Quality", icon: Gem },
@@ -13,6 +14,11 @@ const AboutUs = () => (
   <section className="relative overflow-hidden border-y border-[var(--brand-gold)]/40 bg-gradient-to-br from-white via-[var(--brand-background)] to-[#F8EEDC] py-10 sm:py-14">
     <div className="pointer-events-none absolute -left-24 top-0 h-72 w-72 rounded-full bg-[var(--brand-gold)]/10 blur-3xl" />
     <PageContainer className="relative">
+      <ShowcaseHeading
+        title="About Us"
+        subtitle="Our story & craft"
+        className="mb-8 text-center sm:mb-10"
+      />
       <div className="grid items-center gap-8 lg:grid-cols-12 lg:gap-10">
         <div className="relative mx-auto w-full max-w-sm lg:col-span-4 lg:max-w-none">
           <div className="absolute -inset-2 rounded-[48%_48%_20px_20px] border-2 border-[var(--brand-gold)]/70" />
@@ -31,14 +37,8 @@ const AboutUs = () => (
         </div>
 
         <div className="text-center lg:col-span-5 lg:text-left">
-          <p className="text-xs font-bold uppercase tracking-[0.24em] text-[var(--brand-gold-dark)]">
-            Our story
-          </p>
-          <h2 className="mt-2 font-serif text-3xl font-bold leading-tight text-[var(--brand-primary-dark)] sm:text-4xl">
-            About <span className="italic text-[var(--brand-primary)]">Us</span>
-          </h2>
-          <div className="mx-auto mt-3 h-1 w-16 rounded-full bg-[var(--brand-gold)] lg:mx-0" />
-          <p className="mt-5 text-sm leading-7 text-[var(--brand-text)] sm:text-base">
+          <div className="mx-auto h-1 w-16 rounded-full bg-[var(--brand-gold)] lg:mx-0" />
+          <p className="mt-4 text-sm leading-7 text-[var(--brand-text)] sm:text-base">
             Fashion Hub &amp; Dress Studio is your destination for expressive,
             elegant fashion. We bring together thoughtfully chosen styles,
             beautiful details, and quality you can feel—so you can celebrate

@@ -1,6 +1,7 @@
 import React, { useContext, useMemo } from "react";
 import { LoaderCircle, RefreshCw } from "lucide-react";
 import Hero from "./Hero";
+import OfferBanner from "./OfferBanner";
 import GenderShowcase from "./GenderShowcase";
 import CategoryShowcase from "./CategoryShowcase";
 import FeaturedStyles from "./FeaturedStyles";
@@ -81,8 +82,8 @@ const Home = () => {
       {productsReady && <FeaturedStyles {...carouselProps} products={products.slice(0, 12)} />}
       {productsReady && <GenderShowcase />}
       {productsReady && <TrendingStyles {...carouselProps} products={trendingProducts} />}
+      <OfferBanner />
       {productsReady && <NewArrivals {...carouselProps} products={products.slice(0, 12)} />}
-      <AboutUs />
       <HomeReviews />
     </main>
   );

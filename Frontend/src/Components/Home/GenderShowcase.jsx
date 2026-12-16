@@ -1,6 +1,7 @@
 import { ArrowRight } from "lucide-react";
 import { Link } from "react-router-dom";
 import PageContainer from "../CommenComponents/PageContainer";
+import ShowcaseHeading from "./ShowcaseHeading";
 
 const genders = [
   {
@@ -45,21 +46,11 @@ const GenderShowcase = () => (
     />
 
     <PageContainer className="relative z-10">
-      <header className="mb-6 text-center sm:mb-8">
-        <div className="mx-auto flex max-w-[500px] items-center justify-center gap-3 text-[var(--brand-gold)]">
-          <span className="h-px flex-1 bg-gradient-to-r from-transparent to-[var(--brand-gold)]" />
-          <p className="font-serif text-2xl italic text-[var(--brand-primary)] sm:text-4xl">
-            Shop by
-          </p>
-          <span className="h-px flex-1 bg-gradient-to-l from-transparent to-[var(--brand-gold)]" />
-        </div>
-        <h2 className="-mt-1 font-serif text-4xl font-black leading-none text-[var(--brand-primary-dark)] sm:text-6xl lg:text-7xl">
-          Gender
-        </h2>
-        <p className="mt-2 text-sm font-medium tracking-wide text-[var(--brand-primary)] sm:text-lg">
-          Fashion for Every You
-        </p>
-      </header>
+      <ShowcaseHeading
+        title="Shop by Gender"
+        subtitle="Fashion for Every You"
+        className="mb-6 text-center sm:mb-8"
+      />
 
       <div className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4 lg:gap-6">
         {genders.map(({ name, filter, image, position }) => (

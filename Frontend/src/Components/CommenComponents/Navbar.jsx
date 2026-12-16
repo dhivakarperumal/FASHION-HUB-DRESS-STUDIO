@@ -17,6 +17,7 @@ import CartDrawer from "./CartDrawer";
 import WishlistDrawer from "./WishlistDrawer";
 import { useAuth } from "../../PrivateRouter/AuthContext";
 import { StoreContext } from "../../PrivateRouter/StoreContext";
+import { categoriesWithProducts, getCategorySubcategories } from "../../utils/categoryFilters";
 import api from "../../api";
 
 const INFO_PAGES = [
@@ -37,7 +38,6 @@ const Navbar = () => {
   const [accountOpen, setAccountOpen] = useState(false);
   const [wishlistOpen, setWishlistOpen] = useState(false);
   const [categories, setCategories] = useState([]);
-  const [headerOffers, setHeaderOffers] = useState([]);
   const [selectedCategory, setSelectedCategory] = useState(null);
   const [isScrolled, setIsScrolled] = useState(false);
 
@@ -104,16 +104,19 @@ const Navbar = () => {
 
     const loadNavigationOptions = async () => {
       try {
-        const response = await api.get("/categories", { signal: controller.signal });
+        const [categoryResponse, productResponse] = await Promise.all([
+          api.get("/categories", { signal: controller.signal }),
+          api.get("/products/public", { signal: controller.signal }),
+        ]);
         if (controller.signal.aborted) return;
-        if (!Array.isArray(response.data)) {
-          console.error("Navbar category response must be an array");
-          return;
+        if (!Array.isArray(categoryResponse.data) || !Array.isArray(productResponse.data?.products)) {
+          throw new TypeError("Navbar category and product responses are invalid.");
         }
 
-        const activeCategories = response.data
-          .filter((category) => (category.status || "Active") === "Active")
-          .sort((first, second) => Number(first.id) - Number(second.id));
+        const activeCategories = categoriesWithProducts(
+          categoryResponse.data.filter((category) => (category.status || "Active") === "Active"),
+          productResponse.data.products,
+        ).sort((first, second) => first.name.localeCompare(second.name));
         setCategories(activeCategories);
         setSelectedCategory(activeCategories[0] || null);
       } catch (error) {
@@ -124,27 +127,6 @@ const Navbar = () => {
     };
 
     loadNavigationOptions();
-    return () => controller.abort();
-  }, []);
-
-  useEffect(() => {
-    const controller = new AbortController();
-
-    api.get("/offers/header", { signal: controller.signal })
-      .then(({ data }) => {
-        if (controller.signal.aborted) return;
-        if (!Array.isArray(data.offers)) {
-          console.error("Navbar offer response must include an offers array");
-          return;
-        }
-        setHeaderOffers(data.offers);
-      })
-      .catch((error) => {
-        if (!controller.signal.aborted) {
-          console.error("Failed to load navbar offers:", error);
-        }
-      });
-
     return () => controller.abort();
   }, []);
 
@@ -204,27 +186,9 @@ const Navbar = () => {
     return getImageUrl(images[0]);
   };
 
-  const getCategorySubcategories = (category) =>
-    Array.isArray(category?.subcategory) ? category.subcategory.filter(Boolean) : [];
-
   return (
     <>
     <header className="sticky top-0 z-50 w-full [&_a]:cursor-pointer [&_button]:cursor-pointer">
-
-      {headerOffers.length > 0 && (
-        <div
-          aria-label="Current offers"
-          className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 bg-[var(--brand-primary-dark)] px-4 py-2 text-center text-xs font-semibold tracking-wide text-[var(--brand-surface)] sm:text-sm"
-        >
-          {headerOffers.map((offer, index) => (
-            <span key={offer.id}>
-              {offer.title} — {Number(offer.offer_percentage)}% OFF
-              {index < headerOffers.length - 1 && <span aria-hidden="true" className="ml-2 text-[var(--brand-gold-light)]">•</span>}
-            </span>
-          ))}
-        </div>
-      )}
-
       {/* Main navbar */}
       <nav
         className={`relative border-b text-[var(--brand-primary-dark)] transition-all duration-300 ${
@@ -350,12 +314,12 @@ const Navbar = () => {
                           {getCategorySubcategories(selectedCategory).length ? (
                             getCategorySubcategories(selectedCategory).map((subcategory) => (
                               <button
-                                key={subcategory}
+                                key={subcategory.value}
                                 type="button"
-                                onClick={() => handleCategoryClick(selectedCategory, subcategory)}
+                                onClick={() => handleCategoryClick(selectedCategory, subcategory.value)}
                                 className="block w-full rounded-xl px-3 py-2.5 text-left text-sm text-[var(--brand-gold-dark)] transition hover:bg-[var(--brand-surface)] hover:text-[var(--brand-gold-dark)]"
                               >
-                                {subcategory}
+                                {subcategory.label}
                               </button>
                             ))
                           ) : (

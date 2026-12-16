@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import PageContainer from "../CommenComponents/PageContainer";
 import ProductCard from "./ProductCard";
+import ShowcaseHeading from "./ShowcaseHeading";
 
 const ProductCarouselSection = ({
   id,
@@ -50,48 +51,37 @@ const ProductCarouselSection = ({
       className={`${surfaceClass} py-7 sm:py-9`}
     >
       <PageContainer>
-        <div className="mb-5 flex items-end justify-between gap-4">
-          <div>
-            <div className="relative inline-flex">
-              <span className="absolute -bottom-1 left-0 h-px w-full bg-gradient-to-r from-[var(--brand-gold)] to-transparent" />
-              <h2
-                id={`${id}-heading`}
-                className="font-serif text-2xl font-bold text-[var(--brand-primary-dark)] sm:text-3xl"
-              >
-                {title}
-              </h2>
-            </div>
-            <p className="mt-2 text-xs font-medium text-[var(--brand-muted)] sm:text-sm">
-              {description}
-            </p>
-          </div>
+        <ShowcaseHeading
+          headingId={`${id}-heading`}
+          title={title}
+          subtitle={description}
+        />
 
-          <div className="flex shrink-0 gap-2">
-            <button
-              type="button"
-              onClick={() => scrollCarousel(-1)}
-              disabled={!canScrollLeft}
-              aria-label={`Scroll ${title} left`}
-              className="flex h-9 w-9 items-center justify-center rounded-full border border-[var(--brand-gold)] bg-white text-[var(--brand-primary)] shadow-sm transition hover:bg-[var(--brand-primary)] hover:text-white disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-white disabled:hover:text-[var(--brand-primary)]"
-            >
-              <ChevronLeft size={18} />
-            </button>
-            <button
-              type="button"
-              onClick={() => scrollCarousel(1)}
-              disabled={!canScrollRight}
-              aria-label={`Scroll ${title} right`}
-              className="flex h-9 w-9 items-center justify-center rounded-full border border-[var(--brand-gold)] bg-white text-[var(--brand-primary)] shadow-sm transition hover:bg-[var(--brand-primary)] hover:text-white disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-white disabled:hover:text-[var(--brand-primary)]"
-            >
-              <ChevronRight size={18} />
-            </button>
-          </div>
+        <div className="mb-3 flex justify-end gap-2">
+          <button
+            type="button"
+            onClick={() => scrollCarousel(-1)}
+            disabled={!canScrollLeft}
+            aria-label={`Scroll ${title} left`}
+            className="flex h-9 w-9 items-center justify-center rounded-full border border-[var(--brand-gold)] bg-white text-[var(--brand-primary)] shadow-sm transition hover:bg-[var(--brand-primary)] hover:text-white disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-white disabled:hover:text-[var(--brand-primary)]"
+          >
+            <ChevronLeft size={18} />
+          </button>
+          <button
+            type="button"
+            onClick={() => scrollCarousel(1)}
+            disabled={!canScrollRight}
+            aria-label={`Scroll ${title} right`}
+            className="flex h-9 w-9 items-center justify-center rounded-full border border-[var(--brand-gold)] bg-white text-[var(--brand-primary)] shadow-sm transition hover:bg-[var(--brand-primary)] hover:text-white disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-white disabled:hover:text-[var(--brand-primary)]"
+          >
+            <ChevronRight size={18} />
+          </button>
         </div>
 
         <div
           ref={carouselRef}
           onScroll={updateScrollControls}
-          className="flex snap-x snap-mandatory gap-4 overflow-x-auto overscroll-x-contain scroll-smooth pb-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          className="flex snap-x snap-mandatory gap-4 overflow-x-auto overscroll-x-contain scroll-smooth pt-3 pb-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
           aria-label={`${title} products`}
         >
           {products.map((product) => (
