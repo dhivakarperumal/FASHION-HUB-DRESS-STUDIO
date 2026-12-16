@@ -156,10 +156,7 @@ const Checkout = () => {
   );
   const {
     distanceKm,
-    distanceCharge,
-    baseCharge,
     freeDelivery,
-    expressCharge,
     deliveryCharge,
     outsideDeliveryRange,
     missingStoreLocation,
@@ -461,39 +458,18 @@ const Checkout = () => {
                       <dd className="font-semibold text-[var(--brand-text)]">{taxAmount == null ? "—" : formatCurrency(taxAmount)}</dd>
                     </div>
                     <div className="flex justify-between gap-4">
-                      <dt className="text-[var(--brand-muted)]">
-                        Base delivery charge{freeDelivery ? " (free delivery)" : ""}
-                      </dt>
-                      <dd className="font-semibold text-[var(--brand-text)]">
-                        {baseCharge == null ? "—" : formatCurrency(baseCharge)}
-                      </dd>
-                    </div>
-                    <div className="flex justify-between gap-4">
-                      <dt className="text-[var(--brand-muted)]">Approx. distance</dt>
-                      <dd className="font-semibold text-[var(--brand-text)]">{distanceKm === null ? "—" : `${distanceKm.toFixed(1)} km`}</dd>
-                    </div>
-                    {pricingSettings?.delivery.perKmCharge > 0 && (
-                      <div className="flex justify-between gap-4">
-                        <dt className="text-[var(--brand-muted)]">Distance charge</dt>
-                        <dd className="font-semibold text-[var(--brand-text)]">
-                          {distanceCharge === null || outsideDeliveryRange ? "Unavailable" : formatCurrency(distanceCharge)}
-                        </dd>
-                      </div>
-                    )}
-                    {expressDeliverySelected && pricingSettings?.delivery.expressDelivery && (
-                      <div className="flex justify-between gap-4">
-                        <dt className="text-[var(--brand-muted)]">Express delivery charge</dt>
-                        <dd className="font-semibold text-[var(--brand-text)]">
-                          {expressCharge == null ? "—" : formatCurrency(expressCharge)}
-                        </dd>
-                      </div>
-                    )}
-                    <div className="flex justify-between gap-4">
-                      <dt className="text-[var(--brand-muted)]">{expressDeliverySelected ? "Delivery (incl. express)" : "Delivery charges"}</dt>
+                      <dt className="text-[var(--brand-muted)]">Delivery charges</dt>
                       <dd className="font-semibold text-[var(--brand-text)]">
                         {deliveryCharge === null ? (deliveryUnavailableReason ? "Unavailable" : "—") : formatCurrency(deliveryCharge)}
                       </dd>
                     </div>
+                    {deliveryCharge === 0 && (
+                      <p className="text-right text-xs leading-5 text-emerald-700" role="status">
+                        {freeDelivery
+                          ? `Free delivery applied: your ${formatCurrency(subtotal)} subtotal meets the ${formatCurrency(pricingSettings.delivery.freeDeliveryMinimum)} minimum.`
+                          : "No delivery charges apply with the current delivery settings."}
+                      </p>
+                    )}
                     <div className="flex justify-between gap-4 border-t border-[var(--brand-border)] pt-3 text-base">
                       <dt className="font-extrabold text-[var(--brand-primary-dark)]">Order total</dt>
                       <dd className="font-black text-[var(--brand-primary-dark)]">
