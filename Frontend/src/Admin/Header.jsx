@@ -146,7 +146,7 @@ const Header = ({
     if (location.pathname.startsWith("/admin/enquiries/edit/")) return pageTitles["/admin/enquiries/edit"];
     if (/^\/admin\/products\/[^/]+$/.test(location.pathname)
       && !["all", "add", "stock", "category"].includes(location.pathname.split("/").at(-1))) {
-      return pageTitles["/admin/products/all"];
+      return "Product Details";
     }
     for (const [path, title] of Object.entries(pageTitles)) {
       if (location.pathname.startsWith(path + "/")) return title;
