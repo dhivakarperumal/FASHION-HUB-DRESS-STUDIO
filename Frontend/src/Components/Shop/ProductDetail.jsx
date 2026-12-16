@@ -103,7 +103,7 @@ const ProductDetail = () => {
   const [reviewsError, setReviewsError] = useState("");
   const [reviewsRetryKey, setReviewsRetryKey] = useState(0);
   const [activeImage, setActiveImage] = useState(0);
-  const [activeVariantIndex, setActiveVariantIndex] = useState(-1);
+  const [activeVariantIndex, setActiveVariantIndex] = useState(0);
   const [selectedSize, setSelectedSize] = useState("");
   const [activeTab, setActiveTab] = useState("details");
   const [showReviewForm, setShowReviewForm] = useState(false);
@@ -126,7 +126,7 @@ const ProductDetail = () => {
         setProduct(response.data);
         setError("");
         setActiveImage(0);
-        setActiveVariantIndex(-1);
+        setActiveVariantIndex(0);
         setSelectedSize("");
       } catch (requestError) {
         if (!active || controller.signal.aborted) return;
@@ -205,6 +205,7 @@ const ProductDetail = () => {
     () => getVariantSizes(selectedVariant, product),
     [product, selectedVariant]
   );
+  const selectedSizeValue = selectedSize || availableSizes[0] || (selectedVariant ? "Free Size" : "");
 
   const galleryImages = useMemo(() => {
     const commonImages = parseMedia(product?.images);
@@ -224,7 +225,7 @@ const ProductDetail = () => {
   );
   const mrp = Number(product?.mrp || 0);
   const discount = getDiscountPercentage(product);
-  const sizeStock = selectedVariant?.sizesStock?.[selectedSize];
+  const sizeStock = selectedVariant?.sizesStock?.[selectedSizeValue];
   const stock = Number(sizeStock ?? selectedVariant?.total_stock ?? product?.total_stock ?? product?.stock ?? 0);
   const inStock = stock > 0;
   const isWishlisted = wishlist.some(
@@ -312,7 +313,7 @@ const ProductDetail = () => {
       toast.error("Please choose a color.");
       return;
     }
-    if (!selectedSize) {
+    if (!selectedSizeValue) {
       toast.error("Please choose a size.");
       return;
     }
@@ -320,7 +321,7 @@ const ProductDetail = () => {
       toast.error("This style is currently out of stock.");
       return;
     }
-    void addToCart(product, selectedVariant, selectedSize);
+    void addToCart(product, selectedVariant, selectedSizeValue);
   };
 
   const handleBuyNow = async () => {
@@ -328,7 +329,7 @@ const ProductDetail = () => {
       toast.error("Please choose a color.");
       return;
     }
-    if (!selectedSize) {
+    if (!selectedSizeValue) {
       toast.error("Please choose a size.");
       return;
     }
@@ -336,12 +337,12 @@ const ProductDetail = () => {
       toast.error("This style is currently out of stock.");
       return;
     }
-    const added = await addToCart(product, selectedVariant, selectedSize);
+    const added = await addToCart(product, selectedVariant, selectedSizeValue);
     if (added) setCartOpen(true);
   };
 
   const handleWishlist = () => {
-    void toggleWishlist(product, selectedVariant, selectedSize);
+    void toggleWishlist(product, selectedVariant, selectedSizeValue);
   };
 
   const handleReviewSubmit = async (event) => {
@@ -574,7 +575,7 @@ const ProductDetail = () => {
             <div className="mt-5">
               <div className="mb-3 flex items-center justify-between gap-3">
                 <p className="text-sm font-bold text-[var(--brand-text)]">
-                  Size: <span className="font-medium text-[var(--brand-muted)]">{selectedSize || "Choose a size"}</span>
+                  Size: <span className="font-medium text-[var(--brand-muted)]">{selectedSizeValue || "Choose a size"}</span>
                 </p>
                 {product.size_guide_chart && (
                   <a
@@ -597,9 +598,9 @@ const ProductDetail = () => {
                       type="button"
                       onClick={() => setSelectedSize(size)}
                       disabled={!available}
-                      aria-pressed={selectedSize === size}
+                      aria-pressed={selectedSizeValue === size}
                       className={`min-w-12 rounded-lg border px-3 py-2 text-xs font-bold transition ${
-                        selectedSize === size
+                        selectedSizeValue === size
                           ? "border-[var(--brand-primary)] bg-[var(--brand-primary)] text-white"
                           : "border-[var(--brand-border)] bg-white text-[var(--brand-text)] hover:border-[var(--brand-primary)]"
                       } disabled:cursor-not-allowed disabled:opacity-40`}
