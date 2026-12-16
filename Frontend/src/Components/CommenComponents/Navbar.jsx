@@ -17,7 +17,7 @@ import CartDrawer from "./CartDrawer";
 import WishlistDrawer from "./WishlistDrawer";
 import { useAuth } from "../../PrivateRouter/AuthContext";
 import { StoreContext } from "../../PrivateRouter/StoreContext";
-import { getCategorySubcategories } from "../../utils/categoryFilters";
+import { categoriesWithProducts, getCategorySubcategories } from "../../utils/categoryFilters";
 import api from "../../api";
 
 const INFO_PAGES = [
@@ -105,16 +105,19 @@ const Navbar = () => {
 
     const loadNavigationOptions = async () => {
       try {
-        const response = await api.get("/categories", { signal: controller.signal });
+        const [categoryResponse, productResponse] = await Promise.all([
+          api.get("/categories", { signal: controller.signal }),
+          api.get("/products/public", { signal: controller.signal }),
+        ]);
         if (controller.signal.aborted) return;
-        if (!Array.isArray(response.data)) {
-          console.error("Navbar category response must be an array");
-          return;
+        if (!Array.isArray(categoryResponse.data) || !Array.isArray(productResponse.data?.products)) {
+          throw new TypeError("Navbar category and product responses are invalid.");
         }
 
-        const activeCategories = response.data
-          .filter((category) => (category.status || "Active") === "Active")
-          .sort((first, second) => Number(first.id) - Number(second.id));
+        const activeCategories = categoriesWithProducts(
+          categoryResponse.data.filter((category) => (category.status || "Active") === "Active"),
+          productResponse.data.products,
+        ).sort((first, second) => first.name.localeCompare(second.name));
         setCategories(activeCategories);
         setSelectedCategory(activeCategories[0] || null);
       } catch (error) {

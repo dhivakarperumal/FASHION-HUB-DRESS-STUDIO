@@ -165,11 +165,11 @@ const Shop = ({ offersOnly = false }) => {
 
   const categories = useMemo(() => {
     const unique = new Map();
-    for (const name of [
-      ...categoryData.map((category) => category.name || category.cname),
-      ...products.map((product) => product.category),
-    ]) {
-      const label = String(name || "").trim();
+    for (const product of products) {
+      const productCategory = String(product.category || "").trim();
+      const matchingCategory = categoryData.find((category) =>
+        normalizeCategoryName(category.name || category.cname) === normalizeCategoryName(productCategory));
+      const label = String(matchingCategory?.name || matchingCategory?.cname || productCategory).trim();
       const key = normalizeCategoryName(label);
       if (key && !unique.has(key)) unique.set(key, label);
     }
@@ -558,7 +558,7 @@ const Shop = ({ offersOnly = false }) => {
               {offerOnly ? "No offers are available right now." : "No products are available right now."}
             </p>
           ) : filteredProducts.length > 0 ? (
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+            <div className={`grid grid-cols-1 gap-4 sm:grid-cols-2 ${filtersOpen ? "xl:grid-cols-4" : "xl:grid-cols-5"}`}>
               {filteredProducts.map((product) => (
                 <ProductCard
                   key={product.id}

@@ -1,6 +1,10 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { getCategorySubcategories, normalizeCategoryName } from "./categoryFilters.js";
+import {
+  categoriesWithProducts,
+  getCategorySubcategories,
+  normalizeCategoryName,
+} from "./categoryFilters.js";
 
 test("category subcategories are normalized from either API field and object shapes", () => {
   assert.deepEqual(getCategorySubcategories({
@@ -16,4 +20,14 @@ test("category subcategories are normalized from either API field and object sha
 
 test("category names compare without casing or whitespace differences", () => {
   assert.equal(normalizeCategoryName(" Formal Wear "), "formal wear");
+});
+
+test("category list excludes categories without active products", () => {
+  const categories = [
+    { name: "Formal Wear" },
+    { name: "Party Wear" },
+  ];
+  assert.deepEqual(categoriesWithProducts(categories, [
+    { category: " formal wear " },
+  ]), [{ name: "Formal Wear" }]);
 });

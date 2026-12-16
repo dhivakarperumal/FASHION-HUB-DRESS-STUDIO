@@ -33,3 +33,12 @@ export function getCategorySubcategories(category) {
 export function normalizeCategoryName(value) {
   return String(value || "").trim().toLowerCase();
 }
+
+export function categoriesWithProducts(categories, products) {
+  const productCategoryNames = new Set(
+    products.map((product) => normalizeCategoryName(product.category)).filter(Boolean),
+  );
+  return categories.filter((category) =>
+    productCategoryNames.has(normalizeCategoryName(category.name || category.cname)),
+  );
+}
