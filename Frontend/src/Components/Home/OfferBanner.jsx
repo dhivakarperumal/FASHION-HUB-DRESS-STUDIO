@@ -4,7 +4,7 @@ import PageContainer from "../CommenComponents/PageContainer";
 const OfferBanner = () => (
   <section className="bg-[var(--brand-background)] py-3 sm:py-4" aria-label="Special offer">
     <PageContainer className="px-3 sm:px-[3%]">
-      <div className="relative isolate flex min-h-[230px] items-center overflow-hidden rounded-[24px] border-[3px] border-[#d6a32d] bg-[#390323] px-5 py-5 text-[#fff0ba] shadow-[0_10px_24px_rgba(74,15,53,0.16)] sm:min-h-[126px] sm:px-8 lg:min-h-[132px] lg:px-10">
+      <div className="relative isolate flex min-h-[240px] items-center overflow-hidden rounded-[24px] border-[3px] border-[#d6a32d] bg-[#390323] px-5 py-5 text-[#fff0ba] shadow-[0_10px_24px_rgba(74,15,53,0.16)] sm:min-h-[132px] sm:px-8 lg:min-h-[138px] lg:px-10">
         <img
           src="/Images/offerbanner.png"
           alt=""
