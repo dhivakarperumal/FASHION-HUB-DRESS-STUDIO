@@ -157,7 +157,15 @@ const Checkout = () => {
     setLocationError("");
     setCustomerLocation(null);
     try {
-      setCustomerLocation(await getCurrentCoordinates());
+      const location = await getCurrentCoordinates();
+      const coordinateAddress = `GPS coordinates: ${location.latitude.toFixed(6)}, ${location.longitude.toFixed(6)}`;
+      setCustomerLocation(location);
+      setAddress((current) => ({
+        ...current,
+        street: !current.street.trim() || current.street.startsWith("GPS coordinates:")
+          ? coordinateAddress
+          : current.street,
+      }));
     } catch (error) {
       setLocationError(error.message || "Could not get your current location.");
     } finally {
@@ -246,11 +254,16 @@ const Checkout = () => {
                     <div className="min-w-0 flex-1">
                       <p className="text-sm font-bold text-[var(--brand-text)]">Calculate delivery from your location</p>
                       <p className="mt-1 text-xs leading-5 text-[var(--brand-muted)]">
-                        Uses approximate straight-line distance. Enter your delivery address above separately.
+                        GPS provides coordinates, not a postal address. Coordinates fill Street Address when it is empty; enter City, State, Country, and PIN manually.
                       </p>
                       {distanceKm !== null && (
                         <p className="mt-1 text-xs font-semibold text-[var(--brand-primary-dark)]" role="status">
                           Approximate distance: {distanceKm.toFixed(1)} km
+                        </p>
+                      )}
+                      {customerLocation && (
+                        <p className="mt-1 text-xs text-[var(--brand-muted)]">
+                          Coordinates: {customerLocation.latitude.toFixed(6)}, {customerLocation.longitude.toFixed(6)}
                         </p>
                       )}
                     </div>
@@ -271,7 +284,7 @@ const Checkout = () => {
                     )}
                     {customerLocation && (
                       <p className="basis-full text-[10px] text-[var(--brand-muted)]">
-                        Your location is used only in this browser for this estimate; it is not saved.
+                        Your location is used only in this browser for this estimate and is not saved.
                       </p>
                     )}
                   </div>
