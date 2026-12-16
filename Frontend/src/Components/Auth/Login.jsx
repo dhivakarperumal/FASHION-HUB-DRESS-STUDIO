@@ -54,11 +54,17 @@ function Login() {
     e.preventDefault();
     if (isSubmitting) return;
 
+    const formData = new FormData(e.currentTarget);
+    const submittedForm = {
+      identifier: String(formData.get("identifier") || ""),
+      password: String(formData.get("password") || ""),
+    };
+
     setIsSubmitting(true);
     try {
-      const res = await api.post("/auth/login", form);
-      if (rememberMe && form.identifier.trim()) {
-        localStorage.setItem(REMEMBERED_IDENTIFIER_KEY, form.identifier.trim());
+      const res = await api.post("/auth/login", submittedForm);
+      if (rememberMe && submittedForm.identifier.trim()) {
+        localStorage.setItem(REMEMBERED_IDENTIFIER_KEY, submittedForm.identifier.trim());
       } else {
         localStorage.removeItem(REMEMBERED_IDENTIFIER_KEY);
       }

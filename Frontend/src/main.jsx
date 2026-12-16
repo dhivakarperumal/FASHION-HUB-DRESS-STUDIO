@@ -48,6 +48,7 @@ const CodeSettings = React.lazy(() => import("./Admin/Pages/CodeSettings.jsx"));
 const TaxSettings = React.lazy(() => import("./Admin/Pages/TaxSettings.jsx"));
 const DeliverySettings = React.lazy(() => import("./Admin/Pages/DeliverySettings.jsx"));
 const Orders = React.lazy(() => import("./Admin/Pages/Orders.jsx"));
+const OrderDetails = React.lazy(() => import("./Admin/Pages/OrderDetails.jsx"));
 const UserManagement = React.lazy(() => import("./Admin/Pages/UserManagement.jsx"));
 const UserManagementDetails = React.lazy(() => import("./Admin/Pages/UserManagementDetails.jsx"));
 const Users = React.lazy(() => import("./Admin/Pages/Users.jsx"));
@@ -123,6 +124,7 @@ const router = createHashRouter([
       { path: "orders/shop-create", element: <BillingManagement /> },
       { path: "orders/new", element: <Orders view="new" /> },
       { path: "orders/all", element: <Orders view="all" /> },
+      { path: "orders/:id", element: <OrderDetails /> },
       { path: "orders/delivered", element: <Orders view="delivered" /> },
       { path: "orders/cancelled", element: <Orders view="cancelled" /> },
       { path: "tack-orders", element: <Orders view="new" /> },

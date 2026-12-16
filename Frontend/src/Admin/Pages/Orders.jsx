@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { createPortal } from "react-dom";
+import { useNavigate } from "react-router-dom";
 import {
   CalendarDays,
   Check,
@@ -115,20 +115,6 @@ const formatDate = (dateValue) => {
     : date.toLocaleDateString("en-IN", { year: "numeric", month: "short", day: "numeric" });
 };
 
-const formatDateTime = (dateValue) => {
-  if (!dateValue) return "—";
-  const date = new Date(dateValue);
-  return Number.isNaN(date.getTime())
-    ? "—"
-    : date.toLocaleString("en-IN", {
-        year: "numeric",
-        month: "short",
-        day: "numeric",
-        hour: "2-digit",
-        minute: "2-digit",
-      });
-};
-
 const statusClassName = (status) => {
   const normalized = String(status || "").trim().toLowerCase();
   if (["delivered", "completed"].includes(normalized)) {
@@ -226,13 +212,13 @@ function FilterPillGroup({ label, options, value, onSelect }) {
 const Orders = ({ view = "all" }) => <OrdersContent key={view} view={view} />;
 
 const OrdersContent = ({ view = "all" }) => {
+  const navigate = useNavigate();
   const config = ORDER_VIEWS[view] || ORDER_VIEWS.all;
   const [response, setResponse] = useState({ key: "", orders: [], error: "" });
   const [search, setSearch] = useState("");
   const [filters, setFilters] = useState(DEFAULT_FILTERS);
   const [viewMode, setViewMode] = useState("table");
   const [refreshKey, setRefreshKey] = useState(0);
-  const [selectedOrder, setSelectedOrder] = useState(null);
   const [customDraft, setCustomDraft] = useState({ startDate: "", endDate: "" });
   const [customDateError, setCustomDateError] = useState("");
 
@@ -240,17 +226,6 @@ const OrdersContent = ({ view = "all" }) => {
   const loading = response.key !== requestKey;
   const orders = response.orders;
   const error = loading ? "" : response.error;
-
-  useEffect(() => {
-    if (!selectedOrder) return undefined;
-    const handleKeyDown = (event) => {
-      if (event.key === "Escape") {
-        setSelectedOrder(null);
-      }
-    };
-    document.addEventListener("keydown", handleKeyDown);
-    return () => document.removeEventListener("keydown", handleKeyDown);
-  }, [selectedOrder]);
 
   useEffect(() => {
     let active = true;
@@ -1139,7 +1114,7 @@ const OrdersContent = ({ view = "all" }) => {
                     <td className="px-5 py-4 text-right">
                       <button
                         type="button"
-                        onClick={() => setSelectedOrder(order)}
+                        onClick={() => navigate(`/admin/orders/${order.id}`)}
                         aria-label={`View order #${order.order_no || order.id}`}
                         className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--brand-primary)]/20 bg-[var(--brand-primary)]/10 px-3 py-1.5 text-xs font-bold text-[var(--brand-primary-dark)] transition hover:bg-[var(--brand-primary)] hover:text-white"
                       >
@@ -1209,7 +1184,7 @@ const OrdersContent = ({ view = "all" }) => {
 
                   <button
                     type="button"
-                    onClick={() => setSelectedOrder(order)}
+                    onClick={() => navigate(`/admin/orders/${order.id}`)}
                     className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[var(--brand-primary-dark)] to-[var(--brand-primary)] px-3.5 py-2 text-xs font-bold text-white shadow-sm transition hover:brightness-110"
                   >
                     <Eye size={13} />
@@ -1242,110 +1217,6 @@ const OrdersContent = ({ view = "all" }) => {
         </div>
       )}
 
-      {/* Order Quick-View Modal */}
-      {selectedOrder &&
-        createPortal(
-          <div
-            role="dialog"
-            aria-modal="true"
-            aria-label={`Order #${selectedOrder.id} details`}
-            onClick={() => setSelectedOrder(null)}
-            className="fixed inset-0 z-[1000] flex items-center justify-center bg-black/60 px-4 backdrop-blur-sm"
-          >
-            <div
-              onClick={(event) => event.stopPropagation()}
-              className="w-full max-w-md overflow-hidden rounded-3xl border border-[var(--brand-border)] bg-[var(--brand-surface)] shadow-2xl"
-            >
-              <div className="flex items-center justify-between border-b border-[var(--brand-border)] bg-gradient-to-r from-[var(--brand-primary-dark)] to-[var(--brand-primary)] px-6 py-4 text-white">
-                <div className="flex items-center gap-3">
-                  <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/15">
-                    <ShoppingBag size={18} />
-                  </span>
-                  <div>
-                    <p className="text-[10px] font-extrabold uppercase tracking-widest text-white/75">
-                      Order Summary
-                    </p>
-                    <h2 className="font-mono text-lg font-black">#{selectedOrder.id}</h2>
-                  </div>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setSelectedOrder(null)}
-                  aria-label="Close order details"
-                  className="rounded-xl bg-white/10 p-2 text-white/90 transition hover:bg-white/20"
-                >
-                  <X size={18} />
-                </button>
-              </div>
-
-              <div className="space-y-4 p-6 text-sm">
-                <div className="flex items-center justify-between rounded-2xl border border-[var(--brand-border)] bg-[var(--brand-background)]/60 p-4">
-                  <div>
-                    <p className="text-[11px] font-bold uppercase tracking-wider text-[var(--brand-muted)]">
-                      Customer
-                    </p>
-                    <p className="mt-0.5 text-base font-extrabold text-[var(--brand-text)]">
-                      {selectedOrder.customer_name || "Guest Customer"}
-                    </p>
-                  </div>
-                  <span
-                    className={`rounded-full border px-3 py-1 text-xs font-bold ${statusClassName(
-                      selectedOrder.status
-                    )}`}
-                  >
-                    {selectedOrder.status || "Pending"}
-                  </span>
-                </div>
-
-                <dl className="grid grid-cols-2 gap-3">
-                  <div className="rounded-xl border border-[var(--brand-border)]/70 p-3">
-                    <dt className="text-[11px] font-bold uppercase tracking-wider text-[var(--brand-muted)]">
-                      Order Amount
-                    </dt>
-                    <dd className="mt-1 text-base font-black tabular-nums text-[var(--brand-primary-dark)]">
-                      {formatCurrency(Number(selectedOrder.total_amount) || 0)}
-                    </dd>
-                  </div>
-
-                  <div className="rounded-xl border border-[var(--brand-border)]/70 p-3">
-                    <dt className="text-[11px] font-bold uppercase tracking-wider text-[var(--brand-muted)]">
-                      Order Type
-                    </dt>
-                    <dd className="mt-1 font-bold text-[var(--brand-text)]">
-                      {selectedOrder.order_type || "Dress order"}
-                    </dd>
-                  </div>
-
-                  <div className="rounded-xl border border-[var(--brand-border)]/70 p-3">
-                    <dt className="text-[11px] font-bold uppercase tracking-wider text-[var(--brand-muted)]">
-                      Payment Method
-                    </dt>
-                    <dd className="mt-1 font-bold text-[var(--brand-text)]">
-                      {selectedOrder.payment_method || "—"}
-                    </dd>
-                  </div>
-
-                  <div className="rounded-xl border border-[var(--brand-border)]/70 p-3">
-                    <dt className="text-[11px] font-bold uppercase tracking-wider text-[var(--brand-muted)]">
-                      Payment Status
-                    </dt>
-                    <dd className="mt-1 font-bold text-[var(--brand-text)]">
-                      {selectedOrder.payment_status || "—"}
-                    </dd>
-                  </div>
-                </dl>
-
-                <div className="rounded-xl border border-[var(--brand-border)]/70 px-3 py-2.5 text-xs font-medium text-[var(--brand-muted)]">
-                  Placed on:{" "}
-                  <span className="font-bold text-[var(--brand-text)]">
-                    {formatDateTime(selectedOrder.created_at)}
-                  </span>
-                </div>
-              </div>
-            </div>
-          </div>,
-          document.body
-        )}
     </div>
   );
 };
