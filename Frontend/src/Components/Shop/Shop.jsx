@@ -10,6 +10,7 @@ import { StoreContext } from "../../PrivateRouter/StoreContext";
 import {
   expandGenderFilters,
   getProductSizes,
+  isProductOnOffer,
   matchesGenderFilter,
   normalizeSize,
 } from "../../utils/shopFilters";
@@ -41,7 +42,6 @@ function normalizeProduct(product) {
     mrp,
     offerPrice: candidateOffer ?? mrp,
     rating: Number(product.rating) || 0,
-    brand: product.brand || product.brand_name || "",
     availableSizes: getProductSizes(product),
     colors: Array.isArray(product.colors)
       ? product.colors
@@ -69,9 +69,9 @@ const FilterSection = ({ title, children }) => (
   </section>
 );
 
-const FilterCheckbox = ({ label, checked, count, onChange }) => (
-  <label className="flex cursor-pointer items-center gap-2 text-xs text-[var(--brand-text)]">
-    <input type="checkbox" checked={checked} onChange={onChange} className="h-3.5 w-3.5 accent-[var(--brand-primary)]" />
+const FilterCheckbox = ({ label, checked, count, onChange, disabled = false }) => (
+  <label className={`flex items-center gap-2 text-xs text-[var(--brand-text)] ${disabled ? "cursor-not-allowed opacity-60" : "cursor-pointer"}`}>
+    <input type="checkbox" checked={checked} onChange={onChange} disabled={disabled} className="h-3.5 w-3.5 accent-[var(--brand-primary)]" />
     <span className="flex-1">{label}</span>
     {count != null && <span className="text-[var(--brand-muted)]">({count})</span>}
   </label>
@@ -86,9 +86,9 @@ const Shop = ({ offersOnly = false }) => {
   const [retryKey, setRetryKey] = useState(0);
   const [sortBy, setSortBy] = useState(offersOnly ? "discount" : "featured");
   const [priceLimit, setPriceLimit] = useState(null);
-  const [brandFilters, setBrandFilters] = useState([]);
   const [sizeFilters, setSizeFilters] = useState([]);
   const [colorFilters, setColorFilters] = useState([]);
+  const [ratingFilter, setRatingFilter] = useState(0);
 
   const searchQuery = searchParams.get("search") || "";
   const categoryParam = searchParams.get("category") || "";
@@ -136,11 +136,6 @@ const Shop = ({ offersOnly = false }) => {
   );
   const selectedPriceLimit = priceLimit ?? maxProductPrice;
 
-  const brands = useMemo(
-    () => Array.from(new Set(products.map((product) => product.brand).filter(Boolean))),
-    [products]
-  );
-
   const sizes = useMemo(
     () => Array.from(new Set(products.flatMap((product) => product.availableSizes || []))),
     [products]
@@ -181,21 +176,19 @@ const Shop = ({ offersOnly = false }) => {
       const productGender = String(product.gender || "").trim().toLowerCase();
 
       if (Number(product.offerPrice || product.mrp || 0) > selectedPriceLimit) return false;
-      if (brandFilters.length && !brandFilters.includes(product.brand)) return false;
       if (sizeFilters.length && !sizeFilters.some((size) =>
         (product.availableSizes || []).some((productSize) => normalizeSize(productSize) === normalizeSize(size)))) return false;
       if (colorFilters.length && !colorFilters.some((color) => (product.colors || []).includes(color))) return false;
       if (selectedGenderFilters.length &&
           !selectedGenderFilters.some((gender) => matchesGenderFilter(productGender, gender))) return false;
+      if (ratingFilter > 0 && product.rating < ratingFilter) return false;
 
       if (term && !haystack.includes(term)) {
         return false;
       }
 
       if (offerOnly) {
-        const mrp = Number(product.mrp || 0);
-        const offerPrice = Number(product.offerPrice || mrp);
-        if (!(mrp > offerPrice)) return false;
+        if (!isProductOnOffer(product)) return false;
       }
 
       if (subTerm) {
@@ -224,14 +217,14 @@ const Shop = ({ offersOnly = false }) => {
       sorted.sort((a, b) => b.rating - a.rating);
     } else if (sortBy === "discount") {
       const discountOf = (item) =>
-        item.mrp > item.offerPrice && item.mrp > 0
+        isProductOnOffer(item)
           ? (item.mrp - item.offerPrice) / item.mrp
           : 0;
       sorted.sort((a, b) => discountOf(b) - discountOf(a));
     }
 
     return sorted;
-  }, [products, searchQuery, categoryParam, subcategoryParam, selectedGenderFilters, offerOnly, sortBy, selectedPriceLimit, brandFilters, sizeFilters, colorFilters]);
+  }, [products, searchQuery, categoryParam, subcategoryParam, selectedGenderFilters, offerOnly, sortBy, selectedPriceLimit, sizeFilters, colorFilters, ratingFilter]);
 
   const updateParam = (key, value) => {
     const next = new URLSearchParams(searchParams);
@@ -264,9 +257,9 @@ const Shop = ({ offersOnly = false }) => {
   const clearFilters = () => {
     setSortBy(offersOnly ? "discount" : "featured");
     setPriceLimit(null);
-    setBrandFilters([]);
     setSizeFilters([]);
     setColorFilters([]);
+    setRatingFilter(0);
     setSearchParams({}, { replace: true });
   };
 
@@ -279,7 +272,7 @@ const Shop = ({ offersOnly = false }) => {
   const hasActiveFilters = Boolean(
     searchQuery || categoryParam || subcategoryParam || (offerOnly && !offersOnly)
     || genderParam || sortBy !== (offersOnly ? "discount" : "featured")
-    || selectedPriceLimit < maxProductPrice || brandFilters.length || sizeFilters.length || colorFilters.length
+    || selectedPriceLimit < maxProductPrice || sizeFilters.length || colorFilters.length || ratingFilter > 0
   );
   const pageTitle = offersOnly ? "Offers" : "Shop";
 
@@ -368,18 +361,6 @@ const Shop = ({ offersOnly = false }) => {
               </p>
             </FilterSection>
 
-            <FilterSection title="Brand">
-              {brands.slice(0, 8).map((brand) => (
-                <FilterCheckbox
-                  key={brand}
-                  label={brand}
-                  checked={brandFilters.includes(brand)}
-                  count={products.filter((product) => product.brand === brand).length}
-                  onChange={() => setBrandFilters((current) => current.includes(brand) ? current.filter((item) => item !== brand) : [...current, brand])}
-                />
-              ))}
-            </FilterSection>
-
             <FilterSection title="Gender">
               {genders.map((gender) => {
                 const normalizedGender = gender.toLowerCase();
@@ -406,6 +387,36 @@ const Shop = ({ offersOnly = false }) => {
                   onChange={() => setSizeFilters((current) => current.includes(size) ? current.filter((item) => item !== size) : [...current, size])}
                 />
               )) : <p className="text-xs text-[var(--brand-muted)]">No sizes available.</p>}
+            </FilterSection>
+
+            <FilterSection title="Rating">
+              {[0, 4, 3, 2, 1].map((rating) => (
+                <label key={rating} className="flex cursor-pointer items-center gap-2 text-xs text-[var(--brand-text)]">
+                  <input
+                    type="radio"
+                    name="shop-rating-filter"
+                    checked={ratingFilter === rating}
+                    onChange={() => setRatingFilter(rating)}
+                    className="h-3.5 w-3.5 accent-[var(--brand-primary)]"
+                  />
+                  <span className="flex-1">{rating === 0 ? "All ratings" : `${rating} stars & up`}</span>
+                  {rating > 0 && (
+                    <span className="text-[var(--brand-muted)]">
+                      ({products.filter((product) => product.rating >= rating).length})
+                    </span>
+                  )}
+                </label>
+              ))}
+            </FilterSection>
+
+            <FilterSection title="Offers">
+              <FilterCheckbox
+                label="Discounted products"
+                checked={offerOnly}
+                count={products.filter(isProductOnOffer).length}
+                onChange={(event) => updateParam("offer", event.target.checked ? "true" : "")}
+                disabled={offersOnly}
+              />
             </FilterSection>
 
             {hasActiveFilters && (

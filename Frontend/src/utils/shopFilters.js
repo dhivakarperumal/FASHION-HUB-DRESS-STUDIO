@@ -60,3 +60,9 @@ export function matchesGenderFilter(productGender, genderFilter) {
     ? ["girls", "boys", "kids"].includes(gender)
     : gender === filter;
 }
+
+export function isProductOnOffer(product) {
+  const mrp = Number(product.mrp) || 0;
+  const offerPrice = Number(product.offerPrice ?? product.offer_price ?? mrp);
+  return mrp > 0 && offerPrice >= 0 && mrp > offerPrice;
+}
