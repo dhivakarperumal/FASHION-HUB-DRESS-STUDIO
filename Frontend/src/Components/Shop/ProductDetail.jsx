@@ -179,6 +179,12 @@ const ProductDetail = () => {
     return () => controller.abort();
   }, [id, reviewsRetryKey]);
 
+  useEffect(() => {
+    if (imageZoomed && zoomPreviewImageRef.current) {
+      zoomPreviewImageRef.current.style.transformOrigin = imageZoomOriginRef.current;
+    }
+  }, [imageZoomed]);
+
   const variants = useMemo(() => {
     if (!product) return [];
     const storedVariants = parseArray(product.variants).filter(
@@ -363,12 +369,6 @@ const ProductDetail = () => {
   const resetImageZoom = () => {
     setImageZoomed(false);
   };
-
-  useEffect(() => {
-    if (imageZoomed && zoomPreviewImageRef.current) {
-      zoomPreviewImageRef.current.style.transformOrigin = imageZoomOriginRef.current;
-    }
-  }, [imageZoomed]);
 
   const handleReviewSubmit = async (event) => {
     event.preventDefault();
