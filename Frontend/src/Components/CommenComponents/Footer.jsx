@@ -20,12 +20,6 @@ import PageContainer from "./PageContainer";
 
 const Footer = () => {
   const [collections, setCollections] = useState([]);
-  const [quickLinks, setQuickLinks] = useState([
-    { label: "Home", to: "/" },
-    { label: "About Us", to: "/about" },
-    { label: "Explore", to: "/explore" },
-    { label: "Contact Us", to: "/contactus" },
-  ]);
   const [showAllCollections, setShowAllCollections] = useState(false);
 
   useEffect(() => {
@@ -47,20 +41,6 @@ const Footer = () => {
             .map((product) => String(product.category || "").trim().toLowerCase())
             .filter(Boolean),
         );
-        const availableQuickLinks = [
-          { label: "Home", to: "/" },
-          { label: "About Us", to: "/about" },
-          { label: "Explore", to: "/explore" },
-          ...(productsResponse.data.products.length > 0
-            ? [{ label: "New Arrivals", to: "/explore" }]
-            : []),
-          { label: "Contact Us", to: "/contactus" },
-        ];
-        setQuickLinks((current) => [
-          ...availableQuickLinks,
-          ...current.filter((link) => link.to === "/offers"),
-        ]);
-
         const categoryNames = categoriesResponse.data
           .filter((category) => String(category.status || "Active").toLowerCase() === "active")
           .map((category) => String(category.name || category.cname || "").trim())
@@ -85,35 +65,10 @@ const Footer = () => {
     return () => controller.abort();
   }, []);
 
-  useEffect(() => {
-    const controller = new AbortController();
-    api.get("/offers/header", { signal: controller.signal })
-      .then(({ data }) => {
-        if (controller.signal.aborted) return;
-        if (!Array.isArray(data?.offers)) {
-          throw new TypeError("The offers response must contain an offers array.");
-        }
-        if (data.offers.length > 0) {
-          setQuickLinks((current) => {
-            if (current.some((link) => link.to === "/offers")) return current;
-            const contactIndex = current.findIndex((link) => link.to === "/contactus");
-            const insertAt = contactIndex < 0 ? current.length : contactIndex;
-            return [
-              ...current.slice(0, insertAt),
-              { label: "Offers", to: "/offers" },
-              ...current.slice(insertAt),
-            ];
-          });
-        }
-      })
-      .catch((requestError) => {
-        if (!controller.signal.aborted) {
-          console.error("Could not load footer quick links:", requestError);
-        }
-      });
-    return () => controller.abort();
-  }, []);
-
+  const quickLinks = [
+    { label: "Home", to: "/" },
+    { label: "Explore", to: "/explore" },
+  ];
   const socialLinks = [
     {
       label: "Facebook",
