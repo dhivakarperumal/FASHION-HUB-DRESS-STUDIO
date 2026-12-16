@@ -1,6 +1,6 @@
 import { useCallback, useContext, useEffect, useState } from "react";
 import { KeyRound, LogOut, MapPin, ShoppingBag, UserRound } from "lucide-react";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { AuthContext } from "../../PrivateRouter/AuthContext";
 import api from "../../api";
 import PageContainer from "../CommenComponents/PageContainer";
@@ -57,10 +57,19 @@ const TAB_ICONS = {
 
 const ProfilePage = () => {
   const { logout } = useContext(AuthContext);
+  const location = useLocation();
   const navigate = useNavigate();
+  const [orderToOpen] = useState(() => {
+    if (location.state?.profileSection !== "orders") return null;
+    const id = location.state.orderId == null ? "" : String(location.state.orderId);
+    const orderNo = String(location.state.orderNo || "");
+    return id || orderNo ? { id, orderNo } : null;
+  });
   const [profile, setProfile] = useState(EMPTY_PROFILE);
   const [savedAddresses, setSavedAddresses] = useState(INITIAL_SAVED_ADDRESSES);
-  const [activeSection, setActiveSection] = useState("profile");
+  const [activeSection, setActiveSection] = useState(
+    location.state?.profileSection === "orders" ? "orders" : "profile",
+  );
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState("");
   const [logoutConfirmOpen, setLogoutConfirmOpen] = useState(false);
@@ -150,7 +159,7 @@ const ProfilePage = () => {
                 <ProfileInformationTab profile={profile} setProfile={setProfile} />
               </div>
               <div hidden={activeSection !== "orders"}>
-                <OrdersTab profile={profile} savedAddresses={savedAddresses} />
+                <OrdersTab profile={profile} savedAddresses={savedAddresses} orderToOpen={orderToOpen} />
               </div>
               <div hidden={activeSection !== "address"}>
                 <AddressesTab
