@@ -1,4 +1,4 @@
-import { useContext, useEffect, useMemo, useState } from "react";
+import { useContext, useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import {
   ArrowLeft,
@@ -103,6 +103,7 @@ const ProductDetail = () => {
   const [reviewsError, setReviewsError] = useState("");
   const [reviewsRetryKey, setReviewsRetryKey] = useState(0);
   const [activeImage, setActiveImage] = useState(0);
+  const mainProductImageRef = useRef(null);
   const [activeVariantIndex, setActiveVariantIndex] = useState(0);
   const [selectedSize, setSelectedSize] = useState("");
   const [activeTab, setActiveTab] = useState("details");
@@ -345,6 +346,23 @@ const ProductDetail = () => {
     void toggleWishlist(product, selectedVariant, selectedSizeValue);
   };
 
+  const handleImageZoomMove = (event) => {
+    const bounds = event.currentTarget.getBoundingClientRect();
+    const x = Math.max(0, Math.min(100, ((event.clientX - bounds.left) / bounds.width) * 100));
+    const y = Math.max(0, Math.min(100, ((event.clientY - bounds.top) / bounds.height) * 100));
+    if (mainProductImageRef.current) {
+      mainProductImageRef.current.style.transformOrigin = `${x}% ${y}%`;
+      mainProductImageRef.current.style.transform = "scale(1.8)";
+    }
+  };
+
+  const resetImageZoom = () => {
+    if (mainProductImageRef.current) {
+      mainProductImageRef.current.style.transform = "scale(1)";
+      mainProductImageRef.current.style.transformOrigin = "50% 50%";
+    }
+  };
+
   const handleReviewSubmit = async (event) => {
     event.preventDefault();
     if (!reviewName.trim() || !reviewComment.trim()) {
@@ -410,7 +428,11 @@ const ProductDetail = () => {
               </div>
             )}
             <div className="relative order-1 min-w-0 overflow-hidden rounded-[26px] border border-[var(--brand-gold)]/35 bg-white shadow-[0_14px_38px_rgba(74,15,53,0.1)] sm:order-2">
-              <div className="relative aspect-[4/5] w-full max-h-[600px] overflow-hidden">
+              <div
+                className="relative aspect-[4/5] w-full max-h-[600px] cursor-zoom-in overflow-hidden"
+                onMouseMove={handleImageZoomMove}
+                onMouseLeave={resetImageZoom}
+              >
                 <img
                   src={galleryImages[activeImage] || getProductImageUrl(product)}
                   alt=""
@@ -420,7 +442,8 @@ const ProductDetail = () => {
                 <img
                   src={galleryImages[activeImage] || getProductImageUrl(product)}
                   alt={productName}
-                  className="relative z-10 h-full w-full object-contain"
+                  ref={mainProductImageRef}
+                  className="relative z-10 h-full w-full object-contain transition-transform duration-150 ease-out"
                 />
                 {discount > 0 && (
                   <span className="absolute left-4 top-4 rounded-full bg-[var(--brand-primary)] px-3 py-1.5 text-xs font-black text-white shadow">
