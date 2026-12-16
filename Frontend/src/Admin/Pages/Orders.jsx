@@ -462,7 +462,9 @@ const OrdersContent = ({ view = "all" }) => {
       if (query) {
         const searchable = [
           order.id,
+          order.order_no,
           `#${order.id}`,
+          order.order_no ? `#${order.order_no}` : "",
           order.customer_name,
           order.order_type,
           order.status,
@@ -1097,7 +1099,7 @@ const OrdersContent = ({ view = "all" }) => {
                       {index + 1}
                     </td>
                     <td className="whitespace-nowrap px-5 py-4 font-mono font-extrabold text-[var(--brand-primary-dark)]">
-                      #{order.id}
+                      #{order.order_no || order.id}
                     </td>
                     <td className="px-5 py-4 font-bold text-[var(--brand-text)]">
                       {order.customer_name || "Guest Customer"}
@@ -1146,7 +1148,7 @@ const OrdersContent = ({ view = "all" }) => {
                       <button
                         type="button"
                         onClick={() => setSelectedOrder(order)}
-                        aria-label={`View order #${order.id}`}
+                        aria-label={`View order #${order.order_no || order.id}`}
                         className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--brand-primary)]/20 bg-[var(--brand-primary)]/10 px-3 py-1.5 text-xs font-bold text-[var(--brand-primary-dark)] transition hover:bg-[var(--brand-primary)] hover:text-white"
                       >
                         <Eye size={13} />
@@ -1170,7 +1172,7 @@ const OrdersContent = ({ view = "all" }) => {
                 <div className="flex items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
                     <span className="rounded-md bg-[var(--brand-primary-dark)] px-2 py-0.5 text-[10px] font-black uppercase tracking-wider text-white">
-                      #{order.id}
+                      #{order.order_no || order.id}
                     </span>
                     <span className="text-[11px] font-bold text-[var(--brand-muted)]">
                       S No. {index + 1}

@@ -1,4 +1,6 @@
 import { db } from "../config/db.js";
+import { getOrderAddressesByOrderIds } from "../utils/orderAddresses.js";
+import { getOrderItemsByOrderIds } from "../utils/orderItems.js";
 
 const STATUS_FILTERS = {
   all: null,
@@ -47,6 +49,9 @@ export async function getOrders(request, response) {
         : null;
     const select = [
       `${quoteColumn("id")} AS id`,
+      columns.has("order_no")
+        ? `${quoteColumn("order_no")} AS order_no`
+        : "NULL AS order_no",
       columns.has("customer_name")
         ? `${quoteColumn("customer_name")} AS customer_name`
         : "'Walk-in Customer' AS customer_name",
@@ -90,7 +95,16 @@ export async function getOrders(request, response) {
        ORDER BY ${orderBy}`,
       params,
     );
-    return response.json(orders);
+    const orderIds = orders.map((order) => order.id);
+    const [itemsByOrder, customersByOrder] = await Promise.all([
+      getOrderItemsByOrderIds(db, orderIds),
+      getOrderAddressesByOrderIds(db, orderIds),
+    ]);
+    return response.json(orders.map((order) => ({
+      ...order,
+      items: itemsByOrder.get(String(order.id)) || [],
+      customers: customersByOrder.get(String(order.id)) || [],
+    })));
   } catch (error) {
     console.error("Could not load orders:", error);
     return response.status(500).json({ message: "Could not load orders." });
