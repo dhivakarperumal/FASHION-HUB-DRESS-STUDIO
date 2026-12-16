@@ -406,6 +406,35 @@ const Shop = ({ offersOnly = false }) => {
               </div>
             </section>
 
+            {categoryParam && (
+              <FilterSection title={`${selectedCategoryData?.name || categoryParam} subcategories`}>
+                {subcategoryOptions.length ? subcategoryOptions.map((subcategory) => {
+                  const selectedValue = normalizeCategoryName(subcategoryParam);
+                  const isSelected = selectedValue === normalizeCategoryName(subcategory.value) ||
+                    selectedValue === normalizeCategoryName(subcategory.label);
+                  const count = products.filter((product) =>
+                    normalizeCategoryName(product.category) === normalizeCategoryName(categoryParam) &&
+                    [subcategory.value, subcategory.label].some((value) =>
+                      normalizeCategoryName(value) === normalizeCategoryName(product.subcategory))).length;
+                  return (
+                    <FilterCheckbox
+                      key={subcategory.value}
+                      label={subcategory.label}
+                      checked={isSelected}
+                      count={count}
+                      onChange={() => updateParam("subcategory", isSelected ? "" : subcategory.value)}
+                    />
+                  );
+                }) : categoriesLoading ? (
+                  <p className="text-xs text-[var(--brand-muted)]">Loading subcategories…</p>
+                ) : categoriesError ? (
+                  <p className="text-xs text-[var(--brand-danger)]" role="alert">{categoriesError}</p>
+                ) : (
+                  <p className="text-xs text-[var(--brand-muted)]">No subcategories available.</p>
+                )}
+              </FilterSection>
+            )}
+
             <FilterSection title="Price Range">
               <input
                 type="range"
@@ -448,35 +477,6 @@ const Shop = ({ offersOnly = false }) => {
                 />
               )) : <p className="text-xs text-[var(--brand-muted)]">No sizes available.</p>}
             </FilterSection>
-
-            {categoryParam && (
-              <FilterSection title={`${selectedCategoryData?.name || categoryParam} subcategories`}>
-                {subcategoryOptions.length ? subcategoryOptions.map((subcategory) => {
-                  const selectedValue = normalizeCategoryName(subcategoryParam);
-                  const isSelected = selectedValue === normalizeCategoryName(subcategory.value) ||
-                    selectedValue === normalizeCategoryName(subcategory.label);
-                  const count = products.filter((product) =>
-                    normalizeCategoryName(product.category) === normalizeCategoryName(categoryParam) &&
-                    [subcategory.value, subcategory.label].some((value) =>
-                      normalizeCategoryName(value) === normalizeCategoryName(product.subcategory))).length;
-                  return (
-                    <FilterCheckbox
-                      key={subcategory.value}
-                      label={subcategory.label}
-                      checked={isSelected}
-                      count={count}
-                      onChange={() => updateParam("subcategory", isSelected ? "" : subcategory.value)}
-                    />
-                  );
-                }) : categoriesLoading ? (
-                  <p className="text-xs text-[var(--brand-muted)]">Loading subcategories…</p>
-                ) : categoriesError ? (
-                  <p className="text-xs text-[var(--brand-danger)]" role="alert">{categoriesError}</p>
-                ) : (
-                  <p className="text-xs text-[var(--brand-muted)]">No subcategories available.</p>
-                )}
-              </FilterSection>
-            )}
 
             <FilterSection title="Rating">
               {[0, 4, 3, 2, 1].map((rating) => (
