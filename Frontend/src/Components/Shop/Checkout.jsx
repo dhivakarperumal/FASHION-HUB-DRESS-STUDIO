@@ -1,32 +1,12 @@
 import { useContext, useState } from "react";
 import { CreditCard, LockKeyhole, MapPin, PackageCheck } from "lucide-react";
+import { Link } from "react-router-dom";
 import { StoreContext } from "../../PrivateRouter/StoreContext";
 import { useAuth } from "../../PrivateRouter/AuthContext";
 import PageContainer from "../CommenComponents/PageContainer";
 import PageHeader from "../CommenComponents/PageHeader";
 import { resolveBackendImageUrl } from "../Home/productDisplay";
 import { formatCurrency } from "../../utils/currency";
-
-const SAMPLE_ITEMS = [
-  {
-    id: "checkout-preview-lehenga",
-    name: "Royal Rose Lehenga",
-    image: "/uploads/products/37307045-131b-417c-9d1b-ded576c0452e.png",
-    price: 12999,
-    quantity: 1,
-    variant_size: "M",
-    variant_color: "Rose",
-  },
-  {
-    id: "checkout-preview-saree",
-    name: "Midnight Silk Saree",
-    image: "/uploads/products/385fb199-1c8f-4507-9500-66fc23804d67.png",
-    price: 8499,
-    quantity: 1,
-    variant_size: "Free Size",
-    variant_color: "Midnight",
-  },
-];
 
 const STATES = [
   "Andhra Pradesh",
@@ -55,8 +35,7 @@ const Checkout = () => {
     pinCode: "",
   });
 
-  const isSamplePreview = cart.length === 0;
-  const checkoutItems = isSamplePreview ? SAMPLE_ITEMS : cart;
+  const checkoutItems = cart;
   const itemCount = checkoutItems.reduce((total, item) => total + Number(item.quantity || 0), 0);
   const subtotal = checkoutItems.reduce(
     (total, item) => total + Number(item.price || 0) * Number(item.quantity || 0),
@@ -75,6 +54,15 @@ const Checkout = () => {
             <span className="h-6 w-6 animate-spin rounded-full border-2 border-[var(--brand-primary)] border-t-transparent" />
             Loading your cart…
           </div>
+        ) : cart.length === 0 ? (
+          <section className="mx-auto max-w-xl rounded-2xl border border-[var(--brand-border)] bg-white px-6 py-14 text-center shadow-sm">
+            <PackageCheck size={32} className="mx-auto text-[var(--brand-primary)]" aria-hidden="true" />
+            <h2 className="mt-4 font-serif text-2xl font-bold text-[var(--brand-primary-dark)]">Your cart is empty</h2>
+            <p className="mt-2 text-sm text-[var(--brand-muted)]">Add products to your cart before checking out.</p>
+            <Link to="/explore" className="mt-5 inline-flex min-h-11 items-center justify-center rounded-full bg-[var(--brand-primary)] px-6 text-sm font-bold text-white transition hover:bg-[var(--brand-primary-dark)]">
+              Explore products
+            </Link>
+          </section>
         ) : (
           <div>
             <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1.35fr)_minmax(330px,0.8fr)]">
@@ -157,11 +145,6 @@ const Checkout = () => {
                   <h2 className="font-serif text-xl font-bold">Order Summary</h2>
                   <span className="rounded-full bg-white/15 px-2.5 py-1 text-xs font-bold">{itemCount} {itemCount === 1 ? "item" : "items"}</span>
                 </div>
-                {isSamplePreview && (
-                  <p role="status" className="border-b border-[var(--brand-border)] bg-[var(--brand-primary)]/5 px-4 py-3 text-xs leading-5 text-[var(--brand-primary-dark)] sm:px-5">
-                    Sample items are shown for the design preview. Your cart items will appear here when available.
-                  </p>
-                )}
                 <div className="max-h-[390px] space-y-4 overflow-y-auto p-4 sm:p-5">
                   {checkoutItems.map((item) => {
                     const quantity = Number(item.quantity || 0);

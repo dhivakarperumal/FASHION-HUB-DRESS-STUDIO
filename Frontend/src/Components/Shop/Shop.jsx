@@ -1,11 +1,10 @@
 import React, { useContext, useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
-import { Search, SlidersHorizontal, X, LayoutGrid } from "lucide-react";
+import { Search, X, LayoutGrid, LoaderCircle, RefreshCw } from "lucide-react";
 import api from "../../api";
 import PageContainer from "../CommenComponents/PageContainer";
 import PageHeader from "../CommenComponents/PageHeader";
 import ProductCard from "../Home/ProductCard";
-import { HOME_PRODUCTS } from "../Home/homeProducts";
 import { getProductImageUrl } from "../Home/productDisplay";
 import { StoreContext } from "../../PrivateRouter/StoreContext";
 
@@ -23,8 +22,8 @@ function normalizeProduct(product) {
   return {
     ...product,
     id: product.id ?? product.productId,
-    name: product.name || "Untitled Style",
-    category: product.category || "Collection",
+    name: product.name,
+    category: product.category,
     subcategory: product.subcategory || "",
     gender: product.gender || "",
     image:
@@ -33,8 +32,8 @@ function normalizeProduct(product) {
         : getProductImageUrl(product, "/Images/logo.png"),
     mrp,
     offerPrice: candidateOffer ?? mrp,
-    rating: Number(product.rating) > 0 ? Number(product.rating) : 4.8,
-    brand: product.brand || product.brand_name || "Fashion Hub",
+    rating: Number(product.rating) || 0,
+    brand: product.brand || product.brand_name || "",
     availableSizes: Array.isArray(product.available_sizes)
       ? product.available_sizes
       : typeof product.available_sizes === "string"
@@ -48,7 +47,6 @@ function normalizeProduct(product) {
     variants: product.variants || [],
     total_stock: product.total_stock,
     stock: product.stock,
-    mrp: mrp,
     offer_price: candidateOffer ?? mrp,
   };
 }
@@ -78,8 +76,10 @@ const FilterCheckbox = ({ label, checked, count, onChange }) => (
 const Shop = ({ offersOnly = false }) => {
   const [searchParams, setSearchParams] = useSearchParams();
   const { addToCart, setCartOpen, toggleWishlist, wishlist: storeWishlist } = useContext(StoreContext);
-  const [products, setProducts] = useState(HOME_PRODUCTS);
+  const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const [retryKey, setRetryKey] = useState(0);
   const [sortBy, setSortBy] = useState(offersOnly ? "discount" : "featured");
   const [priceLimit, setPriceLimit] = useState(50000);
   const [brandFilters, setBrandFilters] = useState([]);
@@ -95,28 +95,29 @@ const Shop = ({ offersOnly = false }) => {
   useEffect(() => {
     const controller = new AbortController();
 
-    api
-      .get("/products/public", { signal: controller.signal })
-      .then(({ data }) => {
+    const loadProducts = async () => {
+      try {
+        const { data } = await api.get("/products/public", { signal: controller.signal });
+        if (!Array.isArray(data?.products)) {
+          throw new TypeError("The products response must contain a products array.");
+        }
+        if (!controller.signal.aborted) {
+          setProducts(data.products.map(normalizeProduct));
+          setError("");
+        }
+      } catch (requestError) {
         if (controller.signal.aborted) return;
-        const apiProducts = Array.isArray(data?.products)
-          ? data.products.map(normalizeProduct)
-          : [];
-        setProducts(apiProducts.length > 0 ? apiProducts : HOME_PRODUCTS);
-      })
-      .catch(() => {
-        if (!controller.signal.aborted) {
-          setProducts(HOME_PRODUCTS);
-        }
-      })
-      .finally(() => {
-        if (!controller.signal.aborted) {
-          setLoading(false);
-        }
-      });
+        console.error("Could not load shop products:", requestError);
+        setError(requestError.response?.data?.message || "Could not load products.");
+      } finally {
+        if (!controller.signal.aborted) setLoading(false);
+      }
+    };
+
+    void loadProducts();
 
     return () => controller.abort();
-  }, []);
+  }, [retryKey]);
 
   const categories = useMemo(() => {
     const unique = Array.from(
@@ -137,11 +138,6 @@ const Shop = ({ offersOnly = false }) => {
 
   const sizes = useMemo(
     () => Array.from(new Set(products.flatMap((product) => product.availableSizes || []))),
-    [products]
-  );
-
-  const colors = useMemo(
-    () => Array.from(new Set(products.flatMap((product) => product.colors || []))),
     [products]
   );
 
@@ -254,6 +250,12 @@ const Shop = ({ offersOnly = false }) => {
     setSearchParams({}, { replace: true });
   };
 
+  const retryProducts = () => {
+    setError("");
+    setLoading(true);
+    setRetryKey((current) => current + 1);
+  };
+
   const hasActiveFilters = Boolean(
     searchQuery || categoryParam || subcategoryParam || (offerOnly && !offersOnly)
     || sortBy !== (offersOnly ? "discount" : "featured")
@@ -273,7 +275,7 @@ const Shop = ({ offersOnly = false }) => {
           </nav>
           <div className="flex items-center gap-3">
             <p className="hidden text-xs font-semibold text-[var(--brand-primary-dark)] sm:block" aria-live="polite">
-              {loading ? "Loading styles..." : `Showing 1–${filteredProducts.length} of ${filteredProducts.length} Products`}
+              {loading ? "Loading styles..." : !error && `Showing ${filteredProducts.length} of ${products.length} products`}
             </p>
             <label className="relative min-w-0 flex-1 sm:max-w-[280px] sm:ml-auto">
               <Search size={16} aria-hidden="true" className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--brand-muted)]" />
@@ -376,7 +378,28 @@ const Shop = ({ offersOnly = false }) => {
             )}
           </aside>
 
-          {filteredProducts.length > 0 ? (
+          {loading ? (
+            <div className="flex min-h-64 items-center justify-center gap-2 text-sm text-[var(--brand-muted)]" role="status">
+              <LoaderCircle size={18} className="animate-spin" aria-hidden="true" />
+              Loading products…
+            </div>
+          ) : error ? (
+            <div className="flex min-h-64 flex-col items-center justify-center text-center" role="alert">
+              <p className="text-sm text-[var(--brand-danger)]">{error}</p>
+              <button
+                type="button"
+                onClick={retryProducts}
+                className="mt-3 inline-flex items-center gap-2 rounded-lg border border-[var(--brand-primary)] px-4 py-2 text-sm font-bold text-[var(--brand-primary)] transition hover:bg-[var(--brand-primary)] hover:text-white"
+              >
+                <RefreshCw size={15} aria-hidden="true" />
+                Try again
+              </button>
+            </div>
+          ) : products.length === 0 ? (
+            <p className="flex min-h-64 items-center justify-center text-center text-sm text-[var(--brand-muted)]" role="status">
+              {offerOnly ? "No offers are available right now." : "No products are available right now."}
+            </p>
+          ) : filteredProducts.length > 0 ? (
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
               {filteredProducts.map((product) => (
                 <ProductCard
