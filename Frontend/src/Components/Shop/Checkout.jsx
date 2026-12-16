@@ -8,7 +8,7 @@ import PageHeader from "../CommenComponents/PageHeader";
 import { resolveBackendImageUrl } from "../Home/productDisplay";
 import { formatCurrency } from "../../utils/currency";
 import { calculateDeliveryEstimate } from "../../utils/deliveryDistance";
-import { getCurrentCoordinates, reverseGeocodeCoordinates } from "../../utils/geolocation";
+import { geocodeAddress, getCurrentCoordinates, reverseGeocodeCoordinates } from "../../utils/geolocation";
 import api from "../../api";
 
 const STATES = [
@@ -61,6 +61,8 @@ const Checkout = () => {
   const [customerLocation, setCustomerLocation] = useState(null);
   const [locatingCustomer, setLocatingCustomer] = useState(false);
   const [locationError, setLocationError] = useState("");
+  const [calculatingAddress, setCalculatingAddress] = useState(false);
+  const [addressCalculationError, setAddressCalculationError] = useState("");
   const [pricingSettings, setPricingSettings] = useState(null);
   const [pricingSettingsLoading, setPricingSettingsLoading] = useState(true);
   const [pricingSettingsError, setPricingSettingsError] = useState("");
@@ -187,7 +189,7 @@ const Checkout = () => {
       : missingStoreLocation
         ? "The shop delivery location has not been configured. Please contact the shop."
         : missingCustomerLocation
-          ? "Use your current location to check delivery distance and charges."
+          ? "Use your current location or enter your address and calculate delivery charges."
           : "";
   const taxRate = pricingSettings?.tax.enabled ? pricingSettings.tax.rate : 0;
   const taxAmount = pricingSettings
@@ -238,9 +240,44 @@ const Checkout = () => {
     setCouponCode("");
     setCouponError("");
   };
+  const calculateDeliveryFromAddress = async () => {
+    setCustomerLocation(null);
+    setAddressCalculationError("");
+    setLocationError("");
+    const requiredFields = [
+      ["street", "street address"],
+      ["city", "city"],
+      ["state", "state"],
+      ["country", "country"],
+      ["pinCode", "PIN code"],
+    ];
+    const missingFields = requiredFields
+      .filter(([field]) => !String(address[field] || "").trim())
+      .map(([, label]) => label);
+    if (missingFields.length) {
+      setAddressCalculationError(`Enter your ${missingFields.join(", ")} before calculating delivery charges.`);
+      return;
+    }
+    if (!/^\d{6}$/.test(String(address.pinCode).trim())) {
+      setAddressCalculationError("Enter a valid 6-digit PIN code before calculating delivery charges.");
+      return;
+    }
+
+    setCalculatingAddress(true);
+    try {
+      const location = await geocodeAddress(address);
+      setCustomerLocation(location);
+    } catch (error) {
+      console.error("Could not calculate delivery from checkout address:", error);
+      setAddressCalculationError(error.message || "Could not find this address. Check the address and try again.");
+    } finally {
+      setCalculatingAddress(false);
+    }
+  };
   const useCurrentLocation = async () => {
     setLocatingCustomer(true);
     setLocationError("");
+    setAddressCalculationError("");
     setCustomerLocation(null);
     try {
       const location = await getCurrentCoordinates();
@@ -280,6 +317,10 @@ const Checkout = () => {
     }
   };
   const updateAddress = (field, value) => {
+    if (["street", "city", "state", "country", "pinCode"].includes(field)) {
+      setCustomerLocation(null);
+      setAddressCalculationError("");
+    }
     setAddress((current) => ({ ...current, [field]: value }));
   };
 
@@ -321,7 +362,7 @@ const Checkout = () => {
                     <div className="min-w-0 flex-1">
                       <p className="text-sm font-bold text-[var(--brand-text)]">Calculate delivery from your location</p>
                       <p className="mt-1 text-xs leading-5 text-[var(--brand-muted)]">
-                        Uses your current location to fill address details when the lookup service can find them. Your coordinates are sent to OpenStreetMap Nominatim for the address lookup.
+                        Use your current location to fill the address, or enter it manually and calculate delivery charges below. Location lookups use OpenStreetMap Nominatim.
                       </p>
                       <a
                         href="https://www.openstreetmap.org/copyright"
@@ -345,7 +386,7 @@ const Checkout = () => {
                     <button
                       type="button"
                       onClick={useCurrentLocation}
-                      disabled={locatingCustomer}
+                      disabled={locatingCustomer || calculatingAddress}
                       className="inline-flex min-h-10 shrink-0 items-center justify-center gap-2 rounded-lg bg-[var(--brand-primary-dark)] px-4 py-2 text-sm font-bold text-white transition hover:bg-[var(--brand-primary)] disabled:cursor-wait disabled:opacity-60"
                     >
                       <LocateFixed size={16} aria-hidden="true" />
@@ -406,6 +447,20 @@ const Checkout = () => {
                       PIN code *
                       <input className={inputClass} inputMode="numeric" pattern="[0-9]{6}" maxLength={6} value={address.pinCode} onChange={(event) => updateAddress("pinCode", event.target.value)} placeholder="Enter 6-digit PIN code" autoComplete="postal-code" required />
                     </label>
+                  </div>
+                  <div className="mt-5">
+                    <button
+                      type="button"
+                      onClick={calculateDeliveryFromAddress}
+                      disabled={calculatingAddress || locatingCustomer}
+                      className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-[var(--brand-primary)] px-5 py-2.5 text-sm font-bold text-white transition hover:bg-[var(--brand-primary-dark)] disabled:cursor-wait disabled:opacity-60"
+                    >
+                      <MapPin size={16} aria-hidden="true" />
+                      {calculatingAddress ? "Calculating delivery..." : "Calculate delivery charges"}
+                    </button>
+                    {addressCalculationError && (
+                      <p className="mt-2 text-xs font-semibold text-red-700" role="alert">{addressCalculationError}</p>
+                    )}
                   </div>
                   {pricingSettings?.delivery.expressDelivery && (
                     <label className="mt-5 flex cursor-pointer items-center justify-between gap-4 rounded-xl border border-[var(--brand-border)] px-4 py-3">

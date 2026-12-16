@@ -23,6 +23,43 @@ export function getCurrentCoordinates() {
   });
 }
 
+export async function geocodeAddress(address) {
+  const queryText = [
+    address.street,
+    address.city,
+    address.state,
+    address.pinCode,
+    address.country,
+  ].map((part) => String(part || "").trim()).filter(Boolean).join(", ");
+  if (!queryText) throw new Error("Enter your delivery address before calculating charges.");
+
+  const query = new URLSearchParams({
+    q: queryText,
+    format: "jsonv2",
+    limit: "1",
+    addressdetails: "1",
+  });
+  const response = await fetch(`https://nominatim.openstreetmap.org/search?${query}`, {
+    headers: { Accept: "application/json" },
+  });
+  if (!response.ok) {
+    throw new Error("The address lookup service could not find this location.");
+  }
+
+  const results = await response.json();
+  const latitude = Number(results?.[0]?.lat);
+  const longitude = Number(results?.[0]?.lon);
+  if (
+    !Array.isArray(results) || !results.length ||
+    !Number.isFinite(latitude) || latitude < -90 || latitude > 90 ||
+    !Number.isFinite(longitude) || longitude < -180 || longitude > 180
+  ) {
+    throw new Error("No matching location was found. Check your address and PIN code.");
+  }
+
+  return { latitude, longitude };
+}
+
 export async function reverseGeocodeCoordinates({ latitude, longitude }) {
   const query = new URLSearchParams({
     format: "jsonv2",

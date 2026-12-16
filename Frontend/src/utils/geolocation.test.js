@@ -1,6 +1,46 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { reverseGeocodeCoordinates } from "./geolocation.js";
+import { geocodeAddress, reverseGeocodeCoordinates } from "./geolocation.js";
+
+test("address geocoding returns coordinates for a complete checkout address", async () => {
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = async (url, options) => {
+    const parsedUrl = new URL(url);
+    assert.equal(parsedUrl.pathname, "/search");
+    assert.match(parsedUrl.searchParams.get("q"), /12 Main Road, Tiruppur, Tamil Nadu, 641601, India/);
+    assert.equal(options.headers.Accept, "application/json");
+    return {
+      ok: true,
+      json: async () => [{ lat: "11.1085", lon: "77.3411" }],
+    };
+  };
+
+  try {
+    assert.deepEqual(await geocodeAddress({
+      street: "12 Main Road",
+      city: "Tiruppur",
+      state: "Tamil Nadu",
+      pinCode: "641601",
+      country: "India",
+    }), { latitude: 11.1085, longitude: 77.3411 });
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
+test("address geocoding reports when no matching location is returned", async () => {
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = async () => ({ ok: true, json: async () => [] });
+
+  try {
+    await assert.rejects(
+      geocodeAddress({ street: "Unknown", city: "Nowhere" }),
+      /No matching location/,
+    );
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
 
 test("reverse geocoding maps available postal address fields", async () => {
   const originalFetch = globalThis.fetch;
