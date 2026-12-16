@@ -103,7 +103,9 @@ const ProductDetail = () => {
   const [reviewsError, setReviewsError] = useState("");
   const [reviewsRetryKey, setReviewsRetryKey] = useState(0);
   const [activeImage, setActiveImage] = useState(0);
-  const mainProductImageRef = useRef(null);
+  const [imageZoomed, setImageZoomed] = useState(false);
+  const imageZoomOriginRef = useRef("50% 50%");
+  const zoomPreviewImageRef = useRef(null);
   const [activeVariantIndex, setActiveVariantIndex] = useState(0);
   const [selectedSize, setSelectedSize] = useState("");
   const [activeTab, setActiveTab] = useState("details");
@@ -347,21 +349,26 @@ const ProductDetail = () => {
   };
 
   const handleImageZoomMove = (event) => {
+    if (!window.matchMedia("(min-width: 1024px)").matches) return;
     const bounds = event.currentTarget.getBoundingClientRect();
     const x = Math.max(0, Math.min(100, ((event.clientX - bounds.left) / bounds.width) * 100));
     const y = Math.max(0, Math.min(100, ((event.clientY - bounds.top) / bounds.height) * 100));
-    if (mainProductImageRef.current) {
-      mainProductImageRef.current.style.transformOrigin = `${x}% ${y}%`;
-      mainProductImageRef.current.style.transform = "scale(1.8)";
+    imageZoomOriginRef.current = `${x}% ${y}%`;
+    if (zoomPreviewImageRef.current) {
+      zoomPreviewImageRef.current.style.transformOrigin = imageZoomOriginRef.current;
     }
+    setImageZoomed(true);
   };
 
   const resetImageZoom = () => {
-    if (mainProductImageRef.current) {
-      mainProductImageRef.current.style.transform = "scale(1)";
-      mainProductImageRef.current.style.transformOrigin = "50% 50%";
-    }
+    setImageZoomed(false);
   };
+
+  useEffect(() => {
+    if (imageZoomed && zoomPreviewImageRef.current) {
+      zoomPreviewImageRef.current.style.transformOrigin = imageZoomOriginRef.current;
+    }
+  }, [imageZoomed]);
 
   const handleReviewSubmit = async (event) => {
     event.preventDefault();
@@ -429,7 +436,7 @@ const ProductDetail = () => {
             )}
             <div className="relative order-1 min-w-0 overflow-hidden rounded-[26px] border border-[var(--brand-gold)]/35 bg-white shadow-[0_14px_38px_rgba(74,15,53,0.1)] sm:order-2">
               <div
-                className="relative aspect-[4/5] w-full max-h-[600px] cursor-zoom-in overflow-hidden"
+                className="relative aspect-[4/5] w-full max-h-[600px] cursor-zoom-in overflow-hidden lg:cursor-crosshair"
                 onMouseMove={handleImageZoomMove}
                 onMouseLeave={resetImageZoom}
               >
@@ -442,8 +449,7 @@ const ProductDetail = () => {
                 <img
                   src={galleryImages[activeImage] || getProductImageUrl(product)}
                   alt={productName}
-                  ref={mainProductImageRef}
-                  className="relative z-10 h-full w-full object-contain transition-transform duration-150 ease-out"
+                  className="relative z-10 h-full w-full object-contain"
                 />
                 {discount > 0 && (
                   <span className="absolute left-4 top-4 rounded-full bg-[var(--brand-primary)] px-3 py-1.5 text-xs font-black text-white shadow">
@@ -487,7 +493,17 @@ const ProductDetail = () => {
             </div>
           </div>
 
-          <div className="flex min-w-0 flex-col rounded-[26px] border border-[var(--brand-gold)]/30 bg-white p-5 shadow-[0_14px_38px_rgba(74,15,53,0.07)] sm:p-7 lg:max-h-[600px] lg:overflow-y-auto">
+          <div className="relative min-w-0">
+            <div className={`relative hidden min-w-0 overflow-hidden rounded-[26px] border border-[var(--brand-gold)]/30 bg-white shadow-[0_14px_38px_rgba(74,15,53,0.07)] lg:h-[600px] lg:max-h-[75vh] ${imageZoomed ? "lg:block" : ""}`}>
+              <img
+                ref={zoomPreviewImageRef}
+                src={galleryImages[activeImage] || getProductImageUrl(product)}
+                alt={`Zoomed view of ${productName}`}
+                className="h-full w-full object-contain"
+                style={{ transform: "scale(2)" }}
+              />
+            </div>
+            <div className={`flex min-w-0 flex-col rounded-[26px] border border-[var(--brand-gold)]/30 bg-white p-5 shadow-[0_14px_38px_rgba(74,15,53,0.07)] sm:p-7 lg:max-h-[600px] lg:overflow-y-auto ${imageZoomed ? "lg:hidden" : ""}`}>
             <div className="flex flex-wrap gap-2">
               {[product.gender, product.category, product.subcategory, product.product_type]
                 .filter(Boolean)
@@ -676,6 +692,7 @@ const ProductDetail = () => {
                 </div>
               ))}
             </div>
+          </div>
           </div>
         </section>
 
