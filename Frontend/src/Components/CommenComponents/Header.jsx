@@ -7,6 +7,7 @@ import api from "../../api";
 const Header = () => {
   const [headerOffers, setHeaderOffers] = useState([]);
   const [currentOfferIndex, setCurrentOfferIndex] = useState(0);
+  const [offerTransitionEnabled, setOfferTransitionEnabled] = useState(true);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -31,12 +32,35 @@ const Header = () => {
   useEffect(() => {
     if (headerOffers.length < 2) return undefined;
 
-    const intervalId = window.setInterval(() => {
-      setCurrentOfferIndex((current) => (current + 1) % headerOffers.length);
+    if (currentOfferIndex >= headerOffers.length) {
+      setOfferTransitionEnabled(false);
+      setCurrentOfferIndex(0);
+      const frameId = window.requestAnimationFrame(() => {
+        window.requestAnimationFrame(() => setOfferTransitionEnabled(true));
+      });
+      return () => window.cancelAnimationFrame(frameId);
+    }
+
+    const timeoutId = window.setTimeout(() => {
+      setCurrentOfferIndex(currentOfferIndex + 1);
     }, 3500);
 
-    return () => window.clearInterval(intervalId);
-  }, [headerOffers.length]);
+    return () => window.clearTimeout(timeoutId);
+  }, [currentOfferIndex, headerOffers.length]);
+
+  const handleOfferTransitionEnd = () => {
+    if (currentOfferIndex !== headerOffers.length) return;
+
+    setOfferTransitionEnabled(false);
+    setCurrentOfferIndex(0);
+    window.requestAnimationFrame(() => {
+      window.requestAnimationFrame(() => setOfferTransitionEnabled(true));
+    });
+  };
+
+  const carouselOffers = headerOffers.length > 1
+    ? [...headerOffers, headerOffers[0]]
+    : headerOffers;
 
   return (
     <header className="relative hidden overflow-hidden border-b border-[var(--brand-gold)]/25 bg-[#351027] text-[#fff7e8] md:block">
@@ -58,11 +82,12 @@ const Header = () => {
                 className="w-full max-w-[300px] overflow-hidden text-center font-bold text-[#ffe28a]"
               >
                 <div
-                  className="flex transition-transform duration-500 ease-in-out motion-reduce:transition-none"
+                  onTransitionEnd={handleOfferTransitionEnd}
+                  className={`flex ${offerTransitionEnabled ? "transition-transform duration-500 ease-in-out" : "transition-none"} motion-reduce:transition-none`}
                   style={{ transform: `translateX(-${currentOfferIndex * 100}%)` }}
                 >
-                  {headerOffers.map((offer) => (
-                    <span key={offer.id} className="w-full shrink-0 truncate px-2">
+                  {carouselOffers.map((offer, index) => (
+                    <span key={index === headerOffers.length ? "first-offer-clone" : offer.id} className="w-full shrink-0 truncate px-2">
                       {offer.title} — {Number(offer.offer_percentage)}% OFF
                     </span>
                   ))}
