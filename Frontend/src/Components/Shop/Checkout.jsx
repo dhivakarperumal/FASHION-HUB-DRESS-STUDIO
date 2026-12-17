@@ -294,7 +294,7 @@ const Checkout = () => {
     : outsideDeliveryRange
       ? `Your location is approximately ${distanceKm.toFixed(1)} km from the shop, beyond the ${deliverySettings.maxDeliveryDistance} km delivery limit.`
       : missingStoreLocation
-        ? "The shop delivery location has not been configured. Please contact the shop."
+        ? MISSING_STORE_LOCATION_MESSAGE
         : missingCustomerLocation
           ? "Use your current location or enter your address and calculate delivery charges."
           : "";
@@ -990,7 +990,7 @@ const Checkout = () => {
                   <button
                     type="button"
                     onClick={handlePlaceOrder}
-                    disabled={placingOrder || razorpayModalOpen || paymentResolutionRequired || loadingCart || pricingSettingsLoading || !pricingSettings || deliveryCharge == null || outsideDeliveryRange}
+                    disabled={placingOrder || razorpayModalOpen || paymentResolutionRequired || loadingCart || pricingSettingsLoading || !pricingSettings || deliveryCharge == null || outsideDeliveryRange || missingStoreLocation}
                     className="mt-4 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[var(--brand-primary-dark)] to-[var(--brand-primary)] px-4 text-sm font-bold text-white shadow-md transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-60"
                   >
                     <LockKeyhole size={16} />
@@ -1004,6 +1004,11 @@ const Checkout = () => {
                           ? "Place cash-on-delivery order"
                           : "Pay securely with Razorpay"}
                   </button>
+                  {missingStoreLocation && (
+                    <p className="mt-2 text-center text-xs font-semibold text-red-700" role="status">
+                      {MISSING_STORE_LOCATION_MESSAGE}
+                    </p>
+                  )}
                   <p className="mt-3 flex items-center justify-center gap-1.5 text-[10px] text-[var(--brand-muted)]">
                     <PackageCheck size={13} />
                     {paymentMethod === "cod" ? "Cash on delivery" : "Secure payment powered by Razorpay"}
