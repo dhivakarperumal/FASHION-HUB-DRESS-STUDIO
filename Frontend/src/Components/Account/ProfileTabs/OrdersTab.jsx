@@ -700,6 +700,22 @@ const OrdersTab = ({
                       ? `Order status: ${selectedOrderStatusLabel}`
                       : "Tracking details will appear here when available."}
                   </p>
+                  {(selectedOrder.courier_name || selectedOrder.courier_number) && (
+                    <dl className="mt-2 space-y-1.5 text-xs">
+                      {selectedOrder.courier_name && (
+                        <div className="grid grid-cols-[7rem_1fr] gap-2">
+                          <dt className="text-[var(--brand-muted)]">Courier Name</dt>
+                          <dd className="break-words font-semibold text-[var(--brand-text)]">{selectedOrder.courier_name}</dd>
+                        </div>
+                      )}
+                      {selectedOrder.courier_number && (
+                        <div className="grid grid-cols-[7rem_1fr] gap-2">
+                          <dt className="text-[var(--brand-muted)]">Tracking ID</dt>
+                          <dd className="break-all font-semibold text-[var(--brand-text)]">{selectedOrder.courier_number}</dd>
+                        </div>
+                      )}
+                    </dl>
+                  )}
                 </section>
                 <section className="rounded-xl border border-[#f2d9d4] bg-white p-4">
                   <h3 className="mb-2 flex items-center gap-2 font-serif font-bold text-[var(--brand-primary-dark)]">
