@@ -120,7 +120,7 @@ async function loadOrderMetrics(datePreset, startDate, endDate) {
     const count = Number(row.cnt) || 0;
     totalOrdersCount += count;
     const normalized = raw.toLowerCase();
-    if (normalized === "pending") orderStatusCounts.Pending += count;
+    if (normalized === "pending" || normalized === "order placed") orderStatusCounts.Pending += count;
     else if (normalized === "processing" || normalized === "confirmed" || normalized === "tailoring") {
       orderStatusCounts.Processing += count;
     } else if (normalized === "shipped" || normalized === "dispatched") {

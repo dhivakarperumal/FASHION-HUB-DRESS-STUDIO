@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import {
   ArrowRight,
+  BadgeCheck,
   Box,
   CalendarDays,
   CircleX,
@@ -20,40 +21,51 @@ import { formatCurrency } from "../../../utils/currency";
 import { resolveBackendImageUrl } from "../../Home/productDisplay";
 
 const ORDER_STATUS_STYLES = {
-  Delivered: { Icon: Box, className: "bg-emerald-50 text-emerald-700" },
-  Completed: { Icon: Box, className: "bg-emerald-50 text-emerald-700" },
-  Shipped: { Icon: Truck, className: "bg-blue-50 text-blue-700" },
-  Dispatched: { Icon: Truck, className: "bg-blue-50 text-blue-700" },
+  "Order Placed": { Icon: PackageCheck, className: "bg-violet-50 text-violet-700" },
+  Confirmed: { Icon: BadgeCheck, className: "bg-indigo-50 text-indigo-700" },
   Processing: { Icon: Clock3, className: "bg-amber-50 text-amber-700" },
-  Confirmed: { Icon: Clock3, className: "bg-amber-50 text-amber-700" },
-  Pending: { Icon: Clock3, className: "bg-amber-50 text-amber-700" },
+  Packed: { Icon: PackageCheck, className: "bg-purple-50 text-purple-700" },
+  Shipped: { Icon: Truck, className: "bg-blue-50 text-blue-700" },
+  Delivered: { Icon: Box, className: "bg-emerald-50 text-emerald-700" },
   Cancelled: { Icon: CircleX, className: "bg-rose-50 text-rose-700" },
-  Canceled: { Icon: CircleX, className: "bg-rose-50 text-rose-700" },
 };
 
-const TRACKING_STEPS = ["Order Placed", "Packing", "Shipping", "Out for Delivery", "Delivered"];
+const TRACKING_STEPS = ["Order Placed", "Confirmed", "Processing", "Packed", "Shipped", "Delivered"];
+
+function getDisplayStatus(status) {
+  switch (String(status || "").trim().toLowerCase()) {
+    case "pending":
+    case "new":
+    case "order placed":
+      return "Order Placed";
+    case "confirmed":
+      return "Confirmed";
+    case "processing":
+    case "tailoring":
+      return "Processing";
+    case "packed":
+    case "packing":
+      return "Packed";
+    case "shipped":
+    case "dispatched":
+      return "Shipped";
+    case "delivered":
+    case "completed":
+      return "Delivered";
+    case "cancelled":
+    case "canceled":
+      return "Cancelled";
+    default:
+      return "Order Placed";
+  }
+}
 
 function getStatusStyle(status) {
-  const key = Object.keys(ORDER_STATUS_STYLES).find(
-    (candidate) => candidate.toLowerCase() === String(status || "").toLowerCase(),
-  );
-  return ORDER_STATUS_STYLES[key] || ORDER_STATUS_STYLES.Pending;
+  return ORDER_STATUS_STYLES[getDisplayStatus(status)];
 }
 
 function getTrackingStep(status) {
-  switch (String(status || "").toLowerCase()) {
-    case "delivered":
-    case "completed":
-      return 5;
-    case "shipped":
-    case "dispatched":
-      return 3;
-    case "processing":
-    case "confirmed":
-      return 2;
-    default:
-      return 1;
-  }
+  return TRACKING_STEPS.indexOf(getDisplayStatus(status)) + 1;
 }
 
 function formatOrderDate(value) {
@@ -160,6 +172,7 @@ const OrdersTab = ({ orderToOpen = null }) => {
   const selectedOrderStatus = selectedOrder ? getStatusStyle(selectedOrder.status) : null;
   const SelectedOrderStatusIcon = selectedOrderStatus?.Icon;
   const selectedTrackingStep = selectedOrder ? getTrackingStep(selectedOrder.status) : 0;
+  const selectedOrderStatusLabel = selectedOrder ? getDisplayStatus(selectedOrder.status) : "";
   const selectedItems = selectedOrder ? getOrderItems(selectedOrder) : [];
   const selectedCustomer = selectedOrder?.customers?.[0];
   const orderSubtotal = selectedOrder ? getOrderSubtotal(selectedOrder) : 0;
@@ -231,7 +244,7 @@ const OrdersTab = ({ orderToOpen = null }) => {
                     </h3>
                     <p className="mt-1 text-sm text-[var(--brand-muted)]">Placed on: {formatOrderDate(order.created_at)}</p>
                     <span className={`mt-3 inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-bold ${status.className}`}>
-                      <StatusIcon size={14} aria-hidden="true" /> {order.status || "Pending"}
+                      <StatusIcon size={14} aria-hidden="true" /> {getDisplayStatus(order.status)}
                     </span>
                     <p className="mt-3 truncate text-sm font-bold text-[var(--brand-primary-dark)]">
                       {itemCount} {itemCount === 1 ? "Item" : "Items"} <span className="px-1">·</span> {formatCurrency(Number(order.total_amount || 0))}
@@ -281,7 +294,7 @@ const OrdersTab = ({ orderToOpen = null }) => {
               <div className="flex shrink-0 items-center gap-2 sm:gap-4">
                 <span className={`hidden items-center gap-1.5 rounded-full bg-white px-3 py-1.5 text-xs font-bold sm:inline-flex ${selectedOrderStatus.className}`}>
                   {SelectedOrderStatusIcon && <SelectedOrderStatusIcon size={14} aria-hidden="true" />}
-                  {selectedOrder.status || "Pending"}
+                  {selectedOrderStatusLabel}
                 </span>
                 <button
                   type="button"
@@ -324,31 +337,40 @@ const OrdersTab = ({ orderToOpen = null }) => {
                     <Truck size={19} aria-hidden="true" /> Order Tracking
                   </h3>
                   <span className="rounded-full bg-[var(--brand-primary)]/10 px-3 py-1 text-[10px] font-bold text-[var(--brand-primary-dark)]">
-                    Current: {selectedOrder.status || "Pending"}
+                    Current: {selectedOrderStatusLabel}
                   </span>
                 </div>
-                <div className="relative grid grid-cols-5">
-                  <div className="absolute left-[10%] right-[10%] top-3.5 h-px bg-[var(--brand-primary)]/25" />
-                  <div
-                    className="absolute left-[10%] top-3.5 h-px bg-[var(--brand-primary)]"
-                    style={{ width: `${(selectedTrackingStep - 1) * 20}%` }}
-                  />
-                  {TRACKING_STEPS.map((step, index) => {
-                    const complete = index < selectedTrackingStep;
-                    const current = index === selectedTrackingStep - 1;
-                    return (
-                      <div key={step} className="relative z-[1] flex min-w-0 flex-col items-center text-center">
-                        <span className={`flex h-7 w-7 items-center justify-center rounded-full border text-[11px] font-bold ${complete || current ? "border-[var(--brand-primary)] bg-[var(--brand-primary)] text-white" : "border-[var(--brand-primary)]/45 bg-white text-[var(--brand-primary)]"}`}>
-                          {index + 1}
-                        </span>
-                        <span className={`mt-2 px-0.5 text-[9px] font-semibold leading-3 sm:text-[11px] ${current ? "text-[var(--brand-primary-dark)]" : "text-[var(--brand-muted)]"}`}>
-                          {step}
-                        </span>
-                        {current && <span className="mt-0.5 text-[9px] font-bold text-[var(--brand-primary)]">Current</span>}
-                      </div>
-                    );
-                  })}
-                </div>
+                {selectedOrderStatusLabel === "Cancelled" ? (
+                  <div className="flex items-center gap-3 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm font-semibold text-rose-700">
+                    <CircleX size={20} aria-hidden="true" />
+                    This order has been cancelled.
+                  </div>
+                ) : (
+                  <div className="relative grid grid-cols-6">
+                    <div className="absolute left-[10%] right-[10%] top-3.5 h-px bg-[var(--brand-primary)]/25" />
+                    <div
+                      className="absolute left-[10%] top-3.5 h-px bg-[var(--brand-primary)]"
+                      style={{
+                        width: `${((selectedTrackingStep - 1) / (TRACKING_STEPS.length - 1)) * 80}%`,
+                      }}
+                    />
+                    {TRACKING_STEPS.map((step, index) => {
+                      const complete = index < selectedTrackingStep;
+                      const current = index === selectedTrackingStep - 1;
+                      return (
+                        <div key={step} className="relative z-[1] flex min-w-0 flex-col items-center text-center">
+                          <span className={`flex h-7 w-7 items-center justify-center rounded-full border text-[11px] font-bold ${complete || current ? "border-[var(--brand-primary)] bg-[var(--brand-primary)] text-white" : "border-[var(--brand-primary)]/45 bg-white text-[var(--brand-primary)]"}`}>
+                            {index + 1}
+                          </span>
+                          <span className={`mt-2 px-0.5 text-[8px] font-semibold leading-3 sm:text-[11px] ${current ? "text-[var(--brand-primary-dark)]" : "text-[var(--brand-muted)]"}`}>
+                            {step}
+                          </span>
+                          {current && <span className="mt-0.5 text-[9px] font-bold text-[var(--brand-primary)]">Current</span>}
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
               </section>
 
               <div className="grid gap-3 sm:grid-cols-2">
@@ -425,8 +447,8 @@ const OrdersTab = ({ orderToOpen = null }) => {
                     <Truck size={18} aria-hidden="true" /> Shipment Details
                   </h3>
                   <p className="text-xs text-[var(--brand-primary)]">
-                    {selectedOrder.status === "Shipped" || selectedOrder.status === "Delivered"
-                      ? `Order status: ${selectedOrder.status}`
+                    {["Shipped", "Delivered"].includes(selectedOrderStatusLabel)
+                      ? `Order status: ${selectedOrderStatusLabel}`
                       : "Tracking details will appear here when available."}
                   </p>
                 </section>

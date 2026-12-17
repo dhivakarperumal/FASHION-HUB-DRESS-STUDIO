@@ -11,6 +11,8 @@ import {
   X,
   Shirt,
   LogOut,
+  Mail,
+  ShieldCheck,
 } from "lucide-react";
 import PageContainer from "./PageContainer";
 import CartDrawer from "./CartDrawer";
@@ -36,6 +38,7 @@ const Navbar = () => {
   const [openDropdown, setOpenDropdown] = useState(null);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [accountOpen, setAccountOpen] = useState(false);
+  const [logoutConfirmOpen, setLogoutConfirmOpen] = useState(false);
   const [wishlistOpen, setWishlistOpen] = useState(false);
   const [categories, setCategories] = useState([]);
   const [selectedCategory, setSelectedCategory] = useState(null);
@@ -74,7 +77,18 @@ const Navbar = () => {
     };
   }, [accountOpen]);
 
+  useEffect(() => {
+    if (!logoutConfirmOpen) return undefined;
+    const handleKeyDown = (event) => {
+      if (event.key === "Escape") setLogoutConfirmOpen(false);
+    };
+    document.addEventListener("keydown", handleKeyDown);
+    return () => document.removeEventListener("keydown", handleKeyDown);
+  }, [logoutConfirmOpen]);
+
   const wishlistCount = wishlist.length;
+  const accountDisplayName = String(user?.name || user?.username || profileName || "My Account").trim();
+  const accountEmail = String(user?.email || "").trim();
   const userRole = String(user?.role || "").trim().toLowerCase();
   const isAdmin = userRole === "admin";
   const isSuperAdmin = userRole === "superadmin";
@@ -157,6 +171,7 @@ const Navbar = () => {
   const handleLogout = async () => {
     try {
       await logout();
+      setLogoutConfirmOpen(false);
       closeMenus();
       navigate("/login", { replace: true });
     } catch (error) {
@@ -417,17 +432,37 @@ const Navbar = () => {
                 </button>
 
                 {accountOpen && user && (
-                  <div className={`absolute right-0 top-full z-50 mt-3 w-52 rounded-2xl p-2 text-[var(--brand-primary-dark)] ${glassDropdownClass}`}>
-                    <>
+                  <div className={`absolute right-0 top-full z-50 mt-3 w-64 overflow-hidden rounded-2xl p-2 text-[var(--brand-primary-dark)] ${glassDropdownClass}`}>
+                    <div className="flex items-center gap-3 rounded-xl bg-gradient-to-br from-[var(--brand-primary)]/10 to-[var(--brand-gold)]/15 p-3">
+                      <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-[var(--brand-gold)]/60 bg-white text-base font-black uppercase text-[var(--brand-primary)] shadow-sm">
+                        {accountDisplayName.charAt(0) || "U"}
+                      </span>
+                      <div className="min-w-0">
+                        <p className="truncate text-sm font-bold text-[var(--brand-primary-dark)]" title={accountDisplayName}>
+                          {accountDisplayName}
+                        </p>
+                        <p className="mt-1 flex min-w-0 items-center gap-1.5 text-xs text-[var(--brand-muted)]">
+                          <Mail size={13} className="shrink-0" aria-hidden="true" />
+                          <span className="truncate" title={accountEmail || undefined}>
+                            {accountEmail || "Email not provided"}
+                          </span>
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className="my-2 h-px bg-[var(--brand-border)]" />
+                    <div className="space-y-1">
                       <button
                         type="button"
                         onClick={() => {
                           setAccountOpen(false);
                           navigate("/profile");
                         }}
-                        className="w-full rounded-xl px-3 py-2.5 text-left text-sm font-medium transition hover:bg-[var(--brand-surface)]"
+                        className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-semibold transition hover:bg-[var(--brand-primary)]/8"
                       >
-                        My Profile
+                        <UserRound size={17} className="shrink-0 text-[var(--brand-primary)]" aria-hidden="true" />
+                        <span className="flex-1">My Profile</span>
+                        <ChevronRight size={15} className="text-[var(--brand-muted)]" aria-hidden="true" />
                       </button>
 
                       {isSuperAdmin && (
@@ -437,9 +472,11 @@ const Navbar = () => {
                             setAccountOpen(false);
                             navigate("/superadmin");
                           }}
-                          className="w-full rounded-xl px-3 py-2.5 text-left text-sm font-semibold text-[var(--brand-primary-dark)] transition hover:bg-[var(--brand-surface)]"
+                          className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-semibold transition hover:bg-[var(--brand-primary)]/8"
                         >
-                          Super Admin Panel
+                          <ShieldCheck size={17} className="shrink-0 text-[var(--brand-primary)]" aria-hidden="true" />
+                          <span className="flex-1">Super Admin Panel</span>
+                          <ChevronRight size={15} className="text-[var(--brand-muted)]" aria-hidden="true" />
                         </button>
                       )}
                       {isAdmin && (
@@ -449,20 +486,27 @@ const Navbar = () => {
                             setAccountOpen(false);
                             navigate("/admin");
                           }}
-                          className="w-full rounded-xl px-3 py-2.5 text-left text-sm font-semibold text-[var(--brand-primary-dark)] transition hover:bg-[var(--brand-surface)]"
+                          className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-semibold transition hover:bg-[var(--brand-primary)]/8"
                         >
-                          Admin Panel
+                          <ShieldCheck size={17} className="shrink-0 text-[var(--brand-primary)]" aria-hidden="true" />
+                          <span className="flex-1">Admin Panel</span>
+                          <ChevronRight size={15} className="text-[var(--brand-muted)]" aria-hidden="true" />
                         </button>
                       )}
-                      <button
-                        type="button"
-                        onClick={handleLogout}
-                        className="flex w-full items-center gap-2 rounded-xl px-3 py-2.5 text-left text-sm text-[var(--brand-danger)] transition hover:bg-[var(--brand-danger)]"
-                      >
-                        <LogOut size={16} />
-                        Logout
-                      </button>
-                    </>
+                    </div>
+
+                    <div className="my-2 h-px bg-[var(--brand-border)]" />
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setAccountOpen(false);
+                        setLogoutConfirmOpen(true);
+                      }}
+                      className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-semibold text-[var(--brand-danger)] transition hover:bg-[var(--brand-danger)]/10"
+                    >
+                      <LogOut size={17} aria-hidden="true" />
+                      Logout
+                    </button>
                   </div>
                 )}
               </div>
@@ -627,6 +671,46 @@ const Navbar = () => {
     </header>
     <CartDrawer isOpen={cartOpen} onClose={() => setCartOpen(false)} />
     <WishlistDrawer isOpen={wishlistOpen} onClose={() => setWishlistOpen(false)} />
+    {logoutConfirmOpen && (
+      <div className="fixed inset-0 z-[140] flex items-center justify-center bg-[var(--brand-primary-dark)]/55 p-4 backdrop-blur-sm">
+        <section
+          role="alertdialog"
+          aria-modal="true"
+          aria-labelledby="navbar-logout-confirm-title"
+          aria-describedby="navbar-logout-confirm-description"
+          className="w-full max-w-md overflow-hidden rounded-2xl border border-[var(--brand-primary)]/15 bg-white shadow-2xl"
+        >
+          <div className="bg-gradient-to-br from-[var(--brand-primary)]/10 to-white px-6 py-6">
+            <span className="mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-[var(--brand-primary)]/10 text-[var(--brand-primary)]">
+              <LogOut size={22} aria-hidden="true" />
+            </span>
+            <h2 id="navbar-logout-confirm-title" className="text-lg font-extrabold text-[var(--brand-primary-dark)]">
+              Log out of your account?
+            </h2>
+            <p id="navbar-logout-confirm-description" className="mt-2 text-sm leading-6 text-[var(--brand-muted)]">
+              You’ll be signed out of Fashion Hub on this device.
+            </p>
+          </div>
+          <div className="flex flex-col-reverse gap-3 border-t border-[var(--brand-primary)]/10 px-6 py-4 sm:flex-row sm:justify-end">
+            <button
+              type="button"
+              onClick={() => setLogoutConfirmOpen(false)}
+              className="min-h-11 rounded-xl border border-[var(--brand-primary)]/25 px-5 text-sm font-bold text-[var(--brand-primary-dark)] transition hover:bg-[var(--brand-primary)]/5"
+            >
+              Stay Signed In
+            </button>
+            <button
+              type="button"
+              onClick={handleLogout}
+              className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[var(--brand-primary)] px-5 text-sm font-bold text-white shadow-sm transition hover:bg-[var(--brand-primary-dark)]"
+            >
+              <LogOut size={16} aria-hidden="true" />
+              Log Out
+            </button>
+          </div>
+        </section>
+      </div>
+    )}
     </>
   );
 };
