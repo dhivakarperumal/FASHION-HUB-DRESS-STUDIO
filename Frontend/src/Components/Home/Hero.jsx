@@ -81,7 +81,7 @@ const Hero = () => {
                   <img
                     src={resolveBackendImageUrl(banner.image)}
                     alt={banner.title || "Fashion collection"}
-                    className="hero-ken-burns h-full w-full object-cover object-right xl:object-center"
+                    className="hero-ken-burns h-full w-full object-cover object-[78%_center] md:object-right xl:object-center"
                   />
                 </picture>
                 <div className="absolute inset-0 z-10 hidden bg-gradient-to-r from-[#fffaf2]/35 via-[#fffaf2]/20 via-55% to-transparent xl:block" />
