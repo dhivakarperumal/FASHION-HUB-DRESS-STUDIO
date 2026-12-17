@@ -4,7 +4,7 @@ import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
 import {
   Heart,
   Search,
-  ShoppingBag,
+  ShoppingCart,
   UserRound,
   ChevronDown,
   ChevronRight,
@@ -51,7 +51,9 @@ const Navbar = () => {
   const [searchQuery, setSearchQuery] = useState("");
   const [searchProductsLoading, setSearchProductsLoading] = useState(true);
   const [searchProductsError, setSearchProductsError] = useState("");
+  const [orderCountState, setOrderCountState] = useState({ userKey: null, count: 0 });
   const searchInputRef = useRef(null);
+  const orderUserKey = user?.id ?? user?.user_id ?? user?.email ?? user?.username ?? null;
 
   useEffect(() => {
     const handleScroll = () => {
@@ -62,6 +64,31 @@ const Navbar = () => {
     window.addEventListener("scroll", handleScroll, { passive: true });
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
+
+  useEffect(() => {
+    const role = String(user?.role || "").trim().toLowerCase();
+    if (!orderUserKey || role === "admin" || role === "superadmin") return undefined;
+
+    const controller = new AbortController();
+    const loadOrderCount = async () => {
+      try {
+        const { data } = await api.get("/orders/my", { signal: controller.signal });
+        if (!Array.isArray(data)) {
+          throw new TypeError("The customer orders response must be a list.");
+        }
+        if (!controller.signal.aborted) {
+          setOrderCountState({ userKey: orderUserKey, count: data.length });
+        }
+      } catch (error) {
+        if (!controller.signal.aborted) {
+          console.error("Failed to load navbar order count:", error);
+        }
+      }
+    };
+
+    void loadOrderCount();
+    return () => controller.abort();
+  }, [orderUserKey, user?.role]);
 
   useEffect(() => {
     if (!accountOpen) return undefined;
@@ -117,12 +144,15 @@ const Navbar = () => {
     return () => document.removeEventListener("keydown", handleKeyDown);
   }, [logoutConfirmOpen]);
 
-  const wishlistCount = wishlist.length;
-  const accountDisplayName = String(user?.name || user?.username || profileName || "My Account").trim();
-  const accountEmail = String(user?.email || "").trim();
   const userRole = String(user?.role || "").trim().toLowerCase();
   const isAdmin = userRole === "admin";
   const isSuperAdmin = userRole === "superadmin";
+  const wishlistCount = wishlist.length;
+  const orderCount = !isAdmin && !isSuperAdmin && orderCountState.userKey === orderUserKey
+    ? orderCountState.count
+    : 0;
+  const accountDisplayName = String(user?.name || user?.username || profileName || "My Account").trim();
+  const accountEmail = String(user?.email || "").trim();
   const currentParams = new URLSearchParams(location.search);
   const selectedCategories = currentParams.getAll("category");
   const isCategoryActive = (name) =>
@@ -551,12 +581,17 @@ const Navbar = () => {
               <button
                 type="button"
                 onClick={handleOrdersClick}
-                aria-label="My orders"
-                className="group flex min-w-[46px] flex-col items-center gap-0.5 text-[var(--brand-primary-dark)] transition hover:text-[var(--brand-primary)]"
+                aria-label={orderCount > 0 ? `My orders, ${orderCount} orders` : "My orders"}
+                className="group relative flex min-w-[46px] flex-col items-center gap-0.5 text-[var(--brand-primary-dark)] transition hover:text-[var(--brand-primary)]"
               >
                 <span className={iconCircleClass}>
                   <ClipboardList size={14} />
                 </span>
+                {orderCount > 0 && (
+                  <span aria-hidden="true" className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-[var(--brand-gold)] px-1 text-[9px] font-bold text-[#351027] ring-2 ring-white">
+                    {orderCount > 99 ? "99+" : orderCount}
+                  </span>
+                )}
                 <span className="sr-only">My orders</span>
               </button>
 
@@ -568,7 +603,7 @@ const Navbar = () => {
                 aria-label={`Shopping cart, ${cartCount} items`}
               >
                 <span className={iconCircleClass}>
-                  <ShoppingBag size={14} />
+                  <ShoppingCart size={14} />
                 </span>
                 {cartCount > 0 && (
                   <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-[var(--brand-gold)] px-1 text-[9px] font-bold text-[#351027] ring-2 ring-white">
@@ -646,10 +681,15 @@ const Navbar = () => {
               <button
                 type="button"
                 onClick={handleOrdersClick}
-                aria-label="My orders"
+                aria-label={orderCount > 0 ? `My orders, ${orderCount} orders` : "My orders"}
                 className={iconButtonClass}
               >
                 <ClipboardList size={14} />
+                {orderCount > 0 && (
+                  <span aria-hidden="true" className="absolute -right-0.5 -top-0.5 flex h-3.5 min-w-3.5 items-center justify-center rounded-full bg-[var(--brand-gold)] px-1 text-[8px] font-bold text-[#351027] ring-2 ring-white">
+                    {orderCount > 99 ? "99+" : orderCount}
+                  </span>
+                )}
               </button>
 
               <button
@@ -661,7 +701,7 @@ const Navbar = () => {
                 aria-label={`Shopping cart, ${cartCount} items`}
                 className={iconButtonClass}
               >
-                <ShoppingBag size={16} />
+                <ShoppingCart size={16} />
                 {cartCount > 0 && (
                   <span className="absolute -right-0.5 -top-0.5 flex h-3.5 min-w-3.5 items-center justify-center rounded-full bg-[var(--brand-gold)] px-1 text-[8px] font-bold text-[#351027] ring-2 ring-white">
                     {cartCount}
