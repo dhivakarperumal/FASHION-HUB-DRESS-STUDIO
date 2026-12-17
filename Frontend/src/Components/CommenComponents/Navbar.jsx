@@ -11,6 +11,8 @@ import {
   X,
   Shirt,
   LogOut,
+  Mail,
+  ShieldCheck,
 } from "lucide-react";
 import PageContainer from "./PageContainer";
 import CartDrawer from "./CartDrawer";
@@ -75,6 +77,8 @@ const Navbar = () => {
   }, [accountOpen]);
 
   const wishlistCount = wishlist.length;
+  const accountDisplayName = String(user?.name || user?.username || profileName || "My Account").trim();
+  const accountEmail = String(user?.email || "").trim();
   const userRole = String(user?.role || "").trim().toLowerCase();
   const isAdmin = userRole === "admin";
   const isSuperAdmin = userRole === "superadmin";
@@ -417,17 +421,37 @@ const Navbar = () => {
                 </button>
 
                 {accountOpen && user && (
-                  <div className={`absolute right-0 top-full z-50 mt-3 w-52 rounded-2xl p-2 text-[var(--brand-primary-dark)] ${glassDropdownClass}`}>
-                    <>
+                  <div className={`absolute right-0 top-full z-50 mt-3 w-64 overflow-hidden rounded-2xl p-2 text-[var(--brand-primary-dark)] ${glassDropdownClass}`}>
+                    <div className="flex items-center gap-3 rounded-xl bg-gradient-to-br from-[var(--brand-primary)]/10 to-[var(--brand-gold)]/15 p-3">
+                      <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-[var(--brand-gold)]/60 bg-white text-base font-black uppercase text-[var(--brand-primary)] shadow-sm">
+                        {accountDisplayName.charAt(0) || "U"}
+                      </span>
+                      <div className="min-w-0">
+                        <p className="truncate text-sm font-bold text-[var(--brand-primary-dark)]" title={accountDisplayName}>
+                          {accountDisplayName}
+                        </p>
+                        <p className="mt-1 flex min-w-0 items-center gap-1.5 text-xs text-[var(--brand-muted)]">
+                          <Mail size={13} className="shrink-0" aria-hidden="true" />
+                          <span className="truncate" title={accountEmail || undefined}>
+                            {accountEmail || "Email not provided"}
+                          </span>
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className="my-2 h-px bg-[var(--brand-border)]" />
+                    <div className="space-y-1">
                       <button
                         type="button"
                         onClick={() => {
                           setAccountOpen(false);
                           navigate("/profile");
                         }}
-                        className="w-full rounded-xl px-3 py-2.5 text-left text-sm font-medium transition hover:bg-[var(--brand-surface)]"
+                        className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-semibold transition hover:bg-[var(--brand-primary)]/8"
                       >
-                        My Profile
+                        <UserRound size={17} className="shrink-0 text-[var(--brand-primary)]" aria-hidden="true" />
+                        <span className="flex-1">My Profile</span>
+                        <ChevronRight size={15} className="text-[var(--brand-muted)]" aria-hidden="true" />
                       </button>
 
                       {isSuperAdmin && (
@@ -437,9 +461,11 @@ const Navbar = () => {
                             setAccountOpen(false);
                             navigate("/superadmin");
                           }}
-                          className="w-full rounded-xl px-3 py-2.5 text-left text-sm font-semibold text-[var(--brand-primary-dark)] transition hover:bg-[var(--brand-surface)]"
+                          className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-semibold transition hover:bg-[var(--brand-primary)]/8"
                         >
-                          Super Admin Panel
+                          <ShieldCheck size={17} className="shrink-0 text-[var(--brand-primary)]" aria-hidden="true" />
+                          <span className="flex-1">Super Admin Panel</span>
+                          <ChevronRight size={15} className="text-[var(--brand-muted)]" aria-hidden="true" />
                         </button>
                       )}
                       {isAdmin && (
@@ -449,20 +475,24 @@ const Navbar = () => {
                             setAccountOpen(false);
                             navigate("/admin");
                           }}
-                          className="w-full rounded-xl px-3 py-2.5 text-left text-sm font-semibold text-[var(--brand-primary-dark)] transition hover:bg-[var(--brand-surface)]"
+                          className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-semibold transition hover:bg-[var(--brand-primary)]/8"
                         >
-                          Admin Panel
+                          <ShieldCheck size={17} className="shrink-0 text-[var(--brand-primary)]" aria-hidden="true" />
+                          <span className="flex-1">Admin Panel</span>
+                          <ChevronRight size={15} className="text-[var(--brand-muted)]" aria-hidden="true" />
                         </button>
                       )}
-                      <button
-                        type="button"
-                        onClick={handleLogout}
-                        className="flex w-full items-center gap-2 rounded-xl px-3 py-2.5 text-left text-sm text-[var(--brand-danger)] transition hover:bg-[var(--brand-danger)]"
-                      >
-                        <LogOut size={16} />
-                        Logout
-                      </button>
-                    </>
+                    </div>
+
+                    <div className="my-2 h-px bg-[var(--brand-border)]" />
+                    <button
+                      type="button"
+                      onClick={handleLogout}
+                      className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-semibold text-[var(--brand-danger)] transition hover:bg-[var(--brand-danger)]/10"
+                    >
+                      <LogOut size={17} aria-hidden="true" />
+                      Logout
+                    </button>
                   </div>
                 )}
               </div>
