@@ -154,10 +154,10 @@ const Navbar = () => {
   const navLinkClass = ({ isActive }) => getDesktopNavItemClass(isActive);
 
   const iconCircleClass =
-    "flex h-10 w-10 items-center justify-center rounded-full border border-[var(--brand-gold-light)]/55 bg-[var(--brand-primary)]/5 text-[var(--brand-primary-dark)] shadow-[0_2px_10px_rgba(53,16,39,0.08)] backdrop-blur-md transition-all duration-200 group-hover:-translate-y-0.5 group-hover:border-[var(--brand-gold)] group-hover:bg-[var(--brand-primary)]/10 group-hover:text-[var(--brand-primary)]";
+    "flex h-9 w-9 items-center justify-center rounded-full border border-[var(--brand-gold-light)]/55 bg-[var(--brand-primary)]/5 text-[var(--brand-primary-dark)] shadow-[0_2px_10px_rgba(53,16,39,0.08)] backdrop-blur-md transition-all duration-200 group-hover:-translate-y-0.5 group-hover:border-[var(--brand-gold)] group-hover:bg-[var(--brand-primary)]/10 group-hover:text-[var(--brand-primary)]";
 
   const iconButtonClass =
-    "relative flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[var(--brand-gold-light)]/55 bg-[var(--brand-primary)]/5 text-[var(--brand-primary-dark)] shadow-[0_2px_10px_rgba(53,16,39,0.08)] backdrop-blur-md transition-all duration-200 hover:-translate-y-0.5 hover:border-[var(--brand-gold)] hover:bg-[var(--brand-primary)]/10 hover:text-[var(--brand-primary)]";
+    "relative flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[var(--brand-gold-light)]/55 bg-[var(--brand-primary)]/5 text-[var(--brand-primary-dark)] shadow-[0_2px_10px_rgba(53,16,39,0.08)] backdrop-blur-md transition-all duration-200 hover:-translate-y-0.5 hover:border-[var(--brand-gold)] hover:bg-[var(--brand-primary)]/10 hover:text-[var(--brand-primary)]";
 
   const glassDropdownClass =
     "border border-[var(--brand-gold-light)]/90 bg-[var(--brand-surface)]/95 backdrop-blur-xl shadow-[0_18px_42px_-12px_rgba(var(--brand-primary-rgb), 0.2)]";
@@ -374,10 +374,10 @@ const Navbar = () => {
                 aria-label={`Shopping cart, ${cartCount} items`}
               >
                 <span className={iconCircleClass}>
-                  <ShoppingBag size={19} />
+                  <ShoppingBag size={16} />
                 </span>
                 {cartCount > 0 && (
-                  <span className="absolute -right-0.5 -top-0.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-[var(--brand-gold)] px-1 text-[10px] font-bold text-[#351027] ring-2 ring-white">
+                  <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-[var(--brand-gold)] px-1 text-[9px] font-bold text-[#351027] ring-2 ring-white">
                     {cartCount}
                   </span>
                 )}
@@ -392,10 +392,10 @@ const Navbar = () => {
                 aria-label={`Wishlist, ${wishlistCount} items`}
               >
                 <span className={iconCircleClass}>
-                  <Heart size={19} />
+                  <Heart size={16} />
                 </span>
                 {wishlistCount > 0 && (
-                  <span className="absolute -right-0.5 -top-0.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-[var(--brand-gold)] px-1 text-[10px] font-bold text-[#351027] ring-2 ring-white">
+                  <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-[var(--brand-gold)] px-1 text-[9px] font-bold text-[#351027] ring-2 ring-white">
                     {wishlistCount}
                   </span>
                 )}
@@ -524,9 +524,9 @@ const Navbar = () => {
                 aria-label={`Shopping cart, ${cartCount} items`}
                 className={iconButtonClass}
               >
-                <ShoppingBag size={19} />
+                <ShoppingBag size={16} />
                 {cartCount > 0 && (
-                  <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-[var(--brand-gold)] px-1 text-[9px] font-bold text-[#351027] ring-2 ring-white">
+                  <span className="absolute -right-0.5 -top-0.5 flex h-3.5 min-w-3.5 items-center justify-center rounded-full bg-[var(--brand-gold)] px-1 text-[8px] font-bold text-[#351027] ring-2 ring-white">
                     {cartCount}
                   </span>
                 )}
@@ -541,12 +541,24 @@ const Navbar = () => {
                 aria-label={`Wishlist, ${wishlistCount} items`}
                 className={iconButtonClass}
               >
-                <Heart size={19} />
+                <Heart size={16} />
                 {wishlistCount > 0 && (
-                  <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-[var(--brand-gold)] px-1 text-[9px] font-bold text-[#351027] ring-2 ring-white">
+                  <span className="absolute -right-0.5 -top-0.5 flex h-3.5 min-w-3.5 items-center justify-center rounded-full bg-[var(--brand-gold)] px-1 text-[8px] font-bold text-[#351027] ring-2 ring-white">
                     {wishlistCount}
                   </span>
                 )}
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  closeMenus();
+                  navigate(user ? "/profile" : "/login");
+                }}
+                aria-label={user ? `My account, ${profileName}` : "Login or create an account"}
+                className={iconButtonClass}
+              >
+                <UserRound size={16} />
               </button>
 
               <button
@@ -556,7 +568,7 @@ const Navbar = () => {
                 aria-expanded={mobileMenuOpen}
                 className={iconButtonClass}
               >
-                {mobileMenuOpen ? <X size={19} /> : <Menu size={19} />}
+                {mobileMenuOpen ? <X size={16} /> : <Menu size={16} />}
               </button>
             </div>
           </div>
@@ -648,18 +660,6 @@ const Navbar = () => {
                   {page.label}
                 </NavLink>
               ))}
-
-              <button
-                type="button"
-                onClick={() => {
-                  closeMenus();
-                  navigate(user ? (isSuperAdmin ? "/superadmin" : "/profile") : "/login");
-                }}
-                className="mt-3 flex w-full items-center justify-center gap-2 rounded-full bg-primary px-4 py-3 text-sm font-semibold text-[var(--brand-gold-light)] shadow-sm transition hover:bg-secondary"
-              >
-                <UserRound size={17} />
-                {user ? (isSuperAdmin ? "Super Admin Panel" : "My Account") : "Login / Register"}
-              </button>
 
             </div>
           )}
