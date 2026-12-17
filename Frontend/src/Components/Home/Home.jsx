@@ -8,6 +8,9 @@ import CategoryShowcase from "./CategoryShowcase";
 import FeaturedStyles from "./FeaturedStyles";
 import TrendingStyles from "./TrendingStyles";
 import NewArrivals from "./NewArrivals";
+import MenProducts from "./MenProducts";
+import WomenProducts from "./WomenProducts";
+import KidsProducts from "./KidsProducts";
 import AboutUs from "./AboutUs";
 import HomeReviews from "./HomeReviews";
 import PageContainer from "../CommenComponents/PageContainer";
@@ -82,6 +85,9 @@ const Home = () => {
       )}
       {productsReady && <FeaturedStyles {...carouselProps} products={products.slice(0, 12)} />}
       {productsReady && <GenderShowcase />}
+      {productsReady && <MenProducts {...carouselProps} products={products} />}
+      {productsReady && <WomenProducts {...carouselProps} products={products} />}
+      {productsReady && <KidsProducts {...carouselProps} products={products} />}
       {productsReady && <TrendingStyles {...carouselProps} products={trendingProducts} />}
       <OfferBanner />
       {productsReady && <NewArrivals {...carouselProps} products={products.slice(0, 12)} />}
