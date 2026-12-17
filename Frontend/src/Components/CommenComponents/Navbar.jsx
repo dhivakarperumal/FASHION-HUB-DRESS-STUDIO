@@ -531,12 +531,12 @@ const Navbar = () => {
                 type="button"
                 data-navbar-search
                 onClick={toggleSearch}
-                aria-label={searchOpen ? "Close product search" : "Search products"}
+                aria-label="Search products"
                 aria-expanded={searchOpen}
                 className="group flex min-w-[46px] flex-col items-center gap-0.5 text-[var(--brand-primary-dark)] transition hover:text-[var(--brand-primary)]"
               >
                 <span className={iconCircleClass}>
-                  {searchOpen ? <X size={14} /> : <Search size={14} />}
+                  <Search size={14} />
                 </span>
                 <span className="sr-only">Search products</span>
               </button>
@@ -617,11 +617,11 @@ const Navbar = () => {
                 type="button"
                 data-navbar-search
                 onClick={toggleSearch}
-                aria-label={searchOpen ? "Close product search" : "Search products"}
+                aria-label="Search products"
                 aria-expanded={searchOpen}
                 className={iconButtonClass}
               >
-                {searchOpen ? <X size={14} /> : <Search size={14} />}
+                <Search size={14} />
               </button>
 
               <button
@@ -793,10 +793,13 @@ const Navbar = () => {
         {searchOpen && (
           <div
             data-navbar-search
-            className={`absolute inset-x-0 top-full z-40 border-b border-[var(--brand-gold-light)]/70 bg-white/95 shadow-[0_18px_36px_-16px_rgba(53,16,39,0.28)] backdrop-blur-xl ${glassDropdownClass}`}
+            className="absolute inset-x-0 top-full z-40"
           >
             <PageContainer className="py-3 sm:py-4">
-              <form onSubmit={handleSearchSubmit} className="flex gap-2">
+              <form
+                onSubmit={handleSearchSubmit}
+                className="mx-auto flex w-full gap-2 rounded-xl border border-[var(--brand-gold-light)]/90 bg-white/95 p-2 shadow-[0_18px_36px_-16px_rgba(53,16,39,0.28)] backdrop-blur-xl lg:w-[40%]"
+              >
                 <label htmlFor="navbar-product-search" className="sr-only">
                   Search products
                 </label>
@@ -836,7 +839,7 @@ const Navbar = () => {
                   id="navbar-product-search-results"
                   role="listbox"
                   aria-label="Product search results"
-                  className="mt-2 overflow-hidden rounded-xl border border-[var(--brand-gold-light)]/70 bg-white shadow-sm"
+                  className="mx-auto mt-2 w-full overflow-hidden rounded-xl border border-[var(--brand-gold-light)]/70 bg-white shadow-sm lg:w-[40%]"
                 >
                   {searchProductsLoading ? (
                     <p className="px-4 py-3 text-sm text-[var(--brand-muted)]">Loading products...</p>
