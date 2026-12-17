@@ -8,12 +8,20 @@ import {
   FiPercent,
   FiTag,
   FiUser,
-  FiTruck
+  FiTruck,
+  FiGrid
 } from "react-icons/fi";
 import { Link } from "react-router-dom";
 import { useAuth } from "../../PrivateRouter/AuthContext";
 
 const settingsLinks = [
+  {
+    title: "Home Page Sections",
+    description: "Choose which product sections appear on the homepage and set their display order.",
+    path: "/admin/settings/home-sections",
+    label: "Configure home sections",
+    icon: <FiGrid />
+  },
   {
     title: "Receipt Settings",
     description: "Configure the studio logo, shop name, contact information, address, and footer printed on bills.",
