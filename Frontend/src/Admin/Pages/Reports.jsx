@@ -148,14 +148,24 @@ function getColumns(type) {
     { label: "Mobile", key: "customer_phone", weight: 0.95 },
     { label: "Type", key: "order_type", weight: 0.75 },
     { label: "Items", key: "item_count", number: true, total: true, weight: 0.65 },
-    { label: "Total Amount", key: "total_amount", currency: true, total: true, weight: 1 },
-    { label: "Paid", key: "paid_amount", currency: true, total: true, weight: 0.95 },
-    { label: "Balance", key: "balance_due", currency: true, total: true, weight: 0.9 },
+    { label: "Total Amount", key: "total_amount", currency: true, total: true, deliveredOnlyTotal: true, weight: 1 },
+    { label: "Paid", key: "paid_amount", currency: true, total: true, deliveredOnlyTotal: true, weight: 0.95 },
     { label: "Payment", key: "payment_method", weight: 0.85 },
     { label: "Pay Status", key: "payment_status", badge: true, weight: 0.9 },
     { label: "Order Status", key: "order_status", badge: true, weight: 0.9 },
     { label: "Date", key: "created_at", date: true, weight: 0.95 },
   ];
+}
+
+function isDeliveredOrderRow(row) {
+  return ["delivered", "completed"].includes(String(row?.order_status || "").trim().toLowerCase());
+}
+
+function computeColumnTotal(rows, column) {
+  return (rows || []).reduce((sum, record) => {
+    if (column.deliveredOnlyTotal && !isDeliveredOrderRow(record)) return sum;
+    return sum + (Number(record[column.key]) || 0);
+  }, 0);
 }
 
 function dateLabel(value) {
@@ -192,9 +202,9 @@ function summaryCards(type, summary) {
   const cards = {
     orders: [
       ["Total Orders", summary.total_orders, "count", ShoppingBag],
-      ["Total Order Revenue", summary.total_revenue, "currency", Banknote],
+      ["Delivered Orders", summary.delivered_orders, "count", BadgeCheck],
+      ["Delivered Order Amount", summary.total_revenue, "currency", Banknote],
       ["Amount Collected", summary.collected_amount, "currency", CreditCard],
-      ["Balance Due", summary.balance_due, "currency", CircleAlert],
     ],
     billing: [
       ["Total Bills", summary.total_bills, "count", Receipt],
@@ -330,7 +340,7 @@ async function createExcelBlob(report) {
 
   const totalRow = dataSheet.addRow(columns.map((column, index) => {
     if (column.total) {
-      return (report.rows || []).reduce((sum, record) => sum + (Number(record[column.key]) || 0), 0);
+      return computeColumnTotal(report.rows, column);
     }
     return index === 0 ? "TOTAL" : "";
   }));
@@ -471,7 +481,7 @@ async function createPdfBlob(report) {
     columns.forEach((column, index) => {
       let total = "";
       if (column.total) {
-        const sum = (report.rows || []).reduce((value, row) => value + (Number(row[column.key]) || 0), 0);
+        const sum = computeColumnTotal(report.rows, column);
         total = column.currency ? formatPdfCurrency(sum) : sum.toLocaleString("en-IN");
       } else if (index === 0) {
         total = "TOTAL";
@@ -742,7 +752,10 @@ const AdminReports = () => {
   };
 
   const handleSummaryClick = (index) => {
-    if (activeTab === "billing" && index === 3) {
+    if (activeTab === "orders") {
+      if (index === 0) updateFilter("status", "");
+      else if (index === 1 || index === 2) updateFilter("status", "Delivered");
+    } else if (activeTab === "billing" && index === 3) {
       updateFilter("status", "Pending");
     } else if (activeTab === "inventory" && index === 3) {
       updateFilter("status", "Low Stock");

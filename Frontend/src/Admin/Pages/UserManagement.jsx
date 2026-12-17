@@ -779,7 +779,7 @@ export default function UserManagement() {
 
       {viewingCustomer && createPortal(
         <div
-          className="fixed inset-0 z-[9999] flex items-center justify-center bg-[var(--brand-text)]/60 p-4 backdrop-blur-sm"
+          className="fixed inset-0 z-[9999] flex items-start justify-center overflow-y-auto overscroll-contain bg-[var(--brand-text)]/60 p-2 backdrop-blur-sm sm:items-center sm:p-4"
           onMouseDown={(event) => {
             if (event.target === event.currentTarget) setViewingCustomer(null);
           }}
@@ -788,9 +788,9 @@ export default function UserManagement() {
             role="dialog"
             aria-modal="true"
             aria-labelledby="managed-customer-title"
-            className="w-full max-w-lg overflow-hidden rounded-2xl border border-[var(--brand-border)] bg-[var(--brand-surface)] shadow-2xl"
+            className="my-auto flex max-h-[calc(100dvh-1rem)] w-full max-w-lg flex-col overflow-hidden rounded-2xl border border-[var(--brand-border)] bg-[var(--brand-surface)] shadow-2xl"
           >
-            <header className="relative flex items-start justify-between gap-4 overflow-hidden border-b border-white/10 bg-gradient-to-b from-[var(--brand-primary-dark)] via-[#3B0A2A] to-[#27061C] px-5 py-4 text-white">
+            <header className="relative flex shrink-0 items-start justify-between gap-4 overflow-hidden border-b border-white/10 bg-gradient-to-b from-[var(--brand-primary-dark)] via-[#3B0A2A] to-[#27061C] px-5 py-4 text-white">
               <div aria-hidden="true" className="pointer-events-none absolute inset-x-8 top-0 h-px bg-gradient-to-r from-transparent via-[var(--brand-gold-light)]/60 to-transparent" />
               <div className="relative z-10 flex items-center gap-3">
                 <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-white/20 bg-white/10 text-[var(--brand-gold-light)]">
@@ -810,7 +810,7 @@ export default function UserManagement() {
                 <X size={18} />
               </button>
             </header>
-            <dl className="grid gap-3.5 p-5 sm:grid-cols-2">
+            <dl className="grid min-h-0 flex-1 grid-cols-1 gap-3.5 overflow-y-auto overscroll-contain p-5 sm:grid-cols-2">
               <div className="rounded-xl border border-[var(--brand-border)] bg-[var(--brand-background)]/50 p-3">
                 <dt className="text-[10px] font-bold uppercase tracking-wider text-[var(--brand-muted)]">Name</dt>
                 <dd className="mt-1 break-words text-sm font-semibold text-[var(--brand-text)]">{viewingCustomer.name || "—"}</dd>
@@ -844,7 +844,7 @@ export default function UserManagement() {
                 <dd className="mt-1 text-sm font-semibold text-[var(--brand-text)]">{formatDate(viewingCustomer.date)}</dd>
               </div>
             </dl>
-            <footer className="flex justify-end gap-2 border-t border-[var(--brand-border)] bg-[var(--brand-background)]/50 px-5 py-4">
+            <footer className="flex shrink-0 justify-end gap-2 border-t border-[var(--brand-border)] bg-[var(--brand-background)]/50 px-5 py-4">
               <button
                 type="button"
                 onClick={() => setViewingCustomer(null)}
@@ -869,7 +869,7 @@ export default function UserManagement() {
 
       {userFormOpen && createPortal(
         <div
-          className="fixed inset-0 z-[10000] flex items-center justify-center bg-[var(--brand-text)]/60 p-4 backdrop-blur-sm"
+          className="fixed inset-0 z-[10000] flex items-start justify-center overflow-y-auto overscroll-contain bg-[var(--brand-text)]/60 p-2 backdrop-blur-sm sm:items-center sm:p-4"
           onMouseDown={(event) => {
             if (event.target === event.currentTarget && !savingUser) setUserFormOpen(false);
           }}
@@ -879,9 +879,9 @@ export default function UserManagement() {
             role="dialog"
             aria-modal="true"
             aria-labelledby="user-form-modal-title"
-            className="w-full max-w-lg overflow-hidden rounded-2xl border border-[var(--brand-border)] bg-[var(--brand-surface)] shadow-2xl"
+            className="my-auto flex max-h-[calc(100dvh-1rem)] w-full max-w-lg flex-col overflow-hidden rounded-2xl border border-[var(--brand-border)] bg-[var(--brand-surface)] shadow-2xl"
           >
-            <header className="relative flex items-start justify-between gap-4 overflow-hidden border-b border-white/10 bg-gradient-to-b from-[var(--brand-primary-dark)] via-[#3B0A2A] to-[#27061C] px-5 py-4 text-white sm:px-6">
+            <header className="relative flex shrink-0 items-start justify-between gap-4 overflow-hidden border-b border-white/10 bg-gradient-to-b from-[var(--brand-primary-dark)] via-[#3B0A2A] to-[#27061C] px-5 py-4 text-white sm:px-6">
               <div aria-hidden="true" className="pointer-events-none absolute inset-x-8 top-0 h-px bg-gradient-to-r from-transparent via-[var(--brand-gold-light)]/60 to-transparent" />
               <div className="relative z-10 flex items-center gap-3.5">
                 <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-white/20 bg-white/10 text-[var(--brand-gold-light)]">
@@ -908,7 +908,8 @@ export default function UserManagement() {
               </button>
             </header>
 
-            <div className="grid gap-4 p-5 sm:grid-cols-2 sm:p-6">
+            <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-5 sm:p-6">
+              <div className="grid gap-4 sm:grid-cols-2">
               {[
                 {
                   name: "username",
@@ -1045,9 +1046,10 @@ export default function UserManagement() {
                   </span>
                 </label>
               )}
+              </div>
             </div>
 
-            <footer className="flex justify-end gap-2.5 border-t border-[var(--brand-border)] bg-[var(--brand-background)]/60 px-5 py-4 sm:px-6">
+            <footer className="flex shrink-0 justify-end gap-2.5 border-t border-[var(--brand-border)] bg-[var(--brand-background)]/60 px-5 py-4 sm:px-6">
               <button
                 type="button"
                 onClick={() => setUserFormOpen(false)}
