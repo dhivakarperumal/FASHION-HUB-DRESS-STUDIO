@@ -433,7 +433,7 @@ const OrdersTab = ({ orderToOpen = null }) => {
                     const unitPrice = Number(item.price || 0);
                     const lineTotal = unitPrice * quantity;
                     return (
-                      <div key={`${selectedOrder.id}-${item.product_id || item.product_name}-${index}`} className="flex items-center gap-3">
+                      <div key={`${selectedOrder.id}-${item.product_id || item.product_name}-${index}`} className="grid grid-cols-[4rem_minmax(0,1fr)] items-center gap-x-3 gap-y-1 sm:flex sm:gap-3">
                         {image ? (
                           <img src={image} alt={item.product_name || "Ordered product"} className="h-16 w-16 shrink-0 rounded-lg bg-[#f9eee5] object-cover" />
                         ) : (
@@ -453,7 +453,7 @@ const OrdersTab = ({ orderToOpen = null }) => {
                             {quantity} × {formatCurrency(unitPrice)} = {formatCurrency(lineTotal)}
                           </p>
                         </div>
-                        <p className="shrink-0 text-sm font-extrabold text-[var(--brand-primary-dark)]">
+                        <p className="col-start-2 justify-self-end text-sm font-extrabold text-[var(--brand-primary-dark)] sm:shrink-0">
                           {formatCurrency(lineTotal)}
                         </p>
                       </div>
