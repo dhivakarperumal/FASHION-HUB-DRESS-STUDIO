@@ -4,16 +4,16 @@ import { getOrderItemsByOrderIds } from "../utils/orderItems.js";
 
 const STATUS_FILTERS = {
   all: null,
-  new: ["order placed", "pending", "new"],
-  pending: ["order placed", "pending"],
+  new: ["order placed"],
+  pending: ["order placed", ],
   confirmed: ["confirmed"],
   processing: ["processing"],
   packed: ["packed"],
   shipped: ["shipped"],
-  delivered: ["delivered", "completed"],
+  delivered: ["delivered",],
   completed: ["completed"],
-  cancelled: ["cancelled", "canceled"],
-  canceled: ["cancelled", "canceled"],
+  cancelled: ["cancelled",],
+  
 };
 
 const quoteColumn = (column) => `\`${column}\``;
