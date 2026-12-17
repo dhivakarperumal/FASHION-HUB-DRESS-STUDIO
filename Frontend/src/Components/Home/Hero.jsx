@@ -70,8 +70,8 @@ const Hero = () => {
             const isSafeInternalLink = bannerLink?.startsWith("/") || bannerLink?.startsWith("#");
 
             const slideInner = (
-              <div className="relative flex h-full items-center">
-                <picture className="absolute inset-0 z-0 overflow-hidden">
+              <div className="relative flex h-full flex-col items-center xl:flex-row xl:items-center">
+                <picture className="relative z-0 h-[230px] w-full shrink-0 overflow-hidden bg-[#fbf2e7] sm:h-[300px] xl:absolute xl:inset-0 xl:h-full">
                   {banner.mobile_image && (
                     <source
                       media="(max-width: 767px)"
@@ -81,12 +81,12 @@ const Hero = () => {
                   <img
                     src={resolveBackendImageUrl(banner.image)}
                     alt={banner.title || "Fashion collection"}
-                    className="hero-ken-burns h-full w-full object-cover object-[65%_center] xl:object-center"
+                    className="hero-ken-burns h-full w-full object-contain xl:object-cover xl:object-center"
                   />
                 </picture>
-                <div className="absolute inset-0 z-10 bg-gradient-to-r from-[#fffaf2]/90 via-[#fffaf2]/70 to-[#fffaf2]/15 xl:from-[#fffaf2]/35 xl:via-[#fffaf2]/20 xl:to-transparent" />
+                <div className="absolute inset-0 z-10 hidden bg-gradient-to-r from-[#fffaf2]/35 via-[#fffaf2]/20 via-55% to-transparent xl:block" />
 
-                <PageContainer className="relative z-20 py-6 sm:py-8 xl:py-12">
+                <PageContainer className="relative z-20 flex flex-1 items-center justify-center py-5 text-center sm:py-6 xl:block xl:flex-none xl:py-12 xl:text-left">
                   <div className="max-w-[620px]">
                     <p className="hero-stagger-1 mb-4 hidden items-center gap-3 font-serif text-xl italic text-[#7a1f5c] sm:text-2xl xl:flex">
                       <span className="h-px w-9 bg-[#d4a017]" />
@@ -94,7 +94,7 @@ const Hero = () => {
                       <span className="h-px w-9 bg-[#d4a017]" />
                     </p>
                     {banner.title && (
-                      <h1 className="hero-stagger-2 font-serif text-4xl font-bold leading-[0.98] tracking-[-0.04em] text-[#4a0f35] sm:text-5xl xl:text-7xl">
+                      <h1 className="hero-stagger-2 mx-auto font-serif text-4xl font-bold leading-[0.98] tracking-[-0.04em] text-[#4a0f35] sm:text-5xl xl:mx-0 xl:text-7xl">
                         {banner.title}
                       </h1>
                     )}
@@ -103,7 +103,7 @@ const Hero = () => {
                         {banner.description}
                       </p>
                     )}
-                    <span className="hero-stagger-4 mt-6 hidden items-center gap-3 rounded-full bg-gradient-to-r from-[#d29a2e] to-[#f5d17c] px-7 py-3 text-sm font-bold text-[#321a20] shadow-[0_8px_24px_rgba(171,112,26,0.28)] transition hover:-translate-y-0.5 hover:shadow-[0_12px_28px_rgba(171,112,26,0.34)] xl:inline-flex">
+                    <span className="hero-stagger-4 mx-auto mt-4 inline-flex min-h-9 items-center gap-2 rounded-full bg-gradient-to-r from-[#d29a2e] to-[#f5d17c] px-4 py-1.5 text-xs font-bold text-[#321a20] shadow-[0_8px_24px_rgba(171,112,26,0.28)] transition hover:-translate-y-0.5 hover:shadow-[0_12px_28px_rgba(171,112,26,0.34)] xl:mx-0 xl:mt-6 xl:gap-3 xl:px-7 xl:py-3 xl:text-sm">
                       Shop Now
                       <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#4a0f35] text-white">
                         <ArrowUpRight size={15} aria-hidden="true" />
@@ -168,7 +168,7 @@ const Hero = () => {
           className="flex min-h-[420px] items-center bg-gradient-to-r from-[#fffaf2] via-[#f8ead5] to-[#ead4b5] text-[#4a0f35] sm:min-h-[500px] xl:min-h-[560px]"
         >
           <PageContainer className="py-8 sm:py-10 xl:py-16">
-            <div className="max-w-2xl">
+            <div className="mx-auto max-w-2xl text-center xl:text-left">
               <p className="mb-4 hidden font-serif text-2xl italic text-[#7a1f5c] xl:block">
                 Fashion Hub &amp; Dress Studio
               </p>
@@ -180,6 +180,12 @@ const Hero = () => {
                   ? "Featured banners could not be loaded. Please try again later."
                   : "Explore curated fashion and new styles from our studio."}
               </p>
+              <Link
+                to="/explore"
+                className="mt-4 inline-flex min-h-9 items-center justify-center rounded-full bg-[var(--brand-primary)] px-4 py-1.5 text-xs font-bold text-white xl:hidden"
+              >
+                Shop Now
+              </Link>
             </div>
           </PageContainer>
         </section>
