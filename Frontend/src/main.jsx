@@ -6,7 +6,6 @@ import { AuthProvider } from "./PrivateRouter/AuthContext.jsx";
 import { StoreProvider } from "./PrivateRouter/StoreContext.jsx";
 import PrivateRoute from "./PrivateRouter/PrivateRouter.jsx";
 import { AdminProvider } from "./PrivateRouter/AdminContext.jsx";
-import { GoldRatesProvider } from "./PrivateRouter/GoldRatesContext.jsx";
 import { Toaster } from "react-hot-toast";
 import Loader from "./Components/CommenComponents/Loader.jsx";
 
@@ -112,7 +111,6 @@ const router = createHashRouter([
     errorElement: <ErrorPage />,
     children: [
       { index: true, element: <Dashboard /> },
-      { path: "products/all", element: <GoldRatesProvider><DressCatalog /></GoldRatesProvider> },
       { path: "products/add", element: <AddProducts /> },
       { path: "products/:id", element: <AdminProductDetail /> },
       { path: "products/edit/:id", element: <AddProducts /> },
