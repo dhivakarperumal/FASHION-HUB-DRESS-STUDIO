@@ -68,7 +68,7 @@ const ProductCarouselSection = ({
       }
 
       scrollCarousel(1);
-    }, 3500);
+    }, 2500);
 
     return () => window.clearInterval(intervalId);
   }, [autoScrollPaused, products.length, scrollCarousel]);
