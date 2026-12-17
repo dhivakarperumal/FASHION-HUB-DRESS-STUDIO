@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
-import { ArrowLeft, CalendarDays, CreditCard, MapPin, Package, UserRound } from "lucide-react";
+import { ArrowLeft, CalendarDays, CreditCard, MapPin, Package, Printer, UserRound } from "lucide-react";
 import { Link, useParams } from "react-router-dom";
 import api from "../../api";
+import { printOrder } from "../orderPrint";
 import { formatCurrency } from "../../utils/currency";
 
 const formatDateTime = (value) => {
@@ -105,9 +106,19 @@ function OrderDetails() {
             <CalendarDays size={15} aria-hidden="true" /> {formatDateTime(order.created_at)}
           </p>
         </div>
-        <span className="w-fit rounded-full border border-white/30 bg-white/15 px-3 py-1.5 text-sm font-bold capitalize text-white">
-          {order.status || "Pending"}
-        </span>
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="w-fit rounded-full border border-white/30 bg-white/15 px-3 py-1.5 text-sm font-bold capitalize text-white">
+            {order.status || "Pending"}
+          </span>
+          <button
+            type="button"
+            onClick={() => void printOrder(order)}
+            className="inline-flex items-center gap-2 rounded-xl border border-white/40 bg-white/15 px-4 py-2 text-sm font-bold text-white transition hover:bg-white hover:text-[var(--brand-primary-dark)]"
+          >
+            <Printer size={16} aria-hidden="true" />
+            Print order
+          </button>
+        </div>
       </header>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">

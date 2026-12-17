@@ -88,6 +88,14 @@ export async function getOrders(request, response) {
       columns.has("customer_name")
         ? `${quoteColumn("customer_name")} AS customer_name`
         : "'Walk-in Customer' AS customer_name",
+      ...["sub_total", "discount_amount", "gst_amount", "gst_rate", "delivery_charge"].map((column) =>
+        columns.has(column)
+          ? `${quoteColumn(column)} AS ${quoteColumn(column)}`
+          : `NULL AS ${quoteColumn(column)}`
+      ),
+      columns.has("tax_mode")
+        ? `${quoteColumn("tax_mode")} AS tax_mode`
+        : "NULL AS tax_mode",
       columns.has("total_amount")
         ? `${quoteColumn("total_amount")} AS total_amount`
         : "0 AS total_amount",
@@ -135,6 +143,12 @@ export async function getOrders(request, response) {
     ]);
     return response.json(orders.map((order) => ({
       ...order,
+      sub_total: order.sub_total == null ? null : Number(order.sub_total),
+      discount_amount: order.discount_amount == null ? null : Number(order.discount_amount),
+      gst_amount: order.gst_amount == null ? null : Number(order.gst_amount),
+      gst_rate: order.gst_rate == null ? null : Number(order.gst_rate),
+      delivery_charge: order.delivery_charge == null ? null : Number(order.delivery_charge),
+      total_amount: Number(order.total_amount) || 0,
       items: itemsByOrder.get(String(order.id)) || [],
       customers: customersByOrder.get(String(order.id)) || [],
     })));

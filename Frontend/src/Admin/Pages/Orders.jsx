@@ -8,6 +8,7 @@ import {
   Clock3,
   CreditCard,
   Eye,
+  Printer,
   RotateCcw,
   RotateCw,
   ShoppingBag,
@@ -21,6 +22,7 @@ import api from "../../api";
 import { formatCurrency } from "../../utils/currency";
 import ManagementToolbar from "../Components/ManagementToolbar";
 import { DATE_RANGE_OPTIONS, resolveDatePreset } from "../Components/dateRange";
+import { printOrder } from "../orderPrint";
 
 const ORDER_VIEWS = {
   new: {
@@ -1112,15 +1114,26 @@ const OrdersContent = ({ view = "all" }) => {
                       {formatDate(order.created_at)}
                     </td>
                     <td className="px-5 py-4 text-right">
-                      <button
-                        type="button"
-                        onClick={() => navigate(`/admin/orders/${order.id}`)}
-                        aria-label={`View order #${order.order_no || order.id}`}
-                        className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--brand-primary)]/20 bg-[var(--brand-primary)]/10 px-3 py-1.5 text-xs font-bold text-[var(--brand-primary-dark)] transition hover:bg-[var(--brand-primary)] hover:text-white"
-                      >
-                        <Eye size={13} />
-                        View
-                      </button>
+                      <div className="flex justify-end gap-2">
+                        <button
+                          type="button"
+                          onClick={() => void printOrder(order)}
+                          aria-label={`Print order #${order.order_no || order.id}`}
+                          className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--brand-border)] bg-[var(--brand-background)] px-3 py-1.5 text-xs font-bold text-[var(--brand-text)] transition hover:border-[var(--brand-primary)] hover:bg-[var(--brand-primary)] hover:text-white"
+                        >
+                          <Printer size={13} />
+                          Print
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => navigate(`/admin/orders/${order.id}`)}
+                          aria-label={`View order #${order.order_no || order.id}`}
+                          className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--brand-primary)]/20 bg-[var(--brand-primary)]/10 px-3 py-1.5 text-xs font-bold text-[var(--brand-primary-dark)] transition hover:bg-[var(--brand-primary)] hover:text-white"
+                        >
+                          <Eye size={13} />
+                          View
+                        </button>
+                      </div>
                     </td>
                   </tr>
                 ))}
@@ -1182,14 +1195,25 @@ const OrdersContent = ({ view = "all" }) => {
                     </p>
                   </div>
 
-                  <button
-                    type="button"
-                    onClick={() => navigate(`/admin/orders/${order.id}`)}
-                    className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[var(--brand-primary-dark)] to-[var(--brand-primary)] px-3.5 py-2 text-xs font-bold text-white shadow-sm transition hover:brightness-110"
-                  >
-                    <Eye size={13} />
-                    Details
-                  </button>
+                  <div className="flex gap-2">
+                    <button
+                      type="button"
+                      onClick={() => void printOrder(order)}
+                      aria-label={`Print order #${order.order_no || order.id}`}
+                      className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--brand-border)] px-3 py-2 text-xs font-bold text-[var(--brand-text)] transition hover:border-[var(--brand-primary)] hover:bg-[var(--brand-primary)] hover:text-white"
+                    >
+                      <Printer size={13} />
+                      Print
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => navigate(`/admin/orders/${order.id}`)}
+                      className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[var(--brand-primary-dark)] to-[var(--brand-primary)] px-3.5 py-2 text-xs font-bold text-white shadow-sm transition hover:brightness-110"
+                    >
+                      <Eye size={13} />
+                      Details
+                    </button>
+                  </div>
                 </div>
 
                 {(order.payment_method || order.payment_status) && (
