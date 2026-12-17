@@ -22,6 +22,12 @@ import {
   uploadProfilePhoto,
 } from "../controllers/authController.js";
 import { requireAdmin } from "../middleware/requireAdmin.js";
+import {
+  createMySavedAddress,
+  deleteMySavedAddress,
+  listMySavedAddresses,
+  updateMySavedAddress,
+} from "../controllers/savedAddressesController.js";
 
 const authRouter = Router();
 const uploadDirectory = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../uploads/profiles");
@@ -65,6 +71,10 @@ authRouter.post("/google-login", googleLogin);
 
 authRouter.get("/me", requireAuth, getMe);
 authRouter.put("/me", requireAuth, updateMe);
+authRouter.get("/me/addresses", requireAuth, listMySavedAddresses);
+authRouter.post("/me/addresses", requireAuth, createMySavedAddress);
+authRouter.put("/me/addresses/:addressId", requireAuth, updateMySavedAddress);
+authRouter.delete("/me/addresses/:addressId", requireAuth, deleteMySavedAddress);
 authRouter.put("/me/password", requireAuth, changePassword);
 authRouter.post("/me/photo", requireAuth, upload.single("image"), handleUploadError, uploadProfilePhoto);
 authRouter.delete("/me/photo", requireAuth, removeProfilePhoto);

@@ -1,4 +1,5 @@
 import React, { useContext, useMemo } from "react";
+import { useNavigate } from "react-router-dom";
 import { LoaderCircle, RefreshCw } from "lucide-react";
 import Hero from "./Hero";
 import OfferBanner from "./OfferBanner";
@@ -14,7 +15,8 @@ import { StoreContext } from "../../PrivateRouter/StoreContext";
 import useHomeProducts from "./useHomeProducts";
 
 const Home = () => {
-  const { addToCart, setCartOpen, toggleWishlist, wishlist } = useContext(StoreContext);
+  const navigate = useNavigate();
+  const { addToCart, toggleWishlist, wishlist } = useContext(StoreContext);
   const { products, loading, error, retry } = useHomeProducts();
   const trendingProducts = useMemo(
     () =>
@@ -31,10 +33,9 @@ const Home = () => {
     wishlist,
     onToggleWishlist: toggleWishlist,
     onAddToCart: (product, variant, size) => addToCart(product, variant, size),
-    onBuyNow: async (product, variant, size) => {
-      const added = await addToCart(product, variant, size);
-      if (added) setCartOpen(true);
-      return added;
+    onBuyNow: (product, variant, size) => {
+      navigate("/checkout", { state: { buyNowItem: { product, variant, size } } });
+      return true;
     },
   };
   const productsReady = !loading && !error && products.length > 0;

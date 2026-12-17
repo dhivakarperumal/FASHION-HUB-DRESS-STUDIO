@@ -79,11 +79,12 @@ function getItemImage(item) {
   return item?.images?.[0] ? resolveBackendImageUrl(item.images[0]) : "";
 }
 
-const OrdersTab = () => {
+const OrdersTab = ({ orderToOpen = null }) => {
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-  const [selectedOrder, setSelectedOrder] = useState(null);
+  const [selectedOrderId, setSelectedOrderId] = useState("");
+  const [dismissedAutoOrder, setDismissedAutoOrder] = useState(false);
 
   const requestOrders = useCallback(async () => {
     const { data } = await api.get("/orders/my");
@@ -116,14 +117,27 @@ const OrdersTab = () => {
     };
   }, [requestOrders]);
 
+  const requestedOrder = orderToOpen
+    ? orders.find((candidate) =>
+      (orderToOpen.id && String(candidate.id) === orderToOpen.id) ||
+        (orderToOpen.orderNo && candidate.order_no === orderToOpen.orderNo),
+    )
+    : null;
+  const selectedOrder = orders.find((order) => String(order.id) === selectedOrderId) ||
+    (dismissedAutoOrder ? null : requestedOrder);
+  const closeOrderDetails = useCallback(() => {
+    setSelectedOrderId("");
+    setDismissedAutoOrder(true);
+  }, []);
+
   useEffect(() => {
     if (!selectedOrder) return undefined;
     const handleKeyDown = (event) => {
-      if (event.key === "Escape") setSelectedOrder(null);
+      if (event.key === "Escape") closeOrderDetails();
     };
     document.addEventListener("keydown", handleKeyDown);
     return () => document.removeEventListener("keydown", handleKeyDown);
-  }, [selectedOrder]);
+  }, [closeOrderDetails, selectedOrder]);
 
   const retryOrders = async () => {
     setLoading(true);
@@ -226,7 +240,10 @@ const OrdersTab = () => {
                   </div>
                   <button
                     type="button"
-                    onClick={() => setSelectedOrder(order)}
+                    onClick={() => {
+                      setSelectedOrderId(String(order.id));
+                      setDismissedAutoOrder(true);
+                    }}
                     className="inline-flex min-h-10 shrink-0 items-center justify-center gap-2 rounded-full border border-[var(--brand-primary)]/50 px-4 text-xs font-bold text-[var(--brand-primary-dark)] transition hover:bg-[var(--brand-primary)] hover:text-white"
                   >
                     View Details <ArrowRight size={15} aria-hidden="true" />
@@ -268,7 +285,7 @@ const OrdersTab = () => {
                 </span>
                 <button
                   type="button"
-                  onClick={() => setSelectedOrder(null)}
+                  onClick={closeOrderDetails}
                   aria-label="Close order details"
                   className="rounded-full p-2 text-white/85 transition hover:bg-white/10 hover:text-white"
                 >
@@ -451,7 +468,7 @@ const OrdersTab = () => {
             <div className="flex justify-center border-t border-[#f0dfd4] px-5 py-4">
               <button
                 type="button"
-                onClick={() => setSelectedOrder(null)}
+                onClick={closeOrderDetails}
                 className="min-h-11 rounded-xl bg-[var(--brand-primary)] px-8 font-serif text-sm font-bold text-white shadow-sm transition hover:bg-[var(--brand-primary-dark)]"
               >
                 Close

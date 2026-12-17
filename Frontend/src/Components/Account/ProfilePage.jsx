@@ -1,6 +1,6 @@
 import { useCallback, useContext, useEffect, useState } from "react";
 import { KeyRound, LogOut, MapPin, ShoppingBag, UserRound } from "lucide-react";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { AuthContext } from "../../PrivateRouter/AuthContext";
 import api from "../../api";
 import PageContainer from "../CommenComponents/PageContainer";
@@ -18,21 +18,6 @@ const EMPTY_PROFILE = {
   address: "",
   profile_image: "",
 };
-
-const INITIAL_SAVED_ADDRESSES = [
-  {
-    id: "mock-address-1",
-    name: "Thenuga R",
-    email: "thenuga.r@gmail.com",
-    phone: "9876543210",
-    street: "12, Park Road",
-    city: "Erode",
-    state: "Tamil Nadu",
-    country: "India",
-    pinCode: "638003",
-    isDefault: true,
-  },
-];
 
 const SIDE_NAV = [
   ["profile", UserRound, "My Profile"],
@@ -57,10 +42,18 @@ const TAB_ICONS = {
 
 const ProfilePage = () => {
   const { logout } = useContext(AuthContext);
+  const location = useLocation();
   const navigate = useNavigate();
+  const [orderToOpen] = useState(() => {
+    if (location.state?.profileSection !== "orders") return null;
+    const id = location.state.orderId == null ? "" : String(location.state.orderId);
+    const orderNo = String(location.state.orderNo || "");
+    return id || orderNo ? { id, orderNo } : null;
+  });
   const [profile, setProfile] = useState(EMPTY_PROFILE);
-  const [savedAddresses, setSavedAddresses] = useState(INITIAL_SAVED_ADDRESSES);
-  const [activeSection, setActiveSection] = useState("profile");
+  const [activeSection, setActiveSection] = useState(
+    location.state?.profileSection === "orders" ? "orders" : "profile",
+  );
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState("");
   const [logoutConfirmOpen, setLogoutConfirmOpen] = useState(false);
@@ -150,14 +143,10 @@ const ProfilePage = () => {
                 <ProfileInformationTab profile={profile} setProfile={setProfile} />
               </div>
               <div hidden={activeSection !== "orders"}>
-                <OrdersTab profile={profile} savedAddresses={savedAddresses} />
+                <OrdersTab orderToOpen={orderToOpen} />
               </div>
               <div hidden={activeSection !== "address"}>
-                <AddressesTab
-                  profile={profile}
-                  savedAddresses={savedAddresses}
-                  setSavedAddresses={setSavedAddresses}
-                />
+                <AddressesTab profile={profile} />
               </div>
               <div hidden={activeSection !== "password"}>
                 <ChangePasswordTab />

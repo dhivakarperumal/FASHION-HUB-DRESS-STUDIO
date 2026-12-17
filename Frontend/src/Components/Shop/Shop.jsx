@@ -1,5 +1,5 @@
 import React, { useContext, useEffect, useMemo, useState } from "react";
-import { useSearchParams } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { Search, X, LayoutGrid, LoaderCircle, RefreshCw, SlidersHorizontal } from "lucide-react";
 import api from "../../api";
 import PageContainer from "../CommenComponents/PageContainer";
@@ -82,8 +82,9 @@ const FilterCheckbox = ({ label, checked, count, onChange, disabled = false }) =
 );
 
 const Shop = ({ offersOnly = false }) => {
+  const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
-  const { addToCart, setCartOpen, toggleWishlist, wishlist: storeWishlist } = useContext(StoreContext);
+  const { addToCart, toggleWishlist, wishlist: storeWishlist } = useContext(StoreContext);
   const [products, setProducts] = useState([]);
   const [categoryData, setCategoryData] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -566,10 +567,9 @@ const Shop = ({ offersOnly = false }) => {
                   isWishlisted={storeWishlist.some((item) => String(item.product_id ?? item.productId ?? item.id) === String(product.id))}
                   onToggleWishlist={toggleWishlist}
                   onAddToCart={(item, variant, size) => addToCart(item, variant, size)}
-                  onBuyNow={async (item, variant, size) => {
-                    const added = await addToCart(item, variant, size);
-                    if (added) setCartOpen(true);
-                    return added;
+                  onBuyNow={(item, variant, size) => {
+                    navigate("/checkout", { state: { buyNowItem: { product: item, variant, size } } });
+                    return true;
                   }}
                 />
               ))}

@@ -187,7 +187,7 @@ export async function getBillingCustomerByPhone(request, response) {
   try {
     const [rows] = await db.execute(
       `SELECT customer_id, name, email, phone, address, city, district, state, pincode
-       FROM \`address\`
+       FROM order_address_snapshots
        WHERE user_id = ? AND ${normalizedPhone} = ?
        ORDER BY created_at DESC, id DESC
        LIMIT 1`,
@@ -404,7 +404,7 @@ export async function updateBilling(request, response) {
         request.user.userId,
       ],
     );
-    await connection.execute("DELETE FROM `address` WHERE order_id = ?", [id]);
+    await connection.execute("DELETE FROM order_address_snapshots WHERE order_id = ?", [id]);
     await insertOrderAddresses(connection, id, request.user.userId, body.customers);
     await connection.execute("DELETE FROM order_items WHERE order_id = ?", [id]);
     await insertOrderItems(connection, id, products);

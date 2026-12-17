@@ -91,7 +91,7 @@ const ProductDetail = () => {
   const { id } = useParams();
   const navigate = useNavigate();
   const { user } = useAuth();
-  const { addToCart, setCartOpen, toggleWishlist, wishlist } = useContext(StoreContext);
+  const { addToCart, toggleWishlist, wishlist } = useContext(StoreContext);
   const [product, setProduct] = useState(null);
   const [loading, setLoading] = useState(true);
   const [loadedProductId, setLoadedProductId] = useState(null);
@@ -346,8 +346,15 @@ const ProductDetail = () => {
       toast.error("This style is currently out of stock.");
       return;
     }
-    const added = await addToCart(product, selectedVariant, selectedSizeValue);
-    if (added) setCartOpen(true);
+    navigate("/checkout", {
+      state: {
+        buyNowItem: {
+          product,
+          variant: selectedVariant,
+          size: selectedSizeValue,
+        },
+      },
+    });
   };
 
   const handleWishlist = () => {
@@ -958,8 +965,9 @@ const ProductDetail = () => {
           wishlist={wishlist}
           onToggleWishlist={toggleWishlist}
           onAddToCart={(item, variant, size) => addToCart(item, variant, size)}
-          onBuyNow={async (item, variant, size) => {
-            if (await addToCart(item, variant, size)) setCartOpen(true);
+          onBuyNow={(item, variant, size) => {
+            navigate("/checkout", { state: { buyNowItem: { product: item, variant, size } } });
+            return true;
           }}
         />
       </PageContainer>

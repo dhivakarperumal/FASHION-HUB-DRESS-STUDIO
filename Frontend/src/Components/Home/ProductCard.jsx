@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { Heart, ShoppingCart, X, Zap } from "lucide-react";
+import { Check, Heart, MessageSquareText, ShoppingCart, X, Zap } from "lucide-react";
 import { createPortal } from "react-dom";
 import { Link } from "react-router-dom";
 import { toast } from "react-hot-toast";
@@ -67,6 +67,18 @@ function getSizes(variant, product) {
   return [...new Set((sizes.length ? sizes : ["Free Size"]).map(String))];
 }
 
+function getVariantStock(variant, size, product) {
+  if (!variant) {
+    return Math.max(0, Number(product?.total_stock ?? product?.stock ?? 0) || 0);
+  }
+  const sizeStock = size ? variant.sizesStock?.[size] : undefined;
+  const rawStock =
+    sizeStock !== undefined && sizeStock !== null && sizeStock !== ""
+      ? sizeStock
+      : (variant.total_stock ?? variant.stock ?? product?.total_stock ?? product?.stock ?? 0);
+  return Math.max(0, Number(rawStock) || 0);
+}
+
 const ProductCard = ({
   product,
   isWishlisted = false,
@@ -76,13 +88,16 @@ const ProductCard = ({
 }) => {
   const [quickViewOpen, setQuickViewOpen] = useState(false);
   const [quickViewMode, setQuickViewMode] = useState("add");
-  const [selectedVariantIndex, setSelectedVariantIndex] = useState(-1);
+  const [selectedVariantIndex, setSelectedVariantIndex] = useState(0);
   const [selectedSize, setSelectedSize] = useState("");
   const [selectedQuickImage, setSelectedQuickImage] = useState(0);
   const [submitting, setSubmitting] = useState(false);
   const colorVariants = getColorVariants(product);
-  const selectedVariant = colorVariants[selectedVariantIndex];
+  const selectedVariant = colorVariants[selectedVariantIndex] || colorVariants[0] || null;
   const sizeOptions = selectedVariant ? getSizes(selectedVariant, product) : [];
+  const activeSize = selectedSize || sizeOptions[0] || (selectedVariant ? "Free Size" : "");
+  const selectedStock = getVariantStock(selectedVariant, activeSize, product);
+  const inStock = selectedStock > 0;
   const productImages = getImageSources(product.images);
   const allVariantImages = colorVariants.flatMap((variant) => getImageSources(variant.images));
   const selectedVariantImages = selectedVariant ? getImageSources(selectedVariant.images) : [];
@@ -133,7 +148,7 @@ const ProductCard = ({
 
   const openQuickView = (mode) => {
     setQuickViewMode(mode);
-    setSelectedVariantIndex(-1);
+    setSelectedVariantIndex(0);
     setSelectedSize("");
     setSelectedQuickImage(0);
     setQuickViewOpen(true);
@@ -144,20 +159,12 @@ const ProductCard = ({
       toast.error("Please choose a color.");
       return;
     }
-    if (!selectedSize) {
+    if (!activeSize) {
       toast.error("Please choose a size.");
       return;
     }
 
-    const stock = Number(
-      selectedVariant.sizesStock?.[selectedSize]
-        ?? selectedVariant.total_stock
-        ?? selectedVariant.stock
-        ?? product.total_stock
-        ?? product.stock
-        ?? 0,
-    );
-    if (stock < 1) {
+    if (selectedStock < 1) {
       toast.error("This option is out of stock.");
       return;
     }
@@ -166,12 +173,16 @@ const ProductCard = ({
     if (!action) return;
     setSubmitting(true);
     try {
-      if (await action(product, selectedVariant, selectedSize)) {
+      if (await action(product, selectedVariant, activeSize)) {
         setQuickViewOpen(false);
       }
     } catch (error) {
-      console.error("Could not add product from quick view:", error);
-      toast.error("Could not add this product to your cart.");
+      console.error("Could not complete product action from quick view:", error);
+      toast.error(
+        quickViewMode === "buy"
+          ? "Could not open checkout for this product."
+          : "Could not add this product to your cart.",
+      );
     } finally {
       setSubmitting(false);
     }
@@ -294,9 +305,9 @@ const ProductCard = ({
             role="dialog"
             aria-modal="true"
             aria-labelledby={`quick-view-title-${product.id}`}
-            className="relative z-10 max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-[var(--brand-primary)]/15 bg-white shadow-2xl"
+            className="relative z-10 flex max-h-[90vh] w-full max-w-5xl flex-col overflow-hidden rounded-2xl border border-[var(--brand-primary)]/15 bg-white shadow-2xl"
           >
-            <header className="flex items-start justify-between gap-4 border-b border-[var(--brand-primary)]/10 px-5 py-4 sm:px-6">
+            <header className="flex shrink-0 items-start justify-between gap-4 border-b border-[var(--brand-primary)]/10 px-5 py-4 sm:px-6">
               <div>
                 <p className="text-[10px] font-black uppercase tracking-[0.18em] text-[var(--brand-primary)]">Quick view</p>
                 <h2 id={`quick-view-title-${product.id}`} className="mt-1 font-serif text-xl font-bold text-[var(--brand-primary-dark)]">
@@ -314,13 +325,13 @@ const ProductCard = ({
               </button>
             </header>
 
-            <div className="grid gap-5 p-5 sm:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] sm:p-6">
+            <div className="min-h-0 flex-1 grid gap-6 overflow-y-auto p-5 sm:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] sm:p-7">
               <div className="space-y-2 self-start">
-                <div className="relative aspect-[4/5] max-h-[360px] overflow-hidden rounded-xl bg-[var(--brand-background)]">
+                <div className="relative aspect-[4/5] w-full overflow-hidden rounded-xl bg-[var(--brand-background)]">
                   <img
                     src={quickViewImage}
                     alt={`${product.name} image ${selectedQuickImage + 1}`}
-                    className="h-full w-full object-contain"
+                    className="h-full w-full object-cover"
                   />
                   {quickViewImages.length > 1 && (
                     <span className="absolute bottom-2 right-2 rounded-full bg-white/90 px-2 py-1 text-[10px] font-bold text-[var(--brand-primary-dark)]">
@@ -353,9 +364,13 @@ const ProductCard = ({
                 {product.category && (
                   <p className="text-xs font-bold uppercase tracking-wide text-[var(--brand-muted)]">{product.category}</p>
                 )}
-                <div className="mt-2 flex items-center gap-1.5">
+                <div className="mt-2 flex flex-wrap items-center gap-2">
                   <span className="text-sm font-bold text-[var(--brand-gold)]">★</span>
                   <span className="text-xs font-semibold text-[var(--brand-muted)]">{rating > 0 ? rating : "New"}</span>
+                  <span className="text-[var(--brand-muted)]">·</span>
+                  <span className={`text-xs font-bold ${inStock ? "text-emerald-700" : "text-[var(--brand-danger)]"}`}>
+                    {inStock ? "In Stock" : "Out of Stock"}
+                  </span>
                 </div>
                 <div className="mt-3 flex flex-wrap items-baseline gap-2">
                   <span className="text-2xl font-black text-[var(--brand-primary)]">{formatCurrency(offerPrice)}</span>
@@ -393,7 +408,12 @@ const ProductCard = ({
                 )}
 
                 <fieldset className="mt-5">
-                  <legend className="mb-2 text-sm font-bold text-[var(--brand-text)]">Choose color</legend>
+                  <legend className="mb-2 text-sm font-bold text-[var(--brand-text)]">
+                    Choose color:{" "}
+                    <span className="font-medium text-[var(--brand-muted)]">
+                      {selectedVariant?.colorName || selectedVariant?.color || "Choose a color"}
+                    </span>
+                  </legend>
                   <div className="flex flex-wrap gap-2">
                     {colorVariants.map((variant, index) => {
                       const colorName = variant.colorName || variant.color || `Color ${index + 1}`;
@@ -401,14 +421,14 @@ const ProductCard = ({
                         <button
                           key={`${colorName}-${index}`}
                           type="button"
-                          aria-pressed={selectedVariantIndex === index}
+                          aria-pressed={selectedVariant === variant}
                           onClick={() => {
                             setSelectedVariantIndex(index);
                             setSelectedSize("");
                             setSelectedQuickImage(0);
                           }}
                           className={`inline-flex min-h-10 items-center gap-2 rounded-full border px-3 text-xs font-bold transition ${
-                            selectedVariantIndex === index
+                            selectedVariant === variant
                               ? "border-[var(--brand-primary)] bg-[var(--brand-primary)]/5 text-[var(--brand-primary-dark)] ring-2 ring-[var(--brand-primary)]/10"
                               : "border-[var(--brand-border)] text-[var(--brand-text)] hover:border-[var(--brand-primary)]"
                           }`}
@@ -425,27 +445,26 @@ const ProductCard = ({
                 </fieldset>
 
                 <fieldset className="mt-4">
-                  <legend className="mb-2 text-sm font-bold text-[var(--brand-text)]">Choose size</legend>
+                  <legend className="mb-2 text-sm font-bold text-[var(--brand-text)]">
+                    Choose size:{" "}
+                    <span className="font-medium text-[var(--brand-muted)]">
+                      {activeSize || "Choose a size"}
+                    </span>
+                  </legend>
                   {selectedVariant ? (
                     <div className="flex flex-wrap gap-2">
                       {sizeOptions.map((size) => {
-                        const sizeStock = Number(
-                          selectedVariant.sizesStock?.[size]
-                            ?? selectedVariant.total_stock
-                            ?? selectedVariant.stock
-                            ?? product.total_stock
-                            ?? product.stock
-                            ?? 0,
-                        );
+                        const sizeStock = getVariantStock(selectedVariant, size, product);
                         return (
                           <button
                             key={size}
                             type="button"
                             disabled={sizeStock < 1}
-                            aria-pressed={selectedSize === size}
+                            aria-pressed={activeSize === size}
+                            title={sizeStock > 0 ? `${sizeStock} in stock` : "Out of stock"}
                             onClick={() => setSelectedSize(size)}
                             className={`min-h-10 min-w-12 rounded-lg border px-3 text-xs font-bold transition ${
-                              selectedSize === size
+                              activeSize === size
                                 ? "border-[var(--brand-primary)] bg-[var(--brand-primary)] text-white"
                                 : "border-[var(--brand-border)] text-[var(--brand-text)] hover:border-[var(--brand-primary)]"
                             } disabled:cursor-not-allowed disabled:opacity-40`}
@@ -458,27 +477,35 @@ const ProductCard = ({
                   ) : (
                     <p className="text-xs text-[var(--brand-muted)]">Choose a color first to see available sizes.</p>
                   )}
+                  {selectedVariant && (
+                    <p className={`mt-3 flex items-center gap-1.5 text-xs font-semibold ${inStock ? "text-emerald-700" : "text-[var(--brand-danger)]"}`}>
+                      {inStock ? <Check size={14} aria-hidden="true" /> : <MessageSquareText size={14} aria-hidden="true" />}
+                      {inStock ? `${selectedStock} available` : "Out of stock"}
+                    </p>
+                  )}
                 </fieldset>
 
-                <div className="mt-6 flex flex-col gap-2 sm:flex-row">
-                  <button
-                    type="button"
-                    onClick={handleQuickViewSubmit}
-                    disabled={submitting}
-                    className="min-h-11 flex-1 rounded-xl bg-[var(--brand-primary)] px-4 text-sm font-bold text-white transition hover:bg-[var(--brand-primary-dark)] disabled:cursor-not-allowed disabled:opacity-60"
-                  >
-                    {submitting ? "Adding..." : quickViewMode === "buy" ? "Buy Now" : "Add to Cart"}
-                  </button>
-                  <Link
-                    to={`/product/${product.id}`}
-                    onClick={() => setQuickViewOpen(false)}
-                    className="inline-flex min-h-11 items-center justify-center rounded-xl border border-[var(--brand-primary)]/25 px-4 text-sm font-bold text-[var(--brand-primary-dark)] transition hover:bg-[var(--brand-primary)]/5"
-                  >
-                    View details
-                  </Link>
-                </div>
               </div>
             </div>
+            <footer className="flex shrink-0 flex-col-reverse gap-2 border-t border-[var(--brand-primary)]/10 bg-white px-5 py-4 sm:flex-row sm:justify-end sm:px-6">
+              <Link
+                to={`/product/${product.id}`}
+                onClick={() => setQuickViewOpen(false)}
+                className="inline-flex min-h-11 items-center justify-center rounded-xl border border-[var(--brand-primary)]/25 px-4 text-sm font-bold text-[var(--brand-primary-dark)] transition hover:bg-[var(--brand-primary)]/5"
+              >
+                View details
+              </Link>
+              <button
+                type="button"
+                onClick={handleQuickViewSubmit}
+                disabled={submitting || !inStock}
+                className="min-h-11 rounded-xl bg-[var(--brand-primary)] px-4 text-sm font-bold text-white transition hover:bg-[var(--brand-primary-dark)] disabled:cursor-not-allowed disabled:opacity-60 sm:min-w-36"
+              >
+                {submitting
+                  ? quickViewMode === "buy" ? "Preparing checkout..." : "Adding..."
+                  : quickViewMode === "buy" ? "Buy Now" : "Add to Cart"}
+              </button>
+            </footer>
           </section>
         </div>,
         document.body,

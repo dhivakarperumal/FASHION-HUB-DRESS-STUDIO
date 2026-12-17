@@ -1,6 +1,6 @@
 import { db } from "../config/db.js";
 import { getCouponQuote, CouponValidationError } from "./couponsController.js";
-import { insertOrderAddresses } from "../utils/orderAddresses.js";
+import { insertOrderAddresses, saveAddressBookEntry } from "../utils/orderAddresses.js";
 import { insertOrderItems } from "../utils/orderItems.js";
 import { decrementVariantStock, InventoryError } from "../utils/checkoutInventory.js";
 import {
@@ -104,12 +104,30 @@ function normalizeCheckoutRequest(body = {}) {
     ? body.checkout_reference.trim()
     : "";
   if (!uuidPattern.test(checkoutReference)) throw new CheckoutError("Checkout reference is invalid.");
+  let buyNowItem = null;
+  if (body.buy_now_item != null) {
+    const candidate = body.buy_now_item;
+    if (!candidate || typeof candidate !== "object" || Array.isArray(candidate)) {
+      throw new CheckoutError("The Buy Now product selection is invalid.");
+    }
+    const productId = Number(candidate.product_id);
+    const quantity = Number(candidate.quantity);
+    const color = typeof candidate.variant_color === "string" ? candidate.variant_color.trim() : "";
+    const size = typeof candidate.variant_size === "string" ? candidate.variant_size.trim() : "";
+    if (!Number.isSafeInteger(productId) || productId < 1 ||
+        !Number.isSafeInteger(quantity) || quantity < 1 || quantity > 999 ||
+        !color || color.length > 100 || !size || size.length > 100) {
+      throw new CheckoutError("The Buy Now product selection is invalid.");
+    }
+    buyNowItem = { productId, quantity, color, size };
+  }
   return {
     checkoutReference,
     address: normalizeAddress(body.address),
     customerLocation: normalizeLocation(body.customer_location),
     expressDelivery: body.express_delivery === true,
     couponCode: typeof body.coupon_code === "string" ? body.coupon_code.trim() : "",
+    buyNowItem,
   };
 }
 
@@ -187,6 +205,45 @@ async function loadLockedCart(connection, userId) {
     items.push(item);
   }
   return { items };
+}
+
+async function loadLockedBuyNowItem(connection, selection) {
+  const [[product]] = await connection.execute(
+    `SELECT id, name, category, selling_price, stock, status, product_data
+     FROM products
+     WHERE id = ?
+     LIMIT 1
+     FOR UPDATE`,
+    [selection.productId],
+  );
+  if (!product || String(product.status).toLowerCase() !== "active") {
+    throw new CheckoutError("This product is no longer available. Please choose another product.", 409);
+  }
+
+  const productData = parseProductData(product.product_data);
+  const variant = (Array.isArray(productData.variants) ? productData.variants : []).find((candidate) =>
+    String(candidate.colorName ?? candidate.color ?? "").trim().toLocaleLowerCase() ===
+    selection.color.toLocaleLowerCase()
+  );
+  const item = {
+    cart_item_id: null,
+    product_id: Number(product.id),
+    product_name: String(product.name || "Product"),
+    category: String(product.category || ""),
+    quantity: selection.quantity,
+    price: getProductPrice(product, productData),
+    color: selection.color,
+    size: selection.size,
+    images: parseImages(variant?.images ?? productData.images ?? productData.image),
+  };
+  decrementVariantStock(product, item);
+  return { items: [item] };
+}
+
+async function loadCheckoutSnapshot(connection, userId, input) {
+  return input.buyNowItem
+    ? loadLockedBuyNowItem(connection, input.buyNowItem)
+    : loadLockedCart(connection, userId);
 }
 
 function getDeliveryQuote(settings, subtotalAfterDiscount, location, expressSelected) {
@@ -290,7 +347,7 @@ async function getQuoteForRequest(userId, input) {
   let snapshot;
   try {
     await connection.beginTransaction();
-    snapshot = await loadLockedCart(connection, userId);
+    snapshot = await loadCheckoutSnapshot(connection, userId, input);
     await connection.commit();
   } catch (error) {
     await connection.rollback();
@@ -312,6 +369,8 @@ function makeAddressRecord(userId, address) {
     email: address.email,
     phone: address.phone,
     address: [address.street, address.country].filter(Boolean).join(", "),
+    street: address.street,
+    country: address.country,
     city: address.city,
     district: "",
     state: address.state,
@@ -498,7 +557,7 @@ export async function createRazorpayCheckout(request, response) {
         return existingCheckoutResponse(response, existingInTransaction);
       }
 
-      const currentSnapshot = await loadLockedCart(connection, request.user.userId);
+      const currentSnapshot = await loadCheckoutSnapshot(connection, request.user.userId, input);
       if (!sameSnapshot(snapshot, currentSnapshot)) {
         throw new CheckoutError("Your cart changed while checkout was starting. Review it and try again.", 409);
       }
@@ -645,6 +704,7 @@ async function finalizeOrder(userId, orderId, paymentId) {
     await decrementOrderInventory(connection, items);
     const checkoutAddress = JSON.parse(order.checkout_address);
     await insertOrderAddresses(connection, order.id, userId, [checkoutAddress]);
+    await saveAddressBookEntry(connection, userId, checkoutAddress);
     await clearPurchasedCartItems(connection, userId, items);
 
     await incrementCouponUsage(connection, order.coupon_id);
@@ -810,7 +870,7 @@ export async function createCodCheckout(request, response) {
         return response.json({ order: publicOrder(existingInTransaction) });
       }
 
-      const currentSnapshot = await loadLockedCart(connection, request.user.userId);
+      const currentSnapshot = await loadCheckoutSnapshot(connection, request.user.userId, input);
       if (!sameSnapshot(snapshot, currentSnapshot)) {
         throw new CheckoutError("Your cart changed while checkout was starting. Review it and try again.", 409);
       }
@@ -826,6 +886,11 @@ export async function createCodCheckout(request, response) {
       await insertOrderAddresses(connection, order.id, request.user.userId, [
         makeAddressRecord(request.user.userId, input.address),
       ]);
+      await saveAddressBookEntry(
+        connection,
+        request.user.userId,
+        makeAddressRecord(request.user.userId, input.address),
+      );
       await clearPurchasedCartItems(connection, request.user.userId, items);
       await incrementCouponUsage(connection, quote.coupon?.id);
       await connection.commit();

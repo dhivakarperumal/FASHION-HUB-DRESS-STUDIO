@@ -1,6 +1,6 @@
 import { useContext, useEffect, useState } from "react";
-import { CheckCircle2, CreditCard, LocateFixed, LockKeyhole, MapPin, Minus, PackageCheck, Plus, Tag } from "lucide-react";
-import { Link } from "react-router-dom";
+import { CreditCard, LocateFixed, LockKeyhole, MapPin, Minus, PackageCheck, Plus, Tag } from "lucide-react";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { StoreContext } from "../../PrivateRouter/StoreContext";
 import { useAuth } from "../../PrivateRouter/AuthContext";
 import PageContainer from "../CommenComponents/PageContainer";
@@ -72,9 +72,62 @@ const STATES = [
 
 const inputClass = "mt-1.5 min-h-11 w-full rounded-xl border border-[var(--brand-border)] bg-white px-3.5 text-sm text-[var(--brand-text)] outline-none transition placeholder:text-[var(--brand-muted)] focus:border-[var(--brand-primary)] focus:ring-4 focus:ring-[var(--brand-primary)]/10";
 
+function getFirstImage(value) {
+  let images = value;
+  if (typeof images === "string") {
+    try {
+      images = JSON.parse(images);
+    } catch {
+      images = [images];
+    }
+  }
+  const firstImage = (Array.isArray(images) ? images : [images])
+    .map((image) => typeof image === "string" ? image : image?.url || image?.path || image?.src || "")
+    .find(Boolean);
+  return firstImage || "";
+}
+
+function makeBuyNowCheckoutItem(selection) {
+  const product = selection?.product;
+  const productId = Number(product?.id ?? product?.product_id ?? product?.productId);
+  const color = String(selection?.variant?.colorName ?? selection?.variant?.color ?? "").trim();
+  const size = String(selection?.size ?? "").trim();
+  if (!product || !Number.isSafeInteger(productId) || productId < 1 || !color || !size) return null;
+
+  const price = [
+    product.final_selling_price,
+    product.offer_price,
+    product.offerPrice,
+    product.sellingPrice,
+    product.mrp,
+    product.price,
+  ].map(Number).find((candidate) => Number.isFinite(candidate) && candidate > 0) || 0;
+  const image = getFirstImage(selection.variant?.images)
+    || getFirstImage(product.images)
+    || product.image
+    || "";
+
+  return {
+    id: `buy-now-${productId}`,
+    product_id: productId,
+    name: product.name || "Fashion Hub style",
+    image: resolveBackendImageUrl(image),
+    offer_price: price,
+    price,
+    quantity: 1,
+    variant_color: color,
+    variant_size: size,
+  };
+}
+
 const Checkout = () => {
   const { cart, loadingCart, updateCartQuantity, fetchCart } = useContext(StoreContext);
   const { user } = useAuth();
+  const location = useLocation();
+  const navigate = useNavigate();
+  const buyNowSelection = location.state?.buyNowItem;
+  const buyNowCheckoutItem = makeBuyNowCheckoutItem(buyNowSelection);
+  const isBuyNow = Boolean(buyNowCheckoutItem);
   const [paymentMethod, setPaymentMethod] = useState("online");
   const [expressDeliverySelected, setExpressDeliverySelected] = useState(false);
   const [customerLocation, setCustomerLocation] = useState(null);
@@ -95,7 +148,11 @@ const Checkout = () => {
   const [checkoutError, setCheckoutError] = useState("");
   const [pendingPayment, setPendingPayment] = useState(null);
   const [paymentResolutionRequired, setPaymentResolutionRequired] = useState(false);
-  const [orderConfirmation, setOrderConfirmation] = useState(null);
+  const [savedAddresses, setSavedAddresses] = useState([]);
+  const [savedAddressesLoading, setSavedAddressesLoading] = useState(true);
+  const [savedAddressesError, setSavedAddressesError] = useState("");
+  const [savedAddressesRetryKey, setSavedAddressesRetryKey] = useState(0);
+  const [selectedSavedAddressId, setSelectedSavedAddressId] = useState("");
   const [address, setAddress] = useState({
     name: user?.name || user?.username || "",
     email: user?.email || "",
@@ -172,7 +229,30 @@ const Checkout = () => {
     return () => { active = false; };
   }, [pricingSettingsRetryKey]);
 
-  const checkoutItems = cart;
+  useEffect(() => {
+    let active = true;
+    const request = user?.user_id
+      ? api.get("/auth/me/addresses")
+      : Promise.resolve({ data: { addresses: [] } });
+    request.then(({ data }) => {
+      if (!Array.isArray(data?.addresses)) {
+        throw new Error("The saved addresses response was invalid.");
+      }
+      if (active) setSavedAddresses(data.addresses);
+    }).catch((error) => {
+      console.error("Could not load checkout saved addresses:", error);
+      if (active) {
+        setSavedAddressesError(
+          error.response?.data?.message || error.message || "Could not load your saved addresses.",
+        );
+      }
+    }).finally(() => {
+      if (active) setSavedAddressesLoading(false);
+    });
+    return () => { active = false; };
+  }, [user?.user_id, savedAddressesRetryKey]);
+
+  const checkoutItems = buyNowCheckoutItem ? [buyNowCheckoutItem] : cart;
   const itemCount = checkoutItems.reduce((total, item) => total + Number(item.quantity || 0), 0);
   const subtotal = checkoutItems.reduce(
     (total, item) => total + Number(item.offer_price ?? item.price ?? 0) * Number(item.quantity || 0),
@@ -300,6 +380,7 @@ const Checkout = () => {
     }
   };
   const useCurrentLocation = async () => {
+    setSelectedSavedAddressId("");
     setLocatingCustomer(true);
     setLocationError("");
     setAddressCalculationError("");
@@ -342,21 +423,47 @@ const Checkout = () => {
     }
   };
   const updateAddress = (field, value) => {
+    setSelectedSavedAddressId("");
     if (["street", "city", "state", "country", "pinCode"].includes(field)) {
       setCustomerLocation(null);
       setAddressCalculationError("");
     }
     setAddress((current) => ({ ...current, [field]: value }));
   };
-  const completeCheckout = async (order) => {
-    setOrderConfirmation(order);
+  const selectSavedAddress = (addressId) => {
+    setSelectedSavedAddressId(addressId);
+    const savedAddress = savedAddresses.find((item) => String(item.id) === addressId);
+    if (!savedAddress) return;
+    setCustomerLocation(null);
+    setLocationError("");
+    setAddressCalculationError("");
+    setAddress({
+      name: savedAddress.name || "",
+      email: savedAddress.email || "",
+      phone: savedAddress.phone || "",
+      street: savedAddress.street || "",
+      city: savedAddress.city || "",
+      state: STATES.includes(savedAddress.state) ? savedAddress.state : "Other",
+      country: savedAddress.country || "India",
+      pinCode: String(savedAddress.pinCode ?? savedAddress.pincode ?? ""),
+    });
+  };
+  const completeCheckout = (order) => {
+    if (!order?.id && !order?.order_no) {
+      throw new Error("The order was placed, but its order details could not be loaded.");
+    }
     setPendingPayment(null);
     setCheckoutError("");
-    try {
-      await fetchCart();
-    } catch (error) {
+    void fetchCart().catch((error) => {
       console.error("Could not refresh the cart after checkout:", error);
-    }
+    });
+    navigate("/profile", {
+      state: {
+        profileSection: "orders",
+        orderId: order.id == null ? "" : String(order.id),
+        orderNo: order.order_no || "",
+      },
+    });
   };
   const verifyPayment = async (paymentDetails) => {
     setPlacingOrder(true);
@@ -419,6 +526,14 @@ const Checkout = () => {
       customer_location: customerLocation,
       express_delivery: expressDeliverySelected,
       coupon_code: activeCoupon?.code || "",
+      ...(buyNowCheckoutItem && {
+        buy_now_item: {
+          product_id: buyNowCheckoutItem.product_id,
+          variant_color: buyNowCheckoutItem.variant_color,
+          variant_size: buyNowCheckoutItem.variant_size,
+          quantity: buyNowCheckoutItem.quantity,
+        },
+      }),
     };
     setPlacingOrder(true);
     try {
@@ -487,45 +602,12 @@ const Checkout = () => {
     <main className="min-h-screen bg-[var(--brand-background)] pb-12">
       <PageHeader title="Checkout" breadcrumbTitle="Checkout" />
       <PageContainer className="py-6 sm:py-8">
-        {orderConfirmation ? (
-          <section className="mx-auto max-w-2xl rounded-2xl border border-[var(--brand-border)] bg-white px-6 py-10 text-center shadow-sm sm:px-10">
-            <CheckCircle2 size={48} className="mx-auto text-green-600" aria-hidden="true" />
-            <p className="mt-4 text-[10px] font-extrabold uppercase tracking-[0.17em] text-[var(--brand-primary)]">
-              {orderConfirmation.payment_status === "Paid" ? "Payment successful" : "Order placed"}
-            </p>
-            <h2 className="mt-2 font-serif text-3xl font-bold text-[var(--brand-primary-dark)]">Thank you for your order</h2>
-            <p className="mt-3 text-sm text-[var(--brand-muted)]">
-              Order <span className="font-bold text-[var(--brand-text)]">{orderConfirmation.order_no}</span>
-              {orderConfirmation.payment_status === "Paid"
-                ? " has been paid successfully."
-                : " is confirmed. Payment is due when it arrives."}
-            </p>
-            <p className="mt-4 text-lg font-extrabold text-[var(--brand-primary)]">
-              Total: {formatCurrency(Number(orderConfirmation.total_amount || 0))}
-            </p>
-            {Array.isArray(orderConfirmation.items) && orderConfirmation.items.length > 0 && (
-              <ul className="mx-auto mt-6 max-w-lg divide-y divide-[var(--brand-border)] border-y border-[var(--brand-border)] text-left">
-                {orderConfirmation.items.map((item, index) => (
-                  <li key={`${item.product_name}-${index}`} className="flex justify-between gap-4 py-3 text-sm">
-                    <span className="text-[var(--brand-text)]">
-                      {item.product_name} × {item.quantity}
-                      {(item.color || item.size) && <span className="block text-xs text-[var(--brand-muted)]">{[item.color, item.size].filter(Boolean).join(" · ")}</span>}
-                    </span>
-                    <span className="shrink-0 font-semibold">{formatCurrency(Number(item.price) * Number(item.quantity))}</span>
-                  </li>
-                ))}
-              </ul>
-            )}
-            <Link to="/explore" className="mt-7 inline-flex min-h-11 items-center justify-center rounded-full bg-[var(--brand-primary)] px-6 text-sm font-bold text-white transition hover:bg-[var(--brand-primary-dark)]">
-              Continue shopping
-            </Link>
-          </section>
-        ) : loadingCart ? (
+        {!isBuyNow && loadingCart ? (
           <div className="flex min-h-64 items-center justify-center gap-3 text-sm font-semibold text-[var(--brand-muted)]" role="status">
             <span className="h-6 w-6 animate-spin rounded-full border-2 border-[var(--brand-primary)] border-t-transparent" />
             Loading your cart…
           </div>
-        ) : cart.length === 0 ? (
+        ) : checkoutItems.length === 0 ? (
           <section className="mx-auto max-w-xl rounded-2xl border border-[var(--brand-border)] bg-white px-6 py-14 text-center shadow-sm">
             <PackageCheck size={32} className="mx-auto text-[var(--brand-primary)]" aria-hidden="true" />
             <h2 className="mt-4 font-serif text-2xl font-bold text-[var(--brand-primary-dark)]">Your cart is empty</h2>
@@ -548,6 +630,49 @@ const Checkout = () => {
                     <span className="hidden h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[var(--brand-primary)]/10 text-[var(--brand-primary)] sm:flex">
                       <MapPin size={19} />
                     </span>
+                  </div>
+
+                  <div className="mb-5">
+                    <label className="block text-xs font-bold text-[var(--brand-text)]">
+                      Use a saved address
+                      <select
+                        className={inputClass}
+                        value={selectedSavedAddressId}
+                        onChange={(event) => selectSavedAddress(event.target.value)}
+                        disabled={savedAddressesLoading || savedAddresses.length === 0}
+                      >
+                        <option value="">
+                          {savedAddressesLoading ? "Loading saved addresses..." : "Select a saved address"}
+                        </option>
+                        {savedAddresses.map((savedAddress) => (
+                          <option key={savedAddress.id} value={String(savedAddress.id)}>
+                            {savedAddress.name} — {savedAddress.street}, {savedAddress.city} ({savedAddress.pinCode})
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                    {savedAddressesError ? (
+                      <p className="mt-2 text-xs font-semibold text-red-700" role="alert">
+                        {savedAddressesError}{" "}
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setSavedAddresses([]);
+                            setSelectedSavedAddressId("");
+                            setSavedAddressesError("");
+                            setSavedAddressesLoading(true);
+                            setSavedAddressesRetryKey((current) => current + 1);
+                          }}
+                          className="font-bold underline"
+                        >
+                          Try again
+                        </button>
+                      </p>
+                    ) : !savedAddressesLoading && savedAddresses.length === 0 ? (
+                      <p className="mt-2 text-xs text-[var(--brand-muted)]">
+                        No saved addresses yet. Enter your delivery details below.
+                      </p>
+                    ) : null}
                   </div>
 
                   <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[var(--brand-border)] bg-[var(--brand-background)] p-4">
@@ -717,29 +842,33 @@ const Checkout = () => {
                             <p className="mt-2 text-xs text-[var(--brand-muted)]">{formatCurrency(price)} each</p>
                           </div>
                           <div className="flex shrink-0 flex-col items-end gap-1">
-                            <div className="flex items-center overflow-hidden rounded-lg border border-[var(--brand-border)]">
-                              <button
-                                type="button"
-                                onClick={() => updateCartQuantity(item.id, quantity - 1)}
-                                disabled={quantity <= 1}
-                                aria-label={`Decrease quantity of ${item.name || "product"}`}
-                                className="p-1.5 text-[var(--brand-text)] transition hover:bg-[var(--brand-surface)] disabled:cursor-not-allowed disabled:opacity-40"
-                              >
-                                <Minus size={14} aria-hidden="true" />
-                              </button>
-                              <span className="min-w-8 text-center text-xs font-semibold text-[var(--brand-text)]" aria-live="polite">
-                                {quantity}
-                              </span>
-                              <button
-                                type="button"
-                                onClick={() => updateCartQuantity(item.id, quantity + 1)}
-                                disabled={quantity >= 999}
-                                aria-label={`Increase quantity of ${item.name || "product"}`}
-                                className="p-1.5 text-[var(--brand-text)] transition hover:bg-[var(--brand-surface)] disabled:cursor-not-allowed disabled:opacity-40"
-                              >
-                                <Plus size={14} aria-hidden="true" />
-                              </button>
-                            </div>
+                            {isBuyNow ? (
+                              <span className="px-2 py-1 text-xs font-semibold text-[var(--brand-text)]">Qty: {quantity}</span>
+                            ) : (
+                              <div className="flex items-center overflow-hidden rounded-lg border border-[var(--brand-border)]">
+                                <button
+                                  type="button"
+                                  onClick={() => updateCartQuantity(item.id, quantity - 1)}
+                                  disabled={quantity <= 1}
+                                  aria-label={`Decrease quantity of ${item.name || "product"}`}
+                                  className="p-1.5 text-[var(--brand-text)] transition hover:bg-[var(--brand-surface)] disabled:cursor-not-allowed disabled:opacity-40"
+                                >
+                                  <Minus size={14} aria-hidden="true" />
+                                </button>
+                                <span className="min-w-8 text-center text-xs font-semibold text-[var(--brand-text)]" aria-live="polite">
+                                  {quantity}
+                                </span>
+                                <button
+                                  type="button"
+                                  onClick={() => updateCartQuantity(item.id, quantity + 1)}
+                                  disabled={quantity >= 999}
+                                  aria-label={`Increase quantity of ${item.name || "product"}`}
+                                  className="p-1.5 text-[var(--brand-text)] transition hover:bg-[var(--brand-surface)] disabled:cursor-not-allowed disabled:opacity-40"
+                                >
+                                  <Plus size={14} aria-hidden="true" />
+                                </button>
+                              </div>
+                            )}
                             <p className="text-right text-[10px] text-[var(--brand-muted)]">
                               {formatCurrency(price)} × {quantity}
                             </p>
