@@ -4,8 +4,6 @@ import {
   ArrowLeft,
   BadgeCheck,
   Check,
-  ChevronLeft,
-  ChevronRight,
   Heart,
   LoaderCircle,
   MessageSquareText,
@@ -467,18 +465,6 @@ const ProductDetail = () => {
                   <span className="absolute left-4 top-4 rounded-full bg-[var(--brand-primary)] px-3 py-1.5 text-xs font-black text-white shadow">
                     {discount}% OFF
                   </span>
-                )}
-                {galleryImages.length > 1 && (
-                  <>
-                    <button
-                      type="button"
-                      onClick={() => setActiveImage((activeImage + galleryImages.length - 1) % galleryImages.length)}
-                      aria-label="Previous product image"
-                      className="absolute left-3 top-1/2 grid h-10 w-10 -translate-y-1/2 place-items-center rounded-full bg-white/95 text-[var(--brand-primary)] shadow"
-                    >
-                      <ChevronLeft size={20} />
-                    </button>
-                  </>
                 )}
                 <span className="absolute bottom-4 left-4 rounded-full bg-white/90 px-3 py-1 text-[11px] font-bold text-[var(--brand-primary-dark)]">
                   {activeImage + 1} / {galleryImages.length}
