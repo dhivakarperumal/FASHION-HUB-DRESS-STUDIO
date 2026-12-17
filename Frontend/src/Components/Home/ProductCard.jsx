@@ -318,8 +318,8 @@ const ProductCard = ({
             </header>
 
             <div className="min-h-0 flex-1 grid gap-6 overflow-y-auto p-5 sm:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] sm:grid-rows-[minmax(0,1fr)] sm:overflow-hidden sm:p-7">
-              <div className="space-y-2 self-start">
-                <div className="relative aspect-[4/5] w-full overflow-hidden rounded-xl bg-[var(--brand-background)]">
+              <div className="flex min-h-0 flex-col gap-2 sm:h-full">
+                <div className="relative aspect-[4/5] w-full shrink-0 overflow-hidden rounded-xl bg-[var(--brand-background)] sm:aspect-auto sm:min-h-0 sm:flex-1">
                   <img
                     src={quickViewImage}
                     alt={`${product.name} image ${selectedQuickImage + 1}`}
@@ -331,26 +331,24 @@ const ProductCard = ({
                     </span>
                   )}
                 </div>
-                {quickViewImages.length > 1 && (
-                  <div className="flex gap-2 overflow-x-auto pb-1" aria-label="Product images">
-                    {quickViewImages.map((image, index) => (
-                      <button
-                        key={`${image}-${index}`}
-                        type="button"
-                        onClick={() => setSelectedQuickImage(index)}
-                        aria-label={`Show product image ${index + 1}`}
-                        aria-pressed={selectedQuickImage === index}
-                        className={`h-14 w-12 shrink-0 overflow-hidden rounded-lg border-2 bg-[var(--brand-background)] ${
-                          selectedQuickImage === index
-                            ? "border-[var(--brand-primary)]"
-                            : "border-[var(--brand-border)]"
-                        }`}
-                      >
-                        <img src={image} alt="" className="h-full w-full object-cover" />
-                      </button>
-                    ))}
-                  </div>
-                )}
+                <div className="flex min-h-14 shrink-0 gap-2 overflow-x-auto pb-1" aria-label="Product images">
+                  {quickViewImages.map((image, index) => (
+                    <button
+                      key={`${image}-${index}`}
+                      type="button"
+                      onClick={() => setSelectedQuickImage(index)}
+                      aria-label={`Show product image ${index + 1}`}
+                      aria-pressed={selectedQuickImage === index}
+                      className={`h-14 w-12 shrink-0 overflow-hidden rounded-lg border-2 bg-[var(--brand-background)] ${
+                        selectedQuickImage === index
+                          ? "border-[var(--brand-primary)]"
+                          : "border-[var(--brand-border)]"
+                      }`}
+                    >
+                      <img src={image} alt="" className="h-full w-full object-cover" />
+                    </button>
+                  ))}
+                </div>
               </div>
               <div className="min-h-0 sm:overflow-y-auto sm:pr-2">
                 {product.category && (
@@ -389,6 +387,7 @@ const ProductCard = ({
                   <div className="flex flex-wrap gap-2">
                     {colorVariants.map((variant, index) => {
                       const colorName = variant.colorName || variant.color || `Color ${index + 1}`;
+                      const variantImage = getImageSources(variant.images)[0];
                       return (
                         <button
                           key={`${colorName}-${index}`}
@@ -406,10 +405,18 @@ const ProductCard = ({
                               : "border-[var(--brand-border)] text-[var(--brand-text)] hover:border-[var(--brand-primary)]"
                           }`}
                         >
-                          <span
-                            className="h-4 w-4 rounded-full border border-black/10"
-                            style={{ backgroundColor: variant.colorHex || variant.color_hex || variant.color || "var(--brand-primary)" }}
-                          />
+                          {variantImage ? (
+                            <img
+                              src={variantImage}
+                              alt=""
+                              className="h-8 w-8 rounded-md border border-black/10 object-cover"
+                            />
+                          ) : (
+                            <span
+                              className="h-4 w-4 rounded-full border border-black/10"
+                              style={{ backgroundColor: variant.colorHex || variant.color_hex || variant.color || "var(--brand-primary)" }}
+                            />
+                          )}
                           {colorName}
                         </button>
                       );
