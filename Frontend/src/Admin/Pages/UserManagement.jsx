@@ -1,17 +1,21 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { Link } from "react-router-dom";
 import {
   ChevronLeft,
   ChevronRight,
-  FileText,
   Eye,
+  FileText,
   LayoutGrid,
   List,
+  Pencil,
+  Plus,
   Search,
   ShoppingBag,
+  Trash2,
+  X,
   UsersRound
 } from "lucide-react";
 import api from "../../api";
+import { toast } from "react-hot-toast";
 import CustomSelect from "../../Components/CustomSelect.jsx";
 import DateRangeFilter from "../Components/DateRangeFilter";
 import { resolveDatePreset } from "../Components/dateRange";
@@ -25,6 +29,14 @@ const CATEGORIES = [
 const ALL_CUSTOMERS = { key: "all", label: "All Customers", icon: UsersRound };
 const EMPTY_LISTS = { users: [], orders: [], bills: [] };
 const PAGE_SIZE = 8;
+const EMPTY_USER_FORM = {
+  username: "",
+  name: "",
+  email: "",
+  phone: "",
+  password: "",
+  status: "Active",
+};
 const CATEGORY_CARD_STYLES = {
   all: {
     gradient: "linear-gradient(135deg, #7A1F5C 0%, #52113C 55%, #340825 100%)",
@@ -103,6 +115,7 @@ function getUniqueCustomers(lists) {
         records: [],
         orders: [],
         bills: [],
+        users: [],
         userAudit: [],
         totalAmount: 0,
         paidAmount: 0,
@@ -117,6 +130,7 @@ function getUniqueCustomers(lists) {
       }
       if (record.record) sourceRecords.records.push(record.record);
       if (source === "users") {
+        sourceRecords.users.push(record.user);
         sourceRecords.userAudit.push({
           record: record.record,
           createdBy: record.createdBy,
@@ -214,6 +228,16 @@ function normalizeUsers(data) {
     date: user.created_at,
     createdBy: user.created_by || "",
     updatedBy: user.updated_by || "",
+    user: {
+      id: user.id,
+      username: user.username || user.name || "",
+      name: user.name || user.username || "",
+      email: user.email || "",
+      phone: user.phone || "",
+      role: user.role || "user",
+      status: String(user.status || "Active").toLowerCase() === "inactive" ? "Inactive" : "Active",
+      created_at: user.created_at,
+    },
     to: "/admin/users/all"
   }));
 }
@@ -302,6 +326,11 @@ export default function UserManagement() {
   const [viewMode, setViewMode] = useState("table");
   const [currentPage, setCurrentPage] = useState(1);
   const [loading, setLoading] = useState(true);
+  const [viewingCustomer, setViewingCustomer] = useState(null);
+  const [userFormOpen, setUserFormOpen] = useState(false);
+  const [editingUser, setEditingUser] = useState(null);
+  const [userForm, setUserForm] = useState(EMPTY_USER_FORM);
+  const [savingUser, setSavingUser] = useState(false);
 
   const loadCustomers = useCallback(async () => {
     await Promise.all(LIST_LOADERS.map(async ([key, path, normalize, label]) => {
@@ -338,6 +367,83 @@ export default function UserManagement() {
   useEffect(() => {
     void loadCustomers();
   }, [loadCustomers]);
+
+  const openAddUser = () => {
+    setEditingUser(null);
+    setUserForm(EMPTY_USER_FORM);
+    setUserFormOpen(true);
+  };
+
+  const openEditUser = (user) => {
+    if (!user?.id) return;
+    setEditingUser(user);
+    setUserForm({
+      username: user.username || user.name || "",
+      name: user.name || "",
+      email: user.email || "",
+      phone: user.phone || "",
+      password: "",
+      status: user.status || "Active",
+    });
+    setViewingCustomer(null);
+    setUserFormOpen(true);
+  };
+
+  const handleSaveUser = async (event) => {
+    event.preventDefault();
+    if (savingUser) return;
+    const username = userForm.username.trim();
+    const email = userForm.email.trim();
+    if (username.length < 2 || !email || (!editingUser && userForm.password.length < 8)) {
+      toast.error(editingUser
+        ? "Enter a username and valid email address."
+        : "Enter a username, email, and password with at least 8 characters.");
+      return;
+    }
+
+    setSavingUser(true);
+    try {
+      const payload = {
+        username,
+        name: userForm.name.trim() || username,
+        email,
+        phone: userForm.phone.trim(),
+        ...(editingUser
+          ? { status: userForm.status.toLowerCase() }
+          : { password: userForm.password, role: "user" }),
+      };
+      if (editingUser) {
+        await api.put(`/auth/users/${editingUser.id}`, payload);
+        toast.success("User updated.");
+      } else {
+        await api.post("/auth/users", payload);
+        toast.success("User added.");
+      }
+      setUserFormOpen(false);
+      setLoading(true);
+      await loadCustomers();
+    } catch (error) {
+      console.error("Could not save managed user:", error);
+      toast.error(error.response?.data?.message || "Could not save this user.");
+    } finally {
+      setSavingUser(false);
+    }
+  };
+
+  const handleDeleteUser = async (user) => {
+    if (!user?.id || loading) return;
+    if (!window.confirm(`Delete ${user.name || user.username} permanently? This cannot be undone.`)) return;
+    try {
+      await api.delete(`/auth/users/${user.id}`);
+      toast.success("User deleted.");
+      setViewingCustomer(null);
+      setLoading(true);
+      await loadCustomers();
+    } catch (error) {
+      console.error("Could not delete managed user:", error);
+      toast.error(error.response?.data?.message || "Could not delete this user.");
+    }
+  };
 
   const uniqueCustomers = useMemo(() => getUniqueCustomers(lists), [lists]);
   const currentCategory = activeCategory === "all"
@@ -482,6 +588,13 @@ export default function UserManagement() {
           />
         </div>
         <div className="flex items-center justify-between gap-2 xl:justify-end">
+          <button
+            type="button"
+            onClick={openAddUser}
+            className="inline-flex h-12 shrink-0 items-center justify-center gap-2 rounded-xl bg-[var(--brand-primary-dark)] px-4 text-sm font-bold text-[var(--brand-surface)] shadow-sm transition hover:bg-[var(--brand-primary)]"
+          >
+            <Plus size={16} aria-hidden="true" /> Add User
+          </button>
           <div className="flex h-12 shrink-0 items-center rounded-xl border border-[var(--brand-border)] bg-[var(--brand-surface)] p-1" role="group" aria-label="Customer view options">
             <button
               type="button"
@@ -537,7 +650,13 @@ export default function UserManagement() {
                     <td className="px-5 py-4 text-[var(--brand-text)]">{customer.phone || "—"}</td>
                     <td className="px-5 py-4 text-[var(--brand-text)]">{formatDate(customer.date)}</td>
                     <td className="px-5 py-4 text-right">
-                      <CustomerLinks customer={customer} />
+                      <CustomerLinks
+                        customer={customer}
+                        onView={setViewingCustomer}
+                        onEdit={openEditUser}
+                        onDelete={handleDeleteUser}
+                        disabled={loading}
+                      />
                     </td>
                   </tr>
                 ))}
@@ -577,7 +696,13 @@ export default function UserManagement() {
                   ))}
                 </div>
                 <div className="mt-4 flex justify-end border-t border-[var(--brand-surface)] pt-2">
-                  <CustomerLinks customer={customer} />
+                  <CustomerLinks
+                    customer={customer}
+                    onView={setViewingCustomer}
+                    onEdit={openEditUser}
+                    onDelete={handleDeleteUser}
+                    disabled={loading}
+                  />
                 </div>
               </article>
             ))}
@@ -616,23 +741,214 @@ export default function UserManagement() {
           </div>
         </div>
       </section>
+
+      {viewingCustomer && (
+        <div
+          className="fixed inset-0 z-[9999] flex items-center justify-center bg-[var(--brand-text)]/60 p-4 backdrop-blur-sm"
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget) setViewingCustomer(null);
+          }}
+        >
+          <section
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="managed-customer-title"
+            className="w-full max-w-lg overflow-hidden rounded-2xl border border-[var(--brand-border)] bg-[var(--brand-surface)] shadow-2xl"
+          >
+            <header className="flex items-start justify-between gap-4 border-b border-[var(--brand-border)] px-5 py-4">
+              <div>
+                <p className="text-[10px] font-extrabold uppercase tracking-[0.18em] text-[var(--brand-primary)]">Customer Profile</p>
+                <h2 id="managed-customer-title" className="mt-1 text-xl font-black text-[var(--brand-text)]">{viewingCustomer.name}</h2>
+              </div>
+              <button
+                type="button"
+                onClick={() => setViewingCustomer(null)}
+                aria-label="Close customer details"
+                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[var(--brand-border)] text-[var(--brand-muted)] transition hover:bg-[var(--brand-background)]"
+              >
+                <X size={18} />
+              </button>
+            </header>
+            <dl className="grid gap-4 p-5 sm:grid-cols-2">
+              <div className="rounded-xl border border-[var(--brand-border)] p-3">
+                <dt className="text-[10px] font-bold uppercase tracking-wider text-[var(--brand-muted)]">Name</dt>
+                <dd className="mt-1 break-words text-sm font-semibold text-[var(--brand-text)]">{viewingCustomer.name || "—"}</dd>
+              </div>
+              <div className="rounded-xl border border-[var(--brand-border)] p-3">
+                <dt className="text-[10px] font-bold uppercase tracking-wider text-[var(--brand-muted)]">Phone</dt>
+                <dd className="mt-1 break-words text-sm font-semibold text-[var(--brand-text)]">{viewingCustomer.phone || "Not provided"}</dd>
+              </div>
+              <div className="rounded-xl border border-[var(--brand-border)] p-3 sm:col-span-2">
+                <dt className="text-[10px] font-bold uppercase tracking-wider text-[var(--brand-muted)]">Email</dt>
+                <dd className="mt-1 break-all text-sm font-semibold text-[var(--brand-text)]">{viewingCustomer.email || "Not provided"}</dd>
+              </div>
+              {viewingCustomer.sources.users?.users?.length === 1 && (
+                <>
+                  <div className="rounded-xl border border-[var(--brand-border)] p-3">
+                    <dt className="text-[10px] font-bold uppercase tracking-wider text-[var(--brand-muted)]">Username</dt>
+                    <dd className="mt-1 break-words text-sm font-semibold text-[var(--brand-text)]">{viewingCustomer.sources.users.users[0].username || "—"}</dd>
+                  </div>
+                  <div className="rounded-xl border border-[var(--brand-border)] p-3">
+                    <dt className="text-[10px] font-bold uppercase tracking-wider text-[var(--brand-muted)]">Account status</dt>
+                    <dd className="mt-1 text-sm font-semibold text-[var(--brand-text)]">{viewingCustomer.sources.users.users[0].status}</dd>
+                  </div>
+                </>
+              )}
+              <div className="rounded-xl border border-[var(--brand-border)] p-3 sm:col-span-2">
+                <dt className="text-[10px] font-bold uppercase tracking-wider text-[var(--brand-muted)]">Latest activity</dt>
+                <dd className="mt-1 text-sm font-semibold text-[var(--brand-text)]">{formatDate(viewingCustomer.date)}</dd>
+              </div>
+            </dl>
+            <footer className="flex justify-end gap-2 border-t border-[var(--brand-border)] bg-[var(--brand-background)]/50 px-5 py-4">
+              <button
+                type="button"
+                onClick={() => setViewingCustomer(null)}
+                className="rounded-xl border border-[var(--brand-border)] bg-[var(--brand-surface)] px-4 py-2.5 text-sm font-bold text-[var(--brand-text)] hover:bg-[var(--brand-background)]"
+              >
+                Close
+              </button>
+              {viewingCustomer.sources.users?.users?.length === 1 && (
+                <button
+                  type="button"
+                  onClick={() => openEditUser(viewingCustomer.sources.users.users[0])}
+                  className="inline-flex items-center gap-2 rounded-xl bg-[var(--brand-primary-dark)] px-4 py-2.5 text-sm font-bold text-white hover:bg-[var(--brand-primary)]"
+                >
+                  <Pencil size={15} aria-hidden="true" /> Edit User
+                </button>
+              )}
+            </footer>
+          </section>
+        </div>
+      )}
+
+      {userFormOpen && (
+        <div className="fixed inset-0 z-[10000] flex items-center justify-center bg-[var(--brand-text)]/60 p-4 backdrop-blur-sm">
+          <form
+            onSubmit={handleSaveUser}
+            className="w-full max-w-lg overflow-hidden rounded-2xl border border-[var(--brand-border)] bg-[var(--brand-surface)] shadow-2xl"
+          >
+            <header className="flex items-start justify-between gap-4 border-b border-[var(--brand-border)] px-5 py-4">
+              <div>
+                <p className="text-[10px] font-extrabold uppercase tracking-[0.18em] text-[var(--brand-primary)]">User Management</p>
+                <h2 className="mt-1 text-xl font-black text-[var(--brand-text)]">{editingUser ? "Edit User" : "Add User"}</h2>
+              </div>
+              <button
+                type="button"
+                onClick={() => setUserFormOpen(false)}
+                disabled={savingUser}
+                aria-label="Close user form"
+                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[var(--brand-border)] text-[var(--brand-muted)] transition hover:bg-[var(--brand-background)] disabled:opacity-50"
+              >
+                <X size={18} />
+              </button>
+            </header>
+            <div className="grid gap-4 p-5 sm:grid-cols-2">
+              {[
+                { name: "username", label: "Username", required: true },
+                { name: "name", label: "Full name" },
+                { name: "email", label: "Email", required: true, type: "email" },
+                { name: "phone", label: "Phone", type: "tel" },
+              ].map((field) => (
+                <label key={field.name} className="text-xs font-bold text-[var(--brand-text)]">
+                  {field.label}{field.required ? " *" : ""}
+                  <input
+                    type={field.type || "text"}
+                    required={field.required}
+                    value={userForm[field.name]}
+                    onChange={(event) => setUserForm((current) => ({ ...current, [field.name]: event.target.value }))}
+                    className="mt-2 w-full rounded-xl border border-[var(--brand-border)] bg-[var(--brand-surface)] px-3.5 py-3 text-sm font-medium outline-none focus:border-[var(--brand-primary)] focus:ring-4 focus:ring-[var(--brand-primary)]/10"
+                  />
+                </label>
+              ))}
+              {editingUser ? (
+                <label className="text-xs font-bold text-[var(--brand-text)]">
+                  Account status
+                  <select
+                    value={userForm.status}
+                    onChange={(event) => setUserForm((current) => ({ ...current, status: event.target.value }))}
+                    className="mt-2 w-full rounded-xl border border-[var(--brand-border)] bg-[var(--brand-surface)] px-3.5 py-3 text-sm font-medium outline-none focus:border-[var(--brand-primary)]"
+                  >
+                    <option>Active</option>
+                    <option>Inactive</option>
+                  </select>
+                </label>
+              ) : (
+                <label className="text-xs font-bold text-[var(--brand-text)] sm:col-span-2">
+                  Password *
+                  <input
+                    type="password"
+                    required
+                    minLength={8}
+                    value={userForm.password}
+                    onChange={(event) => setUserForm((current) => ({ ...current, password: event.target.value }))}
+                    className="mt-2 w-full rounded-xl border border-[var(--brand-border)] bg-[var(--brand-surface)] px-3.5 py-3 text-sm font-medium outline-none focus:border-[var(--brand-primary)] focus:ring-4 focus:ring-[var(--brand-primary)]/10"
+                  />
+                </label>
+              )}
+            </div>
+            <footer className="flex justify-end gap-2 border-t border-[var(--brand-border)] bg-[var(--brand-background)]/50 px-5 py-4">
+              <button
+                type="button"
+                onClick={() => setUserFormOpen(false)}
+                disabled={savingUser}
+                className="rounded-xl border border-[var(--brand-border)] bg-[var(--brand-surface)] px-4 py-2.5 text-sm font-bold text-[var(--brand-text)] hover:bg-[var(--brand-background)] disabled:opacity-50"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                disabled={savingUser}
+                className="rounded-xl bg-[var(--brand-primary-dark)] px-4 py-2.5 text-sm font-bold text-white hover:bg-[var(--brand-primary)] disabled:cursor-wait disabled:opacity-60"
+              >
+                {savingUser ? "Saving..." : editingUser ? "Save Changes" : "Add User"}
+              </button>
+            </footer>
+          </form>
+        </div>
+      )}
     </section>
   );
 }
 
-function CustomerLinks({ customer }) {
+function CustomerLinks({ customer, onView, onEdit, onDelete, disabled }) {
+  const account = customer.sources.users?.users?.length === 1
+    ? customer.sources.users.users[0]
+    : null;
   return (
-    <div className="flex justify-end">
-      <Link
-        to="/admin/users/management/details"
-        state={{ customer }}
+    <div className="flex justify-end gap-1">
+      <button
+        type="button"
+        onClick={() => onView(customer)}
         aria-label={`View details for ${customer.name}`}
         title="View customer details"
         className="inline-flex items-center gap-1 rounded-lg px-2 py-2 text-xs font-bold text-[var(--brand-primary)] transition-colors hover:bg-[var(--brand-primary)] hover:text-[var(--brand-surface)]"
       >
-        <Eye size={16} aria-hidden="true" />
-        View
-      </Link>
+        <Eye size={16} aria-hidden="true" /> View
+      </button>
+      {account && (
+        <>
+          <button
+            type="button"
+            disabled={disabled}
+            onClick={() => onEdit(account)}
+            aria-label={`Edit ${customer.name}`}
+            title="Edit user"
+            className="rounded-lg p-2 text-[var(--brand-gold-dark)] transition-colors hover:bg-[var(--brand-gold)]/15 disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            <Pencil size={15} aria-hidden="true" />
+          </button>
+          <button
+            type="button"
+            disabled={disabled}
+            onClick={() => onDelete(account)}
+            aria-label={`Delete ${customer.name}`}
+            title="Delete user"
+            className="rounded-lg p-2 text-[var(--brand-danger)] transition-colors hover:bg-[var(--brand-danger)]/10 disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            <Trash2 size={15} aria-hidden="true" />
+          </button>
+        </>
+      )}
     </div>
   );
 }

@@ -2,6 +2,7 @@ import { toast } from "react-hot-toast";
 import { formatCurrency } from "../utils/currency";
 import { getReceiptSettings } from "./Pages/receiptSettings";
 import { resolveBackendImageUrl } from "../Components/Home/productDisplay";
+import { printHtmlDocument } from "./printerAgent";
 
 const escapeHtml = (value) => String(value ?? "").replace(/[&<>"']/g, (character) => ({
   "&": "&amp;",
@@ -61,8 +62,12 @@ const resolveItemImageUrl = (item) => {
   }
 };
 
-const buildOrderPrintHtml = (order, receiptSettings, logoUrl) => {
-  const orderNumber = order.order_no || order.id;
+const buildOrderPrintHtml = (order, receiptSettings, logoUrl, options = {}) => {
+  const isInvoice = Boolean(options.isInvoice);
+  const documentLabel = options.documentLabel || (isInvoice ? "Tax Invoice" : "Order Receipt");
+  const orderNumber = isInvoice
+    ? (order.invoice_no || order.order_no || order.id)
+    : (order.order_no || order.id);
   const customers = Array.isArray(order.customers) ? order.customers : [];
   const items = Array.isArray(order.items) ? order.items : [];
   const itemSubtotal = items.reduce((sum, item) => {
@@ -86,6 +91,14 @@ const buildOrderPrintHtml = (order, receiptSettings, logoUrl) => {
   const totalAmount = order.total_amount != null && Number.isFinite(storedTotal)
     ? storedTotal
     : calculatedTotal;
+  const paidAmount = order.paid_amount != null && Number.isFinite(Number(order.paid_amount))
+    ? Math.max(0, Number(order.paid_amount))
+    : null;
+  const balanceDue = order.balance_due != null && Number.isFinite(Number(order.balance_due))
+    ? Math.max(0, Number(order.balance_due))
+    : paidAmount != null
+      ? Math.max(0, totalAmount - paidAmount)
+      : null;
   const shopName = escapeHtml(receiptSettings.shopName);
   const shopAddress = escapeHtml(receiptSettings.address);
   const shopGstNumber = escapeHtml(receiptSettings.gstNumber);
@@ -530,7 +543,7 @@ const buildOrderPrintHtml = (order, receiptSettings, logoUrl) => {
                 </div>
               </div>
               <div class="order-meta">
-                <p class="doc-label">Order Receipt</p>
+                <p class="doc-label">${escapeHtml(documentLabel)}</p>
                 <p class="order-no">#${escapeHtml(orderNumber)}</p>
                 <p class="meta-date">${escapeHtml(formatOrderDate(order.created_at))}</p>
                 <span class="badge" style="background:${statusTone.bg};border-color:${statusTone.border};color:${statusTone.text};">
@@ -547,6 +560,11 @@ const buildOrderPrintHtml = (order, receiptSettings, logoUrl) => {
               <div class="info-card">
                 <p class="card-title">Order &amp; Payment Details</p>
                 <div class="detail-rows">
+                  ${isInvoice && order.order_no && String(order.order_no) !== String(orderNumber) ? `
+                  <div class="detail-row">
+                    <span class="detail-label">Order No</span>
+                    <span class="detail-value">#${escapeHtml(order.order_no)}</span>
+                  </div>` : ""}
                   <div class="detail-row">
                     <span class="detail-label">Order Type</span>
                     <span class="detail-value">${escapeHtml(order.order_type || "Dress Order")}</span>
@@ -602,14 +620,16 @@ const buildOrderPrintHtml = (order, receiptSettings, logoUrl) => {
                   <span>GST (${escapeHtml(gstRate)}%, ${escapeHtml(taxMode)}${taxMode === "Tax Inclusive" ? " — incl." : ""})</span>
                   <span>${formatCurrency(gstAmount)}</span>
                 </div>
-                <div class="summary-row"><span>Delivery</span><span>${deliveryCharge > 0 ? formatCurrency(deliveryCharge) : "Free"}</span></div>
+                ${(!isInvoice || deliveryCharge > 0) ? `<div class="summary-row"><span>Delivery</span><span>${deliveryCharge > 0 ? formatCurrency(deliveryCharge) : "Free"}</span></div>` : ""}
                 <div class="summary-row grand-total"><span>Grand Total</span><span>${formatCurrency(totalAmount)}</span></div>
+                ${isInvoice && paidAmount != null ? `<div class="summary-row" style="margin-top:6px;"><span>Paid</span><span style="color:#047857;">${formatCurrency(paidAmount)}</span></div>` : ""}
+                ${isInvoice && balanceDue != null && balanceDue > 0 ? `<div class="summary-row"><span>Balance Due</span><span style="color:#be123c;">${formatCurrency(balanceDue)}</span></div>` : ""}
               </div>
             </div>
 
             <footer>
               <div>${footerMessage || "Thank you for shopping with us."}</div>
-              <div class="footer-sub">${shopName} · Computer-generated order receipt</div>
+              <div class="footer-sub">${shopName} · Computer-generated ${isInvoice ? "invoice" : "order receipt"}</div>
             </footer>
           </div>
         </div>
@@ -617,26 +637,43 @@ const buildOrderPrintHtml = (order, receiptSettings, logoUrl) => {
     </html>`;
 };
 
-export async function printOrder(order) {
+export async function printOrder(order, options = {}) {
   const printWindow = window.open("", "_blank", "width=900,height=700");
   if (!printWindow) {
-    toast.error("Allow pop-ups to print this order.");
+    toast.error("Allow pop-ups to print this document.");
     return;
   }
 
   let logoUrl;
+  let html;
   try {
     const receiptSettings = await getReceiptSettings();
     logoUrl = resolveLogoUrl(receiptSettings.logoUrl);
+    html = buildOrderPrintHtml(order, receiptSettings, logoUrl, options);
     printWindow.document.open();
-    printWindow.document.write(buildOrderPrintHtml(order, receiptSettings, logoUrl));
+    printWindow.document.write(html);
     printWindow.document.close();
     printWindow.focus();
   } catch (error) {
     printWindow.close();
-    console.error("Could not load receipt settings or prepare the order print document:", error);
+    console.error("Could not load receipt settings or prepare the print document:", error);
     toast.error(error.response?.data?.message || error.message || "Could not load receipt settings for printing.");
     return;
+  }
+
+  if (options.routeToPrinterAgent) {
+    try {
+      const routedToPrinter = await printHtmlDocument(html, {
+        context: options.printContext || "invoice",
+        title: `${options.isInvoice ? "Bill" : "Order"} ${order.invoice_no || order.order_no || order.id || ""}`.trim(),
+      });
+      if (routedToPrinter) {
+        printWindow.close();
+        return;
+      }
+    } catch (printerError) {
+      console.warn("Printer agent unavailable; falling back to browser print dialog:", printerError);
+    }
   }
 
   let started = false;

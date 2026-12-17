@@ -58,7 +58,58 @@ const displayValue = (value) => {
   if (value == null || value === "") return "";
   if (typeof value === "boolean") return value ? "Yes" : "No";
   if (Array.isArray(value)) return value.map(displayValue).filter(Boolean).join(", ");
+  if (typeof value === "object") {
+    return Object.entries(value)
+      .map(([key, nestedValue]) => {
+        const formatted = displayValue(nestedValue);
+        if (!formatted) return "";
+        const label = key.replace(/([a-z])([A-Z])/g, "$1 $2").replace(/_/g, " ");
+        return `${label}: ${formatted}`;
+      })
+      .filter(Boolean)
+      .join(" · ");
+  }
   return String(value);
+};
+
+const parseDescription = (value) => {
+  const empty = { about: "", productDetails: {}, sizeFit: {} };
+  if (!value) return empty;
+
+  let parsed = value;
+  if (typeof value === "string") {
+    const trimmed = value.trim();
+    if (!trimmed) return empty;
+    if (trimmed.startsWith("{")) {
+      try {
+        parsed = JSON.parse(trimmed);
+      } catch {
+        return { ...empty, about: trimmed };
+      }
+    } else {
+      return { ...empty, about: trimmed };
+    }
+  }
+
+  if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
+    return {
+      about: typeof parsed.about === "string"
+        ? parsed.about.trim()
+        : typeof parsed.summary === "string"
+          ? parsed.summary.trim()
+          : "",
+      productDetails:
+        parsed.product_details && typeof parsed.product_details === "object"
+          ? parsed.product_details
+          : {},
+      sizeFit:
+        parsed.size_fit && typeof parsed.size_fit === "object"
+          ? parsed.size_fit
+          : {},
+    };
+  }
+
+  return empty;
 };
 
 const dateText = (value) => {
@@ -271,6 +322,28 @@ function ProductDetail() {
   const activeVariantSizes = activeVariant?.sizesStock && typeof activeVariant.sizesStock === "object"
     ? Object.entries(activeVariant.sizesStock)
     : [];
+  const {
+    about: descriptionAbout,
+    productDetails: descriptionDetails,
+    sizeFit: sizeFitDetails,
+  } = parseDescription(product.description);
+  const fullDescriptionText = typeof product.full_description === "string"
+    ? product.full_description.trim()
+    : displayValue(product.full_description);
+  const summaryDescription = descriptionAbout || fullDescriptionText;
+  const dressDetailFields = [
+    ["Fabric", descriptionDetails.Fabric],
+    ["Primary Color", descriptionDetails.Color],
+    ["Neckline", descriptionDetails.Neckline || product.neck_type],
+    ["Bottom / Cut Type", descriptionDetails.BottomType],
+    ["Material Composition", descriptionDetails.material || product.material],
+  ];
+  const sizeFitFields = [
+    ["Fit Type", sizeFitDetails.FitType || product.fit_type],
+    ["Model Height", sizeFitDetails.ModelHeight],
+    ["Model Wears", sizeFitDetails.ModelWears],
+    ["Size On Model", sizeFitDetails.SizeOnModel],
+  ];
 
   const productInfo = [
     ["Product Name", product.name],
@@ -496,9 +569,9 @@ function ProductDetail() {
               )}
             </div>
 
-            {(product.description || product.full_description) && (
+            {summaryDescription && (
               <p className="mt-4 line-clamp-3 whitespace-pre-line text-sm leading-relaxed text-[var(--brand-muted)]">
-                {displayValue(product.description || product.full_description)}
+                {summaryDescription}
               </p>
             )}
 
@@ -523,11 +596,21 @@ function ProductDetail() {
                 )}
               </div>
 
-              {(product.material || product.work_type || product.purity || Number(product.gross_weight) > 0 || Number(product.gst_rate) > 0) && (
+              {(product.material || descriptionDetails.Fabric || descriptionDetails.Neckline || sizeFitDetails.FitType || product.work_type || product.purity || Number(product.gross_weight) > 0 || Number(product.gst_rate) > 0) && (
                 <div className="mt-3 flex flex-wrap items-center gap-2 text-xs font-semibold text-[var(--brand-text)]">
-                  {product.material && (
+                  {(product.material || descriptionDetails.Fabric) && (
                     <span className="rounded-lg border border-[var(--brand-border)] bg-[var(--brand-surface)] px-2.5 py-1">
-                      Fabric: {product.material}
+                      Fabric: {product.material || descriptionDetails.Fabric}
+                    </span>
+                  )}
+                  {descriptionDetails.Neckline && (
+                    <span className="rounded-lg border border-[var(--brand-border)] bg-[var(--brand-surface)] px-2.5 py-1">
+                      Neckline: {descriptionDetails.Neckline}
+                    </span>
+                  )}
+                  {sizeFitDetails.FitType && (
+                    <span className="rounded-lg border border-[var(--brand-border)] bg-[var(--brand-surface)] px-2.5 py-1">
+                      Fit: {sizeFitDetails.FitType}
                     </span>
                   )}
                   {product.work_type && (
@@ -879,12 +962,14 @@ function ProductDetail() {
 
       {activeTab === "additional" && (
         <div className="grid items-start gap-4 lg:grid-cols-2">
-          <DetailCard title="Additional Details" icon={FiBookmark} fields={additionalInfo} />
           <DetailCard title="Product Description" icon={FiInfo} fields={[
-            ["Short Description", product.description],
-            ["Full Description", product.full_description],
+            ["Description", descriptionAbout],
+            ["Full Description", fullDescriptionText !== descriptionAbout ? fullDescriptionText : ""],
             ["Highlights", parseArray(product.highlights)],
           ]} />
+          <DetailCard title="Fabric & Dress Details" icon={FiLayers} fields={dressDetailFields} />
+          <DetailCard title="Size & Fit Reference" icon={FiGrid} fields={sizeFitFields} />
+          <DetailCard title="Additional Details" icon={FiBookmark} fields={additionalInfo} />
           {(product.size_guide_chart || product.certificate) && (
             <section className="rounded-2xl border border-[var(--brand-border)]/80 bg-[var(--brand-surface)] p-5 shadow-sm">
               <h2 className="mb-4 text-sm font-extrabold text-[var(--brand-primary-dark)]">Product Documents</h2>
