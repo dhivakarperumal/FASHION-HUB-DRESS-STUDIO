@@ -692,8 +692,8 @@ const Checkout = () => {
                     ) : null}
                   </div>
 
-                  <div className="mb-5 flex flex-col items-stretch gap-3 rounded-xl border border-[var(--brand-border)] bg-[var(--brand-background)] p-4 sm:flex-row sm:items-center sm:justify-between">
-                    <div className="min-w-0 flex-1">
+                  <div className="mb-5 grid grid-cols-1 gap-3 rounded-xl border border-[var(--brand-border)] bg-[var(--brand-background)] p-4 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center">
+                    <div className="min-w-0">
                       <p className="text-sm font-bold text-[var(--brand-text)]">Calculate delivery from your location</p>
                       <p className="mt-1 text-xs leading-5 text-[var(--brand-muted)]">
                         Use your current location to fill the address, or enter it manually and calculate delivery charges below. Location lookups use OpenStreetMap Nominatim.
@@ -726,14 +726,14 @@ const Checkout = () => {
                       <LocateFixed size={16} aria-hidden="true" />
                       {locatingCustomer ? "Getting location..." : "Use current location"}
                     </button>
-                    {locationError && <p className="basis-full text-xs font-semibold text-red-700" role="alert">{locationError}</p>}
+                    {locationError && <p className="w-full text-xs font-semibold text-red-700 sm:col-span-2" role="alert">{locationError}</p>}
                     {deliveryUnavailableReason && (
-                      <p className={`basis-full text-xs font-semibold ${outsideDeliveryRange ? "text-red-700" : "text-[var(--brand-muted)]"}`} role={outsideDeliveryRange ? "alert" : "status"}>
+                      <p className={`w-full text-xs font-semibold sm:col-span-2 ${outsideDeliveryRange ? "text-red-700" : "text-[var(--brand-muted)]"}`} role={outsideDeliveryRange ? "alert" : "status"}>
                         {deliveryUnavailableReason}
                       </p>
                     )}
                     {customerLocation && (
-                      <p className="basis-full text-[10px] text-[var(--brand-muted)]">
+                      <p className="w-full text-[10px] text-[var(--brand-muted)] sm:col-span-2">
                         Your location is used only in this browser for this estimate and is not saved.
                       </p>
                     )}
