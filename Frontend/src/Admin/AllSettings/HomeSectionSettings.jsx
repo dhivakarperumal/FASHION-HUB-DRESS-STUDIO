@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { FiArrowDown, FiArrowLeft, FiArrowUp, FiEye, FiEyeOff, FiSave } from "react-icons/fi";
+import { FiArrowDown, FiArrowLeft, FiArrowUp, FiSave } from "react-icons/fi";
 import { Link } from "react-router-dom";
 import { toast } from "react-hot-toast";
 import api from "../../api";
@@ -131,19 +131,27 @@ const HomeSectionSettings = () => {
                 >
                   <FiArrowDown />
                 </button>
-                <button
-                  type="button"
-                  onClick={() => toggleVisibility(section.id)}
-                  aria-pressed={section.visible}
-                  className={`inline-flex h-9 items-center gap-2 rounded-lg px-3 text-sm font-bold ${
-                    section.visible
-                      ? "bg-[var(--brand-primary)] text-white"
-                      : "border border-[var(--brand-border)] text-[var(--brand-muted)]"
-                  }`}
-                >
-                  {section.visible ? <FiEye /> : <FiEyeOff />}
-                  {section.visible ? "Show" : "Hidden"}
-                </button>
+                <label className="inline-flex cursor-pointer items-center gap-2.5 text-sm font-semibold text-[var(--brand-text)]">
+                  <span>Show on homepage</span>
+                  <input
+                    type="checkbox"
+                    checked={section.visible}
+                    onChange={() => toggleVisibility(section.id)}
+                    aria-label={`${section.visible ? "Hide" : "Show"} ${section.label} on homepage`}
+                    className="peer sr-only"
+                  />
+                  <span
+                    aria-hidden="true"
+                    className={`relative h-6 w-11 rounded-full transition-colors ${
+                      section.visible ? "bg-[var(--brand-primary)]" : "bg-gray-300"
+                    } after:absolute after:left-0.5 after:top-0.5 after:h-5 after:w-5 after:rounded-full after:bg-white after:shadow after:transition-transform ${
+                      section.visible ? "after:translate-x-5" : ""
+                    } peer-focus-visible:outline-none peer-focus-visible:ring-2 peer-focus-visible:ring-[var(--brand-primary)] peer-focus-visible:ring-offset-2`}
+                  />
+                  <span className="min-w-11 text-xs font-bold text-[var(--brand-muted)]">
+                    {section.visible ? "Yes" : "No"}
+                  </span>
+                </label>
               </article>
             ))}
           </div>
