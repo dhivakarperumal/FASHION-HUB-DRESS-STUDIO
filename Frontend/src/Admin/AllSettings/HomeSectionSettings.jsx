@@ -9,9 +9,6 @@ const normalizeSections = (sections) =>
     .sort((first, second) => first.position - second.position)
     .map((section, index) => ({ ...section, position: index + 1 }));
 
-const setSectionPositions = (sections) =>
-  sections.map((section, index) => ({ ...section, position: index + 1 }));
-
 const HomeSectionSettings = () => {
   const [sections, setSections] = useState([]);
   const [savedSections, setSavedSections] = useState([]);
@@ -45,14 +42,25 @@ const HomeSectionSettings = () => {
         targetPosition > sections.length) return;
 
     setSections((current) => {
-      const currentIndex = current.findIndex((section) => section.id === id);
-      const targetIndex = targetPosition - 1;
-      if (currentIndex < 0 || currentIndex === targetIndex) return current;
+      const selectedSection = current.find((section) => section.id === id);
+      if (!selectedSection) return current;
+      const currentPosition = selectedSection.position;
+      if (currentPosition === targetPosition) return current;
 
-      const next = [...current];
-      const [movedSection] = next.splice(currentIndex, 1);
-      next.splice(targetIndex, 0, movedSection);
-      return setSectionPositions(next);
+      return current.map((section) => {
+        if (section.id === id) return { ...section, position: targetPosition };
+        if (targetPosition < currentPosition &&
+            section.position >= targetPosition &&
+            section.position < currentPosition) {
+          return { ...section, position: section.position + 1 };
+        }
+        if (targetPosition > currentPosition &&
+            section.position > currentPosition &&
+            section.position <= targetPosition) {
+          return { ...section, position: section.position - 1 };
+        }
+        return section;
+      });
     });
   };
 
@@ -108,7 +116,7 @@ const HomeSectionSettings = () => {
               <span>Order</span>
               <span>Show on homepage</span>
             </div>
-            {sections.map((section, index) => (
+            {sections.map((section) => (
               <article
                 key={section.id}
                 className={`grid grid-cols-[minmax(0,1fr)_3.5rem_6.75rem] items-center gap-2 rounded-xl border p-3 transition sm:grid-cols-[minmax(0,1fr)_4.5rem_8rem] sm:gap-3 sm:p-4 ${
@@ -130,7 +138,7 @@ const HomeSectionSettings = () => {
                   min="1"
                   max={sections.length}
                   step="1"
-                  value={index + 1}
+                  value={section.position}
                   onChange={(event) => setSectionPosition(section.id, event.target.value)}
                   aria-label={`Order for ${section.label}`}
                   className="h-9 w-full rounded-lg border border-[var(--brand-border)] bg-white text-center text-sm font-bold text-[var(--brand-primary)] outline-none focus:border-[var(--brand-primary)] focus:ring-2 focus:ring-[var(--brand-primary)]/20"
