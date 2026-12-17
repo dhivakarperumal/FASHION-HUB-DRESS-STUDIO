@@ -11,15 +11,24 @@ export const AuthProvider = ({ children }) => {
 
   useEffect(() => {
     const storedUser = localStorage.getItem("user");
+    const token = localStorage.getItem("token");
 
-    if (storedUser) {
-      const parsedUser = JSON.parse(storedUser);
-      if (typeof parsedUser.user_id === "string" && Number.isSafeInteger(Number(parsedUser.id))) {
-        setUser(parsedUser);
-      } else {
+    if (storedUser && token) {
+      try {
+        const parsedUser = JSON.parse(storedUser);
+        if (typeof parsedUser.user_id === "string" && Number.isSafeInteger(Number(parsedUser.id))) {
+          setUser(parsedUser);
+        } else {
+          localStorage.removeItem("user");
+          localStorage.removeItem("token");
+        }
+      } catch {
         localStorage.removeItem("user");
         localStorage.removeItem("token");
       }
+    } else {
+      localStorage.removeItem("user");
+      localStorage.removeItem("token");
     }
 
     setLoading(false);

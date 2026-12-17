@@ -88,9 +88,10 @@ export async function register(request, response) {
 }
 
 export async function login(request, response) {
-  const identifier = typeof request.body?.identifier === "string"
+  const rawIdentifier = typeof request.body?.identifier === "string"
     ? request.body.identifier.trim()
     : "";
+  const identifier = rawIdentifier.includes("@") ? rawIdentifier.toLowerCase() : rawIdentifier;
   const password = typeof request.body?.password === "string"
     ? request.body.password
     : "";

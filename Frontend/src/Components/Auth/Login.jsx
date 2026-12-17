@@ -1,4 +1,4 @@
-﻿import { useState, useContext } from "react";
+﻿import { useState, useContext, useRef } from "react";
 import api from "../../api";
 import { GoogleLogin, GoogleOAuthProvider } from "@react-oauth/google";
 import { useLocation, useNavigate } from "react-router-dom";
@@ -28,6 +28,7 @@ function Login() {
   const navigate = useNavigate();
   const location = useLocation();
   const { login } = useContext(AuthContext);
+  const loginRequestInFlight = useRef(false);
 
   const savedIdentifier = localStorage.getItem(REMEMBERED_IDENTIFIER_KEY) || "";
   const [showPassword, setShowPassword] = useState(false);
@@ -52,17 +53,23 @@ function Login() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (isSubmitting) return;
+    if (loginRequestInFlight.current) return;
 
     const formData = new FormData(e.currentTarget);
+    const rawIdentifier = String(formData.get("identifier") || "").trim();
     const submittedForm = {
-      identifier: String(formData.get("identifier") || ""),
+      identifier: rawIdentifier.includes("@") ? rawIdentifier.toLowerCase() : rawIdentifier,
       password: String(formData.get("password") || ""),
     };
 
+    loginRequestInFlight.current = true;
     setIsSubmitting(true);
     try {
       const res = await api.post("/auth/login", submittedForm);
+      if (!res.data?.user || typeof res.data.token !== "string" || !res.data.token) {
+        throw new Error("The server returned an invalid sign-in response.");
+      }
+
       if (rememberMe && submittedForm.identifier.trim()) {
         localStorage.setItem(REMEMBERED_IDENTIFIER_KEY, submittedForm.identifier.trim());
       } else {
@@ -71,33 +78,47 @@ function Login() {
 
       login(res.data.user, res.data.token);
       toast.success("Welcome back! Login successful.");
-      navigate(getPostLoginPath(res.data.user.role));
+      navigate(getPostLoginPath(res.data.user.role), { replace: true });
     } catch (error) {
       console.error("Login Error:", error);
-      toast.error(error.response?.data?.message || "Invalid credentials. Please try again.");
+      toast.error(
+        error.response?.data?.message ||
+        (error.response
+          ? "Unable to sign in. Please try again."
+          : error.request
+            ? "Unable to connect to the server. Check your connection and try again."
+            : error.message || "Unable to sign in. Please try again."),
+      );
     } finally {
+      loginRequestInFlight.current = false;
       setIsSubmitting(false);
     }
   };
 
   const handleGoogleSuccess = async (credentialResponse) => {
-    if (!credentialResponse.credential || isGoogleSubmitting) {
+    if (!credentialResponse.credential || loginRequestInFlight.current) {
       if (!credentialResponse.credential) toast.error("Google did not return a sign-in credential.");
       return;
     }
 
+    loginRequestInFlight.current = true;
     setIsGoogleSubmitting(true);
     try {
       const { data } = await api.post("/auth/google-login", {
         credential: credentialResponse.credential,
       });
+      if (!data?.user || typeof data.token !== "string" || !data.token) {
+        throw new Error("The server returned an invalid sign-in response.");
+      }
+
       login(data.user, data.token);
       toast.success(data.created ? "Your Google account is ready." : "Welcome back! Google sign-in successful.");
-      navigate(getPostLoginPath(data.user.role));
+      navigate(getPostLoginPath(data.user.role), { replace: true });
     } catch (error) {
       console.error("Google Login Error:", error);
-      toast.error(error.response?.data?.message || "Google sign-in failed. Please try again.");
+      toast.error(error.response?.data?.message || error.message || "Google sign-in failed. Please try again.");
     } finally {
+      loginRequestInFlight.current = false;
       setIsGoogleSubmitting(false);
     }
   };

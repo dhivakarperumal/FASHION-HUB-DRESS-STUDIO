@@ -45,7 +45,7 @@ function Register() {
     try {
       await api.post("/auth/register", {
         username: form.username.trim(),
-        email: form.email.trim(),
+        email: form.email.trim().toLowerCase(),
         phone: form.phone.trim(),
         status: "Active",
         password: form.password,

@@ -1,6 +1,6 @@
 import { useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import {
-  Activity, Bell, Building2, CalendarDays, Camera, Check, ChevronRight, Eye, EyeOff, LogOut,
+  Activity, Bell, Building2, CalendarDays, Camera, Check, ChevronRight, CreditCard, Eye, EyeOff, LogOut,
   Info, LockKeyhole, Mail, MapPin, Phone, Save, ShieldCheck, Trash2, Upload, UserRound
 } from "lucide-react";
 import { toast } from "react-hot-toast";
@@ -9,6 +9,7 @@ import api from "../../api";
 import { Link, useNavigate } from "react-router-dom";
 import { getReceiptSettings } from "./receiptSettings";
 import { resolveBackendImageUrl } from "../../Components/Home/productDisplay";
+import { formatCurrency } from "../../utils/currency";
 
 const EMPTY_PROFILE = {
   user_id: "",
@@ -83,26 +84,26 @@ function SubscriptionDetailCard({ title, subscription, emptyMessage, variant = "
   const iconStyle = isActive
     ? "bg-[var(--brand-surface)] text-[var(--brand-primary)] shadow-sm"
     : isUpcoming
-      ? "bg-[var(--brand-primary)] text-[var(--brand-primary)]"
+      ? "bg-[var(--brand-primary)] text-[var(--brand-surface)]"
       : "bg-[var(--brand-surface)] text-[var(--brand-text)]";
 
   return <article className={`overflow-hidden rounded-[24px] border bg-[var(--brand-surface)] ${cardStyle}`}>
     {isActive && <div className="h-1.5 bg-gradient-to-r from-[var(--brand-primary-dark)] via-[var(--brand-primary)] to-[var(--brand-primary)]" />}
-    <div className={`flex items-start gap-3 ${isActive ? "bg-gradient-to-r from-[var(--brand-primary)] to-[var(--brand-surface)] p-5" : "px-5 pt-5 pb-4"}`}>
+    <div className={`flex items-start gap-3 ${isActive ? "bg-gradient-to-r from-[var(--brand-primary-dark)] to-[var(--brand-primary)] p-5 text-[var(--brand-surface)]" : "px-5 pt-5 pb-4"}`}>
       <span className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ${iconStyle}`}><CreditCard size={18} /></span>
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="min-w-0">
-            <p className={`text-[10px] font-extrabold uppercase tracking-[0.14em] ${isActive ? "text-[var(--brand-primary)]" : isUpcoming ? "text-[var(--brand-primary)]" : "text-[var(--brand-muted)]"}`}>
+            <p className={`text-[10px] font-extrabold uppercase tracking-[0.14em] ${isActive ? "text-[var(--brand-gold-light)]" : isUpcoming ? "text-[var(--brand-primary)]" : "text-[var(--brand-muted)]"}`}>
               {isActive ? "Current subscription" : isUpcoming ? "Scheduled subscription" : "Subscription history"}
             </p>
-            <h3 className="mt-1 text-sm font-black text-[var(--brand-text)]">{title}</h3>
+            <h3 className={`mt-1 text-sm font-black ${isActive ? "text-[var(--brand-surface)]" : "text-[var(--brand-text)]"}`}>{title}</h3>
           </div>
           {isActive && <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--brand-primary)] bg-[var(--brand-surface)] px-3 py-1.5 text-[10px] font-black uppercase tracking-wide text-[var(--brand-primary)] shadow-sm">
             <Check size={12} strokeWidth={3} /> Active now
           </span>}
         </div>
-        <p className={`mt-2 truncate font-extrabold text-[var(--brand-text)] ${isActive ? "text-base" : "text-sm"}`}>{subscription.plan_name || "Unavailable plan"}</p>
+        <p className={`mt-2 truncate font-extrabold ${isActive ? "text-base text-[var(--brand-surface)]" : "text-sm text-[var(--brand-text)]"}`}>{subscription.plan_name || "Unavailable plan"}</p>
       </div>
     </div>
     <dl className={`grid gap-2.5 px-4 pb-4 sm:px-5 sm:pb-5 ${isActive ? "sm:grid-cols-2 lg:grid-cols-4" : "sm:grid-cols-2 lg:grid-cols-3"}`}>
@@ -540,9 +541,9 @@ const Profile = () => {
         <div className="relative flex items-start gap-4">
           <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-[var(--brand-surface)]/15 bg-[var(--brand-surface)]/10 shadow-inner"><CreditCard size={22} /></span>
           <div>
-            <p className="text-[10px] font-extrabold uppercase tracking-[0.2em] text-[var(--brand-primary)]">Billing overview</p>
+            <p className="text-[10px] font-extrabold uppercase tracking-[0.2em] text-[var(--brand-gold-light)]">Billing overview</p>
             <h2 className="mt-1 text-xl font-black tracking-tight sm:text-2xl">Your subscriptions</h2>
-            <p className="mt-1.5 max-w-2xl text-xs leading-5 text-[var(--brand-primary)] sm:text-sm">See the plan you are using, what is scheduled next, and your subscription history.</p>
+            <p className="mt-1.5 max-w-2xl text-xs leading-5 text-[var(--brand-surface)]/80 sm:text-sm">See the plan you are using, what is scheduled next, and your subscription history.</p>
           </div>
         </div>
         {!subscriptionHistoryLoading && !subscriptionHistoryError && (
@@ -552,7 +553,7 @@ const Profile = () => {
               ["Scheduled", `${subscriptionHistory.upcoming.length} ${subscriptionHistory.upcoming.length === 1 ? "plan" : "plans"}`],
               ["Past plans", `${subscriptionHistory.previous.length} ${subscriptionHistory.previous.length === 1 ? "plan" : "plans"}`]
             ].map(([label, value]) => <div key={label} className="min-w-0 rounded-xl border border-[var(--brand-surface)]/15 bg-[var(--brand-surface)]/10 px-3.5 py-3 backdrop-blur-sm">
-              <p className="text-[10px] font-bold uppercase tracking-wide text-[var(--brand-primary)]">{label}</p>
+              <p className="text-[10px] font-bold uppercase tracking-wide text-[var(--brand-surface)]/75">{label}</p>
               <p className="mt-1 truncate text-sm font-extrabold text-[var(--brand-surface)]">{value}</p>
             </div>)}
           </div>
@@ -581,10 +582,10 @@ const Profile = () => {
                 </h3>
                 <p className="mt-1 text-xs text-[var(--brand-muted)]">The next plan in your subscription schedule.</p>
               </div>
-              <span className="rounded-full bg-[var(--brand-primary)] px-2.5 py-1 text-[10px] font-extrabold text-[var(--brand-primary)]">{subscriptionHistory.upcoming.length} scheduled</span>
+              <span className="rounded-full bg-[var(--brand-primary)] px-2.5 py-1 text-[10px] font-extrabold text-[var(--brand-surface)]">{subscriptionHistory.upcoming.length} scheduled</span>
             </div>
             {subscriptionHistory.upcoming[0] && (
-              <div className={`flex items-start gap-2.5 rounded-xl border px-3.5 py-3 text-xs leading-5 ${String(subscriptionHistory.upcoming[0].payment_status || "").toLowerCase() === "paid" ? "border-[var(--brand-primary)] bg-[var(--brand-primary)]/70 text-[var(--brand-primary)]" : "border-[var(--brand-gold)] bg-[var(--brand-gold)] text-[var(--brand-gold)]"}`}>
+              <div className={`flex items-start gap-2.5 rounded-xl border px-3.5 py-3 text-xs leading-5 ${String(subscriptionHistory.upcoming[0].payment_status || "").toLowerCase() === "paid" ? "border-[var(--brand-primary)] bg-[var(--brand-primary)] text-[var(--brand-surface)]" : "border-[var(--brand-gold)] bg-[var(--brand-gold-light)] text-[var(--brand-text)]"}`}>
                 <Info size={15} className="mt-0.5 shrink-0" />
                 <p>
                   {String(subscriptionHistory.upcoming[0].payment_status || "").toLowerCase() === "paid"
