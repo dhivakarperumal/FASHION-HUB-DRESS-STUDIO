@@ -530,7 +530,7 @@ const Navbar = () => {
             </div>
 
             {/* Desktop actions */}
-            <div className="hidden items-center justify-end gap-3 xl:col-start-3 xl:row-start-1 xl:flex xl:gap-4">
+            <div className="hidden items-center justify-end gap-3 xl:col-start-3 xl:row-start-1 xl:flex xl:gap-2">
 
               {/* Product search */}
               <button
