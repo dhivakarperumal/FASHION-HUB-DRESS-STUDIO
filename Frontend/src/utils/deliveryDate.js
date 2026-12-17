@@ -25,3 +25,15 @@ export function getBusinessDayDeliveryWindow(startDate = new Date(), minimumDays
     latestDate: addBusinessDays(startDate, maximumDays),
   };
 }
+
+export function formatBusinessDayDeliveryWindow(startDate = new Date()) {
+  const { earliestDate, latestDate } = getBusinessDayDeliveryWindow(startDate);
+  const options = {
+    weekday: "short",
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+  };
+
+  return `${earliestDate.toLocaleDateString(undefined, options)} – ${latestDate.toLocaleDateString(undefined, options)}`;
+}

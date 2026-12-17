@@ -21,6 +21,7 @@ import {
 import toast from "react-hot-toast";
 import api from "../../../api";
 import { formatCurrency } from "../../../utils/currency";
+import { formatBusinessDayDeliveryWindow } from "../../../utils/deliveryDate";
 import { resolveBackendImageUrl } from "../../Home/productDisplay";
 
 const ORDER_STATUS_STYLES = {
@@ -76,6 +77,13 @@ function formatOrderDate(value) {
   return Number.isNaN(date.getTime())
     ? "Date unavailable"
     : date.toLocaleDateString(undefined, { day: "2-digit", month: "short", year: "numeric" });
+}
+
+function getOrderDeliveryDateRange(order) {
+  const placedDate = new Date(order.created_at);
+  return Number.isNaN(placedDate.getTime())
+    ? null
+    : formatBusinessDayDeliveryWindow(placedDate);
 }
 
 function getOrderItems(order) {
@@ -318,6 +326,10 @@ const OrdersTab = ({
   const reviewDialogBusy = submittingReview || uploadingReviewImage;
   const selectedTrackingStep = selectedOrder ? getTrackingStep(selectedOrder.status) : 0;
   const selectedOrderStatusLabel = selectedOrder ? getDisplayStatus(selectedOrder.status) : "";
+  const selectedOrderDeliveryDateRange = selectedOrder &&
+    !["Delivered", "Cancelled"].includes(selectedOrderStatusLabel)
+    ? getOrderDeliveryDateRange(selectedOrder)
+    : null;
   const selectedItems = selectedOrder ? getOrderItems(selectedOrder) : [];
   const selectedCustomer = selectedOrder?.customers?.[0];
   const orderSubtotal = selectedOrder ? getOrderSubtotal(selectedOrder) : 0;
@@ -382,6 +394,9 @@ const OrdersTab = ({
                 ? `${previewItem?.product_name || "Product"} and ${items.length - 1} more`
                 : previewItem?.product_name || "Order items";
               const itemCount = getItemCount(order);
+              const deliveryDateRange = !["Delivered", "Cancelled"].includes(getDisplayStatus(order.status))
+                ? getOrderDeliveryDateRange(order)
+                : null;
               const canReview = getDisplayStatus(order.status) === "Delivered" &&
                 getReviewableItems(order).length > 0 &&
                 !order.review;
@@ -403,6 +418,11 @@ const OrdersTab = ({
                       Order #{order.order_no || order.id}
                     </h3>
                     <p className="mt-1 text-sm text-[var(--brand-muted)]">Placed on: {formatOrderDate(order.created_at)}</p>
+                    {deliveryDateRange && (
+                      <p className="mt-1 text-xs font-semibold text-[var(--brand-primary)]">
+                        Estimated delivery: {deliveryDateRange}
+                      </p>
+                    )}
                     <span className={`mt-3 inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-bold ${status.className}`}>
                       <StatusIcon size={14} aria-hidden="true" /> {getDisplayStatus(order.status)}
                     </span>
@@ -534,6 +554,21 @@ const OrdersTab = ({
                   </div>
                 </div>
               </section>
+
+              {selectedOrderDeliveryDateRange && (
+                <section className="flex items-start gap-3 rounded-xl border border-[var(--brand-gold)]/35 bg-[#fffaf2] p-4">
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-white text-[var(--brand-primary)] shadow-sm">
+                    <Truck size={18} aria-hidden="true" />
+                  </span>
+                  <div>
+                    <p className="text-xs text-[var(--brand-muted)]">Estimated delivery</p>
+                    <p className="text-sm font-bold text-[var(--brand-primary-dark)]">{selectedOrderDeliveryDateRange}</p>
+                    <p className="mt-1 text-xs leading-5 text-[var(--brand-muted)]">
+                      Usually within 3–5 working days from the order date. It may arrive earlier or later depending on the courier; Saturdays and Sundays are not counted.
+                    </p>
+                  </div>
+                </section>
+              )}
 
               <section className="rounded-xl border border-[#f2d9d4] bg-gradient-to-r from-[#fff5f2] to-[#fffaf7] p-4">
                 <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
