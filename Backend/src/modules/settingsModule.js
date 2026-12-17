@@ -23,6 +23,15 @@ export const DEFAULT_CODE_SETTINGS = {
   },
 };
 
+export const DEFAULT_HOME_SECTION_SETTINGS = [
+  { id: "featured-styles", label: "Featured Styles", visible: true, position: 1 },
+  { id: "men-products", label: "Men's Products", visible: true, position: 2 },
+  { id: "women-products", label: "Women's Products", visible: true, position: 3 },
+  { id: "kids-products", label: "Kids' Products", visible: true, position: 4 },
+  { id: "trending-styles", label: "Trending Styles", visible: true, position: 5 },
+  { id: "new-arrivals", label: "New Arrivals", visible: true, position: 6 },
+];
+
 export function formatGeneratedCode(settings, codeType, sequence) {
   const defaultCode = DEFAULT_CODE_SETTINGS.codes[codeType];
   if (!defaultCode) throw new TypeError(`Unknown generated code type: ${codeType}`);
@@ -57,6 +66,7 @@ export async function initializeSettingsModule() {
   const defaults = [
     ["receipt", DEFAULT_RECEIPT_SETTINGS],
     ["codes", DEFAULT_CODE_SETTINGS],
+    ["home_sections", DEFAULT_HOME_SECTION_SETTINGS],
   ];
 
   for (const [key, value] of defaults) {

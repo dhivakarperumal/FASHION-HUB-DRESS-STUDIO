@@ -1,0 +1,165 @@
+import { useEffect, useState } from "react";
+import { FiArrowDown, FiArrowLeft, FiArrowUp, FiEye, FiEyeOff, FiSave } from "react-icons/fi";
+import { Link } from "react-router-dom";
+import { toast } from "react-hot-toast";
+import api from "../../api";
+
+const normalizeSections = (sections) =>
+  [...sections]
+    .sort((first, second) => first.position - second.position)
+    .map((section, index) => ({ ...section, position: index + 1 }));
+
+const HomeSectionSettings = () => {
+  const [sections, setSections] = useState([]);
+  const [savedSections, setSavedSections] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    api.get("/home-section-settings")
+      .then(({ data }) => {
+        if (active && Array.isArray(data)) {
+          const normalized = normalizeSections(data);
+          setSections(normalized);
+          setSavedSections(normalized);
+        }
+      })
+      .catch((error) => {
+        console.error("Failed to load home section settings:", error);
+        toast.error(error.response?.data?.message || "Could not load home section settings.");
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => { active = false; };
+  }, []);
+
+  const moveSection = (index, direction) => {
+    const targetIndex = index + direction;
+    if (targetIndex < 0 || targetIndex >= sections.length) return;
+    setSections((current) => {
+      const next = [...current];
+      [next[index], next[targetIndex]] = [next[targetIndex], next[index]];
+      return normalizeSections(next);
+    });
+  };
+
+  const toggleVisibility = (id) => {
+    setSections((current) =>
+      current.map((section) =>
+        section.id === id ? { ...section, visible: !section.visible } : section
+      )
+    );
+  };
+
+  const hasChanges = JSON.stringify(normalizeSections(sections)) !==
+    JSON.stringify(normalizeSections(savedSections));
+
+  const saveSettings = async () => {
+    if (!hasChanges || saving) return;
+    setSaving(true);
+    try {
+      const payload = normalizeSections(sections);
+      const { data } = await api.put("/home-section-settings", { sections: payload });
+      const normalized = normalizeSections(data);
+      setSections(normalized);
+      setSavedSections(normalized);
+      toast.success("Home page section settings updated.");
+    } catch (error) {
+      console.error("Failed to save home section settings:", error);
+      toast.error(error.response?.data?.message || "Could not save home section settings.");
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  return (
+    <main className="mx-auto max-w-5xl space-y-6">
+      <header className="rounded-2xl bg-gradient-to-r from-[var(--brand-primary-dark)] via-[var(--brand-primary-dark)] to-[var(--brand-primary)] px-5 py-6 text-[var(--brand-surface)] shadow-lg sm:px-7">
+        <Link to="/admin/settings" className="inline-flex items-center gap-2 text-sm font-semibold text-[var(--brand-surface)]/80 transition hover:text-[var(--brand-surface)]">
+          <FiArrowLeft /> All Settings
+        </Link>
+        <p className="mt-4 text-xs font-bold uppercase tracking-[0.18em] text-[var(--brand-gold-light)]">Admin preferences</p>
+        <h1 className="mt-1 text-2xl font-black sm:text-3xl">Home Page Sections</h1>
+        <p className="mt-2 max-w-2xl text-sm text-[var(--brand-surface)]/75">
+          Move each product section to control its homepage position, or hide it from the storefront.
+        </p>
+      </header>
+
+      <section className="rounded-2xl border border-[var(--brand-border)] bg-[var(--brand-surface)] p-5 shadow-sm sm:p-7">
+        {loading ? (
+          <p className="text-sm text-[var(--brand-muted)]">Loading home page sections...</p>
+        ) : (
+          <div className="space-y-3">
+            {sections.map((section, index) => (
+              <article
+                key={section.id}
+                className={`flex flex-wrap items-center gap-3 rounded-xl border p-4 transition ${
+                  section.visible
+                    ? "border-[var(--brand-border)] bg-white"
+                    : "border-[var(--brand-border)] bg-[var(--brand-background)] opacity-75"
+                }`}
+              >
+                <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[var(--brand-primary)] text-sm font-black text-white">
+                  {index + 1}
+                </span>
+                <div className="min-w-40 flex-1">
+                  <h2 className="font-bold text-[var(--brand-text)]">{section.label}</h2>
+                  <p className="mt-0.5 text-xs text-[var(--brand-muted)]">
+                    {section.visible ? "Shown on homepage" : "Hidden from homepage"}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => moveSection(index, -1)}
+                  disabled={index === 0}
+                  aria-label={`Move ${section.label} up`}
+                  className="flex h-9 w-9 items-center justify-center rounded-lg border border-[var(--brand-border)] text-[var(--brand-primary)] disabled:cursor-not-allowed disabled:opacity-35"
+                >
+                  <FiArrowUp />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => moveSection(index, 1)}
+                  disabled={index === sections.length - 1}
+                  aria-label={`Move ${section.label} down`}
+                  className="flex h-9 w-9 items-center justify-center rounded-lg border border-[var(--brand-border)] text-[var(--brand-primary)] disabled:cursor-not-allowed disabled:opacity-35"
+                >
+                  <FiArrowDown />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => toggleVisibility(section.id)}
+                  aria-pressed={section.visible}
+                  className={`inline-flex h-9 items-center gap-2 rounded-lg px-3 text-sm font-bold ${
+                    section.visible
+                      ? "bg-[var(--brand-primary)] text-white"
+                      : "border border-[var(--brand-border)] text-[var(--brand-muted)]"
+                  }`}
+                >
+                  {section.visible ? <FiEye /> : <FiEyeOff />}
+                  {section.visible ? "Show" : "Hidden"}
+                </button>
+              </article>
+            ))}
+          </div>
+        )}
+
+        <div className="mt-6 flex justify-end">
+          <button
+            type="button"
+            onClick={saveSettings}
+            disabled={!hasChanges || saving}
+            className="inline-flex items-center gap-2 rounded-lg bg-[var(--brand-primary)] px-5 py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-[var(--brand-primary-dark)] disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            <FiSave />
+            {saving ? "Saving..." : "Save Changes"}
+          </button>
+        </div>
+      </section>
+    </main>
+  );
+};
+
+export default HomeSectionSettings;

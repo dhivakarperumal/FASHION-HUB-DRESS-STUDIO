@@ -1,4 +1,4 @@
-import React, { useContext, useMemo } from "react";
+import React, { useContext, useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { LoaderCircle, RefreshCw } from "lucide-react";
 import Hero from "./Hero";
@@ -16,11 +16,35 @@ import HomeReviews from "./HomeReviews";
 import PageContainer from "../CommenComponents/PageContainer";
 import { StoreContext } from "../../PrivateRouter/StoreContext";
 import useHomeProducts from "./useHomeProducts";
+import api from "../../api";
+
+const defaultHomeSections = [
+  { id: "featured-styles", visible: true, position: 1 },
+  { id: "men-products", visible: true, position: 2 },
+  { id: "women-products", visible: true, position: 3 },
+  { id: "kids-products", visible: true, position: 4 },
+  { id: "trending-styles", visible: true, position: 5 },
+  { id: "new-arrivals", visible: true, position: 6 },
+];
 
 const Home = () => {
   const navigate = useNavigate();
+  const [homeSections, setHomeSections] = useState(defaultHomeSections);
   const { addToCart, toggleWishlist, wishlist } = useContext(StoreContext);
   const { products, loading, error, retry } = useHomeProducts();
+  useEffect(() => {
+    let active = true;
+    api.get("/home-section-settings")
+      .then(({ data }) => {
+        if (active && Array.isArray(data)) setHomeSections(data);
+      })
+      .catch((requestError) => {
+        console.error("Could not load home section settings:", requestError);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
   const trendingProducts = useMemo(
     () =>
       [...products]
@@ -42,6 +66,17 @@ const Home = () => {
     },
   };
   const productsReady = !loading && !error && products.length > 0;
+  const productSections = {
+    "featured-styles": <FeaturedStyles {...carouselProps} products={products.slice(0, 12)} />,
+    "men-products": <MenProducts {...carouselProps} products={products} />,
+    "women-products": <WomenProducts {...carouselProps} products={products} />,
+    "kids-products": <KidsProducts {...carouselProps} products={products} />,
+    "trending-styles": <TrendingStyles {...carouselProps} products={trendingProducts} />,
+    "new-arrivals": <NewArrivals {...carouselProps} products={products.slice(0, 12)} />,
+  };
+  const orderedProductSections = [...homeSections]
+    .sort((first, second) => first.position - second.position)
+    .filter((section) => section.visible && productSections[section.id]);
 
   return (
     <main>
@@ -83,14 +118,13 @@ const Home = () => {
           </PageContainer>
         </section>
       )}
-      {productsReady && <FeaturedStyles {...carouselProps} products={products.slice(0, 12)} />}
+      {productsReady && orderedProductSections.map((section) => (
+        <React.Fragment key={section.id}>
+          {productSections[section.id]}
+        </React.Fragment>
+      ))}
       {productsReady && <GenderShowcase />}
-      {productsReady && <MenProducts {...carouselProps} products={products} />}
-      {productsReady && <WomenProducts {...carouselProps} products={products} />}
-      {productsReady && <KidsProducts {...carouselProps} products={products} />}
-      {productsReady && <TrendingStyles {...carouselProps} products={trendingProducts} />}
       <OfferBanner />
-      {productsReady && <NewArrivals {...carouselProps} products={products.slice(0, 12)} />}
       <HomeReviews />
     </main>
   );
