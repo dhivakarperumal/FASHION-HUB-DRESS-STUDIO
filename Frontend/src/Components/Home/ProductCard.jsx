@@ -318,7 +318,7 @@ const ProductCard = ({
             </header>
 
             <div className="min-h-0 flex-1 grid gap-4 overflow-y-auto p-4 sm:p-5 md:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] md:grid-rows-[minmax(0,1fr)] md:gap-6 md:overflow-hidden md:p-7">
-              <div className="flex min-h-0 flex-col gap-2 md:h-full">
+              <div className="flex flex-col gap-2 md:h-full md:min-h-0">
                 <div className="relative h-52 w-full shrink-0 overflow-hidden rounded-xl bg-[var(--brand-background)] sm:h-60 md:aspect-auto md:h-auto md:min-h-0 md:flex-1">
                   <img
                     src={quickViewImage}
@@ -350,7 +350,7 @@ const ProductCard = ({
                   ))}
                 </div>
               </div>
-              <div className="min-h-0 md:overflow-y-auto md:pr-2">
+              <div className="md:min-h-0 md:overflow-y-auto md:pr-2">
                 {product.category && (
                   <p className="text-xs font-bold uppercase tracking-wide text-[var(--brand-muted)]">{product.category}</p>
                 )}
