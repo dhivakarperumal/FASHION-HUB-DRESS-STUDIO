@@ -33,7 +33,7 @@ const TrackOrderTab = ({ onOrderFound }) => {
         setError("We couldn’t find an order matching that ID. Check it and try again.");
         return;
       }
-      onOrderFound(matchedOrder);
+      onOrderFound(matchedOrder, data);
     } catch (requestError) {
       console.error("Could not track the signed-in customer's order:", requestError);
       setError(requestError.response?.data?.message || "Could not look up your order. Please try again.");

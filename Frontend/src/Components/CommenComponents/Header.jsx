@@ -1,13 +1,14 @@
 
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
 import { PackageSearch, Shirt } from "lucide-react";
 import PageContainer from "./PageContainer";
 import api from "../../api";
 import { useAuth } from "../../PrivateRouter/AuthContext";
+import HeaderTrackOrderDialog from "./HeaderTrackOrderDialog";
 
 const Header = () => {
   const { user } = useAuth();
+  const [trackOrderUser, setTrackOrderUser] = useState(null);
   const [headerOffers, setHeaderOffers] = useState([]);
   const [currentOfferIndex, setCurrentOfferIndex] = useState(0);
   const [offerTransitionEnabled, setOfferTransitionEnabled] = useState(true);
@@ -66,6 +67,7 @@ const Header = () => {
     : headerOffers;
 
   return (
+    <>
     <header className="relative hidden overflow-hidden border-b border-[var(--brand-gold)]/25 bg-[#351027] text-[#fff7e8] md:block">
 
       <PageContainer className="relative px-4 sm:px-5 lg:px-[3%]">
@@ -101,14 +103,14 @@ const Header = () => {
 
           <div className="hidden items-center justify-end gap-2 text-[#fff7e8]/90 xl:flex">
             {user ? (
-              <Link
-                to="/profile"
-                state={{ profileSection: "track" }}
-                className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-[#ffe28a]/60 px-3 py-1 font-bold text-[#ffe28a] transition hover:bg-[#ffe28a]/10"
+              <button
+                type="button"
+                onClick={() => setTrackOrderUser(user)}
+                className="inline-flex cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full border border-[#ffe28a]/60 px-3 py-1 font-bold text-[#ffe28a] transition hover:bg-[#ffe28a]/10"
               >
                 <PackageSearch size={14} aria-hidden="true" />
                 Track Order
-              </Link>
+              </button>
             ) : (
               <>
                 <span aria-hidden="true" className="text-base">❧</span>
@@ -127,6 +129,10 @@ const Header = () => {
         className="h-[1px] bg-gradient-to-r from-transparent via-secondary/80 to-transparent"
       />
     </header>
+    {user && trackOrderUser === user && (
+      <HeaderTrackOrderDialog onClose={() => setTrackOrderUser(null)} />
+    )}
+    </>
   );
 };
 
