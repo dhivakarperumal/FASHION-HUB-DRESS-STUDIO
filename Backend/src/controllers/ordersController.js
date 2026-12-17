@@ -16,6 +16,63 @@ const STATUS_FILTERS = {
 
 const quoteColumn = (column) => `\`${column}\``;
 
+const VALID_ORDER_STATUSES = new Set([
+  "New",
+  "Pending",
+  "Confirmed",
+  "Processing",
+  "Tailoring",
+  "Shipped",
+  "Dispatched",
+  "Delivered",
+  "Completed",
+  "Cancelled",
+  "Canceled",
+]);
+
+export async function updateOrderStatus(request, response) {
+  const id = Number(request.params.id);
+  const status = String(request.body?.status || "").trim();
+
+  if (!Number.isSafeInteger(id) || id < 1) {
+    return response.status(400).json({ message: "Order id is invalid." });
+  }
+  if (!VALID_ORDER_STATUSES.has(status)) {
+    return response.status(400).json({ message: "Order status is invalid." });
+  }
+
+  try {
+    const [columnRows] = await db.execute(
+      `SELECT column_name
+       FROM information_schema.columns
+       WHERE table_schema = DATABASE() AND table_name = 'orders'`,
+    );
+    const columns = new Set(columnRows.map((row) => String(row.column_name).toLowerCase()));
+    const statusColumn = columns.has("order_status")
+      ? "order_status"
+      : columns.has("status")
+        ? "status"
+        : null;
+
+    if (!statusColumn) {
+      return response.status(500).json({ message: "The orders table has no status column." });
+    }
+
+    const [result] = await db.execute(
+      `UPDATE orders SET ${quoteColumn(statusColumn)} = ? WHERE id = ?`,
+      [status, id],
+    );
+    if (result.affectedRows === 0) {
+      return response.status(404).json({ message: "Order not found." });
+    }
+
+    return response.json({ id, status, message: "Order status updated." });
+  } catch (error) {
+    console.error("Could not update order status:", error);
+    return response.status(500).json({ message: "Could not update order status." });
+  }
+}
+
 export async function getMyOrders(request, response) {
   try {
     const [orders] = await db.execute(

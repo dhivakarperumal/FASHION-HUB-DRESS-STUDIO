@@ -89,6 +89,20 @@ const SORT_OPTIONS = [
   { value: "amount_asc", label: "Lowest Amount" },
 ];
 
+const ORDER_STATUS_OPTIONS = [
+  "New",
+  "Pending",
+  "Confirmed",
+  "Processing",
+  "Tailoring",
+  "Shipped",
+  "Dispatched",
+  "Delivered",
+  "Completed",
+  "Cancelled",
+  "Canceled",
+];
+
 const ACTIVE_ORDER_STATUSES = new Set([
   "new",
   "pending",
@@ -223,6 +237,7 @@ const OrdersContent = ({ view = "all" }) => {
   const [refreshKey, setRefreshKey] = useState(0);
   const [customDraft, setCustomDraft] = useState({ startDate: "", endDate: "" });
   const [customDateError, setCustomDateError] = useState("");
+  const [updatingOrderId, setUpdatingOrderId] = useState(null);
 
   const requestKey = `${config.status}:${refreshKey}`;
   const loading = response.key !== requestKey;
@@ -268,6 +283,25 @@ const OrdersContent = ({ view = "all" }) => {
     setSearch("");
     clearAllFilters();
   }, [clearAllFilters]);
+
+  const updateOrderStatus = useCallback(async (orderId, status) => {
+    setUpdatingOrderId(orderId);
+    try {
+      await api.put(`/orders/${orderId}/status`, { status });
+      setResponse((previous) => ({
+        ...previous,
+        orders: previous.orders.map((order) =>
+          String(order.id) === String(orderId) ? { ...order, status } : order
+        ),
+      }));
+      setRefreshKey((previous) => previous + 1);
+    } catch (requestError) {
+      console.error("Could not update order status:", requestError);
+      window.alert(requestError.response?.data?.message || "Could not update order status.");
+    } finally {
+      setUpdatingOrderId(null);
+    }
+  }, []);
 
   const applyDatePreset = useCallback((preset) => {
     setCustomDateError("");
@@ -1102,13 +1136,20 @@ const OrdersContent = ({ view = "all" }) => {
                       {formatCurrency(Number(order.total_amount) || 0)}
                     </td>
                     <td className="px-5 py-4">
-                      <span
-                        className={`inline-flex rounded-full border px-2.5 py-1 text-[11px] font-bold ${statusClassName(
-                          order.status
-                        )}`}
+                      <select
+                        value={ORDER_STATUS_OPTIONS.includes(order.status) ? order.status : (order.status || "Pending")}
+                        onChange={(event) => void updateOrderStatus(order.id, event.target.value)}
+                        disabled={updatingOrderId === order.id}
+                        aria-label={`Update status for order #${order.order_no || order.id}`}
+                        className={`max-w-[150px] rounded-lg border px-2.5 py-1.5 text-[11px] font-bold outline-none transition focus:ring-2 focus:ring-[var(--brand-primary)]/20 disabled:cursor-wait disabled:opacity-60 ${statusClassName(order.status)}`}
                       >
-                        {order.status || "Pending"}
-                      </span>
+                        {!ORDER_STATUS_OPTIONS.includes(order.status) && (
+                          <option value={order.status || "Pending"}>{order.status || "Pending"}</option>
+                        )}
+                        {ORDER_STATUS_OPTIONS.map((status) => (
+                          <option key={status} value={status}>{status}</option>
+                        ))}
+                      </select>
                     </td>
                     <td className="whitespace-nowrap px-5 py-4 text-xs font-medium text-[var(--brand-muted)]">
                       {formatDate(order.created_at)}
@@ -1158,13 +1199,20 @@ const OrdersContent = ({ view = "all" }) => {
                       S No. {index + 1}
                     </span>
                   </div>
-                  <span
-                    className={`rounded-full border px-2.5 py-0.5 text-[11px] font-bold ${statusClassName(
-                      order.status
-                    )}`}
+                  <select
+                    value={ORDER_STATUS_OPTIONS.includes(order.status) ? order.status : (order.status || "Pending")}
+                    onChange={(event) => void updateOrderStatus(order.id, event.target.value)}
+                    disabled={updatingOrderId === order.id}
+                    aria-label={`Update status for order #${order.order_no || order.id}`}
+                    className={`max-w-[150px] rounded-full border px-2.5 py-1 text-[11px] font-bold outline-none transition focus:ring-2 focus:ring-[var(--brand-primary)]/20 disabled:cursor-wait disabled:opacity-60 ${statusClassName(order.status)}`}
                   >
-                    {order.status || "Pending"}
-                  </span>
+                    {!ORDER_STATUS_OPTIONS.includes(order.status) && (
+                      <option value={order.status || "Pending"}>{order.status || "Pending"}</option>
+                    )}
+                    {ORDER_STATUS_OPTIONS.map((status) => (
+                      <option key={status} value={status}>{status}</option>
+                    ))}
+                  </select>
                 </div>
 
                 <div className="mt-4">
