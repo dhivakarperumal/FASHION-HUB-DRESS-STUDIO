@@ -4,7 +4,8 @@ import { getOrderItemsByOrderIds } from "../utils/orderItems.js";
 
 const STATUS_FILTERS = {
   all: null,
-  new: ["pending", "new"],
+  new: ["pending", "new", "order placed"],
+  "order placed": ["order placed"],
   pending: ["pending"],
   processing: ["processing", "confirmed", "tailoring"],
   shipped: ["shipped", "dispatched"],

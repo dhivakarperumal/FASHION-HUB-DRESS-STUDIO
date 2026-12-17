@@ -90,6 +90,7 @@ const SORT_OPTIONS = [
 const ACTIVE_ORDER_STATUSES = new Set([
   "new",
   "pending",
+  "order placed",
   "processing",
   "confirmed",
   "tailoring",
@@ -400,12 +401,12 @@ const OrdersContent = ({ view = "all" }) => {
 
     const defaultStatusesByView =
       view === "new"
-        ? ["Pending", "New"]
+        ? ["Pending", "New", "Order Placed"]
         : view === "delivered"
           ? ["Delivered", "Completed"]
           : view === "cancelled"
             ? ["Cancelled"]
-            : ["Pending", "Processing", "Shipped", "Delivered", "Cancelled"];
+            : ["Pending", "New", "Order Placed", "Processing", "Shipped", "Delivered", "Cancelled"];
 
     defaultStatusesByView.forEach((s) => statusSet.add(s));
 

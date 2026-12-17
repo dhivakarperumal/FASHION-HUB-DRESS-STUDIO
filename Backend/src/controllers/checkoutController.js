@@ -13,6 +13,11 @@ import {
 } from "../utils/razorpay.js";
 import { getDeliverySettings } from "../modules/deliverySettingsModule.js";
 import { getTaxSettings } from "../modules/taxSettingsModule.js";
+import {
+  DEFAULT_CODE_SETTINGS,
+  formatGeneratedCode,
+  getSettingByKey,
+} from "../modules/settingsModule.js";
 
 class CheckoutError extends Error {
   constructor(message, status = 400) {
@@ -378,10 +383,6 @@ function makeAddressRecord(userId, address) {
   };
 }
 
-function makeOrderNumber(reference) {
-  return `FH-${reference.toUpperCase()}`;
-}
-
 async function insertCheckoutOrder(connection, {
   userId,
   input,
@@ -390,6 +391,7 @@ async function insertCheckoutOrder(connection, {
   razorpayOrderId = null,
 }) {
   const address = makeAddressRecord(userId, input.address);
+  const initialOrderStatus = paymentMethod === "Cash on Delivery" ? "Order Placed" : "Pending";
   const [result] = await connection.execute(
     `INSERT INTO orders
        (order_no, user_id, customer_name, customer_phone, customers, products, payments,
@@ -397,13 +399,13 @@ async function insertCheckoutOrder(connection, {
         discount_amount, gst_amount, gst_rate, tax_mode, total_amount, paid_amount, balance_due,
         checkout_reference, checkout_address, razorpay_order_id, coupon_id, delivery_charge,
         delivery_distance_km, express_delivery)
-     VALUES (?, ?, ?, ?, '[]', '[]', '[]', 'Online', 'Pending', 'Pending', ?,
+     VALUES (NULL, ?, ?, ?, '[]', '[]', '[]', 'Online', ?, 'Pending', ?,
              'FULL_PAYMENT', ?, ?, ?, ?, ?, ?, 0, ?, ?, ?, ?, ?, ?, ?, ?)`,
     [
-      makeOrderNumber(input.checkoutReference),
       userId,
       input.address.name,
       input.address.phone,
+      initialOrderStatus,
       paymentMethod,
       quote.subtotal,
       quote.discountAmount,
@@ -421,7 +423,13 @@ async function insertCheckoutOrder(connection, {
       quote.expressDelivery ? 1 : 0,
     ],
   );
-  return { id: Number(result.insertId), order_no: makeOrderNumber(input.checkoutReference) };
+  const codeSettings = await getSettingByKey("codes", DEFAULT_CODE_SETTINGS);
+  const orderNo = formatGeneratedCode(codeSettings, "tackOrder", result.insertId);
+  await connection.execute(
+    "UPDATE orders SET order_no = ? WHERE id = ? AND user_id = ?",
+    [orderNo, result.insertId, userId],
+  );
+  return { id: Number(result.insertId), order_no: orderNo };
 }
 
 async function getExistingCheckout(userId, checkoutReference) {
@@ -719,7 +727,7 @@ async function finalizeOrder(userId, orderId, paymentId) {
     }];
     await connection.execute(
       `UPDATE orders
-       SET order_status = 'Confirmed', payment_status = 'Paid', paid_amount = ?,
+       SET order_status = 'Order Placed', payment_status = 'Paid', paid_amount = ?,
            balance_due = 0, payments = ?, razorpay_payment_id = ?
        WHERE id = ? AND user_id = ?`,
       [total, JSON.stringify(payment), paymentId, order.id, userId],
@@ -727,7 +735,7 @@ async function finalizeOrder(userId, orderId, paymentId) {
     await connection.commit();
     return {
       ...order,
-      order_status: "Confirmed",
+      order_status: "Order Placed",
       payment_status: "Paid",
       payment_method: "Razorpay",
       total_amount: total,
@@ -763,7 +771,7 @@ export async function verifyRazorpayCheckout(request, response) {
     }
 
     const [[order]] = await db.execute(
-      `SELECT id, total_amount, payment_status, payment_method, razorpay_order_id,
+      `SELECT id, order_no, order_status, total_amount, payment_status, payment_method, razorpay_order_id,
               razorpay_payment_id
        FROM orders
        WHERE user_id = ? AND checkout_reference = ?
@@ -778,8 +786,8 @@ export async function verifyRazorpayCheckout(request, response) {
         return response.json({
           order: publicOrder({
             ...order,
-            order_no: `FH-${checkoutReference.toUpperCase()}`,
-            order_status: "Confirmed",
+            order_no: order.order_no,
+            order_status: order.order_status,
             payment_status: "Paid",
             payment_method: "Razorpay",
           }),
@@ -897,7 +905,7 @@ export async function createCodCheckout(request, response) {
       return response.status(201).json({
         order: publicOrder({
           ...order,
-          order_status: "Pending",
+          order_status: "Order Placed",
           payment_status: "Pending",
           payment_method: "Cash on Delivery",
           total_amount: quote.totalAmount,

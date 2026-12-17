@@ -23,6 +23,25 @@ export const DEFAULT_CODE_SETTINGS = {
   },
 };
 
+export function formatGeneratedCode(settings, codeType, sequence) {
+  const defaultCode = DEFAULT_CODE_SETTINGS.codes[codeType];
+  if (!defaultCode) throw new TypeError(`Unknown generated code type: ${codeType}`);
+  const sequenceNumber = Number(sequence);
+  if (!Number.isSafeInteger(sequenceNumber) || sequenceNumber < 1) {
+    throw new TypeError("Generated code sequence must be a positive safe integer.");
+  }
+
+  const codeSettings = settings?.codes?.[codeType] || defaultCode;
+  const shopPrefix = String(settings?.shopPrefix || DEFAULT_CODE_SETTINGS.shopPrefix).trim().toUpperCase();
+  const prefix = String(codeSettings.prefix || defaultCode.prefix).trim().toUpperCase();
+  const requestedDigits = Number(codeSettings.digits);
+  const digits = Number.isSafeInteger(requestedDigits) && requestedDigits >= 1 && requestedDigits <= 8
+    ? requestedDigits
+    : defaultCode.digits;
+  const separator = ["-", "_", "/"].includes(settings?.separator) ? settings.separator : "-";
+  return [shopPrefix, prefix, String(sequenceNumber).padStart(digits, "0")].join(separator);
+}
+
 /**
  * Initialize app_settings table and seed default dress-studio settings.
  */
