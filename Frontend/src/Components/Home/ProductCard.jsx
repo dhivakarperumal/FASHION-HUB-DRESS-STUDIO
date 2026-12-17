@@ -284,7 +284,7 @@ const ProductCard = ({
       </div>
 
       {quickViewOpen && createPortal(
-        <div className="fixed inset-0 z-[80] flex items-center justify-center bg-[var(--brand-primary-dark)]/45 p-4 backdrop-blur-[2px]">
+        <div className="fixed inset-0 z-[80] flex items-center justify-center bg-[var(--brand-primary-dark)]/45 p-2 backdrop-blur-[2px] sm:p-4">
           <button
             type="button"
             aria-label="Close quick view"
@@ -297,12 +297,12 @@ const ProductCard = ({
             role="dialog"
             aria-modal="true"
             aria-labelledby={`quick-view-title-${product.id}`}
-            className="relative z-10 flex max-h-[90vh] w-full max-w-6xl flex-col overflow-hidden rounded-2xl border border-[var(--brand-primary)]/15 bg-white shadow-2xl"
+            className="relative z-10 flex max-h-[calc(100dvh-1rem)] w-full max-w-6xl flex-col overflow-hidden rounded-2xl border border-[var(--brand-primary)]/15 bg-white shadow-2xl sm:max-h-[90vh]"
           >
-            <header className="flex shrink-0 items-start justify-between gap-4 border-b border-[var(--brand-primary)]/10 px-5 py-4 sm:px-6">
-              <div>
+            <header className="flex shrink-0 items-start justify-between gap-3 border-b border-[var(--brand-primary)]/10 px-4 py-3 sm:gap-4 sm:px-6 sm:py-4">
+              <div className="min-w-0">
                 <p className="text-[10px] font-black uppercase tracking-[0.18em] text-[var(--brand-primary)]">Quick view</p>
-                <h2 id={`quick-view-title-${product.id}`} className="mt-1 font-serif text-xl font-bold text-[var(--brand-primary-dark)]">
+                <h2 id={`quick-view-title-${product.id}`} className="mt-1 break-words font-serif text-lg font-bold leading-tight text-[var(--brand-primary-dark)] sm:text-xl">
                   {product.name}
                 </h2>
               </div>
@@ -317,9 +317,9 @@ const ProductCard = ({
               </button>
             </header>
 
-            <div className="min-h-0 flex-1 grid gap-6 overflow-y-auto p-5 sm:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] sm:grid-rows-[minmax(0,1fr)] sm:overflow-hidden sm:p-7">
-              <div className="flex min-h-0 flex-col gap-2 sm:h-full">
-                <div className="relative aspect-[4/5] w-full shrink-0 overflow-hidden rounded-xl bg-[var(--brand-background)] sm:aspect-auto sm:min-h-0 sm:flex-1">
+            <div className="min-h-0 flex-1 grid gap-4 overflow-y-auto p-4 sm:p-5 md:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] md:grid-rows-[minmax(0,1fr)] md:gap-6 md:overflow-hidden md:p-7">
+              <div className="flex min-h-0 flex-col gap-2 md:h-full">
+                <div className="relative h-52 w-full shrink-0 overflow-hidden rounded-xl bg-[var(--brand-background)] sm:h-60 md:aspect-auto md:h-auto md:min-h-0 md:flex-1">
                   <img
                     src={quickViewImage}
                     alt={`${product.name} image ${selectedQuickImage + 1}`}
@@ -350,7 +350,7 @@ const ProductCard = ({
                   ))}
                 </div>
               </div>
-              <div className="min-h-0 sm:overflow-y-auto sm:pr-2">
+              <div className="min-h-0 md:overflow-y-auto md:pr-2">
                 {product.category && (
                   <p className="text-xs font-bold uppercase tracking-wide text-[var(--brand-muted)]">{product.category}</p>
                 )}
@@ -515,11 +515,11 @@ const ProductCard = ({
                 )}
               </div>
             </div>
-            <footer className="flex shrink-0 flex-col-reverse gap-2 border-t border-[var(--brand-primary)]/10 bg-white px-5 py-4 sm:flex-row sm:justify-end sm:px-6">
+            <footer className="grid shrink-0 grid-cols-2 gap-2 border-t border-[var(--brand-primary)]/10 bg-white px-4 py-3 sm:px-5 md:flex md:justify-end md:px-6 md:py-4">
               <Link
                 to={`/product/${product.id}`}
                 onClick={() => setQuickViewOpen(false)}
-                className="inline-flex min-h-11 items-center justify-center rounded-xl border border-[var(--brand-primary)]/25 px-4 text-sm font-bold text-[var(--brand-primary-dark)] transition hover:bg-[var(--brand-primary)]/5"
+                className="inline-flex min-h-11 items-center justify-center rounded-xl border border-[var(--brand-primary)]/25 px-2 text-xs font-bold text-[var(--brand-primary-dark)] transition hover:bg-[var(--brand-primary)]/5 sm:text-sm md:px-4"
               >
                 View details
               </Link>
@@ -527,7 +527,7 @@ const ProductCard = ({
                 type="button"
                 onClick={handleQuickViewSubmit}
                 disabled={submitting || !inStock}
-                className="min-h-11 rounded-xl bg-[var(--brand-primary)] px-4 text-sm font-bold text-white transition hover:bg-[var(--brand-primary-dark)] disabled:cursor-not-allowed disabled:opacity-60 sm:min-w-36"
+                className="min-h-11 rounded-xl bg-[var(--brand-primary)] px-2 text-xs font-bold text-white transition hover:bg-[var(--brand-primary-dark)] disabled:cursor-not-allowed disabled:opacity-60 sm:text-sm md:min-w-36 md:px-4"
               >
                 {submitting
                   ? quickViewMode === "buy" ? "Preparing checkout..." : "Adding..."
