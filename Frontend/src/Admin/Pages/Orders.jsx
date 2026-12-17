@@ -451,7 +451,7 @@ const OrdersContent = ({ view = "all" }) => {
           ? ["Delivered"]
           : view === "cancelled"
             ? ["Cancelled"]
-            : ["Order Placed", "Confirmed", "Processing", "Packed", "Shipped", "Delivered", "Completed", "Cancelled"];
+            : ["Order Placed", "Confirmed", "Processing", "Packed", "Shipped", "Delivered", "Cancelled"];
 
     defaultStatusesByView.forEach((s) => statusSet.add(s));
 

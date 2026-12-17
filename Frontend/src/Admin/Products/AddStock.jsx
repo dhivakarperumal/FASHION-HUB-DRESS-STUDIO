@@ -136,16 +136,23 @@ const AddStock = ({ onClose }) => {
             {!onClose && <Toaster position="top-right" />}
 
             {/* Header */}
-            <header className={`shrink-0 ${onClose ? "relative border-b border-[var(--brand-border)]/70 bg-[var(--brand-surface)] px-5 py-4 sm:px-6 sm:py-5" : "flex items-center justify-between gap-6 pb-2"}`}>
-                <div className="flex items-center gap-3 sm:gap-4">
-                    <button onClick={() => onClose ? onClose() : navigate(-1)} disabled={isSaving} className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[var(--brand-border)] bg-[var(--brand-surface)] text-[var(--brand-muted)] transition-all hover:border-[var(--brand-primary)]/30 hover:text-[var(--brand-primary)] active:scale-95 disabled:opacity-50">
+            <header className={`relative flex shrink-0 items-center justify-between gap-4 overflow-hidden bg-gradient-to-b from-[var(--brand-primary-dark)] via-[#3B0A2A] to-[#27061C] text-white ${onClose ? "border-b border-white/10 px-5 py-4 sm:px-6 sm:py-5" : "rounded-2xl border border-white/10 px-5 py-4 shadow-md sm:px-6 sm:py-5"}`}>
+                <div aria-hidden="true" className="pointer-events-none absolute inset-x-8 top-0 h-px bg-gradient-to-r from-transparent via-[var(--brand-gold-light)]/60 to-transparent" />
+                <div className="relative z-10 flex min-w-0 items-center gap-3 sm:gap-4">
+                    <button
+                        type="button"
+                        onClick={() => onClose ? onClose() : navigate(-1)}
+                        disabled={isSaving}
+                        aria-label="Back"
+                        className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-white/20 bg-white/10 text-white transition-all hover:bg-white/20 active:scale-95 disabled:opacity-50"
+                    >
                         <FiArrowLeft size={20} />
                     </button>
-                    <div>
-                        <h1 className="text-xl font-black tracking-tight text-[var(--brand-text)] sm:text-2xl">
+                    <div className="min-w-0">
+                        <h1 className="truncate text-xl font-black tracking-tight text-white sm:text-2xl">
                             Add New Stock
                         </h1>
-                        <p className="mt-1 text-xs font-semibold text-[var(--brand-muted)] sm:text-sm">Select a product and top up your inventory securely.</p>
+                        <p className="mt-0.5 text-xs font-medium text-white/75 sm:text-sm">Select a product and top up your inventory securely.</p>
                     </div>
                 </div>
                 {onClose && (
@@ -154,7 +161,7 @@ const AddStock = ({ onClose }) => {
                         onClick={onClose}
                         disabled={isSaving}
                         aria-label="Close Add Stock popup"
-                        className="absolute right-5 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-[var(--brand-border)] text-[var(--brand-muted)] transition hover:bg-[var(--brand-border)]/30 hover:text-[var(--brand-text)] disabled:opacity-50 sm:right-6"
+                        className="relative z-10 flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-white/20 bg-white/10 text-white/85 transition hover:bg-white/20 hover:text-white disabled:opacity-50"
                     >
                         <FiX size={20} />
                     </button>

@@ -25,7 +25,6 @@ const VALID_ORDER_STATUSES = new Set([
   "Packed",
   "Shipped",
   "Delivered",
-  "Completed",
   "Cancelled",
 ]);
 
@@ -36,7 +35,6 @@ const FORWARD_ORDER_STATUSES = [
   "Packed",
   "Shipped",
   "Delivered",
-  "Completed",
 ];
 
 function normalizeOrderStatus(status) {
@@ -44,6 +42,7 @@ function normalizeOrderStatus(status) {
   if (["new", "pending", "order placed"].includes(normalized)) return "Order Placed";
   if (normalized === "tailoring") return "Processing";
   if (normalized === "dispatched") return "Shipped";
+  if (normalized === "completed") return "Completed";
   if (normalized === "canceled") return "Cancelled";
   return [...FORWARD_ORDER_STATUSES, "Cancelled"].find(
     (candidate) => candidate.toLowerCase() === normalized,

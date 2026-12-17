@@ -5,7 +5,6 @@ export const ORDER_STATUS_OPTIONS = [
   "Packed",
   "Shipped",
   "Delivered",
-  "Completed",
   "Cancelled",
 ];
 
@@ -16,7 +15,6 @@ export const FORWARD_ORDER_STATUSES = [
   "Packed",
   "Shipped",
   "Delivered",
-  "Completed",
 ];
 
 export const CANCELLATION_REASONS = [
@@ -37,6 +35,7 @@ export const normalizeOrderStatus = (status) => {
   if (["new", "pending", "order placed"].includes(normalized)) return "Order Placed";
   if (normalized === "tailoring") return "Processing";
   if (normalized === "dispatched") return "Shipped";
+  if (normalized === "completed") return "Completed";
   if (normalized === "canceled") return "Cancelled";
   return ORDER_STATUS_OPTIONS.find((option) => option.toLowerCase() === normalized) || "";
 };
