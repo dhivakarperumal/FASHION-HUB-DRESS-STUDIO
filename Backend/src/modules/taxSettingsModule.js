@@ -8,7 +8,7 @@ export const DEFAULT_TAX_SETTINGS = {
 
 async function getLegacyTaxSettings() {
   const [rows] = await db.execute(
-    "SELECT setting_value FROM app_settings WHERE setting_key = ? LIMIT 1",
+    "SELECT setting_value FROM app_settings WHERE BINARY setting_key = BINARY ? LIMIT 1",
     ["tax"],
   );
   if (!rows[0]) return DEFAULT_TAX_SETTINGS;

@@ -70,7 +70,7 @@ export async function initializeSettingsModule() {
 
 export async function getSettingByKey(key, fallback) {
   const [[row]] = await db.execute(
-    "SELECT setting_value FROM app_settings WHERE setting_key = ? LIMIT 1",
+    "SELECT setting_value FROM app_settings WHERE BINARY setting_key = BINARY ? LIMIT 1",
     [key],
   );
   if (!row?.setting_value) return fallback;
