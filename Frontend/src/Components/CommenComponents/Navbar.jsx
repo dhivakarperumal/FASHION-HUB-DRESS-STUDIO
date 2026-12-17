@@ -669,17 +669,6 @@ const Navbar = () => {
             <div className="flex items-center gap-0.5 sm:gap-1.5 xl:hidden">
               <button
                 type="button"
-                data-navbar-search
-                onClick={toggleSearch}
-                aria-label="Search products"
-                aria-expanded={searchOpen}
-                className={iconButtonClass}
-              >
-                <Search size={14} />
-              </button>
-
-              <button
-                type="button"
                 onClick={handleOrdersClick}
                 aria-label={orderCount > 0 ? `My orders, ${orderCount} orders` : "My orders"}
                 className={iconButtonClass}
@@ -798,6 +787,20 @@ const Navbar = () => {
               >
                 Shop
               </NavLink>
+
+              <button
+                type="button"
+                onClick={toggleSearch}
+                aria-expanded={searchOpen}
+                className={`flex w-full items-center gap-3 rounded-xl px-4 py-3 text-left text-sm font-semibold transition ${
+                  searchOpen
+                    ? "bg-[var(--brand-surface)] text-primary ring-1 ring-[var(--brand-gold)]/45"
+                    : "text-primary hover:bg-[var(--brand-surface)]"
+                }`}
+              >
+                <Search size={17} aria-hidden="true" />
+                Search Products
+              </button>
 
               <button
                 type="button"
