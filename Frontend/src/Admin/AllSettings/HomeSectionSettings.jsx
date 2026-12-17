@@ -9,6 +9,9 @@ const normalizeSections = (sections) =>
     .sort((first, second) => first.position - second.position)
     .map((section, index) => ({ ...section, position: index + 1 }));
 
+const setSectionPositions = (sections) =>
+  sections.map((section, index) => ({ ...section, position: index + 1 }));
+
 const HomeSectionSettings = () => {
   const [sections, setSections] = useState([]);
   const [savedSections, setSavedSections] = useState([]);
@@ -41,7 +44,7 @@ const HomeSectionSettings = () => {
     setSections((current) => {
       const next = [...current];
       [next[index], next[targetIndex]] = [next[targetIndex], next[index]];
-      return normalizeSections(next);
+      return setSectionPositions(next);
     });
   };
 
