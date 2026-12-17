@@ -50,12 +50,12 @@ export async function initializeReviewsModule() {
     `SELECT r.id AS review_id, MIN(o.id) AS order_id
      FROM reviews r
      JOIN orders o
-       ON o.user_id = r.user_id
+      ON BINARY o.user_id = BINARY r.user_id
        AND LOWER(TRIM(o.order_status)) IN ('delivered', 'completed')
        AND o.created_at <= r.created_at
      JOIN order_items oi
        ON oi.order_id = o.id
-       AND oi.product_id = CAST(r.product_id AS CHAR)
+      AND BINARY oi.product_id = BINARY CAST(r.product_id AS CHAR)
      WHERE r.order_id IS NULL
        AND r.user_id IS NOT NULL
        AND r.product_id IS NOT NULL
