@@ -357,10 +357,10 @@ const OrdersTab = ({ orderToOpen = null }) => {
                     This order has been cancelled.
                   </div>
                 ) : (
-                  <div className="relative grid grid-cols-6">
-                    <div className="absolute left-[10%] right-[10%] top-3.5 h-px bg-[var(--brand-primary)]/25" />
+                  <div className="relative grid grid-cols-2 gap-x-3 gap-y-3 sm:grid-cols-6 sm:gap-x-0 sm:gap-y-0">
+                    <div className="absolute left-[10%] right-[10%] top-3.5 hidden h-px bg-[var(--brand-primary)]/25 sm:block" />
                     <div
-                      className="absolute left-[10%] top-3.5 h-px bg-[var(--brand-primary)]"
+                      className="absolute left-[10%] top-3.5 hidden h-px bg-[var(--brand-primary)] sm:block"
                       style={{
                         width: `${((selectedTrackingStep - 1) / (TRACKING_STEPS.length - 1)) * 80}%`,
                       }}
@@ -369,14 +369,16 @@ const OrdersTab = ({ orderToOpen = null }) => {
                       const complete = index < selectedTrackingStep;
                       const current = index === selectedTrackingStep - 1;
                       return (
-                        <div key={step} className="relative z-[1] flex min-w-0 flex-col items-center text-center">
-                          <span className={`flex h-7 w-7 items-center justify-center rounded-full border text-[11px] font-bold ${complete || current ? "border-[var(--brand-primary)] bg-[var(--brand-primary)] text-white" : "border-[var(--brand-primary)]/45 bg-white text-[var(--brand-primary)]"}`}>
+                        <div key={step} className="relative z-[1] flex min-w-0 items-center gap-2 sm:flex-col sm:gap-0 sm:text-center">
+                          <span className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full border text-[11px] font-bold ${complete || current ? "border-[var(--brand-primary)] bg-[var(--brand-primary)] text-white" : "border-[var(--brand-primary)]/45 bg-white text-[var(--brand-primary)]"}`}>
                             {index + 1}
                           </span>
-                          <span className={`mt-2 px-0.5 text-[8px] font-semibold leading-3 sm:text-[11px] ${current ? "text-[var(--brand-primary-dark)]" : "text-[var(--brand-muted)]"}`}>
-                            {step}
+                          <span className="flex min-w-0 flex-col sm:items-center">
+                            <span className={`text-[11px] font-semibold leading-4 sm:mt-2 sm:px-0.5 ${current ? "text-[var(--brand-primary-dark)]" : "text-[var(--brand-muted)]"}`}>
+                              {step}
+                            </span>
+                            {current && <span className="mt-0.5 text-[9px] font-bold text-[var(--brand-primary)]">Current</span>}
                           </span>
-                          {current && <span className="mt-0.5 text-[9px] font-bold text-[var(--brand-primary)]">Current</span>}
                         </div>
                       );
                     })}
