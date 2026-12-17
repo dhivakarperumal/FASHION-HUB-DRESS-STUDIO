@@ -232,11 +232,20 @@ export async function getOrders(request, response) {
       columns.has("customer_name")
         ? `${quoteColumn("customer_name")} AS customer_name`
         : "'Walk-in Customer' AS customer_name",
-      ...["sub_total", "discount_amount", "gst_amount", "gst_rate", "delivery_charge"].map((column) =>
+      columns.has("customer_phone")
+        ? `${quoteColumn("customer_phone")} AS customer_phone`
+        : "NULL AS customer_phone",
+      columns.has("invoice_no")
+        ? `${quoteColumn("invoice_no")} AS invoice_no`
+        : "NULL AS invoice_no",
+      ...["sub_total", "discount_amount", "gst_amount", "gst_rate", "delivery_charge", "paid_amount", "balance_due", "delivery_distance_km"].map((column) =>
         columns.has(column)
           ? `${quoteColumn(column)} AS ${quoteColumn(column)}`
           : `NULL AS ${quoteColumn(column)}`
       ),
+      columns.has("express_delivery")
+        ? `${quoteColumn("express_delivery")} AS express_delivery`
+        : "0 AS express_delivery",
       columns.has("tax_mode")
         ? `${quoteColumn("tax_mode")} AS tax_mode`
         : "NULL AS tax_mode",
@@ -304,6 +313,10 @@ export async function getOrders(request, response) {
       gst_amount: order.gst_amount == null ? null : Number(order.gst_amount),
       gst_rate: order.gst_rate == null ? null : Number(order.gst_rate),
       delivery_charge: order.delivery_charge == null ? null : Number(order.delivery_charge),
+      paid_amount: order.paid_amount == null ? null : Number(order.paid_amount),
+      balance_due: order.balance_due == null ? null : Number(order.balance_due),
+      delivery_distance_km: order.delivery_distance_km == null ? null : Number(order.delivery_distance_km),
+      express_delivery: Boolean(Number(order.express_delivery)),
       total_amount: Number(order.total_amount) || 0,
       items: itemsByOrder.get(String(order.id)) || [],
       customers: customersByOrder.get(String(order.id)) || [],
