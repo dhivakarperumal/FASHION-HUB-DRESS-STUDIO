@@ -698,14 +698,9 @@ const Checkout = () => {
                       <p className="mt-1 text-xs leading-5 text-[var(--brand-muted)]">
                         Use your current location to fill the address, or enter it manually and calculate delivery charges below. Location lookups use OpenStreetMap Nominatim.
                       </p>
-                      <a
-                        href="https://www.openstreetmap.org/copyright"
-                        target="_blank"
-                        rel="noreferrer"
-                        className="mt-1 inline-block text-[10px] text-[var(--brand-muted)] underline"
-                      >
-                        © OpenStreetMap contributors
-                      </a>
+                      <p className="mt-1 text-[10px] text-[var(--brand-muted)]">
+                        © OpenStreetMap contributors · Open Database License (ODbL)
+                      </p>
                       {distanceKm !== null && (
                         <p className="mt-1 text-xs font-semibold text-[var(--brand-primary-dark)]" role="status">
                           Approximate distance: {distanceKm.toFixed(1)} km
