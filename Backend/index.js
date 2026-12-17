@@ -63,8 +63,8 @@ app.use("/api/products", productsRouter);
 app.use("/api/reviews", reviewsRouter);
 app.use("/api", taxSettingsRouter);
 app.use("/api", deliverySettingsRouter);
-app.use("/api", settingsRouter);
 app.use("/api", homeSectionsRouter);
+app.use("/api", settingsRouter);
 app.use("/api/videos", videosRouter);
 
 app.get("/", (_request, response) => {
