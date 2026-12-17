@@ -708,7 +708,11 @@ const Header = ({
           {/* NOTIFICATION */}
           <div className="relative" ref={notifRef}>
             <button
+              type="button"
               onClick={() => setShowNotifications(p => !p)}
+              aria-label="Notifications"
+              aria-expanded={showNotifications}
+              aria-controls="admin-notifications-panel"
               className={`relative p-2.5 rounded-xl transition-all active:scale-95
               ${showNotifications
                 ? 'bg-gradient-to-br from-[var(--brand-primary-dark)] to-[var(--brand-primary)] text-[var(--brand-surface)] shadow-lg shadow-emerald-900/20'
@@ -723,28 +727,28 @@ const Header = ({
             </button>
 
             {showNotifications && (
-              <div className="absolute right-0 mt-4 w-80 
+              <div id="admin-notifications-panel" className="fixed left-2 right-2 top-20 z-[70] flex max-h-[calc(100dvh-6rem)] flex-col
               bg-[var(--brand-surface)] 
               border border-[var(--brand-surface)]
-              rounded-2xl shadow-2xl z-50 overflow-hidden">
+              rounded-2xl shadow-2xl overflow-hidden sm:absolute sm:left-auto sm:right-0 sm:top-full sm:mt-4 sm:max-h-[calc(100dvh-7rem)] sm:w-80">
 
-                  <div className="px-5 py-4 border-b border-[var(--brand-surface)] flex items-center justify-between bg-[var(--brand-surface)] sticky top-0">
-                    <h3 className="text-sm font-black text-[var(--brand-text)] uppercase tracking-tight">
+                  <div className="shrink-0 px-5 py-4 border-b border-[var(--brand-surface)] flex items-center justify-between bg-[var(--brand-surface)]">
+                    <h3 className="text-base font-black text-[var(--brand-text)] uppercase tracking-tight sm:text-sm">
                       Recent Activity
                     </h3>
-                    <span className="text-[10px] font-black bg-[var(--brand-primary)] text-[var(--brand-primary)] px-2.5 py-1 rounded-lg uppercase">
+                    <span className="text-[11px] font-black bg-[var(--brand-primary)] text-[var(--brand-surface)] px-2.5 py-1 rounded-lg uppercase">
                       {(notifications.today?.length || 0) + (notifications.earlier?.length || 0)} Active
                     </span>
                   </div>
 
-                  <div className="max-h-[450px] overflow-y-auto custom-scrollbar">
+                  <div className="min-h-0 max-h-[450px] flex-1 overflow-y-auto custom-scrollbar">
                     {notifications.today?.length > 0 || notifications.earlier?.length > 0 ? (
                       <div className="divide-y divide-[var(--brand-surface)]">
                         {/* Today Section */}
                         {notifications.today?.length > 0 && (
                           <>
                             <div className="px-5 py-2 bg-[var(--brand-surface)]/50 sticky top-0 z-10 backdrop-blur-sm">
-                              <p className="text-[9px] font-black text-[var(--brand-primary)] uppercase tracking-[0.2em]">Today&apos;s Orders</p>
+                              <p className="text-[10px] font-black text-[var(--brand-primary)] uppercase tracking-[0.2em]">Today&apos;s Orders</p>
                             </div>
                             {notifications.today.map((order) => (
                               <button
@@ -757,14 +761,14 @@ const Header = ({
                                 </div>
                                 <div className="flex-1 min-w-0">
                                   <div className="flex items-center justify-between mb-0.5">
-                                    <p className="text-sm font-black text-[var(--brand-text)] tracking-tight">{order.id}</p>
-                                    <p className="text-[12px] text-[var(--brand-primary)] font-black">{formatCurrency(order.amount || 0)}</p>
+                                    <p className="text-base font-black text-[var(--brand-text)] tracking-tight sm:text-sm">{order.id}</p>
+                                    <p className="text-sm text-[var(--brand-primary)] font-black">{formatCurrency(order.amount || 0)}</p>
                                   </div>
                                   <div className="flex items-center justify-between">
-                                    <p className="text-[10px] text-[var(--brand-muted)] font-bold truncate">
+                                    <p className="text-xs text-[var(--brand-text)] font-bold truncate">
                                       {order.customer || "Dress Order"}
                                     </p>
-                                    <span className="text-[9px] bg-[var(--brand-primary)] text-[var(--brand-primary)] font-black px-1.5 py-0.5 rounded uppercase">
+                                    <span className="text-[10px] bg-[var(--brand-primary)] text-[var(--brand-surface)] font-black px-1.5 py-0.5 rounded uppercase">
                                       {order.status || "Pending"}
                                     </span>
                                   </div>
@@ -778,7 +782,7 @@ const Header = ({
                         {notifications.earlier?.length > 0 && (
                           <>
                             <div className="px-5 py-2 bg-[var(--brand-surface)]/50 sticky top-0 z-10 backdrop-blur-sm">
-                              <p className="text-[9px] font-black text-[var(--brand-muted)] uppercase tracking-[0.2em]">Active Orders</p>
+                              <p className="text-[10px] font-black text-[var(--brand-muted)] uppercase tracking-[0.2em]">Active Orders</p>
                             </div>
                             {notifications.earlier.map((order) => (
                               <button
@@ -791,14 +795,14 @@ const Header = ({
                                 </div>
                                 <div className="flex-1 min-w-0">
                                   <div className="flex items-center justify-between mb-0.5">
-                                    <p className="text-sm font-black text-[var(--brand-text)] tracking-tight">{order.id}</p>
-                                    <p className="text-[12px] text-[var(--brand-text)] font-black">{formatCurrency(order.amount || 0)}</p>
+                                    <p className="text-base font-black text-[var(--brand-text)] tracking-tight sm:text-sm">{order.id}</p>
+                                    <p className="text-sm text-[var(--brand-text)] font-black">{formatCurrency(order.amount || 0)}</p>
                                   </div>
                                   <div className="flex items-center justify-between">
-                                    <p className="text-[10px] text-[var(--brand-muted)] font-bold truncate">
+                                    <p className="text-xs text-[var(--brand-text)] font-bold truncate">
                                       {order.customer || "Dress Order"}
                                     </p>
-                                    <span className="text-[9px] bg-[var(--brand-surface)] text-[var(--brand-muted)] font-black px-1.5 py-0.5 rounded uppercase">
+                                    <span className="text-[10px] bg-[var(--brand-surface)] text-[var(--brand-muted)] font-black px-1.5 py-0.5 rounded uppercase">
                                       {order.status || "Pending"}
                                     </span>
                                   </div>
@@ -811,7 +815,7 @@ const Header = ({
                     ) : (
                       <div className="px-6 py-12 text-center text-[var(--brand-muted)]">
                         <ShoppingBag className="mx-auto w-12 h-12 opacity-10 mb-3" />
-                        <p className="text-[10px] font-black uppercase tracking-[0.2em] opacity-50">
+                        <p className="text-[11px] font-black uppercase tracking-[0.2em] opacity-70">
                           No pending dress orders
                         </p>
                       </div>
@@ -821,7 +825,7 @@ const Header = ({
                   <Link
                     to="/admin/orders/all"
                     onClick={() => setShowNotifications(false)}
-                    className="block w-full py-3.5 text-center text-[10px] font-black text-[var(--brand-primary-dark)] uppercase tracking-[0.2em] bg-[var(--brand-primary)]/60 hover:bg-[var(--brand-primary)] transition-colors border-t border-[var(--brand-surface)]"
+                    className="block w-full shrink-0 py-3.5 text-center text-[11px] font-black text-[var(--brand-primary-dark)] uppercase tracking-[0.2em] bg-[var(--brand-primary)]/60 hover:bg-[var(--brand-primary)] transition-colors border-t border-[var(--brand-surface)]"
                   >
                     View All Orders →
                   </Link>
