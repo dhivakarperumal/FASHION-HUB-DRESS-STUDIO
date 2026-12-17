@@ -1,16 +1,23 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { createPortal } from "react-dom";
 import {
   ChevronLeft,
   ChevronRight,
   Eye,
+  EyeOff,
   FileText,
   LayoutGrid,
   List,
+  Lock,
+  Mail,
   Pencil,
+  Phone,
   Plus,
   Search,
   ShoppingBag,
   Trash2,
+  UserPlus,
+  UserRound,
   X,
   UsersRound
 } from "lucide-react";
@@ -330,6 +337,7 @@ export default function UserManagement() {
   const [userFormOpen, setUserFormOpen] = useState(false);
   const [editingUser, setEditingUser] = useState(null);
   const [userForm, setUserForm] = useState(EMPTY_USER_FORM);
+  const [showPassword, setShowPassword] = useState(false);
   const [savingUser, setSavingUser] = useState(false);
 
   const loadCustomers = useCallback(async () => {
@@ -371,6 +379,7 @@ export default function UserManagement() {
   const openAddUser = () => {
     setEditingUser(null);
     setUserForm(EMPTY_USER_FORM);
+    setShowPassword(false);
     setUserFormOpen(true);
   };
 
@@ -385,9 +394,21 @@ export default function UserManagement() {
       password: "",
       status: user.status || "Active",
     });
+    setShowPassword(false);
     setViewingCustomer(null);
     setUserFormOpen(true);
   };
+
+  useEffect(() => {
+    if (!userFormOpen && !viewingCustomer) return undefined;
+    const handleKeyDown = (event) => {
+      if (event.key !== "Escape") return;
+      if (userFormOpen && !savingUser) setUserFormOpen(false);
+      else if (viewingCustomer) setViewingCustomer(null);
+    };
+    document.addEventListener("keydown", handleKeyDown);
+    return () => document.removeEventListener("keydown", handleKeyDown);
+  }, [savingUser, userFormOpen, viewingCustomer]);
 
   const handleSaveUser = async (event) => {
     event.preventDefault();
@@ -742,7 +763,7 @@ export default function UserManagement() {
         </div>
       </section>
 
-      {viewingCustomer && (
+      {viewingCustomer && createPortal(
         <div
           className="fixed inset-0 z-[9999] flex items-center justify-center bg-[var(--brand-text)]/60 p-4 backdrop-blur-sm"
           onMouseDown={(event) => {
@@ -755,46 +776,52 @@ export default function UserManagement() {
             aria-labelledby="managed-customer-title"
             className="w-full max-w-lg overflow-hidden rounded-2xl border border-[var(--brand-border)] bg-[var(--brand-surface)] shadow-2xl"
           >
-            <header className="flex items-start justify-between gap-4 border-b border-[var(--brand-border)] px-5 py-4">
-              <div>
-                <p className="text-[10px] font-extrabold uppercase tracking-[0.18em] text-[var(--brand-primary)]">Customer Profile</p>
-                <h2 id="managed-customer-title" className="mt-1 text-xl font-black text-[var(--brand-text)]">{viewingCustomer.name}</h2>
+            <header className="relative flex items-start justify-between gap-4 overflow-hidden border-b border-white/10 bg-gradient-to-b from-[var(--brand-primary-dark)] via-[#3B0A2A] to-[#27061C] px-5 py-4 text-white">
+              <div aria-hidden="true" className="pointer-events-none absolute inset-x-8 top-0 h-px bg-gradient-to-r from-transparent via-[var(--brand-gold-light)]/60 to-transparent" />
+              <div className="relative z-10 flex items-center gap-3">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-white/20 bg-white/10 text-[var(--brand-gold-light)]">
+                  <UserRound size={18} aria-hidden="true" />
+                </span>
+                <div>
+                  <p className="text-[10px] font-extrabold uppercase tracking-[0.18em] text-[var(--brand-gold-light)]">Customer Profile</p>
+                  <h2 id="managed-customer-title" className="mt-0.5 text-lg font-black text-white">{viewingCustomer.name}</h2>
+                </div>
               </div>
               <button
                 type="button"
                 onClick={() => setViewingCustomer(null)}
                 aria-label="Close customer details"
-                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[var(--brand-border)] text-[var(--brand-muted)] transition hover:bg-[var(--brand-background)]"
+                className="relative z-10 flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-white/20 bg-white/10 text-white/85 transition hover:bg-white/20 hover:text-white"
               >
                 <X size={18} />
               </button>
             </header>
-            <dl className="grid gap-4 p-5 sm:grid-cols-2">
-              <div className="rounded-xl border border-[var(--brand-border)] p-3">
+            <dl className="grid gap-3.5 p-5 sm:grid-cols-2">
+              <div className="rounded-xl border border-[var(--brand-border)] bg-[var(--brand-background)]/50 p-3">
                 <dt className="text-[10px] font-bold uppercase tracking-wider text-[var(--brand-muted)]">Name</dt>
                 <dd className="mt-1 break-words text-sm font-semibold text-[var(--brand-text)]">{viewingCustomer.name || "—"}</dd>
               </div>
-              <div className="rounded-xl border border-[var(--brand-border)] p-3">
+              <div className="rounded-xl border border-[var(--brand-border)] bg-[var(--brand-background)]/50 p-3">
                 <dt className="text-[10px] font-bold uppercase tracking-wider text-[var(--brand-muted)]">Phone</dt>
                 <dd className="mt-1 break-words text-sm font-semibold text-[var(--brand-text)]">{viewingCustomer.phone || "Not provided"}</dd>
               </div>
-              <div className="rounded-xl border border-[var(--brand-border)] p-3 sm:col-span-2">
+              <div className="rounded-xl border border-[var(--brand-border)] bg-[var(--brand-background)]/50 p-3 sm:col-span-2">
                 <dt className="text-[10px] font-bold uppercase tracking-wider text-[var(--brand-muted)]">Email</dt>
                 <dd className="mt-1 break-all text-sm font-semibold text-[var(--brand-text)]">{viewingCustomer.email || "Not provided"}</dd>
               </div>
               {viewingCustomer.sources.users?.users?.length === 1 && (
                 <>
-                  <div className="rounded-xl border border-[var(--brand-border)] p-3">
+                  <div className="rounded-xl border border-[var(--brand-border)] bg-[var(--brand-background)]/50 p-3">
                     <dt className="text-[10px] font-bold uppercase tracking-wider text-[var(--brand-muted)]">Username</dt>
                     <dd className="mt-1 break-words text-sm font-semibold text-[var(--brand-text)]">{viewingCustomer.sources.users.users[0].username || "—"}</dd>
                   </div>
-                  <div className="rounded-xl border border-[var(--brand-border)] p-3">
+                  <div className="rounded-xl border border-[var(--brand-border)] bg-[var(--brand-background)]/50 p-3">
                     <dt className="text-[10px] font-bold uppercase tracking-wider text-[var(--brand-muted)]">Account status</dt>
                     <dd className="mt-1 text-sm font-semibold text-[var(--brand-text)]">{viewingCustomer.sources.users.users[0].status}</dd>
                   </div>
                 </>
               )}
-              <div className="rounded-xl border border-[var(--brand-border)] p-3 sm:col-span-2">
+              <div className="rounded-xl border border-[var(--brand-border)] bg-[var(--brand-background)]/50 p-3 sm:col-span-2">
                 <dt className="text-[10px] font-bold uppercase tracking-wider text-[var(--brand-muted)]">Latest activity</dt>
                 <dd className="mt-1 text-sm font-semibold text-[var(--brand-text)]">{formatDate(viewingCustomer.date)}</dd>
               </div>
@@ -811,100 +838,190 @@ export default function UserManagement() {
                 <button
                   type="button"
                   onClick={() => openEditUser(viewingCustomer.sources.users.users[0])}
-                  className="inline-flex items-center gap-2 rounded-xl bg-[var(--brand-primary-dark)] px-4 py-2.5 text-sm font-bold text-white hover:bg-[var(--brand-primary)]"
+                  className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[var(--brand-primary-dark)] to-[var(--brand-primary)] px-4 py-2.5 text-sm font-bold text-white shadow-sm transition hover:brightness-110"
                 >
                   <Pencil size={15} aria-hidden="true" /> Edit User
                 </button>
               )}
             </footer>
           </section>
-        </div>
+        </div>,
+        document.body
       )}
 
-      {userFormOpen && (
-        <div className="fixed inset-0 z-[10000] flex items-center justify-center bg-[var(--brand-text)]/60 p-4 backdrop-blur-sm">
+      {userFormOpen && createPortal(
+        <div
+          className="fixed inset-0 z-[10000] flex items-center justify-center bg-[var(--brand-text)]/60 p-4 backdrop-blur-sm"
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget && !savingUser) setUserFormOpen(false);
+          }}
+        >
           <form
             onSubmit={handleSaveUser}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="user-form-modal-title"
             className="w-full max-w-lg overflow-hidden rounded-2xl border border-[var(--brand-border)] bg-[var(--brand-surface)] shadow-2xl"
           >
-            <header className="flex items-start justify-between gap-4 border-b border-[var(--brand-border)] px-5 py-4">
-              <div>
-                <p className="text-[10px] font-extrabold uppercase tracking-[0.18em] text-[var(--brand-primary)]">User Management</p>
-                <h2 className="mt-1 text-xl font-black text-[var(--brand-text)]">{editingUser ? "Edit User" : "Add User"}</h2>
+            <header className="relative flex items-start justify-between gap-4 overflow-hidden border-b border-white/10 bg-gradient-to-b from-[var(--brand-primary-dark)] via-[#3B0A2A] to-[#27061C] px-5 py-4 text-white sm:px-6">
+              <div aria-hidden="true" className="pointer-events-none absolute inset-x-8 top-0 h-px bg-gradient-to-r from-transparent via-[var(--brand-gold-light)]/60 to-transparent" />
+              <div className="relative z-10 flex items-center gap-3.5">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-white/20 bg-white/10 text-[var(--brand-gold-light)]">
+                  {editingUser ? <Pencil size={18} aria-hidden="true" /> : <UserPlus size={18} aria-hidden="true" />}
+                </span>
+                <div>
+                  <p className="text-[10px] font-extrabold uppercase tracking-[0.18em] text-[var(--brand-gold-light)]">User Management</p>
+                  <h2 id="user-form-modal-title" className="mt-0.5 text-xl font-black text-white">
+                    {editingUser ? "Edit User" : "Add User"}
+                  </h2>
+                  <p className="mt-0.5 text-xs font-medium text-white/75">
+                    {editingUser ? "Update account details and status." : "Create a new customer account with login access."}
+                  </p>
+                </div>
               </div>
               <button
                 type="button"
                 onClick={() => setUserFormOpen(false)}
                 disabled={savingUser}
                 aria-label="Close user form"
-                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[var(--brand-border)] text-[var(--brand-muted)] transition hover:bg-[var(--brand-background)] disabled:opacity-50"
+                className="relative z-10 flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-white/20 bg-white/10 text-white/85 transition hover:bg-white/20 hover:text-white disabled:opacity-50"
               >
                 <X size={18} />
               </button>
             </header>
-            <div className="grid gap-4 p-5 sm:grid-cols-2">
+
+            <div className="grid gap-4 p-5 sm:grid-cols-2 sm:p-6">
               {[
-                { name: "username", label: "Username", required: true },
-                { name: "name", label: "Full name" },
-                { name: "email", label: "Email", required: true, type: "email" },
-                { name: "phone", label: "Phone", type: "tel" },
-              ].map((field) => (
-                <label key={field.name} className="text-xs font-bold text-[var(--brand-text)]">
-                  {field.label}{field.required ? " *" : ""}
-                  <input
-                    type={field.type || "text"}
-                    required={field.required}
-                    value={userForm[field.name]}
-                    onChange={(event) => setUserForm((current) => ({ ...current, [field.name]: event.target.value }))}
-                    className="mt-2 w-full rounded-xl border border-[var(--brand-border)] bg-[var(--brand-surface)] px-3.5 py-3 text-sm font-medium outline-none focus:border-[var(--brand-primary)] focus:ring-4 focus:ring-[var(--brand-primary)]/10"
-                  />
-                </label>
-              ))}
+                {
+                  name: "username",
+                  label: "Username",
+                  required: true,
+                  placeholder: "e.g. ananya_sharma",
+                  icon: UserRound,
+                  autoComplete: "username",
+                },
+                {
+                  name: "name",
+                  label: "Full Name",
+                  placeholder: "e.g. Ananya Sharma",
+                  icon: UserRound,
+                  autoComplete: "name",
+                },
+                {
+                  name: "email",
+                  label: "Email Address",
+                  required: true,
+                  type: "email",
+                  placeholder: "name@example.com",
+                  icon: Mail,
+                  autoComplete: "email",
+                },
+                {
+                  name: "phone",
+                  label: "Phone Number",
+                  type: "tel",
+                  placeholder: "e.g. 9876543210",
+                  icon: Phone,
+                  autoComplete: "tel",
+                },
+              ].map((field) => {
+                const FieldIcon = field.icon;
+                return (
+                  <label key={field.name} className="block text-xs font-bold text-[var(--brand-text)]">
+                    <span>
+                      {field.label}
+                      {field.required && <span className="ml-0.5 text-rose-600">*</span>}
+                    </span>
+                    <span className="relative mt-1.5 block">
+                      <FieldIcon
+                        size={15}
+                        aria-hidden="true"
+                        className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--brand-muted)]"
+                      />
+                      <input
+                        type={field.type || "text"}
+                        required={field.required}
+                        autoComplete={field.autoComplete}
+                        placeholder={field.placeholder}
+                        value={userForm[field.name]}
+                        onChange={(event) => setUserForm((current) => ({ ...current, [field.name]: event.target.value }))}
+                        className="w-full rounded-xl border border-[var(--brand-border)] bg-[var(--brand-background)]/40 py-2.5 pl-10 pr-3.5 text-sm font-medium text-[var(--brand-text)] placeholder:font-normal placeholder:text-[var(--brand-muted)]/70 outline-none transition focus:border-[var(--brand-primary)] focus:bg-[var(--brand-surface)] focus:ring-4 focus:ring-[var(--brand-primary)]/10"
+                      />
+                    </span>
+                  </label>
+                );
+              })}
+
               {editingUser ? (
-                <label className="text-xs font-bold text-[var(--brand-text)]">
-                  Account status
+                <label className="block text-xs font-bold text-[var(--brand-text)] sm:col-span-2">
+                  Account Status
                   <select
                     value={userForm.status}
                     onChange={(event) => setUserForm((current) => ({ ...current, status: event.target.value }))}
-                    className="mt-2 w-full rounded-xl border border-[var(--brand-border)] bg-[var(--brand-surface)] px-3.5 py-3 text-sm font-medium outline-none focus:border-[var(--brand-primary)]"
+                    className="mt-1.5 w-full rounded-xl border border-[var(--brand-border)] bg-[var(--brand-background)]/40 px-3.5 py-2.5 text-sm font-semibold text-[var(--brand-text)] outline-none transition focus:border-[var(--brand-primary)] focus:bg-[var(--brand-surface)] focus:ring-4 focus:ring-[var(--brand-primary)]/10"
                   >
-                    <option>Active</option>
-                    <option>Inactive</option>
+                    <option value="Active">Active</option>
+                    <option value="Inactive">Inactive</option>
                   </select>
                 </label>
               ) : (
-                <label className="text-xs font-bold text-[var(--brand-text)] sm:col-span-2">
-                  Password *
-                  <input
-                    type="password"
-                    required
-                    minLength={8}
-                    value={userForm.password}
-                    onChange={(event) => setUserForm((current) => ({ ...current, password: event.target.value }))}
-                    className="mt-2 w-full rounded-xl border border-[var(--brand-border)] bg-[var(--brand-surface)] px-3.5 py-3 text-sm font-medium outline-none focus:border-[var(--brand-primary)] focus:ring-4 focus:ring-[var(--brand-primary)]/10"
-                  />
+                <label className="block text-xs font-bold text-[var(--brand-text)] sm:col-span-2">
+                  <span>
+                    Password <span className="text-rose-600">*</span>
+                  </span>
+                  <span className="relative mt-1.5 block">
+                    <Lock
+                      size={15}
+                      aria-hidden="true"
+                      className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--brand-muted)]"
+                    />
+                    <input
+                      type={showPassword ? "text" : "password"}
+                      required
+                      minLength={8}
+                      autoComplete="new-password"
+                      placeholder="Minimum 8 characters"
+                      value={userForm.password}
+                      onChange={(event) => setUserForm((current) => ({ ...current, password: event.target.value }))}
+                      className="w-full rounded-xl border border-[var(--brand-border)] bg-[var(--brand-background)]/40 py-2.5 pl-10 pr-11 text-sm font-medium text-[var(--brand-text)] placeholder:font-normal placeholder:text-[var(--brand-muted)]/70 outline-none transition focus:border-[var(--brand-primary)] focus:bg-[var(--brand-surface)] focus:ring-4 focus:ring-[var(--brand-primary)]/10"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowPassword((visible) => !visible)}
+                      aria-label={showPassword ? "Hide password" : "Show password"}
+                      className="absolute right-2.5 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-lg text-[var(--brand-muted)] transition hover:bg-[var(--brand-border)]/40 hover:text-[var(--brand-text)]"
+                    >
+                      {showPassword ? <EyeOff size={15} /> : <Eye size={15} />}
+                    </button>
+                  </span>
+                  <span className="mt-1.5 block text-[11px] font-medium text-[var(--brand-muted)]">
+                    Use at least 8 characters for customer sign-in security.
+                  </span>
                 </label>
               )}
             </div>
-            <footer className="flex justify-end gap-2 border-t border-[var(--brand-border)] bg-[var(--brand-background)]/50 px-5 py-4">
+
+            <footer className="flex justify-end gap-2.5 border-t border-[var(--brand-border)] bg-[var(--brand-background)]/60 px-5 py-4 sm:px-6">
               <button
                 type="button"
                 onClick={() => setUserFormOpen(false)}
                 disabled={savingUser}
-                className="rounded-xl border border-[var(--brand-border)] bg-[var(--brand-surface)] px-4 py-2.5 text-sm font-bold text-[var(--brand-text)] hover:bg-[var(--brand-background)] disabled:opacity-50"
+                className="rounded-xl border border-[var(--brand-border)] bg-[var(--brand-surface)] px-4 py-2.5 text-sm font-bold text-[var(--brand-text)] transition hover:bg-[var(--brand-background)] disabled:opacity-50"
               >
                 Cancel
               </button>
               <button
                 type="submit"
                 disabled={savingUser}
-                className="rounded-xl bg-[var(--brand-primary-dark)] px-4 py-2.5 text-sm font-bold text-white hover:bg-[var(--brand-primary)] disabled:cursor-wait disabled:opacity-60"
+                className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[var(--brand-primary-dark)] to-[var(--brand-primary)] px-5 py-2.5 text-sm font-bold text-white shadow-sm transition hover:brightness-110 disabled:cursor-wait disabled:opacity-60"
               >
+                {editingUser ? <Pencil size={15} aria-hidden="true" /> : <UserPlus size={15} aria-hidden="true" />}
                 {savingUser ? "Saving..." : editingUser ? "Save Changes" : "Add User"}
               </button>
             </footer>
           </form>
-        </div>
+        </div>,
+        document.body
       )}
     </section>
   );
