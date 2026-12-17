@@ -49,16 +49,16 @@ const GenderShowcase = () => (
       <ShowcaseHeading
         title="Shop by Gender"
         subtitle="Fashion for Every You"
-        className="mb-6 text-center sm:mb-8"
+        className="mb-5 text-center sm:mb-8"
       />
 
-      <div className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4 lg:gap-6">
+      <div className="grid grid-cols-2 gap-2 sm:gap-4 lg:grid-cols-4 lg:gap-6">
         {genders.map(({ name, filter, image, position }) => (
           <Link
             key={name}
             to={`/explore?gender=${encodeURIComponent(filter)}`}
             aria-label={`Shop ${name}`}
-            className="group relative mx-auto block h-[220px] w-full max-w-[300px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-primary)] focus-visible:ring-offset-4 sm:h-[290px] lg:h-[330px] lg:max-w-none"
+            className="group relative mx-auto block h-[190px] w-full max-w-[300px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-primary)] focus-visible:ring-offset-4 sm:h-[260px] lg:h-[330px] lg:max-w-none"
           >
             <span
               aria-hidden="true"
