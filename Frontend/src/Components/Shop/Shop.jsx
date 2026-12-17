@@ -74,7 +74,7 @@ const FilterSection = ({ title, children }) => (
 );
 
 const FilterCheckbox = ({ label, checked, count, onChange, disabled = false }) => (
-  <label className={`flex min-h-10 items-center gap-1.5 text-xs text-[var(--brand-text)] xl:gap-2 ${disabled ? "cursor-not-allowed opacity-60" : "cursor-pointer"}`}>
+  <label className={`flex min-h-9 items-center gap-1.5 text-xs text-[var(--brand-text)] xl:min-h-10 xl:gap-2 ${disabled ? "cursor-not-allowed opacity-60" : "cursor-pointer"}`}>
     <input type="checkbox" checked={checked} onChange={onChange} disabled={disabled} className="h-3.5 w-3.5 accent-[var(--brand-primary)]" />
     <span className="flex-1">{label}</span>
     {count != null && <span className="text-[var(--brand-muted)]">({count})</span>}
@@ -369,7 +369,7 @@ const Shop = ({ offersOnly = false }) => {
                 value={searchQuery}
                 onChange={(event) => updateParam("search", event.target.value)}
                 placeholder="Search products..."
-                className="h-10 w-full rounded-lg border border-[var(--brand-border)] bg-white py-2 pl-10 pr-4 text-sm outline-none focus:border-[var(--brand-gold)]"
+                className="h-9 w-full rounded-lg border border-[var(--brand-border)] bg-white py-1.5 pl-10 pr-3 text-sm outline-none focus:border-[var(--brand-gold)] xl:h-10 xl:py-2 xl:pr-4"
               />
             </label>
             <div className="hidden items-center gap-2 sm:flex">
@@ -378,7 +378,7 @@ const Shop = ({ offersOnly = false }) => {
                 aria-label="Sort products"
                 value={sortBy}
                 onChange={(event) => setSortBy(event.target.value)}
-                className="h-10 rounded-lg border border-[var(--brand-border)] bg-white px-3 text-xs font-semibold outline-none"
+                className="h-9 rounded-lg border border-[var(--brand-border)] bg-white px-2.5 text-xs font-semibold outline-none xl:h-10 xl:px-3"
               >
                 <option value="featured">Most Popular</option>
                 <option value="rating">Top Rated</option>
@@ -392,7 +392,7 @@ const Shop = ({ offersOnly = false }) => {
               onClick={() => setFiltersOpen((open) => !open)}
               aria-expanded={filtersOpen}
               aria-controls="shop-filters"
-              className="inline-flex h-10 shrink-0 items-center justify-center gap-1.5 rounded-lg border border-[var(--brand-border)] bg-white px-2.5 text-xs font-semibold text-[var(--brand-primary-dark)] transition hover:border-[var(--brand-primary)] hover:bg-[var(--brand-surface)] sm:gap-2 sm:px-3"
+              className="inline-flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-lg border border-[var(--brand-border)] bg-white px-2.5 text-xs font-semibold text-[var(--brand-primary-dark)] transition hover:border-[var(--brand-primary)] hover:bg-[var(--brand-surface)] sm:gap-2 sm:px-3 xl:h-10"
             >
               <SlidersHorizontal size={15} aria-hidden="true" />
               {filtersOpen ? "Hide filters" : "Show filters"}
@@ -415,7 +415,7 @@ const Shop = ({ offersOnly = false }) => {
                       key={category}
                       type="button"
                       onClick={() => handleCategorySelect(category)}
-                      className={`flex min-h-10 w-full items-center gap-2 rounded-lg px-2 py-1.5 text-left text-xs font-semibold transition xl:gap-2.5 xl:px-2.5 xl:py-2 ${
+                      className={`flex min-h-9 w-full items-center gap-2 rounded-lg px-2 py-1 text-left text-xs font-semibold transition xl:min-h-10 xl:gap-2.5 xl:px-2.5 xl:py-2 ${
                         isSelected ? "bg-[var(--brand-primary)] text-white" : "text-[var(--brand-text)] hover:bg-[var(--brand-primary)]/5"
                       }`}
                     >
@@ -531,7 +531,7 @@ const Shop = ({ offersOnly = false }) => {
             </FilterSection>
 
             {hasActiveFilters && (
-              <button type="button" onClick={clearFilters} className="flex min-h-10 w-full items-center justify-center gap-2 rounded-lg border border-[var(--brand-primary)] px-3 py-2 text-xs font-bold text-[var(--brand-primary)]">
+              <button type="button" onClick={clearFilters} className="flex min-h-9 w-full items-center justify-center gap-2 rounded-lg border border-[var(--brand-primary)] px-3 py-1.5 text-xs font-bold text-[var(--brand-primary)] xl:min-h-10 xl:py-2">
                 <X size={14} /> Clear Filters
               </button>
             )}
