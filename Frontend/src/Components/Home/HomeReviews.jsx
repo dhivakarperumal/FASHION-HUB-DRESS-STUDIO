@@ -132,7 +132,7 @@ const HomeReviews = () => {
                 return (
                   <article
                     key={review.id}
-                    className="flex min-h-[128px] w-[82%] shrink-0 snap-start items-center gap-3 rounded-[18px] border-2 border-[var(--brand-gold)]/70 bg-white px-3 py-3 shadow-[0_5px_14px_rgba(74,15,53,0.08)] sm:w-[48%] lg:w-[calc((100%-3rem)/4)] 2xl:w-[calc((100%-4rem)/5)]"
+                    className="flex min-h-[128px] w-full shrink-0 snap-start items-center gap-3 rounded-[18px] border-2 border-[var(--brand-gold)]/70 bg-white px-3 py-3 shadow-[0_5px_14px_rgba(74,15,53,0.08)] sm:w-[48%] lg:w-[calc((100%-3rem)/4)] 2xl:w-[calc((100%-4rem)/5)]"
                   >
                     {review.review_image ? (
                       <img
