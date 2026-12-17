@@ -51,9 +51,16 @@ const ProfilePage = () => {
     return id || orderNo ? { id, orderNo } : null;
   });
   const [profile, setProfile] = useState(EMPTY_PROFILE);
-  const [activeSection, setActiveSection] = useState(
-    location.state?.profileSection === "orders" ? "orders" : "profile",
-  );
+  const [sectionSelection, setSectionSelection] = useState(() => ({
+    locationKey: location.key,
+    section: location.state?.profileSection === "orders" ? "orders" : "profile",
+  }));
+  const activeSection = sectionSelection.locationKey === location.key
+    ? sectionSelection.section
+    : location.state?.profileSection === "orders" ? "orders" : "profile";
+  const setActiveSection = (section) => {
+    setSectionSelection({ locationKey: location.key, section });
+  };
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState("");
   const [logoutConfirmOpen, setLogoutConfirmOpen] = useState(false);

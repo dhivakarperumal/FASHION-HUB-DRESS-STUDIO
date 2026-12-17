@@ -8,6 +8,7 @@ import {
   UserRound,
   ChevronDown,
   ChevronRight,
+  ClipboardList,
   Menu,
   X,
   Shirt,
@@ -207,7 +208,7 @@ const Navbar = () => {
     "flex h-9 w-9 items-center justify-center rounded-full border border-[var(--brand-gold-light)]/55 bg-[var(--brand-primary)]/5 text-[var(--brand-primary-dark)] shadow-[0_2px_10px_rgba(53,16,39,0.08)] backdrop-blur-md transition-all duration-200 group-hover:-translate-y-0.5 group-hover:border-[var(--brand-gold)] group-hover:bg-[var(--brand-primary)]/10 group-hover:text-[var(--brand-primary)]";
 
   const iconButtonClass =
-    "relative flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[var(--brand-gold-light)]/55 bg-[var(--brand-primary)]/5 text-[var(--brand-primary-dark)] shadow-[0_2px_10px_rgba(53,16,39,0.08)] backdrop-blur-md transition-all duration-200 hover:-translate-y-0.5 hover:border-[var(--brand-gold)] hover:bg-[var(--brand-primary)]/10 hover:text-[var(--brand-primary)]";
+    "relative flex h-[26px] w-[26px] shrink-0 items-center justify-center rounded-full border border-[var(--brand-gold-light)]/55 bg-[var(--brand-primary)]/5 text-[var(--brand-primary-dark)] shadow-[0_2px_10px_rgba(53,16,39,0.08)] backdrop-blur-md transition-all duration-200 hover:-translate-y-0.5 hover:border-[var(--brand-gold)] hover:bg-[var(--brand-primary)]/10 hover:text-[var(--brand-primary)] sm:h-8 sm:w-8";
 
   const glassDropdownClass =
     "border border-[var(--brand-gold-light)]/90 bg-[var(--brand-surface)]/95 backdrop-blur-xl shadow-[0_18px_42px_-12px_rgba(var(--brand-primary-rgb), 0.2)]";
@@ -236,6 +237,11 @@ const Navbar = () => {
     const params = new URLSearchParams({ category: category.name });
     if (subcategory) params.set("subcategory", subcategory);
     navigate(`/explore?${params.toString()}`);
+  };
+
+  const handleOrdersClick = () => {
+    closeMenus();
+    navigate("/profile", { state: { profileSection: "orders" } });
   };
 
   const toggleSearch = () => {
@@ -373,7 +379,7 @@ const Navbar = () => {
         }`}
       >
         <PageContainer>
-          <div className="relative flex min-h-[68px] flex-wrap items-center justify-between gap-3 py-1.5 xl:grid xl:min-h-[78px] xl:grid-cols-[minmax(200px,1fr)_minmax(640px,1.5fr)_minmax(200px,1fr)] xl:grid-rows-[78px] xl:gap-x-3 xl:py-0">
+          <div className="relative flex min-h-[68px] flex-wrap items-center justify-between gap-2 py-1.5 xl:grid xl:min-h-[78px] xl:grid-cols-[minmax(200px,1fr)_minmax(640px,1.5fr)_minmax(200px,1fr)] xl:grid-rows-[78px] xl:gap-x-3 xl:py-0">
 
             {/* Logo */}
             <Link
@@ -385,7 +391,7 @@ const Navbar = () => {
               <img
                 src="/Images/logo.png"
                 alt="Fashion Hub & Dress Studio"
-                className="h-12 w-24 object-contain sm:h-14 sm:w-28 xl:h-[60px] xl:w-36"
+                className="h-12 w-[88px] object-contain sm:h-14 sm:w-28 xl:h-[60px] xl:w-36"
               />
             </Link>
 
@@ -541,6 +547,19 @@ const Navbar = () => {
                 <span className="sr-only">Search products</span>
               </button>
 
+              {/* Orders */}
+              <button
+                type="button"
+                onClick={handleOrdersClick}
+                aria-label="My orders"
+                className="group flex min-w-[46px] flex-col items-center gap-0.5 text-[var(--brand-primary-dark)] transition hover:text-[var(--brand-primary)]"
+              >
+                <span className={iconCircleClass}>
+                  <ClipboardList size={14} />
+                </span>
+                <span className="sr-only">My orders</span>
+              </button>
+
               {/* Cart */}
               <button
                 type="button"
@@ -612,7 +631,7 @@ const Navbar = () => {
             </div>
 
             {/* Mobile actions */}
-            <div className="flex items-center gap-1.5 xl:hidden">
+            <div className="flex items-center gap-0.5 sm:gap-1.5 xl:hidden">
               <button
                 type="button"
                 data-navbar-search
@@ -622,6 +641,15 @@ const Navbar = () => {
                 className={iconButtonClass}
               >
                 <Search size={14} />
+              </button>
+
+              <button
+                type="button"
+                onClick={handleOrdersClick}
+                aria-label="My orders"
+                className={iconButtonClass}
+              >
+                <ClipboardList size={14} />
               </button>
 
               <button
