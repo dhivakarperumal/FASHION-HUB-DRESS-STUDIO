@@ -795,7 +795,7 @@ const Navbar = () => {
             data-navbar-search
             className="absolute inset-x-0 top-full z-40"
           >
-            <PageContainer className="py-3 sm:py-4">
+            <PageContainer className="pb-3 pt-0 sm:pb-4">
               <form
                 onSubmit={handleSearchSubmit}
                 className="ml-auto flex w-full gap-2 rounded-xl border border-[var(--brand-gold-light)]/90 bg-white/95 p-2 shadow-[0_18px_36px_-16px_rgba(53,16,39,0.28)] backdrop-blur-xl lg:w-[40%]"
