@@ -73,7 +73,7 @@ const HomeReviews = () => {
       <PageContainer className="relative z-10">
         <header className="mb-3 flex items-center justify-center gap-3 text-center sm:mb-4">
           <span aria-hidden="true" className="hidden h-px w-24 bg-gradient-to-r from-transparent to-[var(--brand-gold)] sm:block" />
-          <h2 className="font-serif text-[21px] font-bold leading-tight text-[var(--brand-primary-dark)] sm:text-[27px]">
+          <h2 className="font-serif text-xl font-bold leading-tight text-[var(--brand-primary-dark)] sm:text-2xl xl:text-[27px]">
             What Our Customers Say
           </h2>
           <span aria-hidden="true" className="hidden h-px w-24 bg-gradient-to-l from-transparent to-[var(--brand-gold)] sm:block" />
@@ -147,7 +147,7 @@ const HomeReviews = () => {
                       </span>
                     )}
                     <div className="min-w-0 flex-1">
-                      <h3 className="truncate text-[13px] font-black text-[#241914] sm:text-[15px]">
+                      <h3 className="truncate text-xs font-black text-[#241914] sm:text-sm xl:text-[15px]">
                         {reviewer}
                       </h3>
                       <span className="mt-1 flex text-[var(--brand-gold)]" aria-label={`${rating} out of 5 stars`}>

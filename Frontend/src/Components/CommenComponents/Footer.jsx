@@ -108,7 +108,7 @@ const Footer = () => {
     "relative mb-6 mt-4 h-px w-12 bg-[var(--brand-gold)]";
 
   const footerLink =
-    "group flex items-center gap-2.5 text-[14px] text-[var(--brand-surface)] transition-all duration-300 hover:translate-x-1 hover:text-[var(--brand-gold-light)]";
+    "group flex items-center gap-2.5 text-sm text-[var(--brand-surface)] transition-all duration-300 hover:translate-x-1 hover:text-[var(--brand-gold-light)] xl:text-[14px]";
 
   return (
     <footer className="relative isolate overflow-hidden border-t border-[var(--brand-gold)]/40 bg-gradient-to-br from-[var(--brand-primary-dark)] via-[#3A0B2A] to-[#26101F] text-[var(--brand-surface)]">

@@ -14,20 +14,20 @@ const OfferBanner = () => (
         <div className="absolute inset-0 -z-10 bg-[#36001f]/10" />
         <div className="grid w-full items-center justify-items-center gap-2 text-center sm:grid-cols-[25%_25%_20%] sm:gap-0 sm:text-left">
           <div className="sm:justify-self-start sm:pl-1 lg:pl-8">
-            <p className="font-serif text-[32px] italic leading-[0.82] text-[#ffd96a] sm:text-[34px] lg:text-[42px]">
+            <p className="font-serif text-2xl italic leading-[0.82] text-[#ffd96a] sm:text-3xl xl:text-[42px]">
               Special Offer
             </p>
-            <p className="mt-1 font-serif text-[19px] font-bold leading-none text-[#ffe78e] sm:ml-16 sm:text-[22px] lg:ml-20 lg:text-[26px]">
+            <p className="mt-1 font-serif text-lg font-bold leading-none text-[#ffe78e] sm:ml-16 sm:text-xl xl:ml-20 xl:text-[26px]">
               Flat
             </p>
           </div>
           <p className="whitespace-nowrap font-serif leading-none text-[#ffe27d]">
-            <span className="text-[58px] font-bold sm:text-[62px] lg:text-[74px]">20</span>
-            <span className="ml-1 text-[38px] font-bold sm:text-[42px] lg:text-[48px]">%</span>
-            <span className="ml-3 text-[25px] font-bold sm:text-[28px] lg:text-[34px]">OFF</span>
+            <span className="text-5xl font-bold sm:text-6xl xl:text-[74px]">20</span>
+            <span className="ml-1 text-3xl font-bold sm:text-4xl xl:text-[48px]">%</span>
+            <span className="ml-3 text-xl font-bold sm:text-2xl xl:text-[34px]">OFF</span>
           </p>
           <div className="flex flex-col items-center gap-2 border-t border-[#f8dc91]/70 pt-3 sm:min-h-[74px] sm:items-start sm:justify-center sm:border-l sm:border-t-0 sm:pl-10 sm:pt-0 lg:pl-12">
-            <p className="whitespace-nowrap font-serif text-[21px] font-bold leading-none text-white sm:text-[23px] lg:text-[31px]">
+            <p className="whitespace-nowrap font-serif text-lg font-bold leading-none text-white sm:text-2xl xl:text-[31px]">
               On All Dresses
             </p>
             <Link

@@ -149,7 +149,7 @@ export default function AuthLayout({
                       {eyebrow}
                     </p>
                   )}
-                  <h1 className="mt-1 font-serif text-2xl font-bold tracking-tight text-[var(--brand-primary-dark)] sm:text-[26px]">
+                  <h1 className="mt-1 font-serif text-2xl font-bold tracking-tight text-[var(--brand-primary-dark)] xl:text-[26px]">
                     {title}
                   </h1>
                   {!minimalHeader && subtitle && (
