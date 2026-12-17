@@ -42,7 +42,7 @@ const HeaderTrackOrderDialog = ({ onClose }) => {
         role="dialog"
         aria-modal="true"
         aria-labelledby="header-track-order-title"
-        className="w-full max-w-2xl overflow-hidden rounded-2xl border border-[var(--brand-gold)]/60 bg-[#fffaf7] shadow-[0_30px_90px_rgba(53,16,39,0.38)]"
+        className="w-full max-w-lg overflow-hidden rounded-2xl border border-[var(--brand-gold)]/60 bg-[#fffaf7] shadow-[0_30px_90px_rgba(53,16,39,0.38)]"
       >
         <header className="flex items-center justify-between gap-4 bg-gradient-to-r from-[var(--brand-primary-dark)] via-[var(--brand-primary)] to-[#8f176b] px-5 py-4 text-white sm:px-7">
           <div className="flex items-center gap-3">
@@ -61,6 +61,7 @@ const HeaderTrackOrderDialog = ({ onClose }) => {
           </button>
         </header>
         <TrackOrderTab
+          compact
           onOrderFound={(order, orders) => {
             setTrackedOrder({ order, orders, requestId: Date.now() });
           }}
