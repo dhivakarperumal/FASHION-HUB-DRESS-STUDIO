@@ -379,26 +379,6 @@ const ProductCard = ({
                     {description}
                   </p>
                 )}
-                {additionalDetails.length > 0 && (
-                  <div className="mt-4 rounded-xl border border-[var(--brand-border)] bg-[var(--brand-background)]/60 p-3">
-                    <h3 className="text-xs font-extrabold uppercase tracking-wide text-[var(--brand-primary-dark)]">
-                      Product details
-                    </h3>
-                    <dl className="mt-2 grid grid-cols-2 gap-x-3 gap-y-2">
-                      {additionalDetails.map(([label, value]) => (
-                        <div key={label} className="min-w-0">
-                          <dt className="truncate text-[10px] font-semibold text-[var(--brand-muted)]">
-                            {label.replace(/([A-Z])/g, " $1").trim()}
-                          </dt>
-                          <dd className="truncate text-xs font-bold text-[var(--brand-text)]">
-                            {String(value)}
-                          </dd>
-                        </div>
-                      ))}
-                    </dl>
-                  </div>
-                )}
-
                 <fieldset className="mt-5">
                   <legend className="mb-2 text-sm font-bold text-[var(--brand-text)]">
                     Choose color:{" "}
@@ -508,6 +488,26 @@ const ProductCard = ({
                   </div>
                   <span className="text-xs text-[var(--brand-muted)]">Max {selectedStock}</span>
                 </div>
+
+                {additionalDetails.length > 0 && (
+                  <div className="mt-5 rounded-xl border border-[var(--brand-border)] bg-[var(--brand-background)]/60 p-3">
+                    <h3 className="text-xs font-extrabold uppercase tracking-wide text-[var(--brand-primary-dark)]">
+                      Product details
+                    </h3>
+                    <dl className="mt-2 grid grid-cols-2 gap-x-3 gap-y-2">
+                      {additionalDetails.map(([label, value]) => (
+                        <div key={label} className="min-w-0">
+                          <dt className="truncate text-[10px] font-semibold text-[var(--brand-muted)]">
+                            {label.replace(/([A-Z])/g, " $1").trim()}
+                          </dt>
+                          <dd className="truncate text-xs font-bold text-[var(--brand-text)]">
+                            {String(value)}
+                          </dd>
+                        </div>
+                      ))}
+                    </dl>
+                  </div>
+                )}
               </div>
             </div>
             <footer className="flex shrink-0 flex-col-reverse gap-2 border-t border-[var(--brand-primary)]/10 bg-white px-5 py-4 sm:flex-row sm:justify-end sm:px-6">
