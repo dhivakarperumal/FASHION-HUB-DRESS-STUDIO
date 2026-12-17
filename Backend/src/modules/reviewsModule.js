@@ -47,30 +47,36 @@ export async function initializeReviewsModule() {
   }
 
   const [legacyReviews] = await db.execute(
-    `SELECT r.id AS review_id, MIN(o.id) AS order_id
+    `SELECT r.id AS review_id, o.id AS order_id
      FROM reviews r
      JOIN orders o
-       ON o.user_id = r.user_id
+      ON BINARY o.user_id = BINARY r.user_id
        AND LOWER(TRIM(o.order_status)) IN ('delivered', 'completed')
        AND o.created_at <= r.created_at
      JOIN order_items oi
        ON oi.order_id = o.id
-       AND oi.product_id = CAST(r.product_id AS CHAR)
+       AND oi.product_id REGEXP '^[0-9]+$'
+       AND CAST(oi.product_id AS UNSIGNED) = r.product_id
      WHERE r.order_id IS NULL
        AND r.user_id IS NOT NULL
        AND r.product_id IS NOT NULL
-     GROUP BY r.id
-     HAVING COUNT(DISTINCT o.id) = 1
-     ORDER BY MAX(r.created_at) DESC, r.id DESC`,
+       AND NOT EXISTS (
+         SELECT 1 FROM reviews linked_review
+         WHERE linked_review.order_id = o.id
+       )
+     ORDER BY r.created_at DESC, r.id DESC, o.created_at DESC, o.id DESC`,
   );
   const assignedOrderIds = new Set();
+  const assignedReviewIds = new Set();
   for (const review of legacyReviews) {
     const orderId = String(review.order_id);
-    if (assignedOrderIds.has(orderId)) continue;
+    const reviewId = String(review.review_id);
+    if (assignedOrderIds.has(orderId) || assignedReviewIds.has(reviewId)) continue;
     await db.execute(
       "UPDATE reviews SET order_id = ? WHERE id = ? AND order_id IS NULL",
       [review.order_id, review.review_id],
     );
     assignedOrderIds.add(orderId);
+    assignedReviewIds.add(reviewId);
   }
 }

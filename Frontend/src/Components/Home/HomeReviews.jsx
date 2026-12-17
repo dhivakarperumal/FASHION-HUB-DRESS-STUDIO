@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { ChevronLeft, ChevronRight, LoaderCircle, RefreshCw, Star } from "lucide-react";
+import { ChevronLeft, ChevronRight, LoaderCircle, Quote, RefreshCw, Star } from "lucide-react";
 import api from "../../api";
 import PageContainer from "../CommenComponents/PageContainer";
 

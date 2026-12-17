@@ -14,7 +14,7 @@ mock.module("../config/db.js", {
       async execute(sql) {
         if (sql.includes("information_schema.columns")) return [[], []];
         if (sql.includes("information_schema.statistics")) return [[], []];
-        if (sql.includes("GROUP BY r.id")) return [legacyReviews, []];
+        if (sql.includes("ORDER BY r.created_at DESC")) return [legacyReviews, []];
         if (sql.startsWith("UPDATE reviews SET order_id = ?")) {
           updates.push(sql);
           return [{ affectedRows: 1 }, []];
@@ -40,7 +40,7 @@ test("adds order review storage and uniqueness to an existing reviews table", as
   assert.equal(updates.length, 0);
 });
 
-test("links legacy reviews only when one delivered order matches their product", async () => {
+test("links legacy reviews to one delivered matching order without reusing reviews or orders", async () => {
   legacyReviews = [
     { review_id: 14, order_id: 9 },
     { review_id: 15, order_id: 9 },
