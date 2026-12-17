@@ -201,6 +201,85 @@ const Navbar = () => {
     return getImageUrl(images[0]);
   };
 
+  const accountDropdown = (
+    <div className={`absolute right-0 top-full z-50 mt-3 w-64 overflow-hidden rounded-2xl p-2 text-[var(--brand-primary-dark)] ${glassDropdownClass}`}>
+      <div className="flex items-center gap-3 rounded-xl bg-gradient-to-br from-[var(--brand-primary)]/10 to-[var(--brand-gold)]/15 p-3">
+        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-[var(--brand-gold)]/60 bg-white text-base font-black uppercase text-[var(--brand-primary)] shadow-sm">
+          {accountDisplayName.charAt(0) || "U"}
+        </span>
+        <div className="min-w-0">
+          <p className="truncate text-sm font-bold text-[var(--brand-primary-dark)]" title={accountDisplayName}>
+            {accountDisplayName}
+          </p>
+          <p className="mt-1 flex min-w-0 items-center gap-1.5 text-xs text-[var(--brand-muted)]">
+            <Mail size={13} className="shrink-0" aria-hidden="true" />
+            <span className="truncate" title={accountEmail || undefined}>
+              {accountEmail || "Email not provided"}
+            </span>
+          </p>
+        </div>
+      </div>
+
+      <div className="my-2 h-px bg-[var(--brand-border)]" />
+      <div className="space-y-1">
+        <button
+          type="button"
+          onClick={() => {
+            setAccountOpen(false);
+            navigate("/profile");
+          }}
+          className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-semibold transition hover:bg-[var(--brand-primary)]/8"
+        >
+          <UserRound size={17} className="shrink-0 text-[var(--brand-primary)]" aria-hidden="true" />
+          <span className="flex-1">My Profile</span>
+          <ChevronRight size={15} className="text-[var(--brand-muted)]" aria-hidden="true" />
+        </button>
+
+        {isSuperAdmin && (
+          <button
+            type="button"
+            onClick={() => {
+              setAccountOpen(false);
+              navigate("/superadmin");
+            }}
+            className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-semibold transition hover:bg-[var(--brand-primary)]/8"
+          >
+            <ShieldCheck size={17} className="shrink-0 text-[var(--brand-primary)]" aria-hidden="true" />
+            <span className="flex-1">Super Admin Panel</span>
+            <ChevronRight size={15} className="text-[var(--brand-muted)]" aria-hidden="true" />
+          </button>
+        )}
+        {isAdmin && (
+          <button
+            type="button"
+            onClick={() => {
+              setAccountOpen(false);
+              navigate("/admin");
+            }}
+            className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-semibold transition hover:bg-[var(--brand-primary)]/8"
+          >
+            <ShieldCheck size={17} className="shrink-0 text-[var(--brand-primary)]" aria-hidden="true" />
+            <span className="flex-1">Admin Panel</span>
+            <ChevronRight size={15} className="text-[var(--brand-muted)]" aria-hidden="true" />
+          </button>
+        )}
+      </div>
+
+      <div className="my-2 h-px bg-[var(--brand-border)]" />
+      <button
+        type="button"
+        onClick={() => {
+          setAccountOpen(false);
+          setLogoutConfirmOpen(true);
+        }}
+        className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-semibold text-[var(--brand-danger)] transition hover:bg-[var(--brand-danger)]/10"
+      >
+        <LogOut size={17} aria-hidden="true" />
+        Logout
+      </button>
+    </div>
+  );
+
   return (
     <>
     <header className="sticky top-0 z-50 w-full [&_a]:cursor-pointer [&_button]:cursor-pointer">
@@ -431,84 +510,7 @@ const Navbar = () => {
                   </span>
                 </button>
 
-                {accountOpen && user && (
-                  <div className={`absolute right-0 top-full z-50 mt-3 w-64 overflow-hidden rounded-2xl p-2 text-[var(--brand-primary-dark)] ${glassDropdownClass}`}>
-                    <div className="flex items-center gap-3 rounded-xl bg-gradient-to-br from-[var(--brand-primary)]/10 to-[var(--brand-gold)]/15 p-3">
-                      <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-[var(--brand-gold)]/60 bg-white text-base font-black uppercase text-[var(--brand-primary)] shadow-sm">
-                        {accountDisplayName.charAt(0) || "U"}
-                      </span>
-                      <div className="min-w-0">
-                        <p className="truncate text-sm font-bold text-[var(--brand-primary-dark)]" title={accountDisplayName}>
-                          {accountDisplayName}
-                        </p>
-                        <p className="mt-1 flex min-w-0 items-center gap-1.5 text-xs text-[var(--brand-muted)]">
-                          <Mail size={13} className="shrink-0" aria-hidden="true" />
-                          <span className="truncate" title={accountEmail || undefined}>
-                            {accountEmail || "Email not provided"}
-                          </span>
-                        </p>
-                      </div>
-                    </div>
-
-                    <div className="my-2 h-px bg-[var(--brand-border)]" />
-                    <div className="space-y-1">
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setAccountOpen(false);
-                          navigate("/profile");
-                        }}
-                        className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-semibold transition hover:bg-[var(--brand-primary)]/8"
-                      >
-                        <UserRound size={17} className="shrink-0 text-[var(--brand-primary)]" aria-hidden="true" />
-                        <span className="flex-1">My Profile</span>
-                        <ChevronRight size={15} className="text-[var(--brand-muted)]" aria-hidden="true" />
-                      </button>
-
-                      {isSuperAdmin && (
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setAccountOpen(false);
-                            navigate("/superadmin");
-                          }}
-                          className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-semibold transition hover:bg-[var(--brand-primary)]/8"
-                        >
-                          <ShieldCheck size={17} className="shrink-0 text-[var(--brand-primary)]" aria-hidden="true" />
-                          <span className="flex-1">Super Admin Panel</span>
-                          <ChevronRight size={15} className="text-[var(--brand-muted)]" aria-hidden="true" />
-                        </button>
-                      )}
-                      {isAdmin && (
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setAccountOpen(false);
-                            navigate("/admin");
-                          }}
-                          className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-semibold transition hover:bg-[var(--brand-primary)]/8"
-                        >
-                          <ShieldCheck size={17} className="shrink-0 text-[var(--brand-primary)]" aria-hidden="true" />
-                          <span className="flex-1">Admin Panel</span>
-                          <ChevronRight size={15} className="text-[var(--brand-muted)]" aria-hidden="true" />
-                        </button>
-                      )}
-                    </div>
-
-                    <div className="my-2 h-px bg-[var(--brand-border)]" />
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setAccountOpen(false);
-                        setLogoutConfirmOpen(true);
-                      }}
-                      className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-semibold text-[var(--brand-danger)] transition hover:bg-[var(--brand-danger)]/10"
-                    >
-                      <LogOut size={17} aria-hidden="true" />
-                      Logout
-                    </button>
-                  </div>
-                )}
+                {accountOpen && user && accountDropdown}
               </div>
 
             </div>
@@ -549,17 +551,33 @@ const Navbar = () => {
                 )}
               </button>
 
-              <button
-                type="button"
-                onClick={() => {
-                  closeMenus();
-                  navigate(user ? "/profile" : "/login");
-                }}
-                aria-label={user ? `My account, ${profileName}` : "Login or create an account"}
-                className={iconButtonClass}
-              >
-                <UserRound size={14} />
-              </button>
+              <div className="relative" data-navbar-account>
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (!user) {
+                      closeMenus();
+                      navigate("/login");
+                      return;
+                    }
+                    setMobileMenuOpen(false);
+                    setOpenDropdown(null);
+                    setAccountOpen((isOpen) => !isOpen);
+                  }}
+                  aria-label={user ? `My account, ${profileName}` : "Login or create an account"}
+                  aria-expanded={Boolean(user && accountOpen)}
+                  className={iconButtonClass}
+                >
+                  {user ? (
+                    <span className="text-xs font-bold uppercase">
+                      {accountDisplayName.charAt(0) || "U"}
+                    </span>
+                  ) : (
+                    <UserRound size={14} />
+                  )}
+                </button>
+                {accountOpen && user && accountDropdown}
+              </div>
 
               <button
                 type="button"
