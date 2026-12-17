@@ -1,5 +1,5 @@
 import { useCallback, useContext, useEffect, useState } from "react";
-import { KeyRound, LogOut, MapPin, ShoppingBag, UserRound } from "lucide-react";
+import { KeyRound, LogOut, MapPin, PackageSearch, ShoppingBag, UserRound } from "lucide-react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { AuthContext } from "../../PrivateRouter/AuthContext";
 import api from "../../api";
@@ -9,6 +9,7 @@ import AddressesTab from "./ProfileTabs/AddressesTab";
 import ChangePasswordTab from "./ProfileTabs/ChangePasswordTab";
 import OrdersTab from "./ProfileTabs/OrdersTab";
 import ProfileInformationTab from "./ProfileTabs/ProfileInformationTab";
+import TrackOrderTab from "./ProfileTabs/TrackOrderTab";
 
 const EMPTY_PROFILE = {
   username: "",
@@ -22,6 +23,7 @@ const EMPTY_PROFILE = {
 const SIDE_NAV = [
   ["profile", UserRound, "My Profile"],
   ["orders", ShoppingBag, "My Orders"],
+  ["track", PackageSearch, "Track Order"],
   ["address", MapPin, "My Addresses"],
   ["password", KeyRound, "Change Password"],
 ];
@@ -29,6 +31,7 @@ const SIDE_NAV = [
 const TAB_TITLES = {
   profile: "Profile Information",
   orders: "My Orders",
+  track: "Track Order",
   address: "My Addresses",
   password: "Change Password",
 };
@@ -36,6 +39,7 @@ const TAB_TITLES = {
 const TAB_ICONS = {
   profile: UserRound,
   orders: ShoppingBag,
+  track: PackageSearch,
   address: MapPin,
   password: KeyRound,
 };
@@ -151,6 +155,9 @@ const ProfilePage = () => {
               </div>
               <div hidden={activeSection !== "orders"}>
                 <OrdersTab orderToOpen={orderToOpen} />
+              </div>
+              <div hidden={activeSection !== "track"}>
+                <TrackOrderTab />
               </div>
               <div hidden={activeSection !== "address"}>
                 <AddressesTab profile={profile} />
