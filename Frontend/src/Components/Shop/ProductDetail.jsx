@@ -91,7 +91,7 @@ const ProductDetail = () => {
   const { id } = useParams();
   const navigate = useNavigate();
   const { user } = useAuth();
-  const { addToCart, setCartOpen, toggleWishlist, wishlist } = useContext(StoreContext);
+  const { addToCart, toggleWishlist, wishlist } = useContext(StoreContext);
   const [product, setProduct] = useState(null);
   const [loading, setLoading] = useState(true);
   const [loadedProductId, setLoadedProductId] = useState(null);
@@ -347,7 +347,7 @@ const ProductDetail = () => {
       return;
     }
     const added = await addToCart(product, selectedVariant, selectedSizeValue);
-    if (added) setCartOpen(true);
+    if (added) navigate("/checkout");
   };
 
   const handleWishlist = () => {
@@ -959,7 +959,9 @@ const ProductDetail = () => {
           onToggleWishlist={toggleWishlist}
           onAddToCart={(item, variant, size) => addToCart(item, variant, size)}
           onBuyNow={async (item, variant, size) => {
-            if (await addToCart(item, variant, size)) setCartOpen(true);
+            const added = await addToCart(item, variant, size);
+            if (added) navigate("/checkout");
+            return added;
           }}
         />
       </PageContainer>
