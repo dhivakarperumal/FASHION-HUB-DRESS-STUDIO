@@ -129,6 +129,9 @@ export async function createReview(request, response) {
   const rating = Number(body.rating ?? 5);
   const productIdRaw = Number(body.product_id);
   const productId = Number.isSafeInteger(productIdRaw) && productIdRaw > 0 ? productIdRaw : null;
+  const hasOrderId = body.order_id != null && body.order_id !== "";
+  const orderIdRaw = hasOrderId ? Number(body.order_id) : null;
+  const orderId = Number.isSafeInteger(orderIdRaw) && orderIdRaw > 0 ? orderIdRaw : null;
 
   if (!userName || !comment) {
     return response.status(400).json({ message: "Reviewer name and comment are required." });
@@ -136,11 +139,14 @@ export async function createReview(request, response) {
   if (!Number.isSafeInteger(rating) || rating < 1 || rating > 5) {
     return response.status(400).json({ message: "Rating must be between 1 and 5 stars." });
   }
-
-  let productName = cleanText(body.product_name, 255) || "Fashion Hub Dress Studio";
-  if (productId) {
-    const [[productRow]] = await db.execute("SELECT name FROM products WHERE id = ? LIMIT 1", [productId]);
-    if (productRow?.name) productName = productRow.name;
+  if (hasOrderId && orderId == null) {
+    return response.status(400).json({ message: "Order id is invalid." });
+  }
+  if (orderId != null && !user?.userId) {
+    return response.status(401).json({ message: "Please log in to review an order." });
+  }
+  if (orderId != null && !productId) {
+    return response.status(400).json({ message: "Choose a product from this order." });
   }
 
   const requestedStatus = cleanText(body.status, 32);
@@ -150,11 +156,45 @@ export async function createReview(request, response) {
   const reviewImage = cleanText(body.review_image, 2000) || null;
 
   try {
+    let productName = cleanText(body.product_name, 255) || "Fashion Hub Dress Studio";
+    if (orderId != null) {
+      const [[order]] = await db.execute(
+        "SELECT order_status FROM orders WHERE id = ? AND user_id = ? LIMIT 1",
+        [orderId, user.userId],
+      );
+      if (!order) {
+        return response.status(404).json({ message: "Order not found." });
+      }
+      if (!["delivered", "completed"].includes(String(order.order_status || "").trim().toLowerCase())) {
+        return response.status(409).json({ message: "You can review an order after it has been delivered." });
+      }
+
+      const [[existingReview]] = await db.execute(
+        "SELECT id FROM reviews WHERE order_id = ? LIMIT 1",
+        [orderId],
+      );
+      if (existingReview) {
+        return response.status(409).json({ message: "A review has already been submitted for this order." });
+      }
+
+      const [[orderItem]] = await db.execute(
+        "SELECT product_name FROM order_items WHERE order_id = ? AND product_id = ? LIMIT 1",
+        [orderId, String(productId)],
+      );
+      if (!orderItem) {
+        return response.status(400).json({ message: "Choose a product from this order." });
+      }
+      productName = cleanText(orderItem.product_name, 255) || productName;
+    } else if (productId) {
+      const [[productRow]] = await db.execute("SELECT name FROM products WHERE id = ? LIMIT 1", [productId]);
+      if (productRow?.name) productName = productRow.name;
+    }
+
     const [result] = await db.execute(
       `INSERT INTO reviews
-         (user_id, user_name, product_id, product_name, rating, comment, review_image, status)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
-      [user?.userId || null, userName, productId, productName, rating, comment, reviewImage, status],
+         (user_id, order_id, user_name, product_id, product_name, rating, comment, review_image, status)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      [user?.userId || null, orderId, userName, productId, productName, rating, comment, reviewImage, status],
     );
     const [[created]] = await db.execute(
       `SELECT r.*, p.name AS resolved_product_name
@@ -165,6 +205,9 @@ export async function createReview(request, response) {
     );
     return response.status(201).json(formatReview(created));
   } catch (error) {
+    if (orderId != null && error.code === "ER_DUP_ENTRY") {
+      return response.status(409).json({ message: "A review has already been submitted for this order." });
+    }
     console.error("Could not create review:", error);
     return response.status(500).json({ message: "Could not save this review." });
   }

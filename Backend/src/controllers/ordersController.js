@@ -175,6 +175,28 @@ export async function getMyOrders(request, response) {
       getOrderItemsByOrderIds(db, orderIds),
       getOrderAddressesByOrderIds(db, orderIds),
     ]);
+    const [reviewRows] = orderIds.length === 0
+      ? [[]]
+      : await db.execute(
+        `SELECT order_id, id, user_name, product_id, product_name, rating, comment,
+                review_image, status, admin_reply, created_at, updated_at
+         FROM reviews
+         WHERE order_id IN (${orderIds.map(() => "?").join(", ")})`,
+        orderIds,
+      );
+    const reviewsByOrder = new Map(reviewRows.map((review) => [String(review.order_id), {
+      id: review.id,
+      user_name: review.user_name,
+      product_id: review.product_id,
+      product_name: review.product_name,
+      rating: Number(review.rating) || 5,
+      comment: review.comment || "",
+      review_image: review.review_image || null,
+      status: review.status || "Pending",
+      admin_reply: review.admin_reply || "",
+      created_at: review.created_at,
+      updated_at: review.updated_at,
+    }]));
     return response.json(orders.map((order) => ({
       ...order,
       sub_total: Number(order.sub_total),
@@ -189,6 +211,7 @@ export async function getMyOrders(request, response) {
       total_amount: Number(order.total_amount),
       items: itemsByOrder.get(String(order.id)) || [],
       customers: customersByOrder.get(String(order.id)) || [],
+      review: reviewsByOrder.get(String(order.id)) || null,
     })));
   } catch (error) {
     console.error("Could not load the signed-in customer's orders:", error);

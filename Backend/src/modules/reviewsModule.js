@@ -8,6 +8,7 @@ export async function initializeReviewsModule() {
     CREATE TABLE IF NOT EXISTS reviews (
       id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
       user_id CHAR(36) NULL,
+      order_id BIGINT UNSIGNED NULL,
       user_name VARCHAR(150) NOT NULL,
       product_id INT UNSIGNED NULL,
       product_name VARCHAR(255) NOT NULL DEFAULT 'Fashion Hub Dress Studio',
@@ -20,7 +21,56 @@ export async function initializeReviewsModule() {
       updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
       INDEX reviews_product_idx (product_id),
       INDEX reviews_status_idx (status),
-      INDEX reviews_rating_idx (rating)
+      INDEX reviews_rating_idx (rating),
+      UNIQUE KEY reviews_order_unique (order_id)
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
   `);
+
+  const [columns] = await db.execute(
+    `SELECT column_name
+     FROM information_schema.columns
+     WHERE table_schema = DATABASE() AND table_name = 'reviews'`,
+  );
+  const columnNames = new Set(columns.map((column) => column.column_name));
+  if (!columnNames.has("order_id")) {
+    await db.query("ALTER TABLE reviews ADD COLUMN order_id BIGINT UNSIGNED NULL");
+  }
+
+  const [indexes] = await db.execute(
+    `SELECT index_name
+     FROM information_schema.statistics
+     WHERE table_schema = DATABASE() AND table_name = 'reviews'`,
+  );
+  const indexNames = new Set(indexes.map((index) => index.index_name));
+  if (!indexNames.has("reviews_order_unique")) {
+    await db.query("ALTER TABLE reviews ADD UNIQUE INDEX reviews_order_unique (order_id)");
+  }
+
+  const [legacyReviews] = await db.execute(
+    `SELECT r.id AS review_id, MIN(o.id) AS order_id
+     FROM reviews r
+     JOIN orders o
+       ON o.user_id = r.user_id
+       AND LOWER(TRIM(o.order_status)) IN ('delivered', 'completed')
+       AND o.created_at <= r.created_at
+     JOIN order_items oi
+       ON oi.order_id = o.id
+       AND oi.product_id = CAST(r.product_id AS CHAR)
+     WHERE r.order_id IS NULL
+       AND r.user_id IS NOT NULL
+       AND r.product_id IS NOT NULL
+     GROUP BY r.id
+     HAVING COUNT(DISTINCT o.id) = 1
+     ORDER BY MAX(r.created_at) DESC, r.id DESC`,
+  );
+  const assignedOrderIds = new Set();
+  for (const review of legacyReviews) {
+    const orderId = String(review.order_id);
+    if (assignedOrderIds.has(orderId)) continue;
+    await db.execute(
+      "UPDATE reviews SET order_id = ? WHERE id = ? AND order_id IS NULL",
+      [review.order_id, review.review_id],
+    );
+    assignedOrderIds.add(orderId);
+  }
 }

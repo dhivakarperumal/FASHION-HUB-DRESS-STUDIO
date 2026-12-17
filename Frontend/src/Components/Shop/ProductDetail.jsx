@@ -959,6 +959,14 @@ const ProductDetail = () => {
                           </span>
                         </div>
                         <p className="mt-3 whitespace-pre-line text-sm leading-6 text-[var(--brand-text)]">{review.comment}</p>
+                        {review.review_image && (
+                          <img
+                            src={resolveBackendImageUrl(review.review_image)}
+                            alt={`${review.user_name || "Customer"}'s review`}
+                            loading="lazy"
+                            className="mt-3 max-h-56 w-full rounded-xl object-cover"
+                          />
+                        )}
                         {review.admin_reply && (
                           <p className="mt-3 rounded-xl bg-[var(--brand-background)] p-3 text-xs leading-5 text-[var(--brand-muted)]">
                             <span className="font-bold text-[var(--brand-primary)]">Fashion Hub: </span>

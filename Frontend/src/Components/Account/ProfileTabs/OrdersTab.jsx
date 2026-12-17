@@ -1,9 +1,10 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import {
   ArrowRight,
   BadgeCheck,
   Box,
+  Camera,
   CalendarDays,
   CircleX,
   Clock3,
@@ -12,10 +13,12 @@ import {
   PackageCheck,
   RefreshCw,
   ShoppingBag,
+  Star,
   Truck,
   UserRound,
   X,
 } from "lucide-react";
+import toast from "react-hot-toast";
 import api from "../../../api";
 import { formatCurrency } from "../../../utils/currency";
 import { resolveBackendImageUrl } from "../../Home/productDisplay";
@@ -79,6 +82,13 @@ function getOrderItems(order) {
   return Array.isArray(order.items) ? order.items : [];
 }
 
+function getReviewableItems(order) {
+  return getOrderItems(order).filter((item) => {
+    const productId = Number(item?.product_id);
+    return Number.isSafeInteger(productId) && productId > 0;
+  });
+}
+
 function getItemCount(order) {
   return getOrderItems(order).reduce((total, item) => total + Number(item.quantity || 0), 0);
 }
@@ -97,6 +107,15 @@ const OrdersTab = ({ orderToOpen = null }) => {
   const [error, setError] = useState("");
   const [selectedOrderId, setSelectedOrderId] = useState("");
   const [dismissedAutoOrder, setDismissedAutoOrder] = useState(false);
+  const [reviewOrder, setReviewOrder] = useState(null);
+  const [reviewProductIndex, setReviewProductIndex] = useState(0);
+  const [reviewName, setReviewName] = useState("");
+  const [reviewRating, setReviewRating] = useState(5);
+  const [reviewComment, setReviewComment] = useState("");
+  const [reviewImageUrl, setReviewImageUrl] = useState("");
+  const [submittingReview, setSubmittingReview] = useState(false);
+  const [uploadingReviewImage, setUploadingReviewImage] = useState(false);
+  const reviewSubmissionInFlightRef = useRef(false);
 
   const requestOrders = useCallback(async () => {
     const { data } = await api.get("/orders/my");
@@ -143,13 +162,126 @@ const OrdersTab = ({ orderToOpen = null }) => {
   }, []);
 
   useEffect(() => {
-    if (!selectedOrder) return undefined;
+    if (!selectedOrder && !reviewOrder) return undefined;
     const handleKeyDown = (event) => {
-      if (event.key === "Escape") closeOrderDetails();
+      if (event.key !== "Escape") return;
+      if (reviewOrder) {
+        if (!submittingReview && !uploadingReviewImage) setReviewOrder(null);
+      } else {
+        closeOrderDetails();
+      }
     };
     document.addEventListener("keydown", handleKeyDown);
     return () => document.removeEventListener("keydown", handleKeyDown);
-  }, [closeOrderDetails, selectedOrder]);
+  }, [closeOrderDetails, reviewOrder, selectedOrder, submittingReview, uploadingReviewImage]);
+
+  const openReviewDialog = (order) => {
+    if (getDisplayStatus(order.status) !== "Delivered") return;
+    setReviewOrder(order);
+    setReviewProductIndex(0);
+    setReviewName(order.customers?.[0]?.name || order.customer_name || "");
+    setReviewRating(5);
+    setReviewComment("");
+    setReviewImageUrl("");
+  };
+
+  const uploadReviewImage = async (event) => {
+    const input = event.currentTarget;
+    const file = input.files?.[0];
+    input.value = "";
+    if (!file) return;
+    if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+      toast.error("Choose a JPG, PNG, or WebP image.");
+      return;
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      toast.error("Review image is too large. Maximum size is 5 MB.");
+      return;
+    }
+
+    setUploadingReviewImage(true);
+    try {
+      const formData = new FormData();
+      formData.append("image", file);
+      const { data } = await api.post("/reviews/upload", formData);
+      if (typeof data?.url !== "string" || !data.url.trim()) {
+        throw new Error("The review image upload response did not include a URL.");
+      }
+      setReviewImageUrl(data.url);
+      toast.success("Review image uploaded.");
+    } catch (requestError) {
+      console.error("Could not upload review image:", requestError);
+      toast.error(requestError.response?.data?.message || requestError.message || "Could not upload review image.");
+    } finally {
+      setUploadingReviewImage(false);
+    }
+  };
+
+  const submitReview = async (event) => {
+    event.preventDefault();
+    if (reviewSubmissionInFlightRef.current) return;
+    if (uploadingReviewImage) {
+      toast.error("Please wait for the review image to finish uploading.");
+      return;
+    }
+    if (!reviewOrder || getDisplayStatus(reviewOrder.status) !== "Delivered") {
+      toast.error("You can review an order after it has been delivered.");
+      return;
+    }
+
+    const reviewableItems = getReviewableItems(reviewOrder);
+    const product = reviewableItems[reviewProductIndex];
+    if (!product) {
+      toast.error("This order does not contain a product that can be reviewed.");
+      return;
+    }
+    if (!reviewName.trim() || !reviewComment.trim()) {
+      toast.error("Please enter your name and review before submitting.");
+      return;
+    }
+
+    reviewSubmissionInFlightRef.current = true;
+    setSubmittingReview(true);
+    try {
+      const { data } = await api.post("/reviews", {
+        order_id: Number(reviewOrder.id),
+        user_name: reviewName.trim(),
+        product_id: Number(product.product_id),
+        product_name: product.product_name || "Ordered product",
+        rating: reviewRating,
+        comment: reviewComment.trim(),
+        review_image: reviewImageUrl || null,
+      });
+      setOrders((currentOrders) => currentOrders.map((order) => (
+        String(order.id) === String(reviewOrder.id)
+          ? { ...order, review: data }
+          : order
+      )));
+      setReviewOrder(null);
+      setReviewName("");
+      setReviewComment("");
+      setReviewImageUrl("");
+      toast.success(
+        data?.status === "Published"
+          ? "Thank you for sharing your review."
+          : "Review submitted and awaiting approval.",
+      );
+    } catch (requestError) {
+      console.error("Could not submit order review:", requestError);
+      if (requestError.response?.status === 409) {
+        try {
+          setOrders(await requestOrders());
+          setReviewOrder(null);
+        } catch (refreshError) {
+          console.error("Could not refresh orders after the review conflict:", refreshError);
+        }
+      }
+      toast.error(requestError.response?.data?.message || "Could not submit your review.");
+    } finally {
+      reviewSubmissionInFlightRef.current = false;
+      setSubmittingReview(false);
+    }
+  };
 
   const retryOrders = async () => {
     setLoading(true);
@@ -171,6 +303,7 @@ const OrdersTab = ({ orderToOpen = null }) => {
 
   const selectedOrderStatus = selectedOrder ? getStatusStyle(selectedOrder.status) : null;
   const SelectedOrderStatusIcon = selectedOrderStatus?.Icon;
+  const reviewDialogBusy = submittingReview || uploadingReviewImage;
   const selectedTrackingStep = selectedOrder ? getTrackingStep(selectedOrder.status) : 0;
   const selectedOrderStatusLabel = selectedOrder ? getDisplayStatus(selectedOrder.status) : "";
   const selectedItems = selectedOrder ? getOrderItems(selectedOrder) : [];
@@ -236,6 +369,9 @@ const OrdersTab = ({ orderToOpen = null }) => {
                 ? `${previewItem?.product_name || "Product"} and ${items.length - 1} more`
                 : previewItem?.product_name || "Order items";
               const itemCount = getItemCount(order);
+              const canReview = getDisplayStatus(order.status) === "Delivered" &&
+                getReviewableItems(order).length > 0 &&
+                !order.review;
               return (
                 <article key={order.id} className="flex min-w-0 flex-col gap-4 rounded-2xl border border-[#f0dfd4] bg-white p-3.5 shadow-[0_5px_16px_rgba(74,15,53,0.06)] sm:flex-row sm:items-center sm:p-4">
                   {image ? (
@@ -261,17 +397,60 @@ const OrdersTab = ({ orderToOpen = null }) => {
                       {itemCount} {itemCount === 1 ? "Item" : "Items"} <span className="px-1">·</span> {formatCurrency(Number(order.total_amount || 0))}
                     </p>
                     <p className="mt-1 truncate text-xs text-[var(--brand-muted)]">{itemName}</p>
+                    {order.review && (
+                      <div className="mt-3 rounded-xl border border-[var(--brand-gold)]/35 bg-[#fffaf2] p-3">
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <p className="text-xs font-bold text-[var(--brand-primary-dark)]">Your submitted review</p>
+                          <span className="rounded-full bg-[var(--brand-gold)]/15 px-2.5 py-1 text-[10px] font-bold text-[var(--brand-primary-dark)]">
+                            {order.review.status === "Pending" ? "Awaiting approval" : order.review.status}
+                          </span>
+                        </div>
+                        <div className="mt-1 flex text-[var(--brand-gold)]" aria-label={`${order.review.rating} out of 5 stars`}>
+                          {[1, 2, 3, 4, 5].map((star) => (
+                            <Star
+                              key={star}
+                              size={13}
+                              className={star <= Number(order.review.rating) ? "fill-current" : "opacity-30"}
+                              aria-hidden="true"
+                            />
+                          ))}
+                        </div>
+                        <p className="mt-1 whitespace-pre-line text-xs leading-5 text-[var(--brand-text)]">
+                          {order.review.comment}
+                        </p>
+                        {order.review.review_image && (
+                          <img
+                            src={resolveBackendImageUrl(order.review.review_image)}
+                            alt="Photo attached to your review"
+                            loading="lazy"
+                            className="mt-2 h-16 w-16 rounded-lg object-cover"
+                          />
+                        )}
+                      </div>
+                    )}
                   </div>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setSelectedOrderId(String(order.id));
-                      setDismissedAutoOrder(true);
-                    }}
-                    className="inline-flex min-h-10 shrink-0 items-center justify-center gap-2 rounded-full border border-[var(--brand-primary)]/50 px-4 text-xs font-bold text-[var(--brand-primary-dark)] transition hover:bg-[var(--brand-primary)] hover:text-white"
-                  >
-                    View Details <ArrowRight size={15} aria-hidden="true" />
-                  </button>
+                  <div className="flex shrink-0 flex-wrap gap-2 sm:flex-col">
+                    {canReview && (
+                      <button
+                        type="button"
+                        onClick={() => openReviewDialog(order)}
+                        className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-full bg-[var(--brand-primary)] px-3 text-xs font-bold text-white transition hover:bg-[var(--brand-primary-dark)]"
+                      >
+                        <Star size={14} aria-hidden="true" />
+                        Write review
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSelectedOrderId(String(order.id));
+                        setDismissedAutoOrder(true);
+                      }}
+                      className="inline-flex min-h-10 items-center justify-center gap-2 rounded-full border border-[var(--brand-primary)]/50 px-4 text-xs font-bold text-[var(--brand-primary-dark)] transition hover:bg-[var(--brand-primary)] hover:text-white"
+                    >
+                      View Details <ArrowRight size={15} aria-hidden="true" />
+                    </button>
+                  </div>
                 </article>
               );
             })}
@@ -571,6 +750,175 @@ const OrdersTab = ({ orderToOpen = null }) => {
                 Close
               </button>
             </div>
+          </section>
+        </div>
+      )}
+
+      {reviewOrder && (
+        <div
+          className="fixed inset-0 z-[130] flex items-center justify-center bg-[var(--brand-primary-dark)]/60 p-3 backdrop-blur-sm sm:p-5"
+          onClick={(event) => {
+            if (event.target === event.currentTarget && !reviewDialogBusy) setReviewOrder(null);
+          }}
+        >
+          <section
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="order-review-title"
+            className="max-h-[94vh] w-full max-w-lg overflow-y-auto rounded-2xl border border-[var(--brand-gold)]/60 bg-[#fffaf7] shadow-[0_30px_90px_rgba(53,16,39,0.38)]"
+          >
+            <header className="sticky top-0 z-10 flex items-center justify-between gap-4 bg-gradient-to-r from-[var(--brand-primary-dark)] via-[var(--brand-primary)] to-[#8f176b] px-5 py-4 text-white">
+              <div>
+                <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-white/75">
+                  Order #{reviewOrder.order_no || reviewOrder.id}
+                </p>
+                <h2 id="order-review-title" className="font-serif text-xl font-bold">Write a review</h2>
+              </div>
+              <button
+                type="button"
+                onClick={() => setReviewOrder(null)}
+                disabled={reviewDialogBusy}
+                aria-label="Close review form"
+                className="rounded-full p-2 text-white/85 transition hover:bg-white/10 hover:text-white disabled:opacity-50"
+              >
+                <X size={21} aria-hidden="true" />
+              </button>
+            </header>
+
+            <form onSubmit={submitReview} className="space-y-4 p-4 sm:p-5">
+              {getReviewableItems(reviewOrder).length > 1 ? (
+                <div>
+                  <label htmlFor="order-review-product" className="block text-xs font-bold text-[var(--brand-text)]">
+                    Product
+                  </label>
+                  <select
+                    id="order-review-product"
+                    value={reviewProductIndex}
+                    onChange={(event) => setReviewProductIndex(Number(event.target.value))}
+                    className="mt-1.5 min-h-11 w-full rounded-xl border border-[var(--brand-border)] bg-white px-3 text-sm text-[var(--brand-text)] outline-none focus:border-[var(--brand-primary)]"
+                  >
+                    {getReviewableItems(reviewOrder).map((item, index) => (
+                      <option key={`${item.product_id}-${index}`} value={index}>
+                        {item.product_name || "Ordered product"}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              ) : (
+                <p className="text-sm font-semibold text-[var(--brand-primary-dark)]">
+                  {getReviewableItems(reviewOrder)[0]?.product_name || "Ordered product"}
+                </p>
+              )}
+
+              <div>
+                <label htmlFor="order-review-name" className="block text-xs font-bold text-[var(--brand-text)]">
+                  Your name
+                </label>
+                <input
+                  id="order-review-name"
+                  type="text"
+                  value={reviewName}
+                  onChange={(event) => setReviewName(event.target.value)}
+                  maxLength={150}
+                  required
+                  autoComplete="name"
+                  className="mt-1.5 min-h-11 w-full rounded-xl border border-[var(--brand-border)] bg-white px-3 text-sm text-[var(--brand-text)] outline-none focus:border-[var(--brand-primary)]"
+                />
+              </div>
+
+              <div>
+                <p className="text-xs font-bold text-[var(--brand-text)]">Your rating</p>
+                <div className="mt-1 flex gap-1" role="radiogroup" aria-label="Choose a rating">
+                  {[1, 2, 3, 4, 5].map((star) => (
+                    <button
+                      key={star}
+                      type="button"
+                      onClick={() => setReviewRating(star)}
+                      role="radio"
+                      aria-checked={reviewRating === star}
+                      aria-label={`${star} star${star === 1 ? "" : "s"}`}
+                      className="p-1 text-[var(--brand-gold)]"
+                    >
+                      <Star size={21} className={star <= reviewRating ? "fill-current" : ""} />
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div>
+                <label htmlFor="order-review-comment" className="block text-xs font-bold text-[var(--brand-text)]">
+                  Your review
+                </label>
+                <textarea
+                  id="order-review-comment"
+                  value={reviewComment}
+                  onChange={(event) => setReviewComment(event.target.value)}
+                  maxLength={2000}
+                  rows={4}
+                  required
+                  placeholder="Share your experience with this product"
+                  className="mt-1.5 w-full resize-y rounded-xl border border-[var(--brand-border)] bg-white p-3 text-sm text-[var(--brand-text)] outline-none focus:border-[var(--brand-primary)]"
+                />
+              </div>
+
+              <div>
+                <label htmlFor="order-review-image" className="flex items-center gap-1.5 text-xs font-bold text-[var(--brand-text)]">
+                  <Camera size={15} aria-hidden="true" />
+                  Add a photo <span className="font-normal text-[var(--brand-muted)]">(optional)</span>
+                </label>
+                <input
+                  id="order-review-image"
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp"
+                  onChange={uploadReviewImage}
+                  disabled={reviewDialogBusy}
+                  className="mt-1.5 block w-full cursor-pointer rounded-xl border border-[var(--brand-border)] bg-white text-xs text-[var(--brand-text)] file:mr-3 file:min-h-10 file:rounded-l-xl file:border-0 file:bg-[var(--brand-primary)] file:px-3 file:font-bold file:text-white hover:file:bg-[var(--brand-primary-dark)] disabled:cursor-wait disabled:opacity-60"
+                />
+                <p className="mt-1 text-[11px] text-[var(--brand-muted)]">JPG, PNG, or WebP · maximum 5 MB</p>
+                {uploadingReviewImage && (
+                  <p className="mt-2 flex items-center gap-2 text-xs font-semibold text-[var(--brand-primary)]" role="status">
+                    <RefreshCw size={14} className="animate-spin" aria-hidden="true" />
+                    Uploading image…
+                  </p>
+                )}
+                {reviewImageUrl && (
+                  <div className="mt-3 flex items-center gap-3 rounded-xl border border-[var(--brand-border)] bg-white p-2">
+                    <img
+                      src={resolveBackendImageUrl(reviewImageUrl)}
+                      alt="Review image preview"
+                      className="h-16 w-16 rounded-lg object-cover"
+                    />
+                    <span className="min-w-0 flex-1 text-xs font-semibold text-[var(--brand-text)]">Photo ready to submit</span>
+                    <button
+                      type="button"
+                      onClick={() => setReviewImageUrl("")}
+                      disabled={reviewDialogBusy}
+                      className="rounded-lg px-3 py-2 text-xs font-bold text-[var(--brand-danger)] hover:bg-rose-50 disabled:opacity-50"
+                    >
+                      Remove
+                    </button>
+                  </div>
+                )}
+              </div>
+
+              <div className="flex justify-end gap-2 border-t border-[#f0dfd4] pt-4">
+                <button
+                  type="button"
+                  onClick={() => setReviewOrder(null)}
+                  disabled={reviewDialogBusy}
+                  className="min-h-10 rounded-xl border border-[var(--brand-border)] px-4 text-xs font-bold text-[var(--brand-text)] disabled:opacity-50"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={reviewDialogBusy}
+                  className="min-h-10 rounded-xl bg-[var(--brand-primary)] px-5 text-xs font-bold text-white transition hover:bg-[var(--brand-primary-dark)] disabled:cursor-wait disabled:opacity-60"
+                >
+                  {uploadingReviewImage ? "Uploading image…" : submittingReview ? "Submitting…" : "Submit review"}
+                </button>
+              </div>
+            </form>
           </section>
         </div>
       )}
