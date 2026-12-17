@@ -564,7 +564,7 @@ const OrdersTab = ({
                     <p className="text-xs text-[var(--brand-muted)]">Estimated delivery</p>
                     <p className="text-sm font-bold text-[var(--brand-primary-dark)]">{selectedOrderDeliveryDateRange}</p>
                     <p className="mt-1 text-xs leading-5 text-[var(--brand-muted)]">
-                      Usually within 3–5 working days from the order date. It may arrive earlier or later depending on the courier; Saturdays and Sundays are not counted.
+                      Usually within 3–5 working days from the order date. It may arrive earlier or later depending on the courier.
                     </p>
                   </div>
                 </section>

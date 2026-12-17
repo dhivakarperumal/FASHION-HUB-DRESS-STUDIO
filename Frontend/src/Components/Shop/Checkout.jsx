@@ -985,7 +985,7 @@ const Checkout = () => {
                         Estimated delivery: <strong className="text-[var(--brand-primary-dark)]">3–5 working days</strong>
                         {" "}({deliveryDateWindow}).
                       </p>
-                      <p>It may arrive a little earlier or later depending on the courier. Saturdays and Sundays are not counted.</p>
+                      <p>It may arrive a little earlier or later depending on the courier.</p>
                       <p>Orders meeting the free-delivery minimum pay no base, distance, or express delivery charges; maximum-distance limits still apply.</p>
                     </div>
                   ) : null}
