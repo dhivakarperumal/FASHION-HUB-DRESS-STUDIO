@@ -468,16 +468,6 @@ const ProductDetail = () => {
                     {discount}% OFF
                   </span>
                 )}
-                <button
-                  type="button"
-                  onClick={handleWishlist}
-                  aria-label={isWishlisted ? "Remove from wishlist" : "Add to wishlist"}
-                  className={`absolute right-4 top-4 grid h-11 w-11 place-items-center rounded-full shadow-md transition ${
-                    isWishlisted ? "bg-[var(--brand-primary)] text-white" : "bg-white/95 text-[var(--brand-primary)]"
-                  }`}
-                >
-                  <Heart size={20} fill={isWishlisted ? "currentColor" : "none"} />
-                </button>
                 {galleryImages.length > 1 && (
                   <>
                     <button
@@ -487,14 +477,6 @@ const ProductDetail = () => {
                       className="absolute left-3 top-1/2 grid h-10 w-10 -translate-y-1/2 place-items-center rounded-full bg-white/95 text-[var(--brand-primary)] shadow"
                     >
                       <ChevronLeft size={20} />
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setActiveImage((activeImage + 1) % galleryImages.length)}
-                      aria-label="Next product image"
-                      className="absolute right-3 top-1/2 grid h-10 w-10 -translate-y-1/2 place-items-center rounded-full bg-white/95 text-[var(--brand-primary)] shadow"
-                    >
-                      <ChevronRight size={20} />
                     </button>
                   </>
                 )}
@@ -702,7 +684,7 @@ const ProductDetail = () => {
               <span className="text-xs text-[var(--brand-muted)]">Max {stock}</span>
             </div>
 
-            <div className="mt-6 grid grid-cols-2 gap-3">
+            <div className="mt-6 grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_3rem] gap-3">
               <button
                 type="button"
                 onClick={handleAddToCart}
@@ -720,6 +702,19 @@ const ProductDetail = () => {
               >
                 <Zap size={16} fill="currentColor" aria-hidden="true" />
                 Buy Now
+              </button>
+              <button
+                type="button"
+                onClick={handleWishlist}
+                aria-label={isWishlisted ? "Remove from wishlist" : "Add to wishlist"}
+                aria-pressed={isWishlisted}
+                className={`inline-flex h-10 w-12 items-center justify-center rounded-full border border-[var(--brand-gold)] shadow-md transition hover:brightness-105 ${
+                  isWishlisted
+                    ? "bg-[var(--brand-primary)] text-white"
+                    : "bg-white text-[var(--brand-primary)]"
+                }`}
+              >
+                <Heart size={18} fill={isWishlisted ? "currentColor" : "none"} aria-hidden="true" />
               </button>
             </div>
 

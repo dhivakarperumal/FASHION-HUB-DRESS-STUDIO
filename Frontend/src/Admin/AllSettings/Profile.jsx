@@ -77,10 +77,10 @@ function SubscriptionDetailCard({ title, subscription, emptyMessage, variant = "
   ];
 
   const cardStyle = isActive
-    ? "border-[var(--brand-primary)] shadow-[0_18px_48px_rgba(var(--brand-primary-rgb), 0.13)] ring-4 ring-[var(--brand-primary)]"
+    ? "border-[var(--brand-primary)] shadow-[0_18px_48px_rgba(var(--brand-primary-rgb),0.13)] ring-4 ring-[var(--brand-primary)]/15"
     : isUpcoming
-      ? "border-[var(--brand-primary)] shadow-[0_8px_24px_rgba(var(--brand-text-rgb), 0.045)]"
-      : "border-[var(--brand-border)] shadow-[0_8px_24px_rgba(var(--brand-text-rgb), 0.035)]";
+      ? "border-[var(--brand-primary)]/40 shadow-[0_8px_24px_rgba(var(--brand-text-rgb),0.045)]"
+      : "border-[var(--brand-border)] shadow-[0_8px_24px_rgba(var(--brand-text-rgb),0.035)]";
   const iconStyle = isActive
     ? "bg-[var(--brand-surface)] text-[var(--brand-primary)] shadow-sm"
     : isUpcoming
@@ -107,7 +107,7 @@ function SubscriptionDetailCard({ title, subscription, emptyMessage, variant = "
       </div>
     </div>
     <dl className={`grid gap-2.5 px-4 pb-4 sm:px-5 sm:pb-5 ${isActive ? "sm:grid-cols-2 lg:grid-cols-4" : "sm:grid-cols-2 lg:grid-cols-3"}`}>
-      {details.map(([label, value]) => <div key={label} className={`rounded-xl border px-3 py-2.5 ${isActive ? "border-[var(--brand-primary)] bg-[var(--brand-surface)]" : "border-[var(--brand-surface)] bg-[var(--brand-surface)]/70"}`}>
+      {details.map(([label, value]) => <div key={label} className={`rounded-xl border px-3 py-2.5 ${isActive ? "border-[var(--brand-primary)]/30 bg-[var(--brand-surface)]" : "border-[var(--brand-border)] bg-[var(--brand-background)]/70"}`}>
         <dt className="text-[10px] font-bold uppercase tracking-wide text-[var(--brand-muted)]">{label}</dt>
         <dd className="mt-1 break-words text-xs font-bold capitalize text-[var(--brand-text)]">{value}</dd>
       </div>)}
@@ -344,7 +344,7 @@ const Profile = () => {
 
   if (loading) {
     return <div className="flex min-h-80 flex-col items-center justify-center gap-3 rounded-[24px] border border-[var(--brand-border)]/80 bg-[var(--brand-surface)] text-sm font-semibold text-[var(--brand-muted)] shadow-sm" role="status">
-      <span className="h-9 w-9 animate-spin rounded-full border-4 border-[var(--brand-primary)] border-t-[var(--brand-primary)]" />
+      <span className="h-9 w-9 animate-spin rounded-full border-4 border-[var(--brand-border)] border-t-[var(--brand-primary)]" />
       Loading your profile…
     </div>;
   }
@@ -352,7 +352,7 @@ const Profile = () => {
   if (loadError) {
     return <section className="rounded-[24px] border border-[var(--brand-danger)] bg-[var(--brand-surface)] p-6 shadow-sm" role="alert">
       <p className="font-bold text-[var(--brand-danger)]">{loadError}</p>
-      <button type="button" onClick={() => void loadProfile()} className="mt-4 rounded-xl bg-[var(--brand-primary-dark)] px-4 py-2.5 text-sm font-bold text-[var(--brand-surface)] shadow-sm transition hover:bg-[var(--brand-primary-dark)]">Retry</button>
+      <button type="button" onClick={() => void loadProfile()} className="mt-4 rounded-xl bg-[var(--brand-primary-dark)] px-4 py-2.5 text-sm font-bold text-[var(--brand-surface)] shadow-sm transition hover:bg-[var(--brand-primary)]">Retry</button>
     </section>;
   }
 
@@ -360,26 +360,26 @@ const Profile = () => {
   const roleLabel = (profile.role || "admin").replace(/^\w/, (letter) => letter.toUpperCase());
 
   return <main className="space-y-5 pb-8">
-    <header className="relative isolate overflow-hidden rounded-[26px] bg-gradient-to-r from-[var(--brand-primary-dark)] via-[var(--brand-primary)] to-[var(--brand-primary)] px-5 py-6 text-[var(--brand-surface)] shadow-[0_20px_45px_rgba(var(--brand-primary-rgb), 0.18)] sm:px-8 sm:py-7">
+    <header className="relative isolate overflow-hidden rounded-[26px] bg-gradient-to-r from-[var(--brand-primary-dark)] via-[var(--brand-primary)] to-[var(--brand-primary)] px-5 py-6 text-[var(--brand-surface)] shadow-[0_20px_45px_rgba(var(--brand-primary-rgb),0.18)] sm:px-8 sm:py-7">
       <div aria-hidden="true" className="pointer-events-none absolute -right-10 -top-32 h-80 w-80 rounded-full border border-[var(--brand-surface)]/10">
         <div className="absolute inset-8 rounded-full border border-[var(--brand-surface)]/10" />
       </div>
       <div className="relative flex flex-wrap items-center justify-between gap-5">
         <div>
-          <p className="mb-2 text-[10px] font-extrabold uppercase tracking-[0.2em] text-[var(--brand-primary)]">Account center <span className="mx-1.5 text-[var(--brand-primary)]/70">·</span> Personal workspace</p>
+          <p className="mb-2 text-[10px] font-extrabold uppercase tracking-[0.2em] text-[var(--brand-gold-light)]">Account center <span className="mx-1.5 text-[var(--brand-surface)]/60">·</span> Personal workspace</p>
           <h1 className="text-3xl font-black tracking-tight sm:text-4xl">Profile & Security</h1>
-          <p className="mt-2 max-w-2xl text-sm leading-6 text-[var(--brand-primary)] sm:text-base">Manage your account details, security, and notification preferences.</p>
+          <p className="mt-2 max-w-2xl text-sm leading-6 text-[var(--brand-surface)]/85 sm:text-base">Manage your account details, security, and notification preferences.</p>
         </div>
         <div className="inline-flex items-center gap-2 rounded-full border border-[var(--brand-surface)]/20 bg-[var(--brand-surface)]/10 px-4 py-2 text-xs font-bold text-[var(--brand-surface)] shadow-inner">
-          <span className={`h-2 w-2 rounded-full ${profile.status && profile.status.toLowerCase() !== "active" ? "bg-[var(--brand-gold)]" : "bg-[var(--brand-primary)]"}`} />
+          <span className={`h-2 w-2 rounded-full ${profile.status && profile.status.toLowerCase() !== "active" ? "bg-[var(--brand-gold-light)]" : "bg-[var(--brand-success)]"}`} />
           {profile.status || "Active"} account
         </div>
       </div>
     </header>
 
-    <section className="relative grid gap-5 overflow-hidden rounded-[24px] border border-[var(--brand-border)]/80 bg-[var(--brand-surface)] p-4 shadow-[0_8px_24px_rgba(var(--brand-text-rgb), 0.05)] sm:p-5 md:grid-cols-[auto_1fr_auto] md:items-center">
+    <section className="relative grid gap-5 overflow-hidden rounded-[24px] border border-[var(--brand-border)]/80 bg-[var(--brand-surface)] p-4 shadow-[0_8px_24px_rgba(var(--brand-text-rgb),0.05)] sm:p-5 md:grid-cols-[auto_1fr_auto] md:items-center">
       <div className="flex min-w-0 items-center gap-4">
-        <div className="relative flex h-[82px] w-[82px] shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[var(--brand-primary-dark)] to-[var(--brand-primary)] text-3xl font-black text-[var(--brand-surface)] ring-4 ring-[var(--brand-primary)] shadow-md">
+        <div className="relative flex h-[82px] w-[82px] shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[var(--brand-primary-dark)] to-[var(--brand-primary)] text-3xl font-black text-[var(--brand-surface)] ring-4 ring-[var(--brand-primary)]/15 shadow-md">
           {profile.profile_image
             ? <img src={resolveBackendImageUrl(profile.profile_image)} alt="" className="h-full w-full rounded-full object-cover" />
             : initials}
@@ -388,29 +388,29 @@ const Profile = () => {
         <div className="min-w-0">
           <h2 className="truncate text-xl font-black tracking-tight text-[var(--brand-text)]">{profile.name || profile.username}</h2>
           <p className="mt-1 text-xs font-medium text-[var(--brand-muted)]">{roleLabel} workspace account</p>
-          <span className="mt-2 inline-flex items-center gap-1.5 rounded-full border border-[var(--brand-gold)] bg-[var(--brand-gold)] px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-wide text-[var(--brand-gold)]"><ShieldCheck size={12} /> {roleLabel}</span>
+          <span className="mt-2 inline-flex items-center gap-1.5 rounded-full border border-[var(--brand-gold)]/40 bg-[var(--brand-gold)]/15 px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-wide text-[var(--brand-gold-dark)]"><ShieldCheck size={12} /> {roleLabel}</span>
         </div>
       </div>
-      <div className="grid gap-3 sm:grid-cols-2">
-        <div className="flex min-w-0 items-center gap-3 rounded-xl bg-[var(--brand-primary)]/70 px-3 py-2.5">
-          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[var(--brand-primary)] text-[var(--brand-primary)]"><Mail size={16} /></span>
-          <span className="min-w-0"><span className="block truncate text-xs font-extrabold text-[var(--brand-text)]">{profile.email || "Email not set"}</span><span className="mt-0.5 block text-[10px] font-medium text-[var(--brand-muted)]">Email address</span></span>
+      <div className="grid gap-3 xl:grid-cols-2">
+        <div className="flex min-w-0 items-center gap-3 rounded-xl border border-[var(--brand-border)]/70 bg-[var(--brand-primary)]/[0.06] px-3 py-2.5">
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[var(--brand-surface)] text-[var(--brand-primary)] shadow-sm"><Mail size={16} /></span>
+          <span className="min-w-0"><span className="block break-all text-xs font-extrabold text-[var(--brand-text)]">{profile.email || "Email not set"}</span><span className="mt-0.5 block text-[10px] font-medium text-[var(--brand-muted)]">Email address</span></span>
         </div>
-        <div className="flex min-w-0 items-center gap-3 rounded-xl bg-[var(--brand-primary)]/70 px-3 py-2.5">
-          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[var(--brand-primary)] text-[var(--brand-primary)]"><Phone size={16} /></span>
-          <span className="min-w-0"><span className="block truncate text-xs font-extrabold text-[var(--brand-text)]">{profile.phone || "Phone not set"}</span><span className="mt-0.5 block text-[10px] font-medium text-[var(--brand-muted)]">Mobile number</span></span>
+        <div className="flex min-w-0 items-center gap-3 rounded-xl border border-[var(--brand-border)]/70 bg-[var(--brand-primary)]/[0.06] px-3 py-2.5">
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[var(--brand-surface)] text-[var(--brand-primary)] shadow-sm"><Phone size={16} /></span>
+          <span className="min-w-0"><span className="block break-words text-xs font-extrabold text-[var(--brand-text)]">{profile.phone || "Phone not set"}</span><span className="mt-0.5 block text-[10px] font-medium text-[var(--brand-muted)]">Mobile number</span></span>
         </div>
-        <div className="flex items-center gap-3 rounded-xl bg-[var(--brand-gold)]/70 px-3 py-2.5 sm:col-span-2">
-          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[var(--brand-gold)] text-[var(--brand-gold)]"><CalendarDays size={16} /></span>
+        <div className="flex items-center gap-3 rounded-xl border border-[var(--brand-gold)]/30 bg-[var(--brand-gold)]/10 px-3 py-2.5 xl:col-span-2">
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[var(--brand-surface)] text-[var(--brand-gold-dark)] shadow-sm"><CalendarDays size={16} /></span>
           <span><span className="block text-xs font-extrabold text-[var(--brand-text)]">{memberSince}</span><span className="mt-0.5 block text-[10px] font-medium text-[var(--brand-muted)]">Member since</span></span>
         </div>
       </div>
-      <button type="button" onClick={() => setActiveSection("personal-information")} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-[var(--brand-primary)]/25 bg-[var(--brand-primary)] px-4 py-2.5 text-xs font-extrabold text-[var(--brand-primary)] transition hover:border-[var(--brand-primary)] hover:bg-[var(--brand-primary)]">
+      <button type="button" onClick={() => setActiveSection("personal-information")} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-[var(--brand-primary)]/25 bg-[var(--brand-primary)]/10 px-4 py-2.5 text-xs font-extrabold text-[var(--brand-primary)] transition hover:border-[var(--brand-primary)] hover:bg-[var(--brand-primary)] hover:text-[var(--brand-surface)]">
         <UserRound size={15} /> Edit Profile <ChevronRight size={14} />
       </button>
     </section>
 
-    <nav role="tablist" aria-label="Profile sections" className="flex gap-1.5 overflow-x-auto rounded-2xl border border-[var(--brand-border)]/80 bg-[var(--brand-surface)] p-2 shadow-[0_5px_18px_rgba(var(--brand-text-rgb), 0.04)]">
+    <nav role="tablist" aria-label="Profile sections" className="flex flex-wrap gap-1.5 rounded-2xl border border-[var(--brand-border)]/80 bg-[var(--brand-surface)] p-2 shadow-[0_5px_18px_rgba(var(--brand-text-rgb),0.04)]">
       {[
         ["personal-information", UserRound, "Personal Information"],
         ["shop-information", Building2, "Studio Information"],
@@ -418,15 +418,15 @@ const Profile = () => {
         ["notification-preferences", Bell, "Notifications"],
         ["activity-log", Activity, "Activity Log"],
         ["account-actions", LogOut, "Account Actions"]
-      ].map(([id, Icon, label]) => <button key={id} id={`profile-tab-${id}`} type="button" role="tab" aria-selected={activeSection === id} aria-controls={`profile-panel-${id}`} onClick={() => setActiveSection(id)} className={`inline-flex min-h-10 shrink-0 items-center gap-2 rounded-xl px-3.5 py-2.5 text-xs font-extrabold transition sm:px-4 ${activeSection === id ? "bg-gradient-to-r from-[var(--brand-primary-dark)] to-[var(--brand-primary)] text-[var(--brand-surface)] shadow-md shadow-emerald-900/15" : "text-[var(--brand-text)] hover:bg-[var(--brand-primary)] hover:text-[var(--brand-primary)]"}`}>
+      ].map(([id, Icon, label]) => <button key={id} id={`profile-tab-${id}`} type="button" role="tab" aria-selected={activeSection === id} aria-controls={`profile-panel-${id}`} onClick={() => setActiveSection(id)} className={`inline-flex min-h-10 shrink-0 items-center gap-2 rounded-xl px-3.5 py-2.5 text-xs font-extrabold transition sm:px-4 ${activeSection === id ? "bg-gradient-to-r from-[var(--brand-primary-dark)] to-[var(--brand-primary)] text-[var(--brand-surface)] shadow-md shadow-emerald-900/15" : "text-[var(--brand-text)] hover:bg-[var(--brand-primary)]/10 hover:text-[var(--brand-primary)]"}`}>
         <Icon size={15} aria-hidden="true" />{label}
       </button>)}
     </nav>
 
     <div className={`grid items-start gap-4 ${activeSection === "personal-information" ? "xl:grid-cols-[1.2fr_0.8fr]" : "grid-cols-1"}`}>
-      {activeSection === "personal-information" && <form id="profile-panel-personal-information" role="tabpanel" aria-labelledby="profile-tab-personal-information" onSubmit={saveProfile} className="rounded-[22px] border border-[var(--brand-border)]/80 bg-[var(--brand-surface)] p-4 shadow-[0_8px_24px_rgba(var(--brand-text-rgb), 0.045)] sm:p-6">
-        <div className="mb-5 flex items-center gap-3 border-b border-[var(--brand-surface)] pb-4">
-          <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[var(--brand-primary)] text-[var(--brand-primary)]"><UserRound size={18} /></span>
+      {activeSection === "personal-information" && <form id="profile-panel-personal-information" role="tabpanel" aria-labelledby="profile-tab-personal-information" onSubmit={saveProfile} className="rounded-[22px] border border-[var(--brand-border)]/80 bg-[var(--brand-surface)] p-4 shadow-[0_8px_24px_rgba(var(--brand-text-rgb),0.045)] sm:p-6">
+        <div className="mb-5 flex items-center gap-3 border-b border-[var(--brand-border)]/70 pb-4">
+          <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[var(--brand-primary)]/10 text-[var(--brand-primary)]"><UserRound size={18} /></span>
           <div><h2 className="text-base font-black text-[var(--brand-text)]">Personal Information</h2>
             <p className="mt-0.5 text-xs text-[var(--brand-muted)]">Update your personal details and contact information.</p></div>
         </div>
@@ -434,8 +434,8 @@ const Profile = () => {
           <label className={labelClass}>Full Name *<input className={inputClass} value={profile.name} onChange={(event) => updateField("name", event.target.value)} autoComplete="name" required /></label>
           <label className={labelClass}>Email Address *<input className={inputClass} type="email" value={profile.email} onChange={(event) => updateField("email", event.target.value)} autoComplete="email" required /></label>
           <label className={labelClass}>Mobile Number<input className={inputClass} type="tel" value={profile.phone || ""} onChange={(event) => updateField("phone", event.target.value)} autoComplete="tel" /></label>
-          <label className={labelClass}>Role<input className={`${inputClass} bg-[var(--brand-surface)] text-[var(--brand-muted)]`} value={roleLabel} readOnly /></label>
-          <label className={labelClass}>Username<input className={`${inputClass} bg-[var(--brand-surface)] text-[var(--brand-muted)]`} value={profile.username} readOnly autoComplete="username" /></label>
+          <label className={labelClass}>Role<input className={`${inputClass} bg-[var(--brand-background)] text-[var(--brand-muted)]`} value={roleLabel} readOnly /></label>
+          <label className={labelClass}>Username<input className={`${inputClass} bg-[var(--brand-background)] text-[var(--brand-muted)]`} value={profile.username} readOnly autoComplete="username" /></label>
           <div className="sm:col-span-2">
             <p className={labelClass}>Profile Image</p>
             <div className="mt-1.5 flex min-h-[76px] flex-wrap items-center gap-3 rounded-xl border border-slate-200 bg-slate-50/70 px-3.5 py-3">
@@ -443,41 +443,41 @@ const Profile = () => {
                 {profile.profile_image ? <img src={resolveBackendImageUrl(profile.profile_image)} alt="Profile" className="h-full w-full object-cover" /> : initials}
               </span>
               <input ref={imageInputRef} type="file" accept="image/png,image/jpeg,image/webp" className="sr-only" onChange={uploadProfileImage} />
-              <button type="button" disabled={uploadingImage} onClick={() => imageInputRef.current?.click()} className="inline-flex min-h-9 items-center gap-1.5 rounded-lg bg-[var(--brand-primary-dark)] px-3.5 py-2 text-[11px] font-extrabold text-[var(--brand-surface)] shadow-sm transition hover:bg-[var(--brand-primary-dark)] disabled:opacity-60"><Upload size={14} />{uploadingImage ? "Uploading…" : "Change Image"}</button>
-              {profile.profile_image && <button type="button" disabled={uploadingImage} onClick={() => void removeProfileImage()} className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-[var(--brand-danger)] bg-[var(--brand-surface)] px-3.5 py-2 text-[11px] font-extrabold text-[var(--brand-danger)] transition hover:bg-[var(--brand-danger)] disabled:opacity-60"><Trash2 size={14} />Remove</button>}
+              <button type="button" disabled={uploadingImage} onClick={() => imageInputRef.current?.click()} className="inline-flex min-h-9 items-center gap-1.5 rounded-lg bg-[var(--brand-primary-dark)] px-3.5 py-2 text-[11px] font-extrabold text-[var(--brand-surface)] shadow-sm transition hover:bg-[var(--brand-primary)] disabled:opacity-60"><Upload size={14} />{uploadingImage ? "Uploading…" : "Change Image"}</button>
+              {profile.profile_image && <button type="button" disabled={uploadingImage} onClick={() => void removeProfileImage()} className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-[var(--brand-danger)] bg-[var(--brand-surface)] px-3.5 py-2 text-[11px] font-extrabold text-[var(--brand-danger)] transition hover:bg-[var(--brand-danger)] hover:text-[var(--brand-surface)] disabled:opacity-60"><Trash2 size={14} />Remove</button>}
               <span className="text-[10px] font-medium text-[var(--brand-muted)]">JPG, PNG or WEBP · max 2 MB</span>
             </div>
           </div>
           <label className={`${labelClass} sm:col-span-2`}>Address<textarea className={`${inputClass} min-h-[84px] resize-y`} value={profile.address || ""} onChange={(event) => updateField("address", event.target.value)} placeholder="Enter your address" /></label>
         </div>
-        <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--brand-surface)] pt-4">
+        <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--brand-border)]/70 pt-4">
           <p className="text-[11px] font-medium text-[var(--brand-muted)]">Your profile details are only visible to authorized staff.</p>
           <button type="submit" disabled={saving} className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-gradient-to-r from-[var(--brand-primary-dark)] to-[var(--brand-primary)] px-5 py-2.5 text-xs font-extrabold text-[var(--brand-surface)] shadow-md shadow-emerald-900/15 transition hover:-translate-y-0.5 disabled:cursor-wait disabled:opacity-60"><Save size={15} />{saving ? "Saving…" : "Save Changes"}</button>
         </div>
       </form>}
 
       <div className="space-y-4">
-        {(activeSection === "personal-information" || activeSection === "change-password") && <form id="profile-panel-change-password" role="tabpanel" aria-labelledby="profile-tab-change-password" onSubmit={changePassword} className="rounded-[22px] border border-[var(--brand-border)]/80 bg-[var(--brand-surface)] p-4 shadow-[0_8px_24px_rgba(var(--brand-text-rgb), 0.045)] sm:p-5">
-          <div className="mb-4 flex items-start gap-3 border-b border-[var(--brand-surface)] pb-3.5">
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[var(--brand-surface)] text-[var(--brand-text)]"><LockKeyhole size={17} /></span>
+        {(activeSection === "personal-information" || activeSection === "change-password") && <form id="profile-panel-change-password" role="tabpanel" aria-labelledby="profile-tab-change-password" onSubmit={changePassword} className="rounded-[22px] border border-[var(--brand-border)]/80 bg-[var(--brand-surface)] p-4 shadow-[0_8px_24px_rgba(var(--brand-text-rgb),0.045)] sm:p-5">
+          <div className="mb-4 flex items-start gap-3 border-b border-[var(--brand-border)]/70 pb-3.5">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[var(--brand-primary)]/10 text-[var(--brand-primary)]"><LockKeyhole size={17} /></span>
             <span><h2 className="text-sm font-black text-[var(--brand-text)]">Change Password</h2><p className="mt-1 text-[11px] leading-5 text-[var(--brand-muted)]">Use a strong password to keep your account secure.</p></span>
           </div>
           <div className="space-y-3">
             {[["current", "Current Password"], ["next", "New Password"], ["confirm", "Confirm New Password"]].map(([key, label]) => <label key={key} className="relative block">
               <span className="sr-only">{label}</span>
               <input className={`${inputClass} mt-0 pr-11 text-sm`} type={visiblePasswords[key] ? "text" : "password"} placeholder={label} value={passwords[key]} onChange={(event) => setPasswords((current) => ({ ...current, [key]: event.target.value }))} autoComplete={key === "current" ? "current-password" : "new-password"} />
-                <button type="button" aria-label={visiblePasswords[key] ? `Hide ${label}` : `Show ${label}`} onClick={() => setVisiblePasswords((current) => ({ ...current, [key]: !current[key] }))} className="absolute right-3 top-[calc(50%+0.1875rem)] -translate-y-1/2 rounded-md p-1 text-[var(--brand-muted)] transition hover:bg-[var(--brand-surface)] hover:text-[var(--brand-text)]">{visiblePasswords[key] ? <EyeOff size={16} /> : <Eye size={16} />}</button>
+                <button type="button" aria-label={visiblePasswords[key] ? `Hide ${label}` : `Show ${label}`} onClick={() => setVisiblePasswords((current) => ({ ...current, [key]: !current[key] }))} className="absolute right-3 top-[calc(50%+0.1875rem)] -translate-y-1/2 rounded-md p-1 text-[var(--brand-muted)] transition hover:bg-[var(--brand-background)] hover:text-[var(--brand-text)]">{visiblePasswords[key] ? <EyeOff size={16} /> : <Eye size={16} />}</button>
             </label>)}
           </div>
           <div className="mt-4 flex justify-end"><button type="submit" disabled={changingPassword} className="inline-flex min-h-10 items-center gap-2 rounded-xl bg-gradient-to-r from-[var(--brand-primary-dark)] to-[var(--brand-primary)] px-4 py-2.5 text-xs font-extrabold text-[var(--brand-surface)] shadow-sm transition hover:-translate-y-0.5 disabled:opacity-60"><LockKeyhole size={14} />{changingPassword ? "Updating…" : "Update Password"}</button></div>
         </form>}
 
-        {(activeSection === "personal-information" || activeSection === "notification-preferences") && <section id="profile-panel-notification-preferences" role="tabpanel" aria-labelledby="profile-tab-notification-preferences" className="rounded-[22px] border border-[var(--brand-border)]/80 bg-[var(--brand-surface)] p-4 shadow-[0_8px_24px_rgba(var(--brand-text-rgb), 0.045)] sm:p-5">
-          <div className="mb-3.5 flex items-start gap-3 border-b border-[var(--brand-surface)] pb-3">
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[var(--brand-gold)] text-[var(--brand-gold)]"><Bell size={17} /></span>
+        {(activeSection === "personal-information" || activeSection === "notification-preferences") && <section id="profile-panel-notification-preferences" role="tabpanel" aria-labelledby="profile-tab-notification-preferences" className="rounded-[22px] border border-[var(--brand-border)]/80 bg-[var(--brand-surface)] p-4 shadow-[0_8px_24px_rgba(var(--brand-text-rgb),0.045)] sm:p-5">
+          <div className="mb-3.5 flex items-start gap-3 border-b border-[var(--brand-border)]/70 pb-3">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[var(--brand-gold)]/15 text-[var(--brand-gold-dark)]"><Bell size={17} /></span>
             <span><h2 className="text-sm font-black text-[var(--brand-text)]">Notification Preferences</h2><p className="mt-1 text-[11px] text-[var(--brand-muted)]">Choose which updates you receive.</p></span>
           </div>
-          <div className="divide-y divide-[var(--brand-surface)]">
+          <div className="divide-y divide-[var(--brand-border)]/60">
           {[["email", "Email Notifications", "Receive important updates via email"], ["orders", "Order Notifications", "Get notified about new orders and enquiries"]].map(([key, label, description]) => <div key={key} className="flex items-center justify-between gap-3 py-3">
             <span><span className="block text-xs font-extrabold text-[var(--brand-text)]">{label}</span><span className="mt-0.5 block text-[10px] text-[var(--brand-muted)]">{description}</span></span>
             <button type="button" role="switch" aria-checked={Boolean(profile.notification_preferences[key])} aria-label={label} disabled={Boolean(savingPreferences)} onClick={() => void changePreference(key)} className={`relative h-5 w-10 shrink-0 rounded-full transition disabled:opacity-60 ${profile.notification_preferences[key] ? "bg-[var(--brand-primary)]" : "bg-[var(--brand-border)]"}`}>
@@ -487,15 +487,15 @@ const Profile = () => {
           </div>
         </section>}
 
-        {activeSection === "personal-information" && <section className="rounded-[22px] border border-[var(--brand-border)]/80 bg-[var(--brand-surface)] p-4 shadow-[0_8px_24px_rgba(var(--brand-text-rgb), 0.045)] sm:p-5">
-          <div className="mb-3.5 flex items-center gap-3 border-b border-[var(--brand-surface)] pb-3">
-            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[var(--brand-primary)] text-[var(--brand-primary)]"><Info size={17} /></span>
+        {activeSection === "personal-information" && <section className="rounded-[22px] border border-[var(--brand-border)]/80 bg-[var(--brand-surface)] p-4 shadow-[0_8px_24px_rgba(var(--brand-text-rgb),0.045)] sm:p-5">
+          <div className="mb-3.5 flex items-center gap-3 border-b border-[var(--brand-border)]/70 pb-3">
+            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[var(--brand-primary)]/10 text-[var(--brand-primary)]"><Info size={17} /></span>
             <span><h2 className="text-sm font-black text-[var(--brand-text)]">Account Information</h2><p className="mt-1 text-[11px] text-[var(--brand-muted)]">Your account and access details.</p></span>
           </div>
-          <dl className="divide-y divide-[var(--brand-surface)] rounded-xl border border-[var(--brand-surface)] bg-[var(--brand-surface)]/80 px-3.5 text-xs">
+          <dl className="divide-y divide-[var(--brand-border)]/60 rounded-xl border border-[var(--brand-border)]/70 bg-[var(--brand-background)]/80 px-3.5 text-xs">
             <div className="flex justify-between gap-3 py-2.5"><dt className="text-[var(--brand-muted)]">User ID</dt><dd className="break-all text-right font-bold text-[var(--brand-text)]">{profile.user_id}</dd></div>
             <div className="flex justify-between gap-3 py-2.5"><dt className="text-[var(--brand-muted)]">Role</dt><dd className="font-bold text-[var(--brand-text)]">{roleLabel}</dd></div>
-            <div className="flex justify-between gap-3 py-2.5"><dt className="text-[var(--brand-muted)]">Status</dt><dd><span className="rounded-full bg-[var(--brand-primary)] px-2.5 py-1 text-[10px] font-extrabold uppercase text-[var(--brand-primary)]">{profile.status || "Active"}</span></dd></div>
+            <div className="flex justify-between gap-3 py-2.5"><dt className="text-[var(--brand-muted)]">Status</dt><dd><span className="rounded-full bg-[var(--brand-primary)]/12 px-2.5 py-1 text-[10px] font-extrabold uppercase text-[var(--brand-primary)]">{profile.status || "Active"}</span></dd></div>
             <div className="flex justify-between gap-3 py-2.5"><dt className="text-[var(--brand-muted)]">Last login</dt><dd className="font-bold text-[var(--brand-text)]">Not tracked</dd></div>
             <div className="flex justify-between gap-3 py-2.5"><dt className="text-[var(--brand-muted)]">Member since</dt><dd className="font-bold text-[var(--brand-text)]">{memberSince}</dd></div>
           </dl>
@@ -635,69 +635,69 @@ const Profile = () => {
       )}
     </section>}
 
-    {activeSection === "activity-log" && <section id="profile-panel-activity-log" role="tabpanel" aria-labelledby="profile-tab-activity-log" className="rounded-[22px] border border-[var(--brand-border)]/80 bg-[var(--brand-surface)] p-5 shadow-[0_8px_24px_rgba(var(--brand-text-rgb), 0.045)] sm:p-6">
-      <div className="flex items-center gap-3 border-b border-[var(--brand-surface)] pb-4">
-        <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-[var(--brand-accent)] text-[var(--brand-accent)]"><Activity size={18} /></span>
+    {activeSection === "activity-log" && <section id="profile-panel-activity-log" role="tabpanel" aria-labelledby="profile-tab-activity-log" className="rounded-[22px] border border-[var(--brand-border)]/80 bg-[var(--brand-surface)] p-5 shadow-[0_8px_24px_rgba(var(--brand-text-rgb),0.045)] sm:p-6">
+      <div className="flex items-center gap-3 border-b border-[var(--brand-border)]/70 pb-4">
+        <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-[var(--brand-accent)]/12 text-[var(--brand-accent)]"><Activity size={18} /></span>
         <div><h2 className="text-base font-black text-[var(--brand-text)]">Activity Log</h2><p className="mt-1 text-xs text-[var(--brand-muted)]">Recent account activity available for this profile.</p></div>
       </div>
       <div className="mt-5 grid gap-3 sm:grid-cols-2">
-        <div className="flex items-center gap-3 rounded-xl border border-[var(--brand-primary)] bg-gradient-to-br from-[var(--brand-primary)]/80 to-[var(--brand-surface)] px-4 py-4">
-          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[var(--brand-primary)] text-[var(--brand-primary)]"><Check size={16} /></span>
+        <div className="flex items-center gap-3 rounded-xl border border-[var(--brand-primary)]/20 bg-gradient-to-br from-[var(--brand-primary)]/[0.07] to-[var(--brand-surface)] px-4 py-4">
+          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[var(--brand-primary)]/12 text-[var(--brand-primary)]"><Check size={16} /></span>
           <span><span className="block text-sm font-extrabold text-[var(--brand-text)]">Account created</span><span className="mt-1 block text-xs text-[var(--brand-muted)]">{dateTimeLabel(profile.created_at)}</span></span>
         </div>
-        <div className="flex items-center gap-3 rounded-xl border border-[var(--brand-primary)] bg-gradient-to-br from-[var(--brand-primary)]/80 to-[var(--brand-surface)] px-4 py-4">
-          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[var(--brand-primary)] text-[var(--brand-primary)]"><MapPin size={16} /></span>
+        <div className="flex items-center gap-3 rounded-xl border border-[var(--brand-primary)]/20 bg-gradient-to-br from-[var(--brand-primary)]/[0.07] to-[var(--brand-surface)] px-4 py-4">
+          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[var(--brand-primary)]/12 text-[var(--brand-primary)]"><MapPin size={16} /></span>
           <span><span className="block text-sm font-extrabold text-[var(--brand-text)]">Profile last updated</span><span className="mt-1 block text-xs text-[var(--brand-muted)]">{dateTimeLabel(profile.updated_at)}</span></span>
         </div>
       </div>
     </section>}
 
     {activeSection === "account-actions" && <section id="profile-panel-account-actions" role="tabpanel" aria-labelledby="profile-tab-account-actions" className="grid gap-4 md:grid-cols-2">
-      <article className="rounded-[22px] border border-[var(--brand-border)]/80 bg-[var(--brand-surface)] p-5 shadow-[0_8px_24px_rgba(var(--brand-text-rgb), 0.045)] sm:p-6">
+      <article className="rounded-[22px] border border-[var(--brand-border)]/80 bg-[var(--brand-surface)] p-5 shadow-[0_8px_24px_rgba(var(--brand-text-rgb),0.045)] sm:p-6">
         <div className="flex items-start gap-3">
-          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[var(--brand-surface)] text-[var(--brand-text)]"><LogOut size={18} /></span>
+          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[var(--brand-background)] border border-[var(--brand-border)] text-[var(--brand-text)]"><LogOut size={18} /></span>
           <div>
             <h2 className="text-base font-black text-[var(--brand-text)]">Log out</h2>
             <p className="mt-1.5 text-sm leading-5 text-[var(--brand-muted)]">End your current session on this device.</p>
           </div>
         </div>
-        <button type="button" onClick={handleLogout} className="mt-6 inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-[var(--brand-border)] bg-[var(--brand-surface)] px-4 py-2.5 text-sm font-extrabold text-[var(--brand-text)] transition hover:bg-[var(--brand-surface)]">
+        <button type="button" onClick={handleLogout} className="mt-6 inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-[var(--brand-border)] bg-[var(--brand-surface)] px-4 py-2.5 text-sm font-extrabold text-[var(--brand-text)] transition hover:bg-[var(--brand-background)]">
           <LogOut size={15} /> Logout
         </button>
       </article>
-      <article className="rounded-[22px] border border-[var(--brand-danger)] bg-gradient-to-br from-[var(--brand-danger)]/60 to-[var(--brand-surface)] p-5 shadow-[0_8px_24px_rgba(var(--brand-text-rgb), 0.045)] sm:p-6">
+      <article className="rounded-[22px] border border-[var(--brand-danger)]/30 bg-gradient-to-br from-[var(--brand-danger)]/[0.06] to-[var(--brand-surface)] p-5 shadow-[0_8px_24px_rgba(var(--brand-text-rgb),0.045)] sm:p-6">
         <div className="flex items-start gap-3">
-          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[var(--brand-danger)] text-[var(--brand-danger)]"><Trash2 size={18} /></span>
+          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[var(--brand-danger)]/15 text-[var(--brand-danger)]"><Trash2 size={18} /></span>
           <div>
             <h2 className="text-base font-black text-[var(--brand-text)]">Deactivate account</h2>
             <p className="mt-1.5 text-sm leading-5 text-[var(--brand-text)]">You will be signed out and unable to sign in. Your account and business data will be retained; an administrator can reactivate your account.</p>
           </div>
         </div>
-        <button type="button" onClick={() => setShowDeactivationDialog(true)} className="mt-6 inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[var(--brand-danger)] px-4 py-2.5 text-sm font-extrabold text-[var(--brand-surface)] shadow-sm transition hover:bg-[var(--brand-danger)]">
+        <button type="button" onClick={() => setShowDeactivationDialog(true)} className="mt-6 inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[var(--brand-danger)] px-4 py-2.5 text-sm font-extrabold text-[var(--brand-surface)] shadow-sm transition hover:opacity-90">
           <Trash2 size={15} /> Deactivate Account
         </button>
       </article>
     </section>}
 
     {showDeactivationDialog && <div className="fixed inset-0 z-[120] flex items-center justify-center bg-[var(--brand-text)]/65 p-4 backdrop-blur-sm">
-      <form onSubmit={deactivateAccount} role="alertdialog" aria-modal="true" aria-labelledby="deactivate-account-title" className="w-full max-w-md overflow-hidden rounded-[24px] border border-[var(--brand-surface)]/50 bg-[var(--brand-surface)] shadow-[0_30px_90px_rgba(var(--brand-text-rgb), 0.35)]">
+      <form onSubmit={deactivateAccount} role="alertdialog" aria-modal="true" aria-labelledby="deactivate-account-title" className="w-full max-w-md overflow-hidden rounded-[24px] border border-[var(--brand-surface)]/50 bg-[var(--brand-surface)] shadow-[0_30px_90px_rgba(var(--brand-text-rgb),0.35)]">
         <div className="bg-gradient-to-r from-[var(--brand-danger)] to-[var(--brand-danger)] px-6 py-5 text-[var(--brand-surface)]">
           <span className="mb-3 inline-flex h-10 w-10 items-center justify-center rounded-xl border border-[var(--brand-surface)]/20 bg-[var(--brand-surface)]/10"><Trash2 size={18} /></span>
           <h2 id="deactivate-account-title" className="text-lg font-black">Deactivate your account?</h2>
-          <p className="mt-2 text-sm leading-relaxed text-[var(--brand-danger)]">You will be signed out immediately. Your account and business data will be retained, and an administrator can reactivate your account later.</p>
+          <p className="mt-2 text-sm leading-relaxed text-[var(--brand-surface)]/90">You will be signed out immediately. Your account and business data will be retained, and an administrator can reactivate your account later.</p>
         </div>
         <div className="space-y-4 p-6">
         <label className={labelClass}>Current Password
           <span className="relative block">
             <input className={`${inputClass} pr-11`} type={showDeactivationPassword ? "text" : "password"} value={deactivationPassword} onChange={(event) => setDeactivationPassword(event.target.value)} autoComplete="current-password" placeholder="Enter your current password" required />
-            <button type="button" aria-label={showDeactivationPassword ? "Hide current password" : "Show current password"} onClick={() => setShowDeactivationPassword((visible) => !visible)} className="absolute right-3 top-1/2 -translate-y-1/2 rounded-md p-1 text-[var(--brand-muted)] transition hover:bg-[var(--brand-surface)] hover:text-[var(--brand-text)]">
+            <button type="button" aria-label={showDeactivationPassword ? "Hide current password" : "Show current password"} onClick={() => setShowDeactivationPassword((visible) => !visible)} className="absolute right-3 top-1/2 -translate-y-1/2 rounded-md p-1 text-[var(--brand-muted)] transition hover:bg-[var(--brand-background)] hover:text-[var(--brand-text)]">
               {showDeactivationPassword ? <EyeOff size={16} /> : <Eye size={16} />}
             </button>
           </span>
         </label>
-        <div className="flex justify-end gap-2 border-t border-[var(--brand-surface)] pt-4">
-          <button type="button" disabled={deactivating} onClick={closeDeactivationDialog} className="min-h-11 rounded-xl border border-[var(--brand-border)] px-4 py-2.5 text-xs font-extrabold text-[var(--brand-text)] transition hover:bg-[var(--brand-surface)] disabled:opacity-60">Cancel</button>
-          <button type="submit" disabled={deactivating} className="min-h-11 rounded-xl bg-[var(--brand-danger)] px-4 py-2.5 text-xs font-extrabold text-[var(--brand-surface)] transition hover:bg-[var(--brand-danger)] disabled:cursor-wait disabled:opacity-60">{deactivating ? "Deactivating…" : "Confirm Deactivation"}</button>
+        <div className="flex justify-end gap-2 border-t border-[var(--brand-border)]/70 pt-4">
+          <button type="button" disabled={deactivating} onClick={closeDeactivationDialog} className="min-h-11 rounded-xl border border-[var(--brand-border)] px-4 py-2.5 text-xs font-extrabold text-[var(--brand-text)] transition hover:bg-[var(--brand-background)] disabled:opacity-60">Cancel</button>
+          <button type="submit" disabled={deactivating} className="min-h-11 rounded-xl bg-[var(--brand-danger)] px-4 py-2.5 text-xs font-extrabold text-[var(--brand-surface)] transition hover:opacity-90 disabled:cursor-wait disabled:opacity-60">{deactivating ? "Deactivating…" : "Confirm Deactivation"}</button>
         </div>
         </div>
       </form>

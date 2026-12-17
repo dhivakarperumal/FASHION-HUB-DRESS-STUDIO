@@ -502,7 +502,7 @@ const Header = ({
               text-[var(--brand-text)] tracking-tight truncate leading-none">
               {getPageTitle()}
             </h1>
-            <p className="hidden sm:block text-[10px] text-[var(--brand-info)] font-bold uppercase tracking-[0.2em] mt-1 opacity-70">
+            <p className="hidden sm:block text-[10px] text-[var(--brand-muted)] font-bold uppercase tracking-[0.2em] mt-1">
               Hi Welcome, {userName} ({userRole})
             </p>
           </div>
