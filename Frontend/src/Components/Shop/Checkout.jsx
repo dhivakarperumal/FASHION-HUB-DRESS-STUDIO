@@ -9,6 +9,7 @@ import PageHeader from "../CommenComponents/PageHeader";
 import { resolveBackendImageUrl } from "../Home/productDisplay";
 import { formatCurrency } from "../../utils/currency";
 import { calculateDeliveryEstimate } from "../../utils/deliveryDistance";
+import { getBusinessDayDeliveryWindow } from "../../utils/deliveryDate";
 import { geocodeAddress, getCurrentCoordinates, reverseGeocodeCoordinates } from "../../utils/geolocation";
 import api from "../../api";
 
@@ -127,6 +128,7 @@ function makeBuyNowCheckoutItem(selection) {
 const Checkout = () => {
   const { cart, loadingCart, updateCartQuantity, fetchCart } = useContext(StoreContext);
   const { user } = useAuth();
+  const deliveryDateWindow = getBusinessDayDeliveryWindow();
   const location = useLocation();
   const navigate = useNavigate();
   const buyNowSelection = location.state?.buyNowItem;
@@ -978,9 +980,16 @@ const Checkout = () => {
                       </button>
                     </div>
                   ) : pricingSettings ? (
-                    <p className="mt-3 text-[10px] leading-4 text-[var(--brand-muted)]">
-                      Estimated delivery: {pricingSettings.delivery.estimatedDelivery}. Orders meeting the free-delivery minimum pay no base, distance, or express delivery charges; maximum-distance limits still apply.
-                    </p>
+                    <div className="mt-3 space-y-1 text-[10px] leading-4 text-[var(--brand-muted)]">
+                      <p>
+                        Estimated delivery: <strong className="text-[var(--brand-primary-dark)]">3–5 working days</strong>
+                        {" "}({deliveryDateWindow.earliestDate.toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" })}
+                        {" – "}
+                        {deliveryDateWindow.latestDate.toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" })}).
+                      </p>
+                      <p>It may arrive a little earlier or later depending on the courier. Saturdays and Sundays are not counted.</p>
+                      <p>Orders meeting the free-delivery minimum pay no base, distance, or express delivery charges; maximum-distance limits still apply.</p>
+                    </div>
                   ) : null}
                   {checkoutError && (
                     <p className="mt-4 rounded-lg border border-red-200 bg-red-50 p-3 text-xs font-semibold text-red-700" role="alert">
