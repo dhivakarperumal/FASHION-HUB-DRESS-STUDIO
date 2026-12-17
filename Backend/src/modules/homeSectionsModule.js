@@ -29,7 +29,7 @@ export async function initializeHomeSectionsModule() {
   }
 
   const [[legacyRow]] = await db.execute(
-    "SELECT setting_value FROM app_settings WHERE setting_key = ? LIMIT 1",
+    "SELECT setting_value FROM app_settings WHERE BINARY setting_key = BINARY ? LIMIT 1",
     ["home_sections"],
   );
   if (!legacyRow?.setting_value) return;
@@ -40,7 +40,7 @@ export async function initializeHomeSectionsModule() {
     const migratedSections = normalizeHomeSections(legacySections);
     for (const section of migratedSections) {
       await db.execute(
-        "UPDATE homepage_sections SET position = ? WHERE section_id = ?",
+        "UPDATE homepage_sections SET position = ? WHERE BINARY section_id = BINARY ?",
         [section.position + 100, section.id],
       );
     }
@@ -48,10 +48,14 @@ export async function initializeHomeSectionsModule() {
       await db.execute(
         `UPDATE homepage_sections
          SET label = ?, is_visible = ?, position = ?
-         WHERE section_id = ?`,
+         WHERE BINARY section_id = BINARY ?`,
         [section.label, section.visible ? 1 : 0, section.position, section.id],
       );
     }
+    await db.execute(
+      "DELETE FROM app_settings WHERE BINARY setting_key = BINARY ?",
+      ["home_sections"],
+    );
   } catch (error) {
     console.error("Could not migrate legacy home section settings:", error);
   }
@@ -103,7 +107,7 @@ export async function saveHomeSections(value) {
 
   for (const section of sections) {
     await db.execute(
-      "UPDATE homepage_sections SET position = ? WHERE section_id = ?",
+      "UPDATE homepage_sections SET position = ? WHERE BINARY section_id = BINARY ?",
       [section.position + 100, section.id],
     );
   }
@@ -112,7 +116,7 @@ export async function saveHomeSections(value) {
     await db.execute(
       `UPDATE homepage_sections
        SET label = ?, is_visible = ?, position = ?
-       WHERE section_id = ?`,
+       WHERE BINARY section_id = BINARY ?`,
       [section.label, section.visible ? 1 : 0, section.position, section.id],
     );
   }
