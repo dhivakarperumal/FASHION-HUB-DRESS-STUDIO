@@ -345,7 +345,7 @@ const ProductCard = ({
                           : "border-[var(--brand-border)]"
                       }`}
                     >
-                      <img src={image} alt="" className="h-full w-full object-cover" />
+                      <img src={image} alt="" className="h-full w-full object-contain" />
                     </button>
                   ))}
                 </div>
@@ -408,7 +408,7 @@ const ProductCard = ({
                             <img
                               src={variantImage}
                               alt=""
-                              className="h-full w-full rounded-lg border border-black/10 object-cover"
+                              className="h-full w-full rounded-lg border border-black/10 object-contain"
                             />
                           ) : (
                             <span
