@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { FiArrowDown, FiArrowLeft, FiArrowUp, FiSave } from "react-icons/fi";
+import { FiArrowLeft, FiSave } from "react-icons/fi";
 import { Link } from "react-router-dom";
 import { toast } from "react-hot-toast";
 import api from "../../api";
@@ -38,12 +38,20 @@ const HomeSectionSettings = () => {
     return () => { active = false; };
   }, []);
 
-  const moveSection = (index, direction) => {
-    const targetIndex = index + direction;
-    if (targetIndex < 0 || targetIndex >= sections.length) return;
+  const setSectionPosition = (id, value) => {
+    const targetPosition = Number(value);
+    if (!Number.isSafeInteger(targetPosition) ||
+        targetPosition < 1 ||
+        targetPosition > sections.length) return;
+
     setSections((current) => {
+      const currentIndex = current.findIndex((section) => section.id === id);
+      const targetIndex = targetPosition - 1;
+      if (currentIndex < 0 || currentIndex === targetIndex) return current;
+
       const next = [...current];
-      [next[index], next[targetIndex]] = [next[targetIndex], next[index]];
+      const [movedSection] = next.splice(currentIndex, 1);
+      next.splice(targetIndex, 0, movedSection);
       return setSectionPositions(next);
     });
   };
@@ -86,7 +94,7 @@ const HomeSectionSettings = () => {
         <p className="mt-4 text-xs font-bold uppercase tracking-[0.18em] text-[var(--brand-gold-light)]">Admin preferences</p>
         <h1 className="mt-1 text-2xl font-black sm:text-3xl">Home Page Sections</h1>
         <p className="mt-2 max-w-2xl text-sm text-[var(--brand-surface)]/75">
-          Move each product section to control its homepage position, or hide it from the storefront.
+          Set each section’s numeric order and choose whether it appears on the homepage.
         </p>
       </header>
 
@@ -95,24 +103,21 @@ const HomeSectionSettings = () => {
           <p className="text-sm text-[var(--brand-muted)]">Loading home page sections...</p>
         ) : (
           <div className="space-y-3">
-            <div className="grid grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-3 px-4 text-xs font-bold uppercase tracking-wide text-[var(--brand-muted)]">
-              <span>Homepage section</span>
-              <span className="text-center">Order</span>
-              <span className="text-right">Show on homepage</span>
+            <div className="grid grid-cols-[minmax(0,1fr)_3.5rem_6.75rem] items-center gap-2 px-3 text-center text-xs font-bold uppercase leading-tight tracking-wide text-[var(--brand-muted)] sm:grid-cols-[minmax(0,1fr)_4.5rem_8rem] sm:gap-3 sm:px-4">
+              <span className="text-left">Section</span>
+              <span>Order</span>
+              <span>Show on homepage</span>
             </div>
             {sections.map((section, index) => (
               <article
                 key={section.id}
-                className={`grid grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-3 rounded-xl border p-4 transition ${
+                className={`grid grid-cols-[minmax(0,1fr)_3.5rem_6.75rem] items-center gap-2 rounded-xl border p-3 transition sm:grid-cols-[minmax(0,1fr)_4.5rem_8rem] sm:gap-3 sm:p-4 ${
                   section.visible
                     ? "border-[var(--brand-border)] bg-white"
                     : "border-[var(--brand-border)] bg-[var(--brand-background)] opacity-75"
                 }`}
               >
                 <div className="flex min-w-0 items-center gap-3">
-                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[var(--brand-primary)] text-sm font-black text-white">
-                    {index + 1}
-                  </span>
                   <div className="min-w-0">
                     <h2 className="font-bold text-[var(--brand-text)]">{section.label}</h2>
                     <p className="mt-0.5 text-xs text-[var(--brand-muted)]">
@@ -120,27 +125,17 @@ const HomeSectionSettings = () => {
                     </p>
                   </div>
                 </div>
-                <div className="flex items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={() => moveSection(index, -1)}
-                    disabled={index === 0}
-                    aria-label={`Move ${section.label} up`}
-                    className="flex h-9 w-9 items-center justify-center rounded-lg border border-[var(--brand-border)] text-[var(--brand-primary)] disabled:cursor-not-allowed disabled:opacity-35"
-                  >
-                    <FiArrowUp />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => moveSection(index, 1)}
-                    disabled={index === sections.length - 1}
-                    aria-label={`Move ${section.label} down`}
-                    className="flex h-9 w-9 items-center justify-center rounded-lg border border-[var(--brand-border)] text-[var(--brand-primary)] disabled:cursor-not-allowed disabled:opacity-35"
-                  >
-                    <FiArrowDown />
-                  </button>
-                </div>
-                <label className="inline-flex cursor-pointer items-center justify-self-end gap-2">
+                <input
+                  type="number"
+                  min="1"
+                  max={sections.length}
+                  step="1"
+                  value={index + 1}
+                  onChange={(event) => setSectionPosition(section.id, event.target.value)}
+                  aria-label={`Order for ${section.label}`}
+                  className="h-9 w-full rounded-lg border border-[var(--brand-border)] bg-white text-center text-sm font-bold text-[var(--brand-primary)] outline-none focus:border-[var(--brand-primary)] focus:ring-2 focus:ring-[var(--brand-primary)]/20"
+                />
+                <label className="inline-flex cursor-pointer items-center justify-center gap-2">
                   <input
                     type="checkbox"
                     checked={section.visible}
