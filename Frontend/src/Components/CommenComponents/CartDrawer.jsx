@@ -159,13 +159,7 @@ const CartDrawer = ({ isOpen, onClose }) => {
                       <p className="mt-1 text-sm font-semibold text-primary">{formatCurrency(itemPrice)}</p>
                       <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-[var(--brand-muted)]">
                         {item.colorName && (
-                          <span className="flex items-center gap-1.5">
-                            <span
-                              className="h-3 w-3 rounded-full border border-[var(--brand-border)]"
-                              style={{ backgroundColor: item.colorHex || "var(--brand-info)" }}
-                            />
-                            Color: {item.colorName}
-                          </span>
+                          <span>Color: {item.colorName}</span>
                         )}
                         {item.size && <span>Size: {item.size}</span>}
                       </div>
