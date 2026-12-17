@@ -442,7 +442,9 @@ const OrdersTab = ({ orderToOpen = null }) => {
                           </span>
                         )}
                         <div className="min-w-0 flex-1">
-                          <p className="truncate text-sm font-bold text-[var(--brand-primary-dark)]">{item.product_name}</p>
+                          <p className="break-words whitespace-normal text-sm font-bold leading-5 text-[var(--brand-primary-dark)]" title={item.product_name}>
+                            {item.product_name}
+                          </p>
                           <p className="mt-1 text-xs text-[var(--brand-primary)]">
                             Qty: {quantity}
                             {(item.color || item.size) && ` · ${[item.color, item.size].filter(Boolean).join(" · ")}`}
