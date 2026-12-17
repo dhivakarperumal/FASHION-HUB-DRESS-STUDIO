@@ -17,6 +17,7 @@ import PageContainer from "../CommenComponents/PageContainer";
 import { StoreContext } from "../../PrivateRouter/StoreContext";
 import useHomeProducts from "./useHomeProducts";
 import api from "../../api";
+import { matchesGenderFilter } from "../../utils/shopFilters";
 
 const defaultHomeSections = [
   { id: "featured-styles", visible: true, position: 1 },
@@ -76,7 +77,41 @@ const Home = () => {
   };
   const orderedProductSections = [...homeSections]
     .sort((first, second) => first.position - second.position)
-    .filter((section) => section.visible && productSections[section.id]);
+    .filter((section) => {
+      if (!section.visible || !productSections[section.id]) return false;
+      const genderBySection = {
+        "men-products": "Men",
+        "women-products": "Women",
+        "kids-products": "Kids",
+      };
+      const gender = genderBySection[section.id];
+      return gender
+        ? products.some((product) => matchesGenderFilter(product.gender, gender))
+        : products.length > 0;
+    });
+
+  const homepageProductContent = [];
+  orderedProductSections.forEach((section, index) => {
+    homepageProductContent.push(
+      <React.Fragment key={section.id}>{productSections[section.id]}</React.Fragment>
+    );
+
+    const displayedCount = index + 1;
+    const isLastSection = displayedCount === orderedProductSections.length;
+    if (displayedCount === 2 || (isLastSection && displayedCount < 2)) {
+      homepageProductContent.push(<OfferBanner key="offer-banner" />);
+    }
+    if (displayedCount === 4 || (isLastSection && displayedCount < 4)) {
+      homepageProductContent.push(<GenderShowcase key="gender-showcase" />);
+    }
+  });
+
+  if (orderedProductSections.length === 0) {
+    homepageProductContent.push(
+      <OfferBanner key="offer-banner" />,
+      <GenderShowcase key="gender-showcase" />
+    );
+  }
 
   return (
     <main>
@@ -118,13 +153,8 @@ const Home = () => {
           </PageContainer>
         </section>
       )}
-      {productsReady && orderedProductSections.map((section) => (
-        <React.Fragment key={section.id}>
-          {productSections[section.id]}
-        </React.Fragment>
-      ))}
-      {productsReady && <GenderShowcase />}
-      <OfferBanner />
+      {productsReady && homepageProductContent}
+      {!productsReady && <OfferBanner />}
       <HomeReviews />
     </main>
   );
