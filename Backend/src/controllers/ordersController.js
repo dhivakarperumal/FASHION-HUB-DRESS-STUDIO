@@ -20,12 +20,17 @@ const quoteColumn = (column) => `\`${column}\``;
 export async function getMyOrders(request, response) {
   try {
     const [orders] = await db.execute(
-      `SELECT id, order_no, customer_name, customer_phone, sub_total, discount_amount,
-              gst_amount, gst_rate, tax_mode, delivery_charge, total_amount, order_status AS status, created_at,
-              order_type, payment_status, payment_method
-       FROM orders
-       WHERE user_id = ?
-       ORDER BY created_at DESC, id DESC`,
+      `SELECT o.id, o.order_no, o.customer_name, o.customer_phone, o.sub_total, o.discount_amount,
+              o.gst_amount, o.gst_rate, o.tax_mode, o.delivery_charge, o.total_amount,
+              o.order_status AS status, o.created_at, o.order_type, o.payment_status, o.payment_method,
+              COALESCE(o.coupon_code, c.code) AS coupon_code,
+              COALESCE(o.coupon_name, c.name) AS coupon_name,
+              o.delivery_base_charge, o.delivery_distance_charge, o.delivery_express_charge,
+              o.delivery_distance_km, o.express_delivery, o.free_delivery
+       FROM orders o
+       LEFT JOIN coupons c ON c.id = o.coupon_id
+       WHERE o.user_id = ?
+       ORDER BY o.created_at DESC, o.id DESC`,
       [request.user.userId],
     );
     const orderIds = orders.map((order) => order.id);
@@ -40,6 +45,10 @@ export async function getMyOrders(request, response) {
       gst_amount: Number(order.gst_amount),
       gst_rate: Number(order.gst_rate),
       delivery_charge: Number(order.delivery_charge),
+      delivery_base_charge: order.delivery_base_charge == null ? null : Number(order.delivery_base_charge),
+      delivery_distance_charge: order.delivery_distance_charge == null ? null : Number(order.delivery_distance_charge),
+      delivery_express_charge: order.delivery_express_charge == null ? null : Number(order.delivery_express_charge),
+      delivery_distance_km: order.delivery_distance_km == null ? null : Number(order.delivery_distance_km),
       total_amount: Number(order.total_amount),
       items: itemsByOrder.get(String(order.id)) || [],
       customers: customersByOrder.get(String(order.id)) || [],

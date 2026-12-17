@@ -179,6 +179,17 @@ const OrdersTab = ({ orderToOpen = null }) => {
   const orderTax = Number(selectedOrder?.gst_amount || 0);
   const deliveryCharge = Number(selectedOrder?.delivery_charge || 0);
   const taxIncluded = selectedOrder?.tax_mode === "Tax Inclusive";
+  const hasDeliveryBreakdown = selectedOrder?.delivery_base_charge != null &&
+    selectedOrder?.delivery_distance_charge != null &&
+    selectedOrder?.delivery_express_charge != null;
+  const deliveryBaseCharge = Number(selectedOrder?.delivery_base_charge || 0);
+  const deliveryDistanceCharge = Number(selectedOrder?.delivery_distance_charge || 0);
+  const deliveryExpressCharge = Number(selectedOrder?.delivery_express_charge || 0);
+  const deliveryDistanceKm = selectedOrder?.delivery_distance_km == null
+    ? null
+    : Number(selectedOrder.delivery_distance_km);
+  const freeDelivery = Number(selectedOrder?.free_delivery) === 1;
+  const expressDelivery = Number(selectedOrder?.express_delivery) === 1;
 
   return (
     <div className="p-5 sm:p-7">
@@ -416,6 +427,9 @@ const OrdersTab = ({ orderToOpen = null }) => {
                 <div className="space-y-3">
                   {selectedItems.map((item, index) => {
                     const image = getItemImage(item);
+                    const quantity = Number(item.quantity || 0);
+                    const unitPrice = Number(item.price || 0);
+                    const lineTotal = unitPrice * quantity;
                     return (
                       <div key={`${selectedOrder.id}-${item.product_id || item.product_name}-${index}`} className="flex items-center gap-3">
                         {image ? (
@@ -428,12 +442,15 @@ const OrdersTab = ({ orderToOpen = null }) => {
                         <div className="min-w-0 flex-1">
                           <p className="truncate text-sm font-bold text-[var(--brand-primary-dark)]">{item.product_name}</p>
                           <p className="mt-1 text-xs text-[var(--brand-primary)]">
-                            Qty: {item.quantity}
+                            Qty: {quantity}
                             {(item.color || item.size) && ` · ${[item.color, item.size].filter(Boolean).join(" · ")}`}
+                          </p>
+                          <p className="mt-1 text-[11px] font-medium text-[var(--brand-muted)]">
+                            {quantity} × {formatCurrency(unitPrice)} = {formatCurrency(lineTotal)}
                           </p>
                         </div>
                         <p className="shrink-0 text-sm font-extrabold text-[var(--brand-primary-dark)]">
-                          {formatCurrency(Number(item.price || 0) * Number(item.quantity || 0))}
+                          {formatCurrency(lineTotal)}
                         </p>
                       </div>
                     );
@@ -468,16 +485,70 @@ const OrdersTab = ({ orderToOpen = null }) => {
                       </div>
                     )}
                     <div className="flex justify-between gap-3">
+                      <dt className="text-[var(--brand-muted)]">Coupon applied</dt>
+                      <dd className="text-right font-medium text-[var(--brand-text)]">
+                        {selectedOrder.coupon_code || "None"}
+                        {selectedOrder.coupon_name && <span className="block text-[10px] text-[var(--brand-muted)]">{selectedOrder.coupon_name}</span>}
+                      </dd>
+                    </div>
+                    <div className="flex justify-between gap-3">
                       <dt className="text-[var(--brand-muted)]">
-                        GST{Number(selectedOrder.gst_rate) > 0 ? ` (${selectedOrder.gst_rate}%${taxIncluded ? ", included" : ""})` : ""}
+                        GST ({selectedOrder.gst_rate || 0}%, {taxIncluded ? "Tax Inclusive" : "Tax Exclusive"})
                       </dt>
                       <dd className="font-medium text-[var(--brand-text)]">{formatCurrency(orderTax)}</dd>
                     </div>
-                    {deliveryCharge > 0 && (
-                      <div className="flex justify-between gap-3">
-                        <dt className="text-[var(--brand-muted)]">Delivery</dt>
-                        <dd className="font-medium text-[var(--brand-text)]">{formatCurrency(deliveryCharge)}</dd>
-                      </div>
+                    {hasDeliveryBreakdown ? (
+                      <>
+                        <div className="flex justify-between gap-3">
+                          <dt className="text-[var(--brand-muted)]">Base delivery</dt>
+                          <dd className="font-medium text-[var(--brand-text)]">
+                            {freeDelivery && deliveryBaseCharge === 0 ? "Waived" : formatCurrency(deliveryBaseCharge)}
+                          </dd>
+                        </div>
+                        {deliveryDistanceKm != null && (
+                          <div className="flex justify-between gap-3">
+                            <dt className="text-[var(--brand-muted)]">Distance charge ({deliveryDistanceKm.toFixed(2)} km)</dt>
+                            <dd className="font-medium text-[var(--brand-text)]">
+                              {freeDelivery && deliveryDistanceCharge === 0 ? "Waived" : formatCurrency(deliveryDistanceCharge)}
+                            </dd>
+                          </div>
+                        )}
+                        {(expressDelivery || deliveryExpressCharge > 0) && (
+                          <div className="flex justify-between gap-3">
+                            <dt className="text-[var(--brand-muted)]">Express delivery</dt>
+                            <dd className="font-medium text-[var(--brand-text)]">
+                              {freeDelivery && deliveryExpressCharge === 0 ? "Waived" : formatCurrency(deliveryExpressCharge)}
+                            </dd>
+                          </div>
+                        )}
+                        <div className="flex justify-between gap-3">
+                          <dt className="text-[var(--brand-muted)]">Delivery total</dt>
+                          <dd className="font-medium text-[var(--brand-text)]">
+                            {deliveryCharge === 0 ? "Free" : formatCurrency(deliveryCharge)}
+                          </dd>
+                        </div>
+                      </>
+                    ) : (
+                      <>
+                        <div className="flex justify-between gap-3">
+                          <dt className="text-[var(--brand-muted)]">Delivery total</dt>
+                          <dd className="font-medium text-[var(--brand-text)]">
+                            {deliveryCharge === 0 ? "Free" : formatCurrency(deliveryCharge)}
+                          </dd>
+                        </div>
+                        {deliveryDistanceKm != null && (
+                          <div className="flex justify-between gap-3">
+                            <dt className="text-[var(--brand-muted)]">Delivery distance</dt>
+                            <dd className="font-medium text-[var(--brand-text)]">{deliveryDistanceKm.toFixed(2)} km</dd>
+                          </div>
+                        )}
+                        {expressDelivery && (
+                          <div className="flex justify-between gap-3">
+                            <dt className="text-[var(--brand-muted)]">Express delivery</dt>
+                            <dd className="font-medium text-[var(--brand-text)]">Selected</dd>
+                          </div>
+                        )}
+                      </>
                     )}
                     <div className="flex justify-between gap-3 rounded-lg bg-[var(--brand-primary)]/10 px-2.5 py-2 font-bold text-[var(--brand-primary-dark)]">
                       <dt>Order Total</dt>

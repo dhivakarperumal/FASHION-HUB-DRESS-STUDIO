@@ -291,6 +291,10 @@ function getDeliveryQuote(settings, subtotalAfterDiscount, location, expressSele
     : 0;
   return {
     distanceKm: distanceKm == null ? null : roundMoney(distanceKm * 100) / 100,
+    baseCharge: roundMoney(baseCharge),
+    distanceCharge: roundMoney(distanceCharge),
+    expressCharge: roundMoney(expressCharge),
+    freeDelivery,
     deliveryCharge: roundMoney(baseCharge + distanceCharge + expressCharge),
   };
 }
@@ -341,6 +345,10 @@ async function calculateQuote(userId, input, items) {
     taxRate,
     taxMode: taxSettings.mode,
     deliveryCharge: delivery.deliveryCharge,
+    deliveryBaseCharge: delivery.baseCharge,
+    deliveryDistanceCharge: delivery.distanceCharge,
+    deliveryExpressCharge: delivery.expressCharge,
+    freeDelivery: delivery.freeDelivery,
     deliveryDistanceKm: delivery.distanceKm,
     expressDelivery: input.expressDelivery && deliverySettings.expressDelivery,
     totalAmount,
@@ -398,9 +406,11 @@ async function insertCheckoutOrder(connection, {
         order_type, order_status, payment_status, payment_method, payment_type, sub_total,
         discount_amount, gst_amount, gst_rate, tax_mode, total_amount, paid_amount, balance_due,
         checkout_reference, checkout_address, razorpay_order_id, coupon_id, delivery_charge,
-        delivery_distance_km, express_delivery)
+        delivery_distance_km, express_delivery, coupon_code, coupon_name, delivery_base_charge,
+        delivery_distance_charge, delivery_express_charge, free_delivery)
      VALUES (NULL, ?, ?, ?, '[]', '[]', '[]', 'Online', ?, 'Pending', ?,
-             'FULL_PAYMENT', ?, ?, ?, ?, ?, ?, 0, ?, ?, ?, ?, ?, ?, ?, ?)`,
+             'FULL_PAYMENT', ?, ?, ?, ?, ?, ?, 0,
+             ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     [
       userId,
       input.address.name,
@@ -421,6 +431,12 @@ async function insertCheckoutOrder(connection, {
       quote.deliveryCharge,
       quote.deliveryDistanceKm,
       quote.expressDelivery ? 1 : 0,
+      quote.coupon?.code ?? null,
+      quote.coupon?.name ?? null,
+      quote.deliveryBaseCharge,
+      quote.deliveryDistanceCharge,
+      quote.deliveryExpressCharge,
+      quote.freeDelivery ? 1 : 0,
     ],
   );
   const codeSettings = await getSettingByKey("codes", DEFAULT_CODE_SETTINGS);

@@ -72,7 +72,13 @@ async function ensureCheckoutColumns() {
     ["razorpay_order_id", "VARCHAR(80) NULL"],
     ["razorpay_payment_id", "VARCHAR(80) NULL"],
     ["coupon_id", "INT UNSIGNED NULL"],
+    ["coupon_code", "VARCHAR(64) NULL"],
+    ["coupon_name", "VARCHAR(160) NULL"],
     ["delivery_charge", "DECIMAL(12,2) NOT NULL DEFAULT 0"],
+    ["delivery_base_charge", "DECIMAL(12,2) NULL"],
+    ["delivery_distance_charge", "DECIMAL(12,2) NULL"],
+    ["delivery_express_charge", "DECIMAL(12,2) NULL"],
+    ["free_delivery", "TINYINT(1) NULL"],
     ["delivery_distance_km", "DECIMAL(8,2) NULL"],
     ["express_delivery", "TINYINT(1) NOT NULL DEFAULT 0"],
   ];
