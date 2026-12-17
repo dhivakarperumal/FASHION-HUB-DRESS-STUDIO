@@ -1,8 +1,9 @@
 
-import { useContext, useEffect, useState } from "react";
+import { useContext, useEffect, useMemo, useRef, useState } from "react";
 import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
 import {
   Heart,
+  Search,
   ShoppingBag,
   UserRound,
   ChevronDown,
@@ -21,6 +22,7 @@ import { useAuth } from "../../PrivateRouter/AuthContext";
 import { StoreContext } from "../../PrivateRouter/StoreContext";
 import { categoriesWithProducts, getCategorySubcategories } from "../../utils/categoryFilters";
 import api from "../../api";
+import { getProductImageUrl } from "../Home/productDisplay";
 
 const INFO_PAGES = [
   { label: "About Us", to: "/about" },
@@ -41,8 +43,14 @@ const Navbar = () => {
   const [logoutConfirmOpen, setLogoutConfirmOpen] = useState(false);
   const [wishlistOpen, setWishlistOpen] = useState(false);
   const [categories, setCategories] = useState([]);
+  const [navbarProducts, setNavbarProducts] = useState([]);
   const [selectedCategory, setSelectedCategory] = useState(null);
   const [isScrolled, setIsScrolled] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [searchProductsLoading, setSearchProductsLoading] = useState(true);
+  const [searchProductsError, setSearchProductsError] = useState("");
+  const searchInputRef = useRef(null);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -76,6 +84,28 @@ const Navbar = () => {
       document.removeEventListener("keydown", handleKeyDown);
     };
   }, [accountOpen]);
+
+  useEffect(() => {
+    if (!searchOpen) return undefined;
+
+    searchInputRef.current?.focus();
+    const handlePointerDown = (event) => {
+      if (!(event.target instanceof Element)) return;
+      if (!event.target.closest("[data-navbar-search]")) {
+        setSearchOpen(false);
+      }
+    };
+    const handleKeyDown = (event) => {
+      if (event.key === "Escape") setSearchOpen(false);
+    };
+
+    document.addEventListener("pointerdown", handlePointerDown);
+    document.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.removeEventListener("pointerdown", handlePointerDown);
+      document.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [searchOpen]);
 
   useEffect(() => {
     if (!logoutConfirmOpen) return undefined;
@@ -113,6 +143,22 @@ const Navbar = () => {
     );
   };
 
+  const searchResults = useMemo(() => {
+    const term = searchQuery.trim().toLowerCase();
+    if (!term) return [];
+
+    return navbarProducts
+      .filter((product) => {
+        const searchableText = [
+          product.name,
+          product.category,
+          product.subcategory,
+        ].filter(Boolean).join(" ").toLowerCase();
+        return searchableText.includes(term);
+      })
+      .slice(0, 6);
+  }, [navbarProducts, searchQuery]);
+
   useEffect(() => {
     const controller = new AbortController();
 
@@ -127,6 +173,7 @@ const Navbar = () => {
           throw new TypeError("Navbar category and product responses are invalid.");
         }
 
+        setNavbarProducts(productResponse.data.products);
         const activeCategories = categoriesWithProducts(
           categoryResponse.data.filter((category) => (category.status || "Active") === "Active"),
           productResponse.data.products,
@@ -135,8 +182,11 @@ const Navbar = () => {
         setSelectedCategory(activeCategories[0] || null);
       } catch (error) {
         if (!controller.signal.aborted) {
+          setSearchProductsError(error.response?.data?.message || "Could not load products for search.");
           console.error("Failed to load navbar categories:", error);
         }
+      } finally {
+        if (!controller.signal.aborted) setSearchProductsLoading(false);
       }
     };
 
@@ -166,6 +216,8 @@ const Navbar = () => {
     setOpenDropdown(null);
     setMobileMenuOpen(false);
     setAccountOpen(false);
+    setSearchOpen(false);
+    setSearchQuery("");
   };
 
   const handleLogout = async () => {
@@ -184,6 +236,35 @@ const Navbar = () => {
     const params = new URLSearchParams({ category: category.name });
     if (subcategory) params.set("subcategory", subcategory);
     navigate(`/explore?${params.toString()}`);
+  };
+
+  const toggleSearch = () => {
+    const nextOpen = !searchOpen;
+    closeMenus();
+    setSearchOpen(nextOpen);
+    if (!nextOpen) setSearchQuery("");
+  };
+
+  const handleSearchSubmit = (event) => {
+    event.preventDefault();
+    const term = searchQuery.trim();
+    if (!term) return;
+
+    const params = new URLSearchParams({ search: term });
+    closeMenus();
+    setSearchOpen(false);
+    setSearchQuery("");
+    navigate(`/explore?${params.toString()}`);
+  };
+
+  const handleSearchProductClick = (product) => {
+    const productId = product.id ?? product.product_id ?? product.productId;
+    if (productId == null) return;
+
+    closeMenus();
+    setSearchOpen(false);
+    setSearchQuery("");
+    navigate(`/product/${encodeURIComponent(productId)}`);
   };
 
   const getImageUrl = (image) => {
@@ -445,6 +526,21 @@ const Navbar = () => {
             {/* Desktop actions */}
             <div className="hidden items-center justify-end gap-3 xl:col-start-3 xl:row-start-1 xl:flex xl:gap-4">
 
+              {/* Product search */}
+              <button
+                type="button"
+                data-navbar-search
+                onClick={toggleSearch}
+                aria-label={searchOpen ? "Close product search" : "Search products"}
+                aria-expanded={searchOpen}
+                className="group flex min-w-[46px] flex-col items-center gap-0.5 text-[var(--brand-primary-dark)] transition hover:text-[var(--brand-primary)]"
+              >
+                <span className={iconCircleClass}>
+                  {searchOpen ? <X size={14} /> : <Search size={14} />}
+                </span>
+                <span className="sr-only">Search products</span>
+              </button>
+
               {/* Cart */}
               <button
                 type="button"
@@ -517,6 +613,17 @@ const Navbar = () => {
 
             {/* Mobile actions */}
             <div className="flex items-center gap-1.5 xl:hidden">
+              <button
+                type="button"
+                data-navbar-search
+                onClick={toggleSearch}
+                aria-label={searchOpen ? "Close product search" : "Search products"}
+                aria-expanded={searchOpen}
+                className={iconButtonClass}
+              >
+                {searchOpen ? <X size={14} /> : <Search size={14} />}
+              </button>
+
               <button
                 type="button"
                 onClick={() => {
@@ -682,6 +789,112 @@ const Navbar = () => {
             </div>
           )}
         </PageContainer>
+
+        {searchOpen && (
+          <div
+            data-navbar-search
+            className={`absolute inset-x-0 top-full z-40 border-b border-[var(--brand-gold-light)]/70 bg-white/95 shadow-[0_18px_36px_-16px_rgba(53,16,39,0.28)] backdrop-blur-xl ${glassDropdownClass}`}
+          >
+            <PageContainer className="py-3 sm:py-4">
+              <form onSubmit={handleSearchSubmit} className="flex gap-2">
+                <label htmlFor="navbar-product-search" className="sr-only">
+                  Search products
+                </label>
+                <div className="relative min-w-0 flex-1">
+                  <Search
+                    size={17}
+                    aria-hidden="true"
+                    className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--brand-muted)]"
+                  />
+                  <input
+                    ref={searchInputRef}
+                    id="navbar-product-search"
+                    type="search"
+                    value={searchQuery}
+                    onChange={(event) => setSearchQuery(event.target.value)}
+                    placeholder="Search dresses, categories..."
+                    autoComplete="off"
+                    role="combobox"
+                    aria-autocomplete="list"
+                    aria-expanded={Boolean(searchQuery.trim())}
+                    aria-controls="navbar-product-search-results"
+                    className="h-11 w-full rounded-xl border border-[var(--brand-gold-light)] bg-white pl-10 pr-3 text-sm text-[var(--brand-primary-dark)] outline-none transition placeholder:text-[var(--brand-muted)] focus:border-[var(--brand-gold)] focus:ring-2 focus:ring-[var(--brand-gold)]/20"
+                  />
+                </div>
+                <button
+                  type="submit"
+                  disabled={!searchQuery.trim()}
+                  className="inline-flex h-11 shrink-0 items-center gap-2 rounded-xl bg-[var(--brand-primary)] px-4 text-sm font-bold text-white transition hover:bg-[var(--brand-primary-dark)] disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                  <Search size={15} aria-hidden="true" />
+                  <span className="hidden sm:inline">Search</span>
+                </button>
+              </form>
+
+              {searchQuery.trim() && (
+                <div
+                  id="navbar-product-search-results"
+                  role="listbox"
+                  aria-label="Product search results"
+                  className="mt-2 overflow-hidden rounded-xl border border-[var(--brand-gold-light)]/70 bg-white shadow-sm"
+                >
+                  {searchProductsLoading ? (
+                    <p className="px-4 py-3 text-sm text-[var(--brand-muted)]">Loading products...</p>
+                  ) : searchProductsError ? (
+                    <p role="alert" className="px-4 py-3 text-sm text-[var(--brand-danger)]">
+                      {searchProductsError}
+                    </p>
+                  ) : searchResults.length ? (
+                    <>
+                      {searchResults.map((product) => {
+                        const productId = product.id ?? product.product_id ?? product.productId;
+                        if (productId == null) return null;
+
+                        return (
+                          <button
+                            key={productId}
+                            type="button"
+                            role="option"
+                            aria-selected="false"
+                            onClick={() => handleSearchProductClick(product)}
+                            className="flex w-full items-center gap-3 border-b border-[var(--brand-gold-light)]/40 px-3 py-2.5 text-left transition last:border-b-0 hover:bg-[var(--brand-surface)] focus-visible:bg-[var(--brand-surface)] focus-visible:outline-none"
+                          >
+                            <img
+                              src={getProductImageUrl(product, "/Images/logo.png")}
+                              alt=""
+                              className="h-11 w-11 shrink-0 rounded-lg bg-[var(--brand-surface)] object-cover"
+                              loading="lazy"
+                            />
+                            <span className="min-w-0 flex-1">
+                              <span className="block truncate text-sm font-semibold text-[var(--brand-primary-dark)]">
+                                {product.name || "Untitled Style"}
+                              </span>
+                              <span className="mt-0.5 block truncate text-xs text-[var(--brand-muted)]">
+                                {product.category || product.subcategory || "Collection"}
+                              </span>
+                            </span>
+                            <ChevronRight size={16} className="shrink-0 text-[var(--brand-muted)]" aria-hidden="true" />
+                          </button>
+                        );
+                      })}
+                      <button
+                        type="button"
+                        onClick={handleSearchSubmit}
+                        className="w-full px-4 py-2.5 text-left text-xs font-bold text-[var(--brand-primary)] transition hover:bg-[var(--brand-surface)]"
+                      >
+                        See all results for “{searchQuery.trim()}”
+                      </button>
+                    </>
+                  ) : (
+                    <p className="px-4 py-3 text-sm text-[var(--brand-muted)]">
+                      No products found for “{searchQuery.trim()}”.
+                    </p>
+                  )}
+                </div>
+              )}
+            </PageContainer>
+          </div>
+        )}
 
         {/* Accent bottom hairline */}
         <div className="pointer-events-none absolute bottom-0 left-0 right-0 h-[1.5px] bg-gradient-to-r from-transparent via-[var(--brand-gold)]/70 to-transparent" />
