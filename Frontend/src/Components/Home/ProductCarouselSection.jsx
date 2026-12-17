@@ -13,6 +13,7 @@ const ProductCarouselSection = ({
   onToggleWishlist,
   onAddToCart,
   onBuyNow,
+  autoScrollInterval = 3500,
   surfaceClass = "bg-[var(--brand-background)]",
 }) => {
   const carouselRef = useRef(null);
@@ -68,10 +69,10 @@ const ProductCarouselSection = ({
       }
 
       scrollCarousel(1);
-    }, 2500);
+    }, autoScrollInterval);
 
     return () => window.clearInterval(intervalId);
-  }, [autoScrollPaused, products.length, scrollCarousel]);
+  }, [autoScrollInterval, autoScrollPaused, products.length, scrollCarousel]);
 
   return (
     <section
