@@ -247,6 +247,18 @@ async function hasPreviousCustomerOrder(userId) {
   return Number(rows[0]?.order_count) > 0;
 }
 
+async function getCustomerCouponUsageCount(userId, coupon) {
+  const [[row]] = await db.execute(
+    `SELECT COUNT(*) AS usage_count
+     FROM orders
+     WHERE user_id = ?
+       AND (coupon_id = ? OR (coupon_id IS NULL AND UPPER(coupon_code) = UPPER(?)))
+       AND LOWER(COALESCE(order_status, '')) NOT IN ('pending', 'cancelled', 'canceled')`,
+    [userId, coupon.id, coupon.code],
+  );
+  return Number(row?.usage_count ?? 0);
+}
+
 export async function validateCoupon(request, response) {
   const code = typeof request.body?.code === "string" ? request.body.code.trim().toUpperCase() : "";
   try {
@@ -291,7 +303,7 @@ export async function getCouponQuote({ code: rawCode, userId, items: rawItems })
   const [[coupon]] = await db.execute(
     `SELECT id, code, name, discount_type, discount_value, min_order_value,
             start_date > NOW() AS not_started, expiry_date < NOW() AS expired,
-            usage_limit_global, usage_count, status, coupon_scope,
+            usage_limit_global, usage_limit_per_customer, usage_count, status, coupon_scope,
             applicable_product_ids, applicable_category_ids
      FROM coupons WHERE UPPER(code) = ? LIMIT 1`,
     [code],
@@ -305,8 +317,16 @@ export async function getCouponQuote({ code: rawCode, userId, items: rawItems })
   if (coupon.usage_limit_global != null && Number(coupon.usage_count) >= Number(coupon.usage_limit_global)) {
     throw new CouponValidationError("This coupon has reached its usage limit.");
   }
+  if (!userId) {
+    throw new CouponValidationError("Sign in to use this coupon.", 401);
+  }
+  if (
+    coupon.usage_limit_per_customer != null &&
+    await getCustomerCouponUsageCount(userId, coupon) >= Number(coupon.usage_limit_per_customer)
+  ) {
+    throw new CouponValidationError("You have already used this coupon the maximum number of times.");
+  }
   if (["first_order_only", "new_customers_only"].includes(coupon.coupon_scope)) {
-    if (!userId) throw new CouponValidationError("Sign in to use this first-order coupon.", 401);
     if (await hasPreviousCustomerOrder(userId)) {
       throw new CouponValidationError("This coupon is only available for your first order.");
     }

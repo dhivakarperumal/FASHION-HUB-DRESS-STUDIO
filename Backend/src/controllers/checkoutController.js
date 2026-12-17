@@ -664,8 +664,35 @@ async function clearPurchasedCartItems(connection, userId, items) {
   }
 }
 
-async function incrementCouponUsage(connection, couponId) {
+async function incrementCouponUsage(connection, couponId, userId, orderId, couponCode) {
   if (couponId == null) return;
+
+  const [[coupon]] = await connection.execute(
+    `SELECT usage_count, usage_limit_global, usage_limit_per_customer
+     FROM coupons
+     WHERE id = ?
+     LIMIT 1
+     FOR UPDATE`,
+    [couponId],
+  );
+  if (!coupon) {
+    throw new CheckoutError("The coupon is no longer available.", 409);
+  }
+
+  const [customerOrders] = await connection.execute(
+    `SELECT id
+     FROM orders
+     WHERE user_id = ?
+       AND (coupon_id = ? OR (coupon_id IS NULL AND UPPER(coupon_code) = UPPER(?)))
+       AND id <> ?
+       AND LOWER(COALESCE(order_status, '')) NOT IN ('pending', 'cancelled', 'canceled')
+     FOR UPDATE`,
+    [userId, couponId, couponCode, orderId],
+  );
+  if (customerOrders.length >= Number(coupon.usage_limit_per_customer)) {
+    throw new CheckoutError("The coupon limit was reached for this customer.", 409);
+  }
+
   const [result] = await connection.execute(
     `UPDATE coupons
      SET usage_count = usage_count + 1
@@ -703,7 +730,7 @@ async function finalizeOrder(userId, orderId, paymentId) {
     await connection.beginTransaction();
     const [[order]] = await connection.execute(
       `SELECT id, user_id, order_no, order_status, payment_status, payment_method,
-              total_amount, checkout_address, coupon_id, checkout_reference, razorpay_payment_id
+              total_amount, checkout_address, coupon_id, coupon_code, checkout_reference, razorpay_payment_id
        FROM orders
        WHERE id = ? AND user_id = ?
        LIMIT 1
@@ -731,7 +758,7 @@ async function finalizeOrder(userId, orderId, paymentId) {
     await saveAddressBookEntry(connection, userId, checkoutAddress);
     await clearPurchasedCartItems(connection, userId, items);
 
-    await incrementCouponUsage(connection, order.coupon_id);
+    await incrementCouponUsage(connection, order.coupon_id, userId, order.id, order.coupon_code);
 
     const total = Number(order.total_amount);
     const payment = [{
@@ -850,6 +877,8 @@ export async function verifyRazorpayCheckout(request, response) {
           Number(payment.amount),
           error instanceof InventoryError
             ? "Payment was received, but the order could not be completed. A refund has been requested."
+            : /coupon limit was reached/.test(error.message)
+              ? "The coupon's usage limit was reached before this payment could complete. A refund has been requested."
             : "This order was already paid. A refund has been requested for the duplicate payment.",
         );
       }
@@ -916,7 +945,13 @@ export async function createCodCheckout(request, response) {
         makeAddressRecord(request.user.userId, input.address),
       );
       await clearPurchasedCartItems(connection, request.user.userId, items);
-      await incrementCouponUsage(connection, quote.coupon?.id);
+      await incrementCouponUsage(
+        connection,
+        quote.coupon?.id,
+        request.user.userId,
+        order.id,
+        quote.coupon?.code,
+      );
       await connection.commit();
       return response.status(201).json({
         order: publicOrder({
