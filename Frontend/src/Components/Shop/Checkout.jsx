@@ -692,7 +692,7 @@ const Checkout = () => {
                     ) : null}
                   </div>
 
-                  <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[var(--brand-border)] bg-[var(--brand-background)] p-4">
+                  <div className="mb-5 flex flex-col items-stretch gap-3 rounded-xl border border-[var(--brand-border)] bg-[var(--brand-background)] p-4 sm:flex-row sm:items-center sm:justify-between">
                     <div className="min-w-0 flex-1">
                       <p className="text-sm font-bold text-[var(--brand-text)]">Calculate delivery from your location</p>
                       <p className="mt-1 text-xs leading-5 text-[var(--brand-muted)]">
@@ -721,7 +721,7 @@ const Checkout = () => {
                       type="button"
                       onClick={useCurrentLocation}
                       disabled={locatingCustomer || calculatingAddress}
-                      className="inline-flex min-h-10 shrink-0 items-center justify-center gap-2 rounded-lg bg-[var(--brand-primary-dark)] px-4 py-2 text-sm font-bold text-white transition hover:bg-[var(--brand-primary)] disabled:cursor-wait disabled:opacity-60"
+                      className="inline-flex min-h-10 w-full shrink-0 items-center justify-center gap-2 rounded-lg bg-[var(--brand-primary-dark)] px-4 py-2 text-sm font-bold text-white transition hover:bg-[var(--brand-primary)] disabled:cursor-wait disabled:opacity-60 sm:w-auto"
                     >
                       <LocateFixed size={16} aria-hidden="true" />
                       {locatingCustomer ? "Getting location..." : "Use current location"}
