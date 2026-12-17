@@ -23,7 +23,7 @@ function readLegacyAmount(value, fallback, label, max = 9999999999.99) {
 
 async function getLegacyDeliverySettings() {
   const [rows] = await db.execute(
-    "SELECT setting_value FROM app_settings WHERE setting_key = ? LIMIT 1",
+    "SELECT setting_value FROM app_settings WHERE BINARY setting_key = BINARY ? LIMIT 1",
     ["delivery"],
   );
   if (!rows[0]) return DEFAULT_DELIVERY_SETTINGS;

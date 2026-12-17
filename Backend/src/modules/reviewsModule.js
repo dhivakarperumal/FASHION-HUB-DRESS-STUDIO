@@ -55,8 +55,8 @@ export async function initializeReviewsModule() {
        AND o.created_at <= r.created_at
      JOIN order_items oi
        ON oi.order_id = o.id
-       AND oi.product_id REGEXP '^[0-9]+$'
-       AND CAST(oi.product_id AS UNSIGNED) = r.product_id
+      AND BINARY oi.product_id REGEXP '^[0-9]+$'
+       AND BINARY CAST(oi.product_id AS UNSIGNED) = r.product_id
      WHERE r.order_id IS NULL
        AND r.user_id IS NOT NULL
        AND r.product_id IS NOT NULL
