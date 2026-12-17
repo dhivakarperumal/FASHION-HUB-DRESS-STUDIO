@@ -75,6 +75,35 @@ test("reverse geocoding maps available postal address fields", async () => {
   }
 });
 
+test("reverse geocoding uses a nearby locality when no street is available", async () => {
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = async () => ({
+    ok: true,
+    json: async () => ({
+      display_name: "Mettur, Tiruppur, Tamil Nadu, India",
+      address: {
+        village: "Mettur",
+        county: "Tiruppur",
+        state: "Tamil Nadu",
+        country: "India",
+        postcode: "638106",
+      },
+    }),
+  });
+
+  try {
+    assert.deepEqual(await reverseGeocodeCoordinates({ latitude: 11, longitude: 77 }), {
+      street: "Mettur",
+      city: "Mettur",
+      state: "Tamil Nadu",
+      country: "India",
+      pinCode: "638106",
+    });
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
 test("reverse geocoding reports an unavailable lookup explicitly", async () => {
   const originalFetch = globalThis.fetch;
   globalThis.fetch = async () => ({ ok: false });

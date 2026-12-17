@@ -401,15 +401,13 @@ const Checkout = () => {
       const location = await getCurrentCoordinates();
       setCustomerLocation(location);
       setLocationError("");
-      const coordinateAddress = `GPS coordinates: ${location.latitude.toFixed(6)}, ${location.longitude.toFixed(6)}`;
       try {
         const fetchedAddress = await reverseGeocodeCoordinates(location);
         setAddress((current) => ({
           ...current,
-          street: fetchedAddress.street ||
-            (!current.street.trim() || current.street.startsWith("GPS coordinates:")
-              ? coordinateAddress
-              : current.street),
+          street: current.street.trim().startsWith("GPS coordinates:")
+            ? fetchedAddress.street
+            : current.street.trim() || fetchedAddress.street,
           city: fetchedAddress.city || current.city,
           state: fetchedAddress.state
             ? (STATES.includes(fetchedAddress.state) ? fetchedAddress.state : "Other")
@@ -417,16 +415,16 @@ const Checkout = () => {
           country: fetchedAddress.country || current.country,
           pinCode: fetchedAddress.pinCode || current.pinCode,
         }));
-        setLocationError("");
+        setLocationError(fetchedAddress.street
+          ? ""
+          : "Your location was found, but a street address could not be determined. Enter it manually; delivery distance still uses your location.");
       } catch (lookupError) {
         console.error("Could not reverse geocode checkout location:", lookupError);
         setAddress((current) => ({
           ...current,
-          street: !current.street.trim() || current.street.startsWith("GPS coordinates:")
-            ? coordinateAddress
-            : current.street,
+          street: current.street.trim().startsWith("GPS coordinates:") ? "" : current.street,
         }));
-        setLocationError("GPS location is set, but the address lookup failed. Please enter the address manually; distance pricing still uses your location.");
+        setLocationError("Your location was found, but the street address lookup failed. Enter it manually; delivery distance still uses your location.");
       }
     } catch (error) {
       setLocationError(error.message || "Could not get your current location.");
@@ -704,11 +702,6 @@ const Checkout = () => {
                       {distanceKm !== null && (
                         <p className="mt-1 text-xs font-semibold text-[var(--brand-primary-dark)]" role="status">
                           Approximate distance: {distanceKm.toFixed(1)} km
-                        </p>
-                      )}
-                      {customerLocation && (
-                        <p className="mt-1 text-xs text-[var(--brand-muted)]">
-                          Coordinates: {customerLocation.latitude.toFixed(6)}, {customerLocation.longitude.toFixed(6)}
                         </p>
                       )}
                     </div>

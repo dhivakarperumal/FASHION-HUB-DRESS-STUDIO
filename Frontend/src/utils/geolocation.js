@@ -90,9 +90,21 @@ export async function reverseGeocodeCoordinates({ latitude, longitude }) {
     address.unclassified ||
     address.service ||
     "";
+  const street = [address.house_number || address.building, road].filter(Boolean).join(" ");
+  const fallbackStreet = [
+    address.neighbourhood,
+    address.suburb,
+    address.quarter,
+    address.hamlet,
+    address.locality,
+    address.village,
+    address.town,
+    address.city,
+    result.name,
+  ].find((part) => typeof part === "string" && part.trim()) || result.display_name || "";
 
   return {
-    street: [address.house_number || address.building, road].filter(Boolean).join(" "),
+    street: street || fallbackStreet,
     city: address.city || address.town || address.village || address.municipality || "",
     state: address.state || "",
     country: address.country || "",
