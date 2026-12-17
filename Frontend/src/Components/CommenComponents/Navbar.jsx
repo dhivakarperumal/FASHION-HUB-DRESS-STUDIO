@@ -798,7 +798,7 @@ const Navbar = () => {
             <PageContainer className="py-3 sm:py-4">
               <form
                 onSubmit={handleSearchSubmit}
-                className="mx-auto flex w-full gap-2 rounded-xl border border-[var(--brand-gold-light)]/90 bg-white/95 p-2 shadow-[0_18px_36px_-16px_rgba(53,16,39,0.28)] backdrop-blur-xl lg:w-[40%]"
+                className="ml-auto flex w-full gap-2 rounded-xl border border-[var(--brand-gold-light)]/90 bg-white/95 p-2 shadow-[0_18px_36px_-16px_rgba(53,16,39,0.28)] backdrop-blur-xl lg:w-[40%]"
               >
                 <label htmlFor="navbar-product-search" className="sr-only">
                   Search products
@@ -839,7 +839,7 @@ const Navbar = () => {
                   id="navbar-product-search-results"
                   role="listbox"
                   aria-label="Product search results"
-                  className="mx-auto mt-2 w-full overflow-hidden rounded-xl border border-[var(--brand-gold-light)]/70 bg-white shadow-sm lg:w-[40%]"
+                  className="ml-auto mt-2 w-full overflow-hidden rounded-xl border border-[var(--brand-gold-light)]/70 bg-white shadow-sm lg:w-[40%]"
                 >
                   {searchProductsLoading ? (
                     <p className="px-4 py-3 text-sm text-[var(--brand-muted)]">Loading products...</p>
