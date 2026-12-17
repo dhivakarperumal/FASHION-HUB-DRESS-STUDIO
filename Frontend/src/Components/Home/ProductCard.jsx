@@ -76,12 +76,12 @@ const ProductCard = ({
   onBuyNow,
 }) => {
   const [quickViewOpen, setQuickViewOpen] = useState(false);
-  const [quickViewMode, setQuickViewMode] = useState("add");
   const [selectedVariantIndex, setSelectedVariantIndex] = useState(0);
   const [selectedSize, setSelectedSize] = useState("");
   const [selectedQuickImage, setSelectedQuickImage] = useState(0);
   const [selectedQuantity, setSelectedQuantity] = useState(1);
   const [submitting, setSubmitting] = useState(false);
+  const [submittingAction, setSubmittingAction] = useState(null);
   const colorVariants = getColorVariants(product);
   const selectedVariant = colorVariants[selectedVariantIndex] || colorVariants[0] || null;
   const sizeOptions = selectedVariant ? getSizes(selectedVariant, product) : [];
@@ -137,8 +137,7 @@ const ProductCard = ({
     return () => document.removeEventListener("keydown", handleKeyDown);
   }, [quickViewOpen, submitting]);
 
-  const openQuickView = (mode) => {
-    setQuickViewMode(mode);
+  const openQuickView = () => {
     setSelectedVariantIndex(0);
     setSelectedSize("");
     setSelectedQuickImage(0);
@@ -146,7 +145,7 @@ const ProductCard = ({
     setQuickViewOpen(true);
   };
 
-  const handleQuickViewSubmit = async () => {
+  const handleQuickViewSubmit = async (actionMode) => {
     if (!selectedVariant) {
       toast.error("Please choose a color.");
       return;
@@ -161,9 +160,13 @@ const ProductCard = ({
       return;
     }
 
-    const action = quickViewMode === "buy" ? onBuyNow : onAddToCart;
-    if (!action) return;
+    const action = actionMode === "buy" ? onBuyNow : onAddToCart;
+    if (!action) {
+      toast.error(actionMode === "buy" ? "Checkout is unavailable right now." : "Cart is unavailable right now.");
+      return;
+    }
     setSubmitting(true);
+    setSubmittingAction(actionMode);
     try {
       if (await action(product, selectedVariant, activeSize, safeSelectedQuantity)) {
         setQuickViewOpen(false);
@@ -171,12 +174,13 @@ const ProductCard = ({
     } catch (error) {
       console.error("Could not complete product action from quick view:", error);
       toast.error(
-        quickViewMode === "buy"
+        actionMode === "buy"
           ? "Could not open checkout for this product."
           : "Could not add this product to your cart.",
       );
     } finally {
       setSubmitting(false);
+      setSubmittingAction(null);
     }
   };
 
@@ -266,7 +270,7 @@ const ProductCard = ({
         <div className="mt-2.5 grid grid-cols-2 gap-2">
           <button
             type="button"
-            onClick={() => openQuickView("add")}
+            onClick={openQuickView}
             className="flex min-h-9 items-center justify-center gap-1 rounded-lg border border-[var(--brand-primary)] bg-[var(--brand-primary)] px-1.5 text-[11px] font-bold text-white transition hover:border-[var(--brand-primary-dark)] hover:bg-[var(--brand-primary-dark)]"
           >
             <ShoppingCart size={14} />
@@ -274,7 +278,7 @@ const ProductCard = ({
           </button>
           <button
             type="button"
-            onClick={() => openQuickView("buy")}
+            onClick={openQuickView}
             className="flex min-h-9 items-center justify-center gap-1 rounded-lg bg-[var(--brand-gold)] px-1.5 text-[11px] font-bold text-[var(--brand-primary-dark)] transition hover:bg-[var(--brand-gold-light)]"
           >
             <Zap size={14} fill="currentColor" />
@@ -516,22 +520,23 @@ const ProductCard = ({
               </div>
             </div>
             <footer className="grid shrink-0 grid-cols-2 gap-2 border-t border-[var(--brand-primary)]/10 bg-white px-4 py-3 sm:px-5 md:flex md:justify-end md:px-6 md:py-4">
-              <Link
-                to={`/product/${product.id}`}
-                onClick={() => setQuickViewOpen(false)}
-                className="inline-flex min-h-11 items-center justify-center rounded-xl border border-[var(--brand-primary)]/25 px-2 text-xs font-bold text-[var(--brand-primary-dark)] transition hover:bg-[var(--brand-primary)]/5 sm:text-sm md:px-4"
-              >
-                View details
-              </Link>
               <button
                 type="button"
-                onClick={handleQuickViewSubmit}
+                onClick={() => handleQuickViewSubmit("add")}
                 disabled={submitting || !inStock}
-                className="min-h-11 rounded-xl bg-[var(--brand-primary)] px-2 text-xs font-bold text-white transition hover:bg-[var(--brand-primary-dark)] disabled:cursor-not-allowed disabled:opacity-60 sm:text-sm md:min-w-36 md:px-4"
+                className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl bg-[var(--brand-primary)] px-2 text-xs font-bold text-white transition hover:bg-[var(--brand-primary-dark)] disabled:cursor-not-allowed disabled:opacity-60 sm:gap-2 sm:text-sm md:min-w-36 md:px-4"
               >
-                {submitting
-                  ? quickViewMode === "buy" ? "Preparing checkout..." : "Adding..."
-                  : quickViewMode === "buy" ? "Buy Now" : "Add to Cart"}
+                <ShoppingCart size={15} aria-hidden="true" />
+                {submitting && submittingAction === "add" ? "Adding..." : "Add to Cart"}
+              </button>
+              <button
+                type="button"
+                onClick={() => handleQuickViewSubmit("buy")}
+                disabled={submitting || !inStock}
+                className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl bg-[var(--brand-gold)] px-2 text-xs font-bold text-[var(--brand-primary-dark)] transition hover:bg-[var(--brand-gold-light)] disabled:cursor-not-allowed disabled:opacity-60 sm:gap-2 sm:text-sm md:min-w-36 md:px-4"
+              >
+                <Zap size={15} fill="currentColor" aria-hidden="true" />
+                {submitting && submittingAction === "buy" ? "Preparing checkout..." : "Buy Now"}
               </button>
             </footer>
           </section>
