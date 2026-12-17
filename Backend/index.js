@@ -16,6 +16,7 @@ import offersRouter from "./src/routers/offersRoutes.js";
 import reportsRouter from "./src/routers/reportsRoutes.js";
 import reviewsRouter from "./src/routers/reviewsRoutes.js";
 import settingsRouter from "./src/routers/settingsRoutes.js";
+import homeSectionsRouter from "./src/routers/homeSectionsRoutes.js";
 import taxSettingsRouter from "./src/routers/taxSettingsRoutes.js";
 import deliverySettingsRouter from "./src/routers/deliverySettingsRoutes.js";
 import wishlistRouter from "./src/routers/wishlistRoutes.js";
@@ -29,6 +30,7 @@ import { initializeProductsModule } from "./src/modules/productsModule.js";
 import { initializeOrdersModule } from "./src/modules/ordersModule.js";
 import { initializeReviewsModule } from "./src/modules/reviewsModule.js";
 import { initializeSettingsModule } from "./src/modules/settingsModule.js";
+import { initializeHomeSectionsModule } from "./src/modules/homeSectionsModule.js";
 import { initializeTaxSettingsModule } from "./src/modules/taxSettingsModule.js";
 import { initializeDeliverySettingsModule } from "./src/modules/deliverySettingsModule.js";
 import { initializeVideosModule } from "./src/modules/videosModule.js";
@@ -62,6 +64,7 @@ app.use("/api/reviews", reviewsRouter);
 app.use("/api", taxSettingsRouter);
 app.use("/api", deliverySettingsRouter);
 app.use("/api", settingsRouter);
+app.use("/api", homeSectionsRouter);
 app.use("/api/videos", videosRouter);
 
 app.get("/", (_request, response) => {
@@ -87,6 +90,7 @@ async function startServer() {
   await initializeOffersModule();
   await initializeReviewsModule();
   await initializeSettingsModule();
+  await initializeHomeSectionsModule();
   await initializeTaxSettingsModule();
   await initializeDeliverySettingsModule();
   await initializeVideosModule();

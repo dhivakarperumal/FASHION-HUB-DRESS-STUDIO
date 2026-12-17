@@ -1,7 +1,6 @@
 import {
   DEFAULT_CODE_SETTINGS,
   DEFAULT_RECEIPT_SETTINGS,
-  DEFAULT_HOME_SECTION_SETTINGS,
   getSettingByKey,
   upsertSettingByKey,
 } from "../modules/settingsModule.js";
@@ -89,48 +88,3 @@ export async function saveCodeSettingsHandler(request, response) {
   }
 }
 
-function normalizeHomeSections(value) {
-  const incoming = Array.isArray(value) ? value : [];
-  const incomingById = new Map(
-    incoming
-      .filter((item) => item && typeof item === "object")
-      .map((item) => [String(item.id || ""), item]),
-  );
-
-  return DEFAULT_HOME_SECTION_SETTINGS
-    .map((defaultSection) => {
-      const saved = incomingById.get(defaultSection.id);
-      const requestedPosition = Number(saved?.position);
-      return {
-        id: defaultSection.id,
-        label: defaultSection.label,
-        visible: typeof saved?.visible === "boolean" ? saved.visible : defaultSection.visible,
-        position: Number.isSafeInteger(requestedPosition) && requestedPosition >= 1
-          ? requestedPosition
-          : defaultSection.position,
-      };
-    })
-    .sort((first, second) => first.position - second.position)
-    .map((section, index) => ({ ...section, position: index + 1 }));
-}
-
-export async function getHomeSectionSettingsHandler(_request, response) {
-  try {
-    const saved = await getSettingByKey("home_sections", DEFAULT_HOME_SECTION_SETTINGS);
-    return response.json(normalizeHomeSections(saved));
-  } catch (error) {
-    console.error("Could not load home section settings:", error);
-    return response.status(500).json({ message: "Could not load home section settings." });
-  }
-}
-
-export async function saveHomeSectionSettingsHandler(request, response) {
-  const sections = normalizeHomeSections(request.body?.sections);
-  try {
-    const saved = await upsertSettingByKey("home_sections", sections);
-    return response.json(saved);
-  } catch (error) {
-    console.error("Could not save home section settings:", error);
-    return response.status(500).json({ message: "Could not save home section settings." });
-  }
-}
