@@ -1,10 +1,13 @@
 
 import { useEffect, useState } from "react";
-import { Shirt } from "lucide-react";
+import { Link } from "react-router-dom";
+import { PackageSearch, Shirt } from "lucide-react";
 import PageContainer from "./PageContainer";
 import api from "../../api";
+import { useAuth } from "../../PrivateRouter/AuthContext";
 
 const Header = () => {
+  const { user } = useAuth();
   const [headerOffers, setHeaderOffers] = useState([]);
   const [currentOfferIndex, setCurrentOfferIndex] = useState(0);
   const [offerTransitionEnabled, setOfferTransitionEnabled] = useState(true);
@@ -96,10 +99,23 @@ const Header = () => {
             )}
           </div>
 
-          <div className="hidden items-center gap-2 text-[#fff7e8]/90 xl:flex">
-            <span aria-hidden="true" className="text-base">❧</span>
-            <span>FASHION THAT TELLS YOUR STORY</span>
-            <span aria-hidden="true" className="text-base">❧</span>
+          <div className="hidden items-center justify-end gap-2 text-[#fff7e8]/90 xl:flex">
+            {user ? (
+              <Link
+                to="/profile"
+                state={{ profileSection: "track" }}
+                className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-[#ffe28a]/60 px-3 py-1 font-bold text-[#ffe28a] transition hover:bg-[#ffe28a]/10"
+              >
+                <PackageSearch size={14} aria-hidden="true" />
+                Track Order
+              </Link>
+            ) : (
+              <>
+                <span aria-hidden="true" className="text-base">❧</span>
+                <span>FASHION THAT TELLS YOUR STORY</span>
+                <span aria-hidden="true" className="text-base">❧</span>
+              </>
+            )}
           </div>
 
         </div>

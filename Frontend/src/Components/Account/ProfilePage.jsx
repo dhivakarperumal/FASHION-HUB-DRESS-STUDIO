@@ -48,6 +48,9 @@ const ProfilePage = () => {
   const { logout } = useContext(AuthContext);
   const location = useLocation();
   const navigate = useNavigate();
+  const requestedSection = ["orders", "track"].includes(location.state?.profileSection)
+    ? location.state.profileSection
+    : "profile";
   const [orderToOpen, setOrderToOpen] = useState(() => {
     if (location.state?.profileSection !== "orders") return null;
     const id = location.state.orderId == null ? "" : String(location.state.orderId);
@@ -57,11 +60,11 @@ const ProfilePage = () => {
   const [profile, setProfile] = useState(EMPTY_PROFILE);
   const [sectionSelection, setSectionSelection] = useState(() => ({
     locationKey: location.key,
-    section: location.state?.profileSection === "orders" ? "orders" : "profile",
+    section: requestedSection,
   }));
   const activeSection = sectionSelection.locationKey === location.key
     ? sectionSelection.section
-    : location.state?.profileSection === "orders" ? "orders" : "profile";
+    : requestedSection;
   const setActiveSection = (section) => {
     setSectionSelection({ locationKey: location.key, section });
   };
