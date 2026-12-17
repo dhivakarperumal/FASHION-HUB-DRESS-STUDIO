@@ -74,6 +74,7 @@ const ProductCard = ({
   onToggleWishlist,
   onAddToCart,
   onBuyNow,
+  isDuplicate = false,
 }) => {
   const [quickViewOpen, setQuickViewOpen] = useState(false);
   const [selectedVariantIndex, setSelectedVariantIndex] = useState(0);
@@ -187,7 +188,12 @@ const ProductCard = ({
   return (
     <article className="group overflow-hidden rounded-[18px] border border-[var(--brand-border)] bg-[var(--brand-surface)] shadow-[0_8px_22px_rgba(74,15,53,0.07)] transition duration-300 hover:border-[var(--brand-gold)] hover:shadow-[0_14px_30px_rgba(74,15,53,0.13)]">
       <div className="relative aspect-square overflow-hidden bg-[var(--brand-background)]">
-        <Link to={`/product/${product.id}`} aria-label={`View ${product.name} details`} className="block h-full w-full">
+        <Link
+          to={`/product/${product.id}`}
+          aria-label={`View ${product.name} details`}
+          tabIndex={isDuplicate ? -1 : undefined}
+          className="block h-full w-full"
+        >
           <img
             src={product.image}
             alt={product.name}
@@ -203,6 +209,7 @@ const ProductCard = ({
         <button
           type="button"
           onClick={() => onToggleWishlist?.(product)}
+          tabIndex={isDuplicate ? -1 : undefined}
           aria-label={
             isWishlisted
               ? `Remove ${product.name} from wishlist`
@@ -223,7 +230,11 @@ const ProductCard = ({
           className="truncate text-sm font-bold leading-5 text-[var(--brand-text)]"
           title={product.name}
         >
-          <Link to={`/product/${product.id}`} className="transition hover:text-[var(--brand-primary)]">
+          <Link
+            to={`/product/${product.id}`}
+            tabIndex={isDuplicate ? -1 : undefined}
+            className="transition hover:text-[var(--brand-primary)]"
+          >
             {product.name}
           </Link>
         </h3>
@@ -271,6 +282,7 @@ const ProductCard = ({
           <button
             type="button"
             onClick={openQuickView}
+            tabIndex={isDuplicate ? -1 : undefined}
             className="flex min-h-9 items-center justify-center gap-1 rounded-lg border border-[var(--brand-primary)] bg-[var(--brand-primary)] px-1.5 text-[11px] font-bold text-white transition hover:border-[var(--brand-primary-dark)] hover:bg-[var(--brand-primary-dark)]"
           >
             <ShoppingCart size={14} />
@@ -279,6 +291,7 @@ const ProductCard = ({
           <button
             type="button"
             onClick={openQuickView}
+            tabIndex={isDuplicate ? -1 : undefined}
             className="flex min-h-9 items-center justify-center gap-1 rounded-lg bg-[var(--brand-gold)] px-1.5 text-[11px] font-bold text-[var(--brand-primary-dark)] transition hover:bg-[var(--brand-gold-light)]"
           >
             <Zap size={14} fill="currentColor" />

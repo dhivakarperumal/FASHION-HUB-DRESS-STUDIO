@@ -129,7 +129,6 @@ const ProductCarouselSection = ({
                 key={`${isDuplicate ? "duplicate-" : ""}${product.id}`}
                 data-product-loop-point={isDuplicate && index === products.length ? "" : undefined}
                 aria-hidden={isDuplicate}
-                inert={isDuplicate}
                 className="w-full shrink-0 snap-start sm:w-[44%] lg:w-[calc((100%-4rem)/5)]"
               >
                 <ProductCard
@@ -140,6 +139,7 @@ const ProductCarouselSection = ({
                   onToggleWishlist={onToggleWishlist}
                   onAddToCart={onAddToCart}
                   onBuyNow={onBuyNow}
+                  isDuplicate={isDuplicate}
                 />
               </div>
             );
