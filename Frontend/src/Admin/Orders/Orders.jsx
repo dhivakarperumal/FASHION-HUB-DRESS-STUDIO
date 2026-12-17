@@ -285,9 +285,10 @@ const OrdersContent = ({ view = "all" }) => {
 
   const handleStatusChange = useCallback((order, status) => {
     if (!getAvailableOrderStatuses(order.status).includes(status)) return;
-    if (status === "Shipped") {
+    if (status === "Shipped" || status === "Delivered") {
       setShipmentModal({
         orderId: order.id,
+        nextStatus: status,
         courierName: order.courier_name || "",
         courierNumber: order.courier_number || "",
         errors: {},
@@ -317,7 +318,7 @@ const OrdersContent = ({ view = "all" }) => {
       setShipmentModal((previous) => ({ ...previous, errors }));
       return;
     }
-    const updated = await updateOrderStatus(shipmentModal.orderId, "Shipped", { courierName, courierNumber });
+    const updated = await updateOrderStatus(shipmentModal.orderId, shipmentModal.nextStatus, { courierName, courierNumber });
     if (updated) setShipmentModal(null);
   }, [shipmentModal, updateOrderStatus]);
 

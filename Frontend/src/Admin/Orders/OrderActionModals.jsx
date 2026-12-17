@@ -10,6 +10,7 @@ export function ShipmentModal({
   onConfirm,
 }) {
   if (!modal) return null;
+  const isDelivery = modal.nextStatus === "Delivered";
 
   return createPortal(
     <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-[var(--brand-text)]/60 p-4 backdrop-blur-sm">
@@ -22,7 +23,9 @@ export function ShipmentModal({
         <header className="flex items-start justify-between gap-4 border-b border-[var(--brand-border)] px-5 py-4">
           <div>
             <p className="text-[10px] font-extrabold uppercase tracking-[0.18em] text-[var(--brand-primary)]">Shipment Details</p>
-            <h2 id="shipment-modal-title" className="mt-1 text-xl font-black text-[var(--brand-text)]">Confirm Shipment</h2>
+            <h2 id="shipment-modal-title" className="mt-1 text-xl font-black text-[var(--brand-text)]">
+              {isDelivery ? "Confirm Delivery" : "Confirm Shipment"}
+            </h2>
           </div>
           <button
             type="button"
@@ -85,7 +88,7 @@ export function ShipmentModal({
             disabled={saving}
             className="rounded-xl bg-[var(--brand-primary-dark)] px-4 py-2.5 text-sm font-bold text-white shadow-sm hover:bg-[var(--brand-primary)] disabled:cursor-wait disabled:opacity-60"
           >
-            {saving ? "Saving..." : "Confirm Shipment"}
+            {saving ? "Saving..." : isDelivery ? "Confirm Delivery" : "Confirm Shipment"}
           </button>
         </footer>
       </section>

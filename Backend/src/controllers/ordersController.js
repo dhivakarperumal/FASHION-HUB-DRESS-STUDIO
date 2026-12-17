@@ -76,8 +76,9 @@ export async function updateOrderStatus(request, response) {
   if (!VALID_ORDER_STATUSES.has(status)) {
     return response.status(400).json({ message: "Order status is invalid." });
   }
-  if (status === "Shipped" && (!courierName || !courierNumber)) {
-    return response.status(400).json({ message: "Courier name and courier number are required for shipped orders." });
+  const requiresCourierDetails = status === "Shipped" || status === "Delivered";
+  if (requiresCourierDetails && (!courierName || !courierNumber)) {
+    return response.status(400).json({ message: "Courier name and courier number are required for shipped and delivered orders." });
   }
   if (status === "Cancelled" && !VALID_CANCELLATION_REASONS.has(cancellationReason)) {
     return response.status(400).json({ message: "Select a valid cancellation reason." });
@@ -128,7 +129,7 @@ export async function updateOrderStatus(request, response) {
 
     const updates = [`${quoteColumn(statusColumn)} = ?`];
     const params = [status];
-    if (status === "Shipped") {
+    if (requiresCourierDetails) {
       if (!columns.has("courier_name") || !columns.has("courier_number")) {
         return response.status(500).json({ message: "Courier storage columns are not available." });
       }
