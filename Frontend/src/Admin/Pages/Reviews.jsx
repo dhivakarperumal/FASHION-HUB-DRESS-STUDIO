@@ -18,6 +18,7 @@ import {
   Camera,
   Upload,
   ChevronRight,
+  ChevronDown,
   RefreshCw,
 } from "lucide-react";
 import api from "../../api";
@@ -33,7 +34,9 @@ const resolveReviewImage = (image) => {
 const Reviews = () => {
   const { reviewsCache, setReviewsCache } = useAdmin();
   const reviewsCacheRef = useRef(reviewsCache);
-  reviewsCacheRef.current = reviewsCache;
+  useEffect(() => {
+    reviewsCacheRef.current = reviewsCache;
+  }, [reviewsCache]);
   const [filter, setFilter] = useState("All");
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedRating, setSelectedRating] = useState(null);
@@ -52,6 +55,7 @@ const Reviews = () => {
   // Add Review State
   const [showAddModal, setShowAddModal] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const [imageUploading, setImageUploading] = useState(false);
   const [products, setProducts] = useState([]);
   const [productsLoading, setProductsLoading] = useState(false);
   const [newReview, setNewReview] = useState({
@@ -111,6 +115,20 @@ const Reviews = () => {
     void fetchProducts();
     return () => { active = false; };
   }, [showAddModal, products.length]);
+
+  useEffect(() => {
+    if (!showAddModal && !activeReplyId) return;
+    const handleKeyDown = (event) => {
+      if (event.key !== "Escape") return;
+      if (showAddModal && !submitting && !imageUploading) {
+        setShowAddModal(false);
+      } else if (activeReplyId) {
+        setActiveReplyId(null);
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [showAddModal, activeReplyId, submitting, imageUploading]);
 
   const handleStatusUpdate = async (id, status) => {
     if (refreshing) return;
@@ -192,6 +210,7 @@ const Reviews = () => {
     }
 
     try {
+      setImageUploading(true);
       const formData = new FormData();
       formData.append("image", file);
       const response = await api.post("/reviews/upload", formData);
@@ -200,15 +219,17 @@ const Reviews = () => {
     } catch (error) {
       console.error("Review image upload failed:", error);
       toast.error(error.response?.data?.message || "Review image upload failed");
+    } finally {
+      setImageUploading(false);
     }
   };
 
   const getStatusColor = (status) => {
     switch (status) {
-      case "Published": return "text-[var(--brand-primary)] bg-[var(--brand-primary)]/10 border-[var(--brand-primary)]/20";
-      case "Pending": return "text-[var(--brand-gold)] bg-[var(--brand-gold)]/10 border-[var(--brand-gold)]/20";
-      case "Flagged": return "text-[var(--brand-danger)] bg-[var(--brand-danger)]/10 border-[var(--brand-danger)]/20";
-      default: return "text-[var(--brand-muted)] bg-[var(--brand-muted)]/10 border-[var(--brand-muted)]/20";
+      case "Published": return "text-emerald-700 bg-emerald-50 border-emerald-200";
+      case "Pending": return "text-[var(--brand-gold-dark)] bg-[var(--brand-gold)]/15 border-[var(--brand-gold)]/30";
+      case "Flagged": return "text-rose-700 bg-rose-50 border-rose-200";
+      default: return "text-[var(--brand-muted)] bg-[var(--brand-background)] border-[var(--brand-border)]";
     }
   };
 
@@ -387,9 +408,9 @@ const Reviews = () => {
 
       {/* REVIEWS GRID */}
       {loading ? (
-        <div className="min-h-[400px] flex flex-col items-center justify-center gap-4 bg-[var(--brand-surface)]/50 rounded-[2.5rem] border border-dashed border-[var(--brand-border)]">
+        <div className="min-h-[400px] flex flex-col items-center justify-center gap-4 bg-[var(--brand-surface)]/80 rounded-3xl border border-dashed border-[var(--brand-border)]">
           <div className="relative">
-            <div className="w-12 h-12 rounded-full border-4 border-[var(--brand-surface)] border-t-[var(--brand-primary)] animate-spin"></div>
+            <div className="w-12 h-12 rounded-full border-4 border-[var(--brand-border)] border-t-[var(--brand-primary)] animate-spin"></div>
           </div>
           <p className="text-[var(--brand-muted)] font-black text-xs uppercase tracking-widest animate-pulse">Synchronizing Feedback...</p>
         </div>
@@ -478,7 +499,7 @@ const Reviews = () => {
                 </div>
 
                 {item.review_image && (
-                  <div className="relative h-32 rounded-2xl overflow-hidden border border-[var(--brand-surface)] group/img">
+                  <div className="relative h-32 rounded-2xl overflow-hidden border border-[var(--brand-border)] group/img">
                     <img
                       src={resolveReviewImage(item.review_image)}
                       alt="Review"
@@ -501,42 +522,50 @@ const Reviews = () => {
               </div>
 
               {/* Footer: Actions */}
-              <div className="p-4 mt-5 bg-[var(--brand-surface)]/70 border-t border-[var(--brand-surface)] flex items-center justify-between">
-                <div className="flex items-center gap-1">
+              <div className="px-5 py-3.5 mt-4 bg-[var(--brand-background)]/65 border-t border-[var(--brand-border)]/70 flex items-center justify-between gap-2">
+                <div className="flex items-center gap-1.5">
                   {item.status !== "Published" && (
                     <button
+                      type="button"
                       onClick={() => handleStatusUpdate(item.id, "Published")}
                       title="Approve"
-                      className="p-2.5 bg-[var(--brand-primary-dark)] text-[var(--brand-surface)] border border-[var(--brand-primary-dark)] rounded-xl hover:bg-[var(--brand-primary)] hover:border-[var(--brand-primary)] transition-all shadow-sm"
+                      aria-label="Approve review"
+                      className="p-2.5 bg-emerald-50 text-emerald-700 border border-emerald-200 rounded-xl hover:bg-emerald-600 hover:text-white hover:border-emerald-600 transition-all shadow-sm"
                     >
                       <CheckCircle className="w-4 h-4" />
                     </button>
                   )}
                   {item.status !== "Flagged" && (
                     <button
+                      type="button"
                       onClick={() => handleStatusUpdate(item.id, "Flagged")}
                       title="Flag"
-                      className="p-2.5 bg-[var(--brand-primary-dark)] text-[var(--brand-surface)] border border-[var(--brand-primary-dark)] rounded-xl hover:bg-[var(--brand-primary)] hover:border-[var(--brand-primary)] transition-all shadow-sm"
+                      aria-label="Flag review"
+                      className="p-2.5 bg-amber-50 text-amber-700 border border-amber-200 rounded-xl hover:bg-amber-600 hover:text-white hover:border-amber-600 transition-all shadow-sm"
                     >
                       <AlertCircle className="w-4 h-4" />
                     </button>
                   )}
                   <button
+                    type="button"
                     onClick={() => setActiveReplyId(activeReplyId === item.id ? null : item.id)}
                     title="Reply"
+                    aria-label="Reply to review"
                     className={`p-2.5 rounded-xl border transition-all shadow-sm
                       ${activeReplyId === item.id
-                        ? "bg-[var(--brand-text)] text-[var(--brand-surface)] border-[var(--brand-text)]"
-                        : "bg-[var(--brand-primary-dark)] text-[var(--brand-surface)] border-[var(--brand-primary-dark)] hover:bg-[var(--brand-primary)]"}`}
+                        ? "bg-[var(--brand-primary-dark)] text-white border-[var(--brand-primary-dark)]"
+                        : "bg-[var(--brand-primary)]/10 text-[var(--brand-primary-dark)] border-[var(--brand-primary)]/25 hover:bg-[var(--brand-primary)] hover:text-white hover:border-[var(--brand-primary)]"}`}
                   >
                     <Reply className="w-4 h-4" />
                   </button>
                 </div>
 
                 <button
+                  type="button"
                   onClick={() => handleDelete(item.id)}
                   title="Delete"
-                  className="p-2.5 bg-[var(--brand-primary-dark)] text-[var(--brand-surface)] hover:bg-[var(--brand-primary)] rounded-xl transition-all"
+                  aria-label="Delete review"
+                  className="p-2.5 bg-rose-50 text-rose-600 border border-rose-200 hover:bg-rose-600 hover:text-white hover:border-rose-600 rounded-xl transition-all shadow-sm"
                 >
                   <Trash2 className="w-4 h-4" />
                 </button>
@@ -572,42 +601,151 @@ const Reviews = () => {
         )
       )}
 
+      {/* TABLE REPLY MODAL */}
+      {viewMode === "table" && activeReplyId &&
+        createPortal(
+          <div
+            className="fixed inset-0 z-[100] flex items-center justify-center p-4 sm:p-6 bg-black/55 backdrop-blur-[4px]"
+            onMouseDown={(e) => {
+              if (e.target === e.currentTarget) setActiveReplyId(null);
+            }}
+          >
+            <div
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="reply-modal-title"
+              className="relative flex w-full max-w-lg flex-col overflow-hidden rounded-[1.75rem] border border-[var(--brand-border)] bg-[var(--brand-surface)] shadow-[0_28px_70px_-18px_rgba(39,6,28,0.45)]"
+            >
+              <div className="shrink-0 relative overflow-hidden bg-gradient-to-b from-[var(--brand-primary-dark)] via-[#3B0A2A] to-[#27061C] px-6 py-4 border-b border-white/10">
+                <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[var(--brand-gold-light)]/60 to-transparent" />
+                <div className="flex items-center justify-between gap-4">
+                  <div className="flex items-center gap-3">
+                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-white/15 bg-white/10 text-[var(--brand-gold-light)]">
+                      <Reply className="h-4.5 w-4.5" />
+                    </div>
+                    <div>
+                      <p className="text-[10px] font-black uppercase tracking-[0.22em] text-[var(--brand-gold-light)]">
+                        Admin Response
+                      </p>
+                      <h2 id="reply-modal-title" className="text-base font-extrabold tracking-tight text-white">
+                        Official Reply
+                      </h2>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setActiveReplyId(null)}
+                    aria-label="Close reply modal"
+                    className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-white/20 bg-white/10 text-white/85 transition hover:bg-white/20 hover:text-white"
+                  >
+                    <X className="h-4 w-4" />
+                  </button>
+                </div>
+              </div>
+
+              <div className="p-6 space-y-4">
+                <textarea
+                  rows="4"
+                  placeholder="Write your official studio response..."
+                  value={replyText}
+                  onChange={(e) => setReplyText(e.target.value)}
+                  className="w-full p-4 rounded-xl border border-[var(--brand-border)] bg-[var(--brand-background)]/60 focus:outline-none focus:ring-2 focus:ring-[var(--brand-primary)]/15 focus:border-[var(--brand-primary)] text-sm font-medium text-[var(--brand-text)] resize-none transition-all"
+                />
+                <div className="flex items-center justify-end gap-3">
+                  <button
+                    type="button"
+                    onClick={() => setActiveReplyId(null)}
+                    className="rounded-xl border border-[var(--brand-border)] bg-[var(--brand-surface)] px-4 py-2.5 text-xs font-bold uppercase tracking-wider text-[var(--brand-text)] hover:bg-[var(--brand-background)] transition-colors"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleReply(activeReplyId)}
+                    disabled={!replyText.trim()}
+                    className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[var(--brand-primary-dark)] to-[var(--brand-primary)] px-5 py-2.5 text-xs font-bold uppercase tracking-wider text-white shadow-md shadow-[var(--brand-primary)]/25 hover:brightness-110 disabled:opacity-50 transition-all"
+                  >
+                    <Send className="w-3.5 h-3.5" />
+                    Send Reply
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>,
+          document.body
+        )}
+
       {/* ADD REVIEW MODAL */}
       {showAddModal && (
         createPortal(
-        <div className="fixed inset-0 z-[100] flex h-screen w-screen items-center justify-center p-4 sm:p-6 italic">
-          <div className="absolute inset-0 bg-[var(--brand-text)]/60 backdrop-blur-[3px] animate-in fade-in duration-300" onClick={() => setShowAddModal(false)}></div>
-
-          <div className="relative w-full max-w-2xl bg-[var(--brand-surface)] rounded-[2.5rem] shadow-2xl overflow-hidden animate-in zoom-in-95 duration-300 flex flex-col max-h-[90vh]">
+        <div
+          className="fixed inset-0 z-[100] flex items-center justify-center p-4 sm:p-6 bg-black/55 backdrop-blur-[4px]"
+          onMouseDown={(e) => {
+            if (e.target === e.currentTarget && !submitting && !imageUploading) {
+              setShowAddModal(false);
+            }
+          }}
+        >
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="create-review-modal-title"
+            className="relative flex max-h-[calc(100vh-2rem)] w-full max-w-2xl flex-col overflow-hidden rounded-[2rem] border border-[var(--brand-border)] bg-[var(--brand-surface)] shadow-[0_28px_70px_-18px_rgba(39,6,28,0.45)]"
+          >
             {/* Header */}
-            <div className="px-8 py-6 border-b border-[var(--brand-surface)] flex items-center justify-between bg-[var(--brand-surface)] sticky top-0 z-10">
-              <div>
-                <h2 className="text-xl font-black text-[var(--brand-text)] uppercase tracking-tight">Create Manual Review</h2>
-                <p className="text-xs text-[var(--brand-muted)] font-bold mt-1 uppercase tracking-widest">Admin Control Panel</p>
+            <div className="shrink-0 relative overflow-hidden bg-gradient-to-b from-[var(--brand-primary-dark)] via-[#3B0A2A] to-[#27061C] px-6 py-5 sm:px-7 border-b border-white/10">
+              <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[var(--brand-gold-light)]/60 to-transparent" />
+              <div className="flex items-center justify-between gap-4">
+                <div className="flex items-center gap-3.5">
+                  <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-white/15 bg-white/10 text-[var(--brand-gold-light)] shadow-inner">
+                    <Star className="h-5 w-5 fill-current" />
+                  </div>
+                  <div>
+                    <p className="text-[10px] font-black uppercase tracking-[0.22em] text-[var(--brand-gold-light)]">
+                      Review Studio
+                    </p>
+                    <h2 id="create-review-modal-title" className="text-lg sm:text-xl font-extrabold tracking-tight text-white">
+                      Create Manual Review
+                    </h2>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => !submitting && !imageUploading && setShowAddModal(false)}
+                  disabled={submitting || imageUploading}
+                  aria-label="Close modal"
+                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-white/20 bg-white/10 text-white/85 transition hover:bg-white/20 hover:text-white disabled:opacity-50"
+                >
+                  <X className="w-4.5 h-4.5" />
+                </button>
               </div>
-              <button onClick={() => setShowAddModal(false)} className="p-2 hover:bg-[var(--brand-surface)] rounded-xl transition-all">
-                <X className="w-6 h-6 text-[var(--brand-muted)]" />
-              </button>
             </div>
 
             {/* Form */}
-            <form onSubmit={handleSubmitNewReview} className="flex-1 overflow-y-auto p-8 space-y-6 custom-scrollbar">
-
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <div className="space-y-2">
-                  <label className="text-[10px] font-black text-[var(--brand-muted)] uppercase tracking-[0.2em] ml-1">Customer Name *</label>
+            <form
+              id="create-manual-review-form"
+              onSubmit={handleSubmitNewReview}
+              className="min-h-0 flex-1 overflow-y-auto px-6 py-6 sm:px-7 space-y-5"
+            >
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="space-y-1.5">
+                  <label className="block text-[11px] font-bold text-[var(--brand-muted)] uppercase tracking-[0.14em]">
+                    Customer Name *
+                  </label>
                   <input
                     required
                     type="text"
                     placeholder="e.g. Priya Nair"
                     value={newReview.user_name}
                     onChange={(e) => setNewReview({ ...newReview, user_name: e.target.value })}
-                    className="w-full p-4 rounded-2xl border border-[var(--brand-border)] bg-[var(--brand-background)]/40 focus:outline-none focus:ring-4 focus:ring-[var(--brand-primary)]/10 focus:border-[var(--brand-primary)] text-sm font-semibold transition-all"
+                    className="w-full px-4 py-3 rounded-xl border border-[var(--brand-border)] bg-[var(--brand-background)]/55 focus:outline-none focus:ring-2 focus:ring-[var(--brand-primary)]/15 focus:border-[var(--brand-primary)] text-sm font-medium text-[var(--brand-text)] placeholder:text-[var(--brand-muted)]/70 transition-all"
                   />
                 </div>
 
-                <div className="space-y-2">
-                  <label className="text-[10px] font-black text-[var(--brand-muted)] uppercase tracking-[0.2em] ml-1">Select Dress / Product</label>
+                <div className="space-y-1.5">
+                  <label className="block text-[11px] font-bold text-[var(--brand-muted)] uppercase tracking-[0.14em]">
+                    Select Dress / Product
+                  </label>
                   <div className="relative">
                     <CustomSelect
                       value={newReview.product_id}
@@ -622,7 +760,7 @@ const Reviews = () => {
                       }}
                       disabled={productsLoading}
                       aria-label="Select dress product for review"
-                      className="appearance-none w-full p-4 pr-10 rounded-2xl border border-[var(--brand-border)] bg-[var(--brand-background)]/40 focus:outline-none focus:ring-4 focus:ring-[var(--brand-primary)]/10 focus:border-[var(--brand-primary)] text-sm font-semibold text-[var(--brand-text)] transition-all disabled:opacity-60"
+                      className="appearance-none w-full px-4 py-3 pr-10 rounded-xl border border-[var(--brand-border)] bg-[var(--brand-background)]/55 focus:outline-none focus:ring-2 focus:ring-[var(--brand-primary)]/15 focus:border-[var(--brand-primary)] text-sm font-medium text-[var(--brand-text)] transition-all disabled:opacity-60"
                     >
                       <option value="">
                         {productsLoading ? "Loading dresses..." : "General Store Review (No specific dress)"}
@@ -635,73 +773,96 @@ const Reviews = () => {
                         </option>
                       ))}
                     </CustomSelect>
-                    <span className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-[10px] text-slate-400">▼</span>
+                    <ChevronDown className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[var(--brand-muted)]" />
                   </div>
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <div className="space-y-2">
-                  <label className="text-[10px] font-black text-[var(--brand-muted)] uppercase tracking-[0.2em] ml-1">Customer Rating</label>
-                  <div className="flex items-center gap-2 p-4 bg-[var(--brand-background)]/40 rounded-2xl border border-[var(--brand-border)]">
+              <div className="space-y-1.5">
+                <label className="block text-[11px] font-bold text-[var(--brand-muted)] uppercase tracking-[0.14em]">
+                  Customer Rating
+                </label>
+                <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 bg-[var(--brand-background)]/55 rounded-xl border border-[var(--brand-border)]">
+                  <div className="flex items-center gap-2">
                     {[1, 2, 3, 4, 5].map((star) => (
                       <button
                         key={star}
                         type="button"
+                        aria-label={`Rate ${star} star${star > 1 ? "s" : ""}`}
                         onClick={() => setNewReview({ ...newReview, rating: star })}
-                        className="hover:scale-125 transition-transform"
+                        className="p-0.5 hover:scale-110 transition-transform"
                       >
                         <Star
                           className={`w-6 h-6 ${star <= newReview.rating ? "fill-[var(--brand-gold)] text-[var(--brand-gold)]" : "text-[var(--brand-border)]"}`}
                         />
                       </button>
                     ))}
-                    <span className="ml-2 text-xs font-black text-[var(--brand-muted)] uppercase">{newReview.rating} Stars</span>
                   </div>
+                  <span className="inline-flex items-center rounded-lg border border-[var(--brand-gold)]/30 bg-[var(--brand-gold)]/10 px-2.5 py-1 text-[11px] font-extrabold text-[var(--brand-gold-dark)] uppercase tracking-wider">
+                    {newReview.rating} / 5 Stars
+                  </span>
                 </div>
               </div>
 
-              <div className="space-y-2">
-                <label className="text-[10px] font-black text-[var(--brand-muted)] uppercase tracking-[0.2em] ml-1">Review Comment *</label>
+              <div className="space-y-1.5">
+                <label className="block text-[11px] font-bold text-[var(--brand-muted)] uppercase tracking-[0.14em]">
+                  Review Comment *
+                </label>
                 <textarea
                   required
                   rows="4"
                   placeholder="Write the customer's feedback here..."
                   value={newReview.comment}
                   onChange={(e) => setNewReview({ ...newReview, comment: e.target.value })}
-                  className="w-full p-5 rounded-2xl border border-[var(--brand-border)] bg-[var(--brand-background)]/40 focus:outline-none focus:ring-4 focus:ring-[var(--brand-primary)]/10 focus:border-[var(--brand-primary)] text-sm font-semibold transition-all resize-none"
+                  className="w-full px-4 py-3 rounded-xl border border-[var(--brand-border)] bg-[var(--brand-background)]/55 focus:outline-none focus:ring-2 focus:ring-[var(--brand-primary)]/15 focus:border-[var(--brand-primary)] text-sm font-medium text-[var(--brand-text)] placeholder:text-[var(--brand-muted)]/70 transition-all resize-none"
                 ></textarea>
               </div>
 
-              <div className="space-y-2">
-                <label className="text-[10px] font-black text-[var(--brand-muted)] uppercase tracking-[0.2em] ml-1">Review Image (Optional)</label>
-                <div className="relative group overflow-hidden">
+              <div className="space-y-1.5">
+                <label className="block text-[11px] font-bold text-[var(--brand-muted)] uppercase tracking-[0.14em]">
+                  Review Image (Optional)
+                </label>
+                <div className="relative group overflow-hidden rounded-2xl">
                   <input
                     type="file"
                     accept="image/*"
+                    disabled={imageUploading}
                     onChange={handleImageUpload}
-                    className="absolute inset-0 opacity-0 cursor-pointer z-10"
+                    className="absolute inset-0 opacity-0 cursor-pointer z-10 disabled:cursor-wait"
                   />
-                  <div className="w-full p-8 border-2 border-dashed border-[var(--brand-border)] rounded-[2rem] flex flex-col items-center justify-center gap-3 bg-[var(--brand-surface)] group-hover:bg-[var(--brand-primary)]/10 group-hover:border-[var(--brand-primary)]/40 transition-all">
-                    {newReview.review_image ? (
+                  <div className="w-full p-6 border-2 border-dashed border-[var(--brand-border)] rounded-2xl flex flex-col items-center justify-center gap-3 bg-[var(--brand-background)]/45 group-hover:bg-[var(--brand-primary)]/5 group-hover:border-[var(--brand-primary)]/45 transition-all">
+                    {imageUploading ? (
+                      <div className="flex flex-col items-center gap-2 py-2">
+                        <Loader2 className="w-7 h-7 text-[var(--brand-primary)] animate-spin" />
+                        <p className="text-xs font-bold text-[var(--brand-primary)] uppercase tracking-wider">Uploading photo...</p>
+                      </div>
+                    ) : newReview.review_image ? (
                       <div className="relative">
-                        <img src={resolveReviewImage(newReview.review_image)} className="w-32 h-32 rounded-2xl object-cover shadow-xl" />
+                        <img
+                          src={resolveReviewImage(newReview.review_image)}
+                          alt="Uploaded review preview"
+                          className="w-32 h-32 rounded-2xl object-cover border border-[var(--brand-border)] shadow-md"
+                        />
                         <button
                           type="button"
-                          onClick={(e) => { e.stopPropagation(); setNewReview({ ...newReview, review_image: null }); }}
-                          className="absolute -top-2 -right-2 w-6 h-6 bg-[var(--brand-danger)] text-[var(--brand-surface)] rounded-full flex items-center justify-center shadow-lg"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setNewReview({ ...newReview, review_image: null });
+                          }}
+                          aria-label="Remove uploaded image"
+                          className="absolute -top-2 -right-2 z-20 w-7 h-7 bg-[var(--brand-danger)] text-white rounded-full flex items-center justify-center shadow-lg hover:brightness-110"
                         >
                           <X className="w-4 h-4" />
                         </button>
                       </div>
                     ) : (
                       <>
-                        <div className="w-12 h-12 rounded-2xl bg-[var(--brand-surface)] flex items-center justify-center text-[var(--brand-border)] shadow-sm">
-                          <Camera className="w-6 h-6" />
+                        <div className="w-11 h-11 rounded-2xl bg-[var(--brand-surface)] border border-[var(--brand-border)] flex items-center justify-center text-[var(--brand-primary)] shadow-sm">
+                          <Camera className="w-5 h-5" />
                         </div>
                         <div className="text-center">
-                          <p className="text-xs font-black text-[var(--brand-muted)] uppercase tracking-widest">Click to upload photo</p>
-                          <p className="text-[10px] text-[var(--brand-muted)] font-bold mt-1">PNG, JPG or WEBP max 5MB</p>
+                          <p className="text-xs font-bold text-[var(--brand-text)] uppercase tracking-wider">Click to upload photo</p>
+                          <p className="text-[11px] text-[var(--brand-muted)] font-medium mt-0.5">PNG, JPG or WEBP · max 5MB</p>
                         </div>
                       </>
                     )}
@@ -711,18 +872,20 @@ const Reviews = () => {
             </form>
 
             {/* Footer */}
-            <div className="p-8 border-t border-[var(--brand-surface)] bg-[var(--brand-surface)]/30 flex items-center justify-end gap-3 sticky bottom-0">
+            <div className="shrink-0 border-t border-[var(--brand-border)] bg-[var(--brand-surface)] px-6 py-4 sm:px-7 flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-end gap-3">
               <button
                 type="button"
                 onClick={() => setShowAddModal(false)}
-                className="px-6 py-3 text-[var(--brand-muted)] text-xs font-black uppercase tracking-widest hover:text-[var(--brand-text)] transition-colors"
+                disabled={submitting || imageUploading}
+                className="rounded-xl border border-[var(--brand-border)] bg-[var(--brand-surface)] px-5 py-2.5 text-xs font-bold uppercase tracking-wider text-[var(--brand-text)] hover:bg-[var(--brand-background)] transition-colors disabled:opacity-50"
               >
                 Cancel
               </button>
               <button
-                onClick={handleSubmitNewReview}
-                disabled={submitting}
-                className="flex items-center gap-2 px-8 py-3 bg-[var(--brand-primary-dark)] text-[var(--brand-surface)] rounded-xl text-xs font-black uppercase tracking-widest hover:bg-[var(--brand-primary)] shadow-xl shadow-emerald-900/20 transition-all active:scale-95 disabled:opacity-50"
+                type="submit"
+                form="create-manual-review-form"
+                disabled={submitting || imageUploading}
+                className="inline-flex items-center justify-center gap-2 px-6 py-2.5 bg-gradient-to-r from-[var(--brand-primary-dark)] to-[var(--brand-primary)] text-white rounded-xl text-xs font-bold uppercase tracking-wider shadow-md shadow-[var(--brand-primary)]/25 hover:brightness-110 transition-all active:scale-[0.98] disabled:opacity-50"
               >
                 {submitting ? <Loader2 className="w-4 h-4 animate-spin" /> : <Upload className="w-4 h-4" />}
                 {submitting ? "Creating..." : "Create Review"}

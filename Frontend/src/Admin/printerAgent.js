@@ -66,7 +66,7 @@ export async function printHtmlDocument(htmlOrFactory, { context, title }) {
         if (data?.configured === false) return false;
         printer = data;
     } catch (error) {
-        if (error.response?.data?.code === "PRINTER_DEFAULT_NOT_FOUND") return false;
+        if (error.response?.status === 404 || error.response?.data?.code === "PRINTER_DEFAULT_NOT_FOUND") return false;
         throw error;
     }
     if (!printer?.id) throw new Error("The server returned an invalid default-printer profile");

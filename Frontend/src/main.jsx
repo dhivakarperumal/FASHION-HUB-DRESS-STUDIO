@@ -34,6 +34,7 @@ const AdminPanel = React.lazy(() => import("./Admin/AdminPanel.jsx"));
 const Dashboard = React.lazy(() => import("./Admin/Dashboard.jsx"));
 const AddProducts = React.lazy(() => import("./Admin/Products/AddProducts.jsx"));
 const DressCatalog = React.lazy(() => import("./Admin/Products/DressCatalog.jsx"));
+const AdminProductDetail = React.lazy(() => import("./Admin/Products/ProductDetail.jsx"));
 const StockDetails = React.lazy(() => import("./Admin/Pages/StockDetails.jsx"));
 const AddStock = React.lazy(() => import("./Admin/Products/AddStock.jsx"));
 const Category = React.lazy(() => import("./Admin/Categery/Category.jsx"));
@@ -48,6 +49,7 @@ const CodeSettings = React.lazy(() => import("./Admin/Pages/CodeSettings.jsx"));
 const TaxSettings = React.lazy(() => import("./Admin/Pages/TaxSettings.jsx"));
 const DeliverySettings = React.lazy(() => import("./Admin/Pages/DeliverySettings.jsx"));
 const Orders = React.lazy(() => import("./Admin/Pages/Orders.jsx"));
+const OrderDetails = React.lazy(() => import("./Admin/Pages/OrderDetails.jsx"));
 const UserManagement = React.lazy(() => import("./Admin/Pages/UserManagement.jsx"));
 const UserManagementDetails = React.lazy(() => import("./Admin/Pages/UserManagementDetails.jsx"));
 const Users = React.lazy(() => import("./Admin/Pages/Users.jsx"));
@@ -112,6 +114,7 @@ const router = createHashRouter([
       { index: true, element: <Dashboard /> },
       { path: "products/all", element: <GoldRatesProvider><DressCatalog /></GoldRatesProvider> },
       { path: "products/add", element: <AddProducts /> },
+      { path: "products/:id", element: <AdminProductDetail /> },
       { path: "products/edit/:id", element: <AddProducts /> },
       { path: "products/stock", element: <StockDetails /> },
       { path: "products/stock/add", element: <AddStock /> },
@@ -123,6 +126,7 @@ const router = createHashRouter([
       { path: "orders/shop-create", element: <BillingManagement /> },
       { path: "orders/new", element: <Orders view="new" /> },
       { path: "orders/all", element: <Orders view="all" /> },
+      { path: "orders/:id", element: <OrderDetails /> },
       { path: "orders/delivered", element: <Orders view="delivered" /> },
       { path: "orders/cancelled", element: <Orders view="cancelled" /> },
       { path: "tack-orders", element: <Orders view="new" /> },

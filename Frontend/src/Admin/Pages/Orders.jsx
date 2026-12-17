@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { createPortal } from "react-dom";
+import { useNavigate } from "react-router-dom";
 import {
   CalendarDays,
   Check,
@@ -8,6 +8,7 @@ import {
   Clock3,
   CreditCard,
   Eye,
+  Printer,
   RotateCcw,
   RotateCw,
   ShoppingBag,
@@ -21,6 +22,15 @@ import api from "../../api";
 import { formatCurrency } from "../../utils/currency";
 import ManagementToolbar from "../Components/ManagementToolbar";
 import { DATE_RANGE_OPTIONS, resolveDatePreset } from "../Components/dateRange";
+import { printOrder } from "../orderPrint";
+import {
+  CANCELLATION_REASONS,
+  getAvailableOrderStatuses,
+  normalizeOrderStatus,
+  paymentStatusClassName,
+  statusClassName,
+} from "./orderStatusHelpers";
+import { CancellationModal, ShipmentModal } from "./OrderActionModals";
 
 const ORDER_VIEWS = {
   new: {
@@ -88,14 +98,11 @@ const SORT_OPTIONS = [
 ];
 
 const ACTIVE_ORDER_STATUSES = new Set([
-  "new",
-  "pending",
   "order placed",
   "processing",
   "confirmed",
-  "tailoring",
+  "packed",
   "shipped",
-  "dispatched",
 ]);
 
 const toLocalDateKey = (dateValue) => {
@@ -114,51 +121,6 @@ const formatDate = (dateValue) => {
   return Number.isNaN(date.getTime())
     ? "—"
     : date.toLocaleDateString("en-IN", { year: "numeric", month: "short", day: "numeric" });
-};
-
-const formatDateTime = (dateValue) => {
-  if (!dateValue) return "—";
-  const date = new Date(dateValue);
-  return Number.isNaN(date.getTime())
-    ? "—"
-    : date.toLocaleString("en-IN", {
-        year: "numeric",
-        month: "short",
-        day: "numeric",
-        hour: "2-digit",
-        minute: "2-digit",
-      });
-};
-
-const statusClassName = (status) => {
-  const normalized = String(status || "").trim().toLowerCase();
-  if (["delivered", "completed"].includes(normalized)) {
-    return "border-emerald-200 bg-emerald-50 text-emerald-700";
-  }
-  if (["cancelled", "canceled"].includes(normalized)) {
-    return "border-rose-200 bg-rose-50 text-rose-700";
-  }
-  if (["shipped", "dispatched"].includes(normalized)) {
-    return "border-sky-200 bg-sky-50 text-sky-700";
-  }
-  if (["processing", "confirmed", "tailoring"].includes(normalized)) {
-    return "border-amber-200 bg-amber-50 text-amber-800";
-  }
-  return "border-purple-200 bg-purple-50 text-[var(--brand-primary-dark)]";
-};
-
-const paymentStatusClassName = (paymentStatus) => {
-  const normalized = String(paymentStatus || "").trim().toLowerCase();
-  if (["paid", "completed", "settled", "success"].includes(normalized)) {
-    return "border-emerald-200 bg-emerald-50 text-emerald-700";
-  }
-  if (["failed", "refunded", "cancelled"].includes(normalized)) {
-    return "border-rose-200 bg-rose-50 text-rose-700";
-  }
-  if (["pending", "unpaid", "cod", "partial"].includes(normalized)) {
-    return "border-amber-200 bg-amber-50 text-amber-800";
-  }
-  return "border-[var(--brand-border)] bg-[var(--brand-background)] text-[var(--brand-muted)]";
 };
 
 const matchesStatusFilter = (orderStatus, filterStatus) => {
@@ -227,31 +189,23 @@ function FilterPillGroup({ label, options, value, onSelect }) {
 const Orders = ({ view = "all" }) => <OrdersContent key={view} view={view} />;
 
 const OrdersContent = ({ view = "all" }) => {
+  const navigate = useNavigate();
   const config = ORDER_VIEWS[view] || ORDER_VIEWS.all;
   const [response, setResponse] = useState({ key: "", orders: [], error: "" });
   const [search, setSearch] = useState("");
   const [filters, setFilters] = useState(DEFAULT_FILTERS);
   const [viewMode, setViewMode] = useState("table");
   const [refreshKey, setRefreshKey] = useState(0);
-  const [selectedOrder, setSelectedOrder] = useState(null);
   const [customDraft, setCustomDraft] = useState({ startDate: "", endDate: "" });
   const [customDateError, setCustomDateError] = useState("");
+  const [updatingOrderId, setUpdatingOrderId] = useState(null);
+  const [shipmentModal, setShipmentModal] = useState(null);
+  const [cancellationModal, setCancellationModal] = useState(null);
 
   const requestKey = `${config.status}:${refreshKey}`;
   const loading = response.key !== requestKey;
   const orders = response.orders;
   const error = loading ? "" : response.error;
-
-  useEffect(() => {
-    if (!selectedOrder) return undefined;
-    const handleKeyDown = (event) => {
-      if (event.key === "Escape") {
-        setSelectedOrder(null);
-      }
-    };
-    document.addEventListener("keydown", handleKeyDown);
-    return () => document.removeEventListener("keydown", handleKeyDown);
-  }, [selectedOrder]);
 
   useEffect(() => {
     let active = true;
@@ -292,6 +246,97 @@ const OrdersContent = ({ view = "all" }) => {
     setSearch("");
     clearAllFilters();
   }, [clearAllFilters]);
+
+  const updateOrderStatus = useCallback(async (orderId, status, details = null) => {
+    setUpdatingOrderId(orderId);
+    try {
+      await api.put(`/orders/${orderId}/status`, {
+        status,
+        courierName: details?.courierName,
+        courierNumber: details?.courierNumber,
+        cancellationReason: details?.cancellationReason,
+        cancellationNotes: details?.cancellationNotes,
+      });
+      setResponse((previous) => ({
+        ...previous,
+        orders: previous.orders.map((order) =>
+          String(order.id) === String(orderId)
+            ? {
+                ...order,
+                status,
+                courier_name: details?.courierName ?? order.courier_name,
+                courier_number: details?.courierNumber ?? order.courier_number,
+                cancellation_reason: details?.cancellationReason ?? order.cancellation_reason,
+                cancellation_notes: details?.cancellationNotes ?? order.cancellation_notes,
+              }
+            : order
+        ),
+      }));
+      setRefreshKey((previous) => previous + 1);
+      return true;
+    } catch (requestError) {
+      console.error("Could not update order status:", requestError);
+      window.alert(requestError.response?.data?.message || "Could not update order status.");
+      return false;
+    } finally {
+      setUpdatingOrderId(null);
+    }
+  }, []);
+
+  const handleStatusChange = useCallback((order, status) => {
+    if (!getAvailableOrderStatuses(order.status).includes(status)) return;
+    if (status === "Shipped") {
+      setShipmentModal({
+        orderId: order.id,
+        courierName: order.courier_name || "",
+        courierNumber: order.courier_number || "",
+        errors: {},
+      });
+      return;
+    }
+    if (status === "Cancelled") {
+      setCancellationModal({
+        orderId: order.id,
+        cancellationReason: "",
+        cancellationNotes: "",
+        error: "",
+      });
+      return;
+    }
+    void updateOrderStatus(order.id, status);
+  }, [updateOrderStatus]);
+
+  const confirmShipment = useCallback(async () => {
+    if (!shipmentModal) return;
+    const courierName = shipmentModal.courierName.trim();
+    const courierNumber = shipmentModal.courierNumber.trim();
+    const errors = {};
+    if (!courierName) errors.courierName = "Courier name is required.";
+    if (!courierNumber) errors.courierNumber = "Courier number is required.";
+    if (Object.keys(errors).length > 0) {
+      setShipmentModal((previous) => ({ ...previous, errors }));
+      return;
+    }
+    const updated = await updateOrderStatus(shipmentModal.orderId, "Shipped", { courierName, courierNumber });
+    if (updated) setShipmentModal(null);
+  }, [shipmentModal, updateOrderStatus]);
+
+  const confirmCancellation = useCallback(async () => {
+    if (!cancellationModal) return;
+    const cancellationReason = cancellationModal.cancellationReason;
+    if (!CANCELLATION_REASONS.includes(cancellationReason)) {
+      setCancellationModal((previous) => ({
+        ...previous,
+        error: "Select a cancellation reason.",
+      }));
+      return;
+    }
+    const updated = await updateOrderStatus(cancellationModal.orderId, "Cancelled", {
+      cancellationReason,
+      cancellationNotes: cancellationModal.cancellationNotes.trim(),
+    });
+    if (updated) setCancellationModal(null);
+  }, [cancellationModal, updateOrderStatus]);
 
   const applyDatePreset = useCallback((preset) => {
     setCustomDateError("");
@@ -401,12 +446,12 @@ const OrdersContent = ({ view = "all" }) => {
 
     const defaultStatusesByView =
       view === "new"
-        ? ["Pending", "New", "Order Placed"]
+        ? ["Order Placed", "Pending", "New"]
         : view === "delivered"
-          ? ["Delivered", "Completed"]
+          ? ["Delivered"]
           : view === "cancelled"
             ? ["Cancelled"]
-            : ["Pending", "New", "Order Placed", "Processing", "Shipped", "Delivered", "Cancelled"];
+            : ["Order Placed", "Confirmed", "Processing", "Packed", "Shipped", "Delivered", "Cancelled"];
 
     defaultStatusesByView.forEach((s) => statusSet.add(s));
 
@@ -1069,7 +1114,6 @@ const OrdersContent = ({ view = "all" }) => {
                     { label: "Payment", className: "px-5" },
                     { label: "Amount", className: "px-5" },
                     { label: "Status", className: "px-5" },
-                    { label: "Date", className: "px-5" },
                     { label: "Action", className: "px-5 text-right" },
                   ].map((heading) => (
                     <th
@@ -1126,27 +1170,42 @@ const OrdersContent = ({ view = "all" }) => {
                       {formatCurrency(Number(order.total_amount) || 0)}
                     </td>
                     <td className="px-5 py-4">
-                      <span
-                        className={`inline-flex rounded-full border px-2.5 py-1 text-[11px] font-bold ${statusClassName(
-                          order.status
-                        )}`}
+                      <select
+                        value=""
+                        onChange={(event) => handleStatusChange(order, event.target.value)}
+                        disabled={updatingOrderId === order.id || getAvailableOrderStatuses(order.status).length === 0}
+                        aria-label={`Update status for order #${order.order_no || order.id}`}
+                        className={`max-w-[150px] rounded-lg border px-2.5 py-1.5 text-[11px] font-bold outline-none transition focus:ring-2 focus:ring-[var(--brand-primary)]/20 disabled:cursor-wait disabled:opacity-60 ${statusClassName(order.status)}`}
                       >
-                        {order.status || "Pending"}
-                      </span>
-                    </td>
-                    <td className="whitespace-nowrap px-5 py-4 text-xs font-medium text-[var(--brand-muted)]">
-                      {formatDate(order.created_at)}
+                        <option value="" disabled>
+                          {normalizeOrderStatus(order.status) || order.status || "Unknown"}
+                        </option>
+                        {getAvailableOrderStatuses(order.status).map((status) => (
+                          <option key={status} value={status}>{status}</option>
+                        ))}
+                      </select>
                     </td>
                     <td className="px-5 py-4 text-right">
-                      <button
-                        type="button"
-                        onClick={() => setSelectedOrder(order)}
-                        aria-label={`View order #${order.order_no || order.id}`}
-                        className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--brand-primary)]/20 bg-[var(--brand-primary)]/10 px-3 py-1.5 text-xs font-bold text-[var(--brand-primary-dark)] transition hover:bg-[var(--brand-primary)] hover:text-white"
-                      >
-                        <Eye size={13} />
-                        View
-                      </button>
+                      <div className="flex justify-end gap-2">
+                        <button
+                          type="button"
+                          onClick={() => void printOrder(order)}
+                          aria-label={`Print order #${order.order_no || order.id}`}
+                          className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--brand-border)] bg-[var(--brand-background)] px-3 py-1.5 text-xs font-bold text-[var(--brand-text)] transition hover:border-[var(--brand-primary)] hover:bg-[var(--brand-primary)] hover:text-white"
+                        >
+                          <Printer size={13} />
+                          Print
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => navigate(`/admin/orders/${order.id}`)}
+                          aria-label={`View order #${order.order_no || order.id}`}
+                          className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--brand-primary)]/20 bg-[var(--brand-primary)]/10 px-3 py-1.5 text-xs font-bold text-[var(--brand-primary-dark)] transition hover:bg-[var(--brand-primary)] hover:text-white"
+                        >
+                          <Eye size={13} />
+                          View
+                        </button>
+                      </div>
                     </td>
                   </tr>
                 ))}
@@ -1171,13 +1230,20 @@ const OrdersContent = ({ view = "all" }) => {
                       S No. {index + 1}
                     </span>
                   </div>
-                  <span
-                    className={`rounded-full border px-2.5 py-0.5 text-[11px] font-bold ${statusClassName(
-                      order.status
-                    )}`}
+                  <select
+                    value=""
+                    onChange={(event) => handleStatusChange(order, event.target.value)}
+                    disabled={updatingOrderId === order.id || getAvailableOrderStatuses(order.status).length === 0}
+                    aria-label={`Update status for order #${order.order_no || order.id}`}
+                    className={`max-w-[150px] rounded-full border px-2.5 py-1 text-[11px] font-bold outline-none transition focus:ring-2 focus:ring-[var(--brand-primary)]/20 disabled:cursor-wait disabled:opacity-60 ${statusClassName(order.status)}`}
                   >
-                    {order.status || "Pending"}
-                  </span>
+                    <option value="" disabled>
+                      {normalizeOrderStatus(order.status) || order.status || "Unknown"}
+                    </option>
+                    {getAvailableOrderStatuses(order.status).map((status) => (
+                      <option key={status} value={status}>{status}</option>
+                    ))}
+                  </select>
                 </div>
 
                 <div className="mt-4">
@@ -1208,14 +1274,25 @@ const OrdersContent = ({ view = "all" }) => {
                     </p>
                   </div>
 
-                  <button
-                    type="button"
-                    onClick={() => setSelectedOrder(order)}
-                    className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[var(--brand-primary-dark)] to-[var(--brand-primary)] px-3.5 py-2 text-xs font-bold text-white shadow-sm transition hover:brightness-110"
-                  >
-                    <Eye size={13} />
-                    Details
-                  </button>
+                  <div className="flex gap-2">
+                    <button
+                      type="button"
+                      onClick={() => void printOrder(order)}
+                      aria-label={`Print order #${order.order_no || order.id}`}
+                      className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--brand-border)] px-3 py-2 text-xs font-bold text-[var(--brand-text)] transition hover:border-[var(--brand-primary)] hover:bg-[var(--brand-primary)] hover:text-white"
+                    >
+                      <Printer size={13} />
+                      Print
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => navigate(`/admin/orders/${order.id}`)}
+                      className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[var(--brand-primary-dark)] to-[var(--brand-primary)] px-3.5 py-2 text-xs font-bold text-white shadow-sm transition hover:brightness-110"
+                    >
+                      <Eye size={13} />
+                      Details
+                    </button>
+                  </div>
                 </div>
 
                 {(order.payment_method || order.payment_status) && (
@@ -1243,110 +1320,22 @@ const OrdersContent = ({ view = "all" }) => {
         </div>
       )}
 
-      {/* Order Quick-View Modal */}
-      {selectedOrder &&
-        createPortal(
-          <div
-            role="dialog"
-            aria-modal="true"
-            aria-label={`Order #${selectedOrder.id} details`}
-            onClick={() => setSelectedOrder(null)}
-            className="fixed inset-0 z-[1000] flex items-center justify-center bg-black/60 px-4 backdrop-blur-sm"
-          >
-            <div
-              onClick={(event) => event.stopPropagation()}
-              className="w-full max-w-md overflow-hidden rounded-3xl border border-[var(--brand-border)] bg-[var(--brand-surface)] shadow-2xl"
-            >
-              <div className="flex items-center justify-between border-b border-[var(--brand-border)] bg-gradient-to-r from-[var(--brand-primary-dark)] to-[var(--brand-primary)] px-6 py-4 text-white">
-                <div className="flex items-center gap-3">
-                  <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/15">
-                    <ShoppingBag size={18} />
-                  </span>
-                  <div>
-                    <p className="text-[10px] font-extrabold uppercase tracking-widest text-white/75">
-                      Order Summary
-                    </p>
-                    <h2 className="font-mono text-lg font-black">#{selectedOrder.id}</h2>
-                  </div>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setSelectedOrder(null)}
-                  aria-label="Close order details"
-                  className="rounded-xl bg-white/10 p-2 text-white/90 transition hover:bg-white/20"
-                >
-                  <X size={18} />
-                </button>
-              </div>
+      <ShipmentModal
+        modal={shipmentModal}
+        saving={Boolean(shipmentModal && updatingOrderId === shipmentModal.orderId)}
+        onChange={setShipmentModal}
+        onClose={() => setShipmentModal(null)}
+        onConfirm={() => void confirmShipment()}
+      />
 
-              <div className="space-y-4 p-6 text-sm">
-                <div className="flex items-center justify-between rounded-2xl border border-[var(--brand-border)] bg-[var(--brand-background)]/60 p-4">
-                  <div>
-                    <p className="text-[11px] font-bold uppercase tracking-wider text-[var(--brand-muted)]">
-                      Customer
-                    </p>
-                    <p className="mt-0.5 text-base font-extrabold text-[var(--brand-text)]">
-                      {selectedOrder.customer_name || "Guest Customer"}
-                    </p>
-                  </div>
-                  <span
-                    className={`rounded-full border px-3 py-1 text-xs font-bold ${statusClassName(
-                      selectedOrder.status
-                    )}`}
-                  >
-                    {selectedOrder.status || "Pending"}
-                  </span>
-                </div>
+      <CancellationModal
+        modal={cancellationModal}
+        saving={Boolean(cancellationModal && updatingOrderId === cancellationModal.orderId)}
+        onChange={setCancellationModal}
+        onClose={() => setCancellationModal(null)}
+        onConfirm={() => void confirmCancellation()}
+      />
 
-                <dl className="grid grid-cols-2 gap-3">
-                  <div className="rounded-xl border border-[var(--brand-border)]/70 p-3">
-                    <dt className="text-[11px] font-bold uppercase tracking-wider text-[var(--brand-muted)]">
-                      Order Amount
-                    </dt>
-                    <dd className="mt-1 text-base font-black tabular-nums text-[var(--brand-primary-dark)]">
-                      {formatCurrency(Number(selectedOrder.total_amount) || 0)}
-                    </dd>
-                  </div>
-
-                  <div className="rounded-xl border border-[var(--brand-border)]/70 p-3">
-                    <dt className="text-[11px] font-bold uppercase tracking-wider text-[var(--brand-muted)]">
-                      Order Type
-                    </dt>
-                    <dd className="mt-1 font-bold text-[var(--brand-text)]">
-                      {selectedOrder.order_type || "Dress order"}
-                    </dd>
-                  </div>
-
-                  <div className="rounded-xl border border-[var(--brand-border)]/70 p-3">
-                    <dt className="text-[11px] font-bold uppercase tracking-wider text-[var(--brand-muted)]">
-                      Payment Method
-                    </dt>
-                    <dd className="mt-1 font-bold text-[var(--brand-text)]">
-                      {selectedOrder.payment_method || "—"}
-                    </dd>
-                  </div>
-
-                  <div className="rounded-xl border border-[var(--brand-border)]/70 p-3">
-                    <dt className="text-[11px] font-bold uppercase tracking-wider text-[var(--brand-muted)]">
-                      Payment Status
-                    </dt>
-                    <dd className="mt-1 font-bold text-[var(--brand-text)]">
-                      {selectedOrder.payment_status || "—"}
-                    </dd>
-                  </div>
-                </dl>
-
-                <div className="rounded-xl border border-[var(--brand-border)]/70 px-3 py-2.5 text-xs font-medium text-[var(--brand-muted)]">
-                  Placed on:{" "}
-                  <span className="font-bold text-[var(--brand-text)]">
-                    {formatDateTime(selectedOrder.created_at)}
-                  </span>
-                </div>
-              </div>
-            </div>
-          </div>,
-          document.body
-        )}
     </div>
   );
 };

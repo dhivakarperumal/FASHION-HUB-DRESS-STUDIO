@@ -132,20 +132,27 @@ const AddStock = ({ onClose }) => {
     const hasSizes = selectedProduct && selectedProduct.variants && selectedProduct.variants.some(v => v.sizesStock && Object.keys(v.sizesStock).length > 0);
 
     const stockForm = (
-        <div className={`space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-700 ${onClose ? "max-h-[88vh] overflow-y-auto p-4 pb-8 sm:p-6" : "pb-20"}`}>
+        <div className={`animate-in fade-in slide-in-from-bottom-4 duration-700 ${onClose ? "flex h-full flex-col overflow-hidden bg-[var(--brand-surface)]" : "space-y-6 pb-20"}`}>
             {!onClose && <Toaster position="top-right" />}
 
             {/* Header */}
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-6 pb-2">
-                <div className="flex items-center gap-3 sm:gap-4">
-                    <button onClick={() => onClose ? onClose() : navigate(-1)} disabled={isSaving} className="p-3 bg-[var(--brand-surface)] border border-[var(--brand-surface)] rounded-2xl text-[var(--brand-muted)] hover:text-[var(--brand-info)] transition-all shadow-sm active:scale-95 shadow-blue-500/5 disabled:opacity-50">
+            <header className={`relative flex shrink-0 items-center justify-between gap-4 overflow-hidden bg-gradient-to-b from-[var(--brand-primary-dark)] via-[#3B0A2A] to-[#27061C] text-white ${onClose ? "border-b border-white/10 px-5 py-4 sm:px-6 sm:py-5" : "rounded-2xl border border-white/10 px-5 py-4 shadow-md sm:px-6 sm:py-5"}`}>
+                <div aria-hidden="true" className="pointer-events-none absolute inset-x-8 top-0 h-px bg-gradient-to-r from-transparent via-[var(--brand-gold-light)]/60 to-transparent" />
+                <div className="relative z-10 flex min-w-0 items-center gap-3 sm:gap-4">
+                    <button
+                        type="button"
+                        onClick={() => onClose ? onClose() : navigate(-1)}
+                        disabled={isSaving}
+                        aria-label="Back"
+                        className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-white/20 bg-white/10 text-white transition-all hover:bg-white/20 active:scale-95 disabled:opacity-50"
+                    >
                         <FiArrowLeft size={20} />
                     </button>
-                    <div>
-                        <h1 className="text-xl sm:text-3xl font-black text-[var(--brand-text)] tracking-tight flex items-center gap-2">
+                    <div className="min-w-0">
+                        <h1 className="truncate text-xl font-black tracking-tight text-white sm:text-2xl">
                             Add New Stock
                         </h1>
-                        <p className="text-sm font-bold text-[var(--brand-muted)] mt-1">Select a product and top up your inventory securely.</p>
+                        <p className="mt-0.5 text-xs font-medium text-white/75 sm:text-sm">Select a product and top up your inventory securely.</p>
                     </div>
                 </div>
                 {onClose && (
@@ -154,18 +161,18 @@ const AddStock = ({ onClose }) => {
                         onClick={onClose}
                         disabled={isSaving}
                         aria-label="Close Add Stock popup"
-                        className="rounded-full border border-[var(--brand-border)] p-2 text-[var(--brand-muted)] transition hover:bg-[var(--brand-surface)] hover:text-[var(--brand-text)] disabled:opacity-50"
+                        className="relative z-10 flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-white/20 bg-white/10 text-white/85 transition hover:bg-white/20 hover:text-white disabled:opacity-50"
                     >
                         <FiX size={20} />
                     </button>
                 )}
-            </div>
+            </header>
 
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <div className={`grid grid-cols-1 gap-5 lg:grid-cols-3 ${onClose ? "min-h-0 flex-1 overflow-y-auto p-5 sm:p-6" : "gap-8"}`}>
                 {/* Search & Selection Section */}
                 <div className="lg:col-span-1 space-y-6">
-                    <div className="bg-[var(--brand-surface)] p-6 rounded-[2rem] border border-[var(--brand-surface)] shadow-sm">
-                        <label className="text-xs font-black text-[var(--brand-muted)] uppercase tracking-widest block mb-4">Step 1: Find Product</label>
+                    <div className="rounded-[20px] border border-[var(--brand-border)]/70 bg-[var(--brand-surface)] p-5 shadow-sm">
+                        <label className="mb-4 block text-xs font-black uppercase tracking-widest text-[var(--brand-muted)]">Step 1: Find Product</label>
                         <div className="relative mb-4">
                             <FiSearch className="absolute left-4 top-1/2 -translate-y-1/2 text-[var(--brand-muted)]" />
                             <input
@@ -345,7 +352,7 @@ const AddStock = ({ onClose }) => {
                             </div>
                         </div>
                     ) : (
-                        <div className="h-full min-h-[400px] border-2 border-dashed border-[var(--brand-surface)] rounded-[2.5rem] flex flex-col items-center justify-center bg-[var(--brand-surface)]/50 text-center p-10">
+                        <div className="flex h-full min-h-[400px] flex-col items-center justify-center rounded-[20px] border border-dashed border-[var(--brand-border)] bg-[var(--brand-surface)] text-center p-10">
                             <div className="w-16 h-16 bg-[var(--brand-surface)] rounded-2xl shadow-sm flex items-center justify-center text-[var(--brand-border)] mb-4">
                                 <FiBox size={32} />
                             </div>
@@ -360,8 +367,8 @@ const AddStock = ({ onClose }) => {
 
     if (onClose) {
         return createPortal(
-            <div className="fixed inset-0 z-[100] flex items-center justify-center bg-[var(--brand-text)]/60 p-4 backdrop-blur-sm">
-                <div role="dialog" aria-modal="true" aria-label="Add new stock" className="h-full max-h-[calc(100vh-2rem)] w-4xl max-w-[calc(100vw-2rem)] overflow-y-auto rounded-2xl bg-[var(--brand-surface)] shadow-2xl">
+            <div className="fixed inset-0 z-[100] flex items-center justify-center bg-[var(--brand-text)]/55 p-4 backdrop-blur-[2px]" onMouseDown={(event) => event.target === event.currentTarget && !isSaving && onClose()}>
+                <div role="dialog" aria-modal="true" aria-label="Add new stock" className="relative h-[720px] max-h-[calc(100vh-2rem)] w-full max-w-4xl overflow-hidden rounded-2xl border border-[var(--brand-surface)]/70 bg-[var(--brand-surface)] shadow-[0_24px_70px_rgba(15,23,42,0.28)]">
                     {stockForm}
                 </div>
             </div>,

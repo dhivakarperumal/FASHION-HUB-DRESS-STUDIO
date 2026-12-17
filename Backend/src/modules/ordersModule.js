@@ -71,6 +71,10 @@ async function ensureCheckoutColumns() {
     ["checkout_address", "LONGTEXT NULL"],
     ["razorpay_order_id", "VARCHAR(80) NULL"],
     ["razorpay_payment_id", "VARCHAR(80) NULL"],
+    ["courier_name", "VARCHAR(255) NULL"],
+    ["courier_number", "VARCHAR(255) NULL"],
+    ["cancellation_reason", "VARCHAR(100) NULL"],
+    ["cancellation_notes", "TEXT NULL"],
     ["coupon_id", "INT UNSIGNED NULL"],
     ["coupon_code", "VARCHAR(64) NULL"],
     ["coupon_name", "VARCHAR(160) NULL"],
@@ -660,6 +664,10 @@ export async function initializeOrdersModule() {
       checkout_address LONGTEXT NULL,
       razorpay_order_id VARCHAR(80) NULL,
       razorpay_payment_id VARCHAR(80) NULL,
+      courier_name VARCHAR(255) NULL,
+      courier_number VARCHAR(255) NULL,
+      cancellation_reason VARCHAR(100) NULL,
+      cancellation_notes TEXT NULL,
       coupon_id INT UNSIGNED NULL,
       delivery_charge DECIMAL(12,2) NOT NULL DEFAULT 0,
       delivery_distance_km DECIMAL(8,2) NULL,
@@ -667,6 +675,7 @@ export async function initializeOrdersModule() {
       total_amount DECIMAL(12,2) NOT NULL DEFAULT 0,
       paid_amount DECIMAL(12,2) NOT NULL DEFAULT 0,
       balance_due DECIMAL(12,2) NOT NULL DEFAULT 0,
+      billing_inventory_deducted TINYINT(1) NOT NULL DEFAULT 0,
       source_tack_order_id BIGINT UNSIGNED NULL,
       created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
       updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
@@ -682,6 +691,17 @@ export async function initializeOrdersModule() {
   `);
   await ensureOrderUserIdColumn();
   await ensureOrderNumberColumn();
+  const [billingInventoryColumns] = await db.execute(
+    `SELECT column_name
+     FROM information_schema.columns
+     WHERE table_schema = DATABASE() AND table_name = 'orders'
+       AND column_name = 'billing_inventory_deducted'`,
+  );
+  if (billingInventoryColumns.length === 0) {
+    await db.query(
+      "ALTER TABLE orders ADD COLUMN billing_inventory_deducted TINYINT(1) NOT NULL DEFAULT 0",
+    );
+  }
   await db.query(`
     CREATE TABLE IF NOT EXISTS order_items (
       id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,

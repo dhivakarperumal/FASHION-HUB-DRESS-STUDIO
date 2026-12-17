@@ -87,9 +87,8 @@ async function getOrdersReport({ search, startDate, endDate, status, paymentMeth
   const [[summaryRow]] = await db.execute(
     `SELECT
        COUNT(*) AS total_orders,
-       COALESCE(SUM(o.total_amount), 0) AS total_revenue,
-       COALESCE(SUM(o.paid_amount), 0) AS collected_amount,
-       COALESCE(SUM(o.balance_due), 0) AS balance_due,
+       COALESCE(SUM(CASE WHEN LOWER(COALESCE(o.order_status, '')) IN ('delivered', 'completed') THEN o.total_amount ELSE 0 END), 0) AS total_revenue,
+       COALESCE(SUM(CASE WHEN LOWER(COALESCE(o.order_status, '')) IN ('delivered', 'completed') THEN o.paid_amount ELSE 0 END), 0) AS collected_amount,
        SUM(CASE WHEN LOWER(COALESCE(o.order_status, '')) IN ('delivered', 'completed') THEN 1 ELSE 0 END) AS delivered_orders
      FROM orders o
      ${whereSql}`,
@@ -107,7 +106,6 @@ async function getOrdersReport({ search, startDate, endDate, status, paymentMeth
        COALESCE(items.item_count, 0) AS item_count,
        o.total_amount,
        o.paid_amount,
-       o.balance_due,
        o.payment_method,
        o.payment_status,
        o.order_status,
@@ -129,7 +127,6 @@ async function getOrdersReport({ search, startDate, endDate, status, paymentMeth
       total_orders: totalRecords,
       total_revenue: Number(summaryRow?.total_revenue) || 0,
       collected_amount: Number(summaryRow?.collected_amount) || 0,
-      balance_due: Number(summaryRow?.balance_due) || 0,
       delivered_orders: Number(summaryRow?.delivered_orders) || 0,
     },
     rows: rows.map((row) => ({
@@ -137,7 +134,6 @@ async function getOrdersReport({ search, startDate, endDate, status, paymentMeth
       item_count: Number(row.item_count) || 0,
       total_amount: Number(row.total_amount) || 0,
       paid_amount: Number(row.paid_amount) || 0,
-      balance_due: Number(row.balance_due) || 0,
     })),
     pagination: buildPaginationMeta(totalRecords, page, pageSize),
   };

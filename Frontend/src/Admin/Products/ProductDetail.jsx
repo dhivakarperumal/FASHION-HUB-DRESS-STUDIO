@@ -18,7 +18,7 @@ import {
   FiRefreshCw,
   FiShare2,
   FiStar,
-  FiTrash2
+  FiTrash2,
 } from "react-icons/fi";
 import api from "../../api";
 import { formatCurrency } from "../../utils/currency";
@@ -58,7 +58,58 @@ const displayValue = (value) => {
   if (value == null || value === "") return "";
   if (typeof value === "boolean") return value ? "Yes" : "No";
   if (Array.isArray(value)) return value.map(displayValue).filter(Boolean).join(", ");
+  if (typeof value === "object") {
+    return Object.entries(value)
+      .map(([key, nestedValue]) => {
+        const formatted = displayValue(nestedValue);
+        if (!formatted) return "";
+        const label = key.replace(/([a-z])([A-Z])/g, "$1 $2").replace(/_/g, " ");
+        return `${label}: ${formatted}`;
+      })
+      .filter(Boolean)
+      .join(" · ");
+  }
   return String(value);
+};
+
+const parseDescription = (value) => {
+  const empty = { about: "", productDetails: {}, sizeFit: {} };
+  if (!value) return empty;
+
+  let parsed = value;
+  if (typeof value === "string") {
+    const trimmed = value.trim();
+    if (!trimmed) return empty;
+    if (trimmed.startsWith("{")) {
+      try {
+        parsed = JSON.parse(trimmed);
+      } catch {
+        return { ...empty, about: trimmed };
+      }
+    } else {
+      return { ...empty, about: trimmed };
+    }
+  }
+
+  if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
+    return {
+      about: typeof parsed.about === "string"
+        ? parsed.about.trim()
+        : typeof parsed.summary === "string"
+          ? parsed.summary.trim()
+          : "",
+      productDetails:
+        parsed.product_details && typeof parsed.product_details === "object"
+          ? parsed.product_details
+          : {},
+      sizeFit:
+        parsed.size_fit && typeof parsed.size_fit === "object"
+          ? parsed.size_fit
+          : {},
+    };
+  }
+
+  return empty;
 };
 
 const dateText = (value) => {
@@ -69,20 +120,35 @@ const dateText = (value) => {
     : date.toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" });
 };
 
+const getStockBadgeClass = (stockStatus, totalStock) => {
+  const normalized = String(stockStatus || "").toLowerCase();
+  if (normalized.includes("out") || Number(totalStock) <= 0) {
+    return "border-rose-200 bg-rose-50 text-rose-700";
+  }
+  if (normalized.includes("low") || (totalStock != null && Number(totalStock) < 10)) {
+    return "border-amber-200 bg-amber-50 text-amber-800";
+  }
+  return "border-emerald-200 bg-emerald-50 text-emerald-700";
+};
+
 function DetailCard({ title, icon: Icon, fields, className = "" }) {
   const visibleFields = fields.filter(([, value]) => displayValue(value) !== "");
   if (!visibleFields.length) return null;
 
   return (
-    <section className={`overflow-hidden rounded-2xl border border-[var(--brand-border)]/80 bg-[var(--brand-surface)] shadow-[0_8px_24px_rgba(var(--brand-text-rgb), 0.045)] ${className}`}>
-      <h2 className="flex items-center gap-3 border-b border-[var(--brand-surface)] bg-gradient-to-r from-[var(--brand-surface)] to-[var(--brand-surface)] px-5 py-4 text-base font-bold text-[var(--brand-primary-dark)]">
-        {Icon && <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[var(--brand-gold)] text-[var(--brand-gold)]"><Icon /></span>}
+    <section className={`overflow-hidden rounded-2xl border border-[var(--brand-border)]/80 bg-[var(--brand-surface)] shadow-sm ${className}`}>
+      <h2 className="flex items-center gap-3 border-b border-[var(--brand-border)]/70 bg-[var(--brand-background)]/65 px-5 py-3.5 text-sm font-extrabold text-[var(--brand-primary-dark)]">
+        {Icon && (
+          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[var(--brand-primary)]/10 text-[var(--brand-primary)]">
+            <Icon size={16} />
+          </span>
+        )}
         {title}
       </h2>
-      <dl className="divide-y divide-[var(--brand-surface)] px-5">
+      <dl className="divide-y divide-[var(--brand-border)]/50 px-5">
         {visibleFields.map(([label, value]) => (
-          <div key={label} className="grid grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] gap-4 py-3.5 text-xs sm:text-sm">
-            <dt className="text-[var(--brand-muted)]">{label}</dt>
+          <div key={label} className="grid grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] gap-4 py-3 text-xs sm:text-sm">
+            <dt className="font-medium text-[var(--brand-muted)]">{label}</dt>
             <dd className="break-words font-semibold text-[var(--brand-text)]">{displayValue(value)}</dd>
           </div>
         ))}
@@ -99,21 +165,23 @@ const tabs = [
   { id: "specifications", label: "Specifications", icon: FiLayers },
   { id: "additional", label: "Additional Details", icon: FiBookmark },
   { id: "reviews", label: "Reviews", icon: FiStar },
-  { id: "activity", label: "Activity Log", icon: FiActivity }
+  { id: "activity", label: "Activity Log", icon: FiActivity },
 ];
 
 function ProductDetail() {
   const { id } = useParams();
   const navigate = useNavigate();
   const [product, setProduct] = useState(null);
-  const [priceHistory, setPriceHistory] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [loadedProductId, setLoadedProductId] = useState(null);
   const [refreshKey, setRefreshKey] = useState(0);
+  const requestKey = `${id}:${refreshKey}`;
+  const [loadedKey, setLoadedKey] = useState("");
   const [errorMessage, setErrorMessage] = useState("");
   const [activeImage, setActiveImage] = useState(0);
+  const [activeVariantIndex, setActiveVariantIndex] = useState(-1);
   const [activeTab, setActiveTab] = useState("information");
   const [deleting, setDeleting] = useState(false);
+  const [mainImageFailed, setMainImageFailed] = useState(false);
+  const loading = loadedKey !== requestKey;
 
   useEffect(() => {
     let active = true;
@@ -124,9 +192,11 @@ function ProductDetail() {
         }
         if (!active) return;
         setProduct(data);
-        setLoadedProductId(id);
+        setLoadedKey(requestKey);
         setActiveImage(0);
+        setActiveVariantIndex(-1);
         setActiveTab("information");
+        setMainImageFailed(false);
         setErrorMessage("");
       })
       .catch((error) => {
@@ -136,29 +206,13 @@ function ProductDetail() {
         setErrorMessage(message);
         toast.error(message);
         setProduct(null);
-        setLoadedProductId(id);
-      })
-      .finally(() => {
-        if (active) setLoading(false);
+        setLoadedKey(requestKey);
       });
     return () => { active = false; };
-  }, [id, refreshKey]);
-
-  useEffect(() => {
-    let active = true;
-    api.get(`/products/${id}/price-history`)
-      .then(({ data }) => {
-        if (active) setPriceHistory(Array.isArray(data.history) ? data.history : []);
-      })
-      .catch((error) => {
-        if (active) console.error("Failed to load product price history:", error);
-      });
-    return () => { active = false; };
-  }, [id, refreshKey]);
+  }, [id, requestKey]);
 
   const refreshProduct = () => {
     setErrorMessage("");
-    setLoading(true);
     setRefreshKey((current) => current + 1);
   };
 
@@ -177,7 +231,7 @@ function ProductDetail() {
   };
 
   const handleShare = async () => {
-    const url = `${window.location.origin}/product/${id}`;
+    const url = `${window.location.origin}/#/product/${id}`;
     try {
       if (navigator.share) {
         await navigator.share({ title: product.name, url });
@@ -193,81 +247,143 @@ function ProductDetail() {
     }
   };
 
-  if (loading || loadedProductId !== id) {
+  if (loading && !product) {
     return (
-      <main className="grid min-h-[50vh] place-items-center">
-        <div className="flex flex-col items-center rounded-2xl border border-[var(--brand-border)] bg-[var(--brand-surface)] px-10 py-8 shadow-sm" role="status">
-          <span className="mb-4 h-10 w-10 animate-spin rounded-full border-4 border-[var(--brand-primary)] border-t-[var(--brand-primary)]" />
-          <span className="text-sm font-semibold text-[var(--brand-muted)]">Loading product details...</span>
+      <section className="mx-auto max-w-7xl space-y-5 pb-10">
+        <div className="flex min-h-[50vh] items-center justify-center rounded-2xl border border-[var(--brand-border)] bg-[var(--brand-surface)] p-10 shadow-sm" role="status">
+          <div className="flex flex-col items-center gap-3">
+            <span className="h-10 w-10 animate-spin rounded-full border-4 border-[var(--brand-primary)]/20 border-t-[var(--brand-primary)]" />
+            <span className="text-xs font-extrabold uppercase tracking-widest text-[var(--brand-muted)]">
+              Loading product details...
+            </span>
+          </div>
         </div>
-      </main>
+      </section>
     );
   }
-  if (!product) {
+
+  if (!loading && !product) {
     return (
-      <main className="mx-auto max-w-2xl rounded-[24px] border border-[var(--brand-border)] bg-[var(--brand-surface)] p-8 text-center shadow-[0_12px_35px_rgba(var(--brand-text-rgb), 0.07)]">
-        <span className="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-[var(--brand-primary)] text-[var(--brand-primary)]"><FiPackage className="text-2xl" /></span>
-        <h1 className="mt-3 text-xl font-bold text-[var(--brand-primary-dark)]">Product details unavailable</h1>
-        <p className="mt-2 text-sm text-[var(--brand-muted)]" role="alert">{errorMessage || "This product may have been removed."}</p>
-        <div className="mt-5 flex justify-center gap-3">
-          <button type="button" onClick={refreshProduct} className="inline-flex items-center gap-2 rounded-xl border border-[var(--brand-border)] px-4 py-2.5 text-sm font-semibold text-[var(--brand-text)] transition hover:border-[var(--brand-primary)] hover:bg-[var(--brand-primary)]">
+      <section className="mx-auto max-w-2xl rounded-2xl border border-[var(--brand-border)] bg-[var(--brand-surface)] p-8 text-center shadow-sm">
+        <span className="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-[var(--brand-primary)]/10 text-[var(--brand-primary)]">
+          <FiPackage className="text-2xl" />
+        </span>
+        <h1 className="mt-4 text-xl font-extrabold text-[var(--brand-primary-dark)]">Product details unavailable</h1>
+        <p className="mt-2 text-sm text-[var(--brand-muted)]" role="alert">
+          {errorMessage || "This product may have been removed."}
+        </p>
+        <div className="mt-6 flex flex-wrap justify-center gap-3">
+          <button
+            type="button"
+            onClick={refreshProduct}
+            className="inline-flex items-center gap-2 rounded-xl border border-[var(--brand-border)] bg-[var(--brand-surface)] px-4 py-2.5 text-sm font-bold text-[var(--brand-text)] transition hover:border-[var(--brand-primary)] hover:bg-[var(--brand-primary)] hover:text-white"
+          >
             <FiRefreshCw /> Retry
           </button>
-          <Link to="/admin/products/all" className="rounded-xl bg-[var(--brand-primary-dark)] px-4 py-2.5 text-sm font-semibold text-[var(--brand-surface)] transition hover:bg-[var(--brand-primary-dark)]">All Products</Link>
+          <Link
+            to="/admin/products/all"
+            className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[var(--brand-primary-dark)] to-[var(--brand-primary)] px-4 py-2.5 text-sm font-bold text-white shadow-sm transition hover:brightness-110"
+          >
+            All Dresses
+          </Link>
         </div>
-      </main>
+      </section>
     );
   }
 
   const variants = parseArray(product.variants);
+  const variantImages = variants.map((variant) => {
+    const colorName = variant.colorName || variant.color;
+    const colorImages = product.colorImages?.[variant.color] ?? product.colorImages?.[colorName];
+    return [
+      ...parseArray(variant.images),
+      ...parseArray(colorImages),
+    ]
+      .map(imagePath)
+      .filter(Boolean)
+      .filter((image, index, allImages) => allImages.indexOf(image) === index);
+  });
   const images = [
     ...parseArray(product.images).map(imagePath),
-    ...variants.flatMap((variant) => parseArray(variant.images).map(imagePath))
-  ].filter(Boolean).filter((image, index, allImages) => allImages.indexOf(image) === index);
-  const selectedImage = images[activeImage] || images[0] || "";
+    ...variantImages.flat(),
+  ]
+    .filter(Boolean)
+    .filter((image, index, allImages) => allImages.indexOf(image) === index);
+  const activeVariantImages = activeVariantIndex >= 0 ? variantImages[activeVariantIndex] : null;
+  const galleryImages = activeVariantImages?.length ? activeVariantImages : images;
+  const safeImageIndex = galleryImages.length ? activeImage % galleryImages.length : 0;
+  const selectedImage = galleryImages[safeImageIndex] || "";
   const offerPrice = Number(product.offer_price ?? product.final_selling_price ?? product.mrp ?? 0);
   const mrp = Number(product.mrp || 0);
   const discount = getDiscountPercentage(product);
   const stockStatus = product.stock_status || (Number(product.total_stock) > 0 ? "In Stock" : "Out of Stock");
+  const stockBadgeClass = getStockBadgeClass(stockStatus, product.total_stock);
+  const activeVariant = activeVariantIndex >= 0 ? variants[activeVariantIndex] : null;
+  const activeVariantSizes = activeVariant?.sizesStock && typeof activeVariant.sizesStock === "object"
+    ? Object.entries(activeVariant.sizesStock)
+    : [];
+  const {
+    about: descriptionAbout,
+    productDetails: descriptionDetails,
+    sizeFit: sizeFitDetails,
+  } = parseDescription(product.description);
+  const fullDescriptionText = typeof product.full_description === "string"
+    ? product.full_description.trim()
+    : displayValue(product.full_description);
+  const summaryDescription = descriptionAbout || fullDescriptionText;
+  const dressDetailFields = [
+    ["Fabric", descriptionDetails.Fabric],
+    ["Primary Color", descriptionDetails.Color],
+    ["Neckline", descriptionDetails.Neckline || product.neck_type],
+    ["Bottom / Cut Type", descriptionDetails.BottomType],
+    ["Material Composition", descriptionDetails.material || product.material],
+  ];
+  const sizeFitFields = [
+    ["Fit Type", sizeFitDetails.FitType || product.fit_type],
+    ["Model Height", sizeFitDetails.ModelHeight],
+    ["Model Wears", sizeFitDetails.ModelWears],
+    ["Size On Model", sizeFitDetails.SizeOnModel],
+  ];
+
   const productInfo = [
     ["Product Name", product.name],
     ["Category", product.category],
     ["Sub Category", product.subcategory],
+    ["SKU / Code", product.product_code],
     ["Metal Type", product.metal_type],
     ["Purity", product.purity],
-    ["SKU", product.product_code],
     ["Stock Status", stockStatus],
     ["Created At", dateText(product.created_at)],
-    ["Updated At", dateText(product.updated_at)]
+    ["Updated At", dateText(product.updated_at)],
   ];
   const pricingInfo = [
-    ["Gold Rate", product.gold_rate_per_gram != null ? `${money(product.gold_rate_per_gram)} / g` : ""],
-    ["Product Weight", product.gross_weight != null ? `${product.gross_weight} g` : ""],
-    ["Gold Amount", product.net_gold_weight != null && product.gold_rate_per_gram != null
+    ["Gold Rate", Number(product.gold_rate_per_gram) > 0 ? `${money(product.gold_rate_per_gram)} / g` : ""],
+    ["Product Weight", Number(product.gross_weight) > 0 ? `${product.gross_weight} g` : ""],
+    ["Gold Amount", Number(product.net_gold_weight) > 0 && Number(product.gold_rate_per_gram) > 0
       ? money(Number(product.net_gold_weight) * Number(product.gold_rate_per_gram))
       : ""],
-    ["Making Charges", product.making_charge != null
+    ["Making Charges", Number(product.making_charge) > 0
       ? String(product.making_charge_type).toLowerCase() === "percentage"
         ? `${product.making_charge}%`
         : money(product.making_charge)
       : ""],
-    ["Stone Charges", product.stone_charges != null ? money(product.stone_charges) : ""],
-    ["Wastage", product.wastage != null
+    ["Stone Charges", Number(product.stone_charges) > 0 ? money(product.stone_charges) : ""],
+    ["Wastage", Number(product.wastage) > 0
       ? String(product.wastage_type).toLowerCase() === "percentage"
         ? `${product.wastage}%`
         : `${product.wastage} g`
       : ""],
-    ["GST", product.gst_rate != null ? `${product.gst_rate}%` : ""],
+    ["GST", product.gst_rate != null && Number(product.gst_rate) > 0 ? `${product.gst_rate}%` : ""],
     ["Offer Price", money(offerPrice)],
-    ["Discount", discount ? `${discount.toFixed(0)}%` : ""],
+    ["Discount", discount > 0 ? `${discount.toFixed(0)}%` : ""],
     ["MRP", mrp > offerPrice ? money(mrp) : ""],
-    ["Final Price", money(product.final_selling_price ?? offerPrice)]
+    ["Final Price", money(product.final_selling_price ?? offerPrice)],
   ];
   const additionalInfo = [
     ["Brand", product.brand],
     ["Product Type", product.product_type],
     ["Stone Type", product.stone_type],
-    ["Stone Weight", product.stone_weight != null ? `${product.stone_weight} g` : ""],
+    ["Stone Weight", Number(product.stone_weight) > 0 ? `${product.stone_weight} g` : ""],
     ["HUID", product.huid],
     ["Material", product.material],
     ["Artisan Work", product.work_type],
@@ -275,52 +391,129 @@ function ProductDetail() {
     ["Wash Care", product.wash_care],
     ["Warranty", product.warranty],
     ["Certificate", product.certificate ? "Available" : ""],
-    ["Price Includes GST", product.price_includes_gst]
+    ["Price Includes GST", product.price_includes_gst],
   ];
 
   return (
-    <main className="space-y-6 pb-10 text-[var(--brand-text)]">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-xs font-medium text-[var(--brand-muted)] sm:text-sm">
-          <Link to="/admin/products/all" className="transition hover:text-[var(--brand-primary)]">Products</Link>
-          <span className="text-[var(--brand-border)]">/</span>
-          <Link to="/admin/products/all" className="transition hover:text-[var(--brand-primary)]">All Products</Link>
-          <span className="text-[var(--brand-border)]">/</span>
-          <span className="font-semibold text-[var(--brand-text)]">Product Details</span>
-        </nav>
-        <Link to="/admin/products/all" className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-[var(--brand-border)] bg-[var(--brand-surface)] px-4 py-2 text-xs font-bold text-[var(--brand-text)] shadow-sm transition hover:border-[var(--brand-primary)] hover:bg-[var(--brand-primary)] hover:text-[var(--brand-primary-dark)]">
-          <FiArrowLeft /> Back to Products
-        </Link>
-      </div>
+    <section className="mx-auto max-w-7xl space-y-5 pb-10 text-[var(--brand-text)] animate-in fade-in slide-in-from-bottom-4 duration-500">
+      {/* Integrated Plum Hero Header */}
+      <header className="relative overflow-hidden rounded-2xl border border-white/15 bg-gradient-to-r from-[var(--brand-primary-dark)] via-[var(--brand-primary)] to-[var(--brand-accent)] p-5 text-white shadow-[0_16px_36px_rgba(var(--brand-text-rgb),0.18)] sm:p-6">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-8 top-0 h-px bg-gradient-to-r from-transparent via-[var(--brand-gold-light)]/70 to-transparent"
+        />
+        <div className="relative z-10 flex flex-wrap items-center justify-between gap-3">
+          <div className="flex min-w-0 flex-wrap items-center gap-3">
+            <Link
+              to="/admin/products/all"
+              className="inline-flex shrink-0 items-center gap-2 rounded-xl border border-white/25 bg-white/12 px-3.5 py-2 text-xs font-bold text-white backdrop-blur-sm transition hover:bg-white/20"
+            >
+              <FiArrowLeft size={15} /> Back to Dresses
+            </Link>
+            <nav aria-label="Breadcrumb" className="hidden items-center gap-2 text-xs font-semibold text-white/75 sm:flex">
+              <Link to="/admin/products/all" className="transition hover:text-white">Dresses</Link>
+              <span className="text-white/40">/</span>
+              <span className="font-bold text-white">Product Details</span>
+            </nav>
+          </div>
 
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={refreshProduct}
+              disabled={loading}
+              className="inline-flex items-center gap-1.5 rounded-xl border border-white/25 bg-white/12 px-3.5 py-2 text-xs font-bold text-white backdrop-blur-sm transition hover:bg-white/20 disabled:opacity-50"
+            >
+              <FiRefreshCw size={14} className={loading ? "animate-spin text-[var(--brand-gold-light)]" : ""} />
+              Refresh
+            </button>
+            <Link
+              to={`/admin/products/edit/${id}`}
+              className="inline-flex items-center gap-1.5 rounded-xl bg-white px-4 py-2 text-xs font-extrabold text-[var(--brand-primary-dark)] shadow-sm transition hover:bg-[var(--brand-gold-light)]"
+            >
+              <FiEdit size={14} /> Edit Product
+            </Link>
+          </div>
+        </div>
+      </header>
+
+      {/* Main Showcase Grid */}
       <div className="grid gap-5 xl:grid-cols-12">
-        <section className="min-w-0 rounded-[24px] border border-[var(--brand-border)]/80 bg-[var(--brand-surface)] p-3 shadow-[0_10px_30px_rgba(var(--brand-text-rgb), 0.07)] xl:col-span-4">
-          <div className="relative flex aspect-[0.92/1] items-center justify-center overflow-hidden rounded-[18px] bg-gradient-to-br from-[var(--brand-surface)] to-[var(--brand-surface)]">
-            {selectedImage ? (
-              <img src={assetUrl(selectedImage)} alt={product.name || "Product"} className="h-full w-full object-cover" />
+        {/* Left: Product Image Gallery */}
+        <section className="min-w-0 rounded-2xl border border-[var(--brand-border)]/80 bg-[var(--brand-surface)] p-4 shadow-sm xl:col-span-5">
+          <div className="relative flex aspect-[0.95/1] items-center justify-center overflow-hidden rounded-2xl border border-[var(--brand-border)]/60 bg-[var(--brand-background)]">
+            {selectedImage && !mainImageFailed ? (
+              <img
+                src={assetUrl(selectedImage)}
+                alt={product.name || "Product"}
+                onError={() => setMainImageFailed(true)}
+                className="h-full w-full object-cover"
+              />
             ) : (
-              <div className="text-center text-sm font-medium text-[var(--brand-muted)]"><FiPackage className="mx-auto mb-2 text-4xl" />No product images</div>
+              <div className="flex flex-col items-center justify-center px-6 text-center text-sm font-semibold text-[var(--brand-muted)]">
+                <span className="mb-3 flex h-14 w-14 items-center justify-center rounded-2xl bg-[var(--brand-primary)]/10 text-[var(--brand-primary)]">
+                  <FiPackage className="text-2xl" />
+                </span>
+                No product image available
+              </div>
             )}
+
             {(product.best_seller || product.featured) && (
-              <span className="absolute left-4 top-4 inline-flex items-center gap-1.5 rounded-full border border-[var(--brand-gold)] bg-[var(--brand-gold)] px-3.5 py-1.5 text-xs font-extrabold text-[var(--brand-gold)] shadow-sm">
-                <FiStar className="fill-[var(--brand-gold)] text-[var(--brand-gold)]" />{product.best_seller ? "Bestseller" : "Featured"}
+              <span className="absolute left-3.5 top-3.5 inline-flex items-center gap-1.5 rounded-full border border-[var(--brand-gold)]/50 bg-[var(--brand-gold-light)] px-3 py-1 text-xs font-extrabold text-[var(--brand-primary-dark)] shadow-sm">
+                <FiStar className="fill-[var(--brand-primary-dark)] text-[var(--brand-primary-dark)]" size={12} />
+                {product.best_seller ? "Bestseller" : "Featured"}
               </span>
             )}
-            {images.length > 1 && (
+
+            {galleryImages.length > 1 && (
               <>
-                <button type="button" aria-label="Previous product image" onClick={() => setActiveImage((activeImage + images.length - 1) % images.length)} className="absolute left-3 top-1/2 grid h-10 w-10 -translate-y-1/2 place-items-center rounded-full border border-[var(--brand-surface)]/80 bg-[var(--brand-surface)]/95 text-[var(--brand-primary-dark)] shadow-lg transition hover:scale-105 hover:bg-[var(--brand-surface)]">
-                  <FiChevronLeft size={20} />
+                <button
+                  type="button"
+                  aria-label="Previous product image"
+                  onClick={() => {
+                    setMainImageFailed(false);
+                    setActiveImage((safeImageIndex + galleryImages.length - 1) % galleryImages.length);
+                  }}
+                  className="absolute left-3 top-1/2 grid h-9 w-9 -translate-y-1/2 place-items-center rounded-full border border-[var(--brand-border)] bg-white/95 text-[var(--brand-primary-dark)] shadow-md transition hover:scale-105 hover:bg-white"
+                >
+                  <FiChevronLeft size={18} />
                 </button>
-                <button type="button" aria-label="Next product image" onClick={() => setActiveImage((activeImage + 1) % images.length)} className="absolute right-3 top-1/2 grid h-10 w-10 -translate-y-1/2 place-items-center rounded-full border border-[var(--brand-surface)]/80 bg-[var(--brand-surface)]/95 text-[var(--brand-primary-dark)] shadow-lg transition hover:scale-105 hover:bg-[var(--brand-surface)]">
-                  <FiChevronRight size={20} />
+                <button
+                  type="button"
+                  aria-label="Next product image"
+                  onClick={() => {
+                    setMainImageFailed(false);
+                    setActiveImage((safeImageIndex + 1) % galleryImages.length);
+                  }}
+                  className="absolute right-3 top-1/2 grid h-9 w-9 -translate-y-1/2 place-items-center rounded-full border border-[var(--brand-border)] bg-white/95 text-[var(--brand-primary-dark)] shadow-md transition hover:scale-105 hover:bg-white"
+                >
+                  <FiChevronRight size={18} />
                 </button>
+                <span className="absolute bottom-3 right-3 rounded-full bg-black/60 px-2.5 py-1 text-[11px] font-bold text-white backdrop-blur-sm">
+                  {safeImageIndex + 1} / {galleryImages.length}
+                </span>
               </>
             )}
           </div>
-          {images.length > 0 && (
+
+          {galleryImages.length > 0 && (
             <div className="mt-3 flex gap-2.5 overflow-x-auto pb-1">
-              {images.slice(0, 5).map((image, index) => (
-                <button key={`${image}-${index}`} type="button" onClick={() => setActiveImage(index)} aria-label={`Show product image ${index + 1}`} aria-pressed={activeImage === index} className={`h-[68px] w-[68px] shrink-0 overflow-hidden rounded-xl border-2 bg-[var(--brand-surface)] p-0.5 transition ${activeImage === index ? "border-[var(--brand-primary)] shadow-[0_0_0_3px_rgba(var(--brand-primary-rgb), 0.12)]" : "border-[var(--brand-border)] hover:border-[var(--brand-gold)]"}`}>
+              {galleryImages.slice(0, 8).map((image, index) => (
+                <button
+                  key={`${image}-${index}`}
+                  type="button"
+                  onClick={() => {
+                    setMainImageFailed(false);
+                    setActiveImage(index);
+                  }}
+                  aria-label={`Show product image ${index + 1}`}
+                  aria-pressed={safeImageIndex === index}
+                  className={`h-16 w-16 shrink-0 overflow-hidden rounded-xl border-2 bg-[var(--brand-background)] p-0.5 transition ${
+                    safeImageIndex === index
+                      ? "border-[var(--brand-primary)] ring-2 ring-[var(--brand-primary)]/15"
+                      : "border-[var(--brand-border)] hover:border-[var(--brand-gold)]"
+                  }`}
+                >
                   <img src={assetUrl(image)} alt="" className="h-full w-full rounded-lg object-cover" />
                 </button>
               ))}
@@ -328,76 +521,271 @@ function ProductDetail() {
           )}
         </section>
 
-        <section className="flex min-w-0 flex-col rounded-[24px] border border-[var(--brand-border)]/80 bg-gradient-to-br from-[var(--brand-surface)] to-[var(--brand-surface)]/60 p-5 shadow-[0_10px_30px_rgba(var(--brand-text-rgb), 0.07)] sm:p-7 xl:col-span-8">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className="rounded-lg border border-[var(--brand-surface)] bg-[var(--brand-surface)] px-3 py-1.5 text-[11px] font-bold tracking-wide text-[var(--brand-text)]">PRODUCT ID: #{product.product_code || product.id}</span>
-            <span className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-extrabold ${stockStatus.toLowerCase().includes("stock") && !stockStatus.toLowerCase().includes("out") ? "bg-[var(--brand-primary)] text-[var(--brand-primary)]" : "bg-[var(--brand-danger)] text-[var(--brand-danger)]"}`}>
-              <span className="h-2 w-2 rounded-full bg-current" />{stockStatus}
-            </span>
-          </div>
-          <h1 className="mt-4 font-serif text-3xl font-bold leading-tight tracking-tight text-[var(--brand-primary-dark)] sm:text-4xl">{product.name || "Unnamed Product"}</h1>
+        {/* Right: Product Summary & Actions */}
+        <section className="flex min-w-0 flex-col justify-between rounded-2xl border border-[var(--brand-border)]/80 bg-[var(--brand-surface)] p-5 shadow-sm sm:p-7 xl:col-span-7">
+          <div>
+            {/* Top Meta Pills */}
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="rounded-lg border border-[var(--brand-border)] bg-[var(--brand-background)] px-2.5 py-1 font-mono text-[11px] font-extrabold tracking-wide text-[var(--brand-primary-dark)]">
+                  SKU: {product.product_code || `#${product.id}`}
+                </span>
+                {product.category && (
+                  <span className="rounded-lg border border-[var(--brand-border)] bg-[var(--brand-background)] px-2.5 py-1 text-[11px] font-bold text-[var(--brand-muted)]">
+                    {[product.category, product.subcategory].filter(Boolean).join(" · ")}
+                  </span>
+                )}
+              </div>
 
-          <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-[var(--brand-text)]">
-            {product.rating != null && (
-              <span className="inline-flex items-center gap-1.5 font-semibold text-[var(--brand-text)]">
-                <FiStar className="fill-[var(--brand-gold)] text-[var(--brand-gold)]" />
-                {Number(product.rating).toFixed(1)}
-                {product.total_reviews != null && <span className="font-normal text-[var(--brand-muted)]">({product.total_reviews} reviews)</span>}
+              <span className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-extrabold ${stockBadgeClass}`}>
+                <span className="h-1.5 w-1.5 rounded-full bg-current" />
+                {stockStatus}
               </span>
+            </div>
+
+            <h1 className="mt-4 font-serif text-2xl font-bold leading-tight tracking-tight text-[var(--brand-primary-dark)] sm:text-3xl lg:text-4xl">
+              {product.name || "Unnamed Product"}
+            </h1>
+
+            {/* Rating & Stock Strip */}
+            <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs font-semibold text-[var(--brand-text)] sm:text-sm">
+              {product.rating != null && (
+                <span className="inline-flex items-center gap-1.5">
+                  <FiStar className="fill-[var(--brand-gold)] text-[var(--brand-gold)]" />
+                  {Number(product.rating).toFixed(1)}
+                  {product.total_reviews != null && (
+                    <span className="font-normal text-[var(--brand-muted)]">({product.total_reviews} reviews)</span>
+                  )}
+                </span>
+              )}
+              {product.total_stock != null && (
+                <span className="inline-flex items-center gap-1.5 text-[var(--brand-muted)]">
+                  <FiPackage className="text-[var(--brand-primary)]" />
+                  <strong className="font-extrabold text-[var(--brand-text)]">
+                    {Number(product.total_stock).toLocaleString("en-IN")}
+                  </strong>{" "}
+                  units in stock
+                </span>
+              )}
+            </div>
+
+            {summaryDescription && (
+              <p className="mt-4 line-clamp-3 whitespace-pre-line text-sm leading-relaxed text-[var(--brand-muted)]">
+                {summaryDescription}
+              </p>
             )}
-            {product.total_stock != null && <span className="inline-flex items-center gap-1.5 text-[var(--brand-muted)]"><FiPackage className="text-[var(--brand-primary)]" />{Number(product.total_stock).toLocaleString("en-IN")} in stock</span>}
+
+            {/* Pricing Highlight Box */}
+            <div className="mt-5 rounded-2xl border border-[var(--brand-border)]/80 bg-[var(--brand-background)]/65 p-4">
+              <p className="text-[10px] font-extrabold uppercase tracking-[0.16em] text-[var(--brand-muted)]">
+                Selling Price
+              </p>
+              <div className="mt-1 flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                <span className="text-3xl font-black tracking-tight tabular-nums text-[var(--brand-primary-dark)] sm:text-4xl">
+                  {money(product.final_selling_price ?? offerPrice)}
+                </span>
+                {mrp > offerPrice && (
+                  <span className="text-base font-semibold tabular-nums text-[var(--brand-muted)] line-through">
+                    {money(mrp)}
+                  </span>
+                )}
+                {discount > 0 && (
+                  <span className="rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-xs font-extrabold text-emerald-700">
+                    {discount.toFixed(0)}% OFF
+                  </span>
+                )}
+              </div>
+
+              {(product.material || descriptionDetails.Fabric || descriptionDetails.Neckline || sizeFitDetails.FitType || product.work_type || product.purity || Number(product.gross_weight) > 0 || Number(product.gst_rate) > 0) && (
+                <div className="mt-3 flex flex-wrap items-center gap-2 text-xs font-semibold text-[var(--brand-text)]">
+                  {(product.material || descriptionDetails.Fabric) && (
+                    <span className="rounded-lg border border-[var(--brand-border)] bg-[var(--brand-surface)] px-2.5 py-1">
+                      Fabric: {product.material || descriptionDetails.Fabric}
+                    </span>
+                  )}
+                  {descriptionDetails.Neckline && (
+                    <span className="rounded-lg border border-[var(--brand-border)] bg-[var(--brand-surface)] px-2.5 py-1">
+                      Neckline: {descriptionDetails.Neckline}
+                    </span>
+                  )}
+                  {sizeFitDetails.FitType && (
+                    <span className="rounded-lg border border-[var(--brand-border)] bg-[var(--brand-surface)] px-2.5 py-1">
+                      Fit: {sizeFitDetails.FitType}
+                    </span>
+                  )}
+                  {product.work_type && (
+                    <span className="rounded-lg border border-[var(--brand-border)] bg-[var(--brand-surface)] px-2.5 py-1">
+                      Work: {product.work_type}
+                    </span>
+                  )}
+                  {product.purity && (
+                    <span className="rounded-lg border border-[var(--brand-border)] bg-[var(--brand-surface)] px-2.5 py-1">
+                      {product.metal_type || "Material"} ({product.purity})
+                    </span>
+                  )}
+                  {Number(product.gross_weight) > 0 && (
+                    <span className="rounded-lg border border-[var(--brand-border)] bg-[var(--brand-surface)] px-2.5 py-1">
+                      Weight: {product.gross_weight} g
+                    </span>
+                  )}
+                  {Number(product.gst_rate) > 0 && (
+                    <span className="rounded-lg border border-[var(--brand-border)] bg-[var(--brand-surface)] px-2.5 py-1">
+                      GST: {product.gst_rate}%
+                    </span>
+                  )}
+                </div>
+              )}
+            </div>
+
+            {/* Color Variants Selector */}
+            {variants.length > 0 && (
+              <div className="mt-5">
+                <div className="mb-2 flex items-center justify-between gap-2">
+                  <p className="text-xs font-extrabold uppercase tracking-wider text-[var(--brand-muted)]">
+                    Color Variants
+                    {activeVariantIndex >= 0 && (
+                      <span className="ml-1.5 text-[var(--brand-primary-dark)]">
+                        — {variants[activeVariantIndex]?.colorName || variants[activeVariantIndex]?.color || ""}
+                      </span>
+                    )}
+                  </p>
+                  {activeVariantIndex >= 0 && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setActiveVariantIndex(-1);
+                        setActiveImage(0);
+                        setMainImageFailed(false);
+                      }}
+                      className="text-[11px] font-bold text-[var(--brand-primary)] hover:underline"
+                    >
+                      Show all images
+                    </button>
+                  )}
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  {variants.map((variant, index) => {
+                    const colorName = variant.colorName || variant.color || `Color ${index + 1}`;
+                    const colorImage = variantImages[index]?.[0];
+                    const isSelected = activeVariantIndex === index;
+                    return (
+                      <button
+                        key={`${colorName}-${index}`}
+                        type="button"
+                        onClick={() => {
+                          setActiveVariantIndex(index);
+                          setActiveImage(0);
+                          setMainImageFailed(false);
+                        }}
+                        aria-label={`Show ${colorName} images`}
+                        aria-pressed={isSelected}
+                        title={colorName}
+                        className={`flex items-center gap-2 rounded-xl border-2 bg-[var(--brand-surface)] p-1.5 pr-3 transition ${
+                          isSelected
+                            ? "border-[var(--brand-primary)] bg-[var(--brand-primary)]/5 ring-2 ring-[var(--brand-primary)]/15"
+                            : "border-[var(--brand-border)] hover:border-[var(--brand-primary)]/60"
+                        }`}
+                      >
+                        {colorImage ? (
+                          <img src={assetUrl(colorImage)} alt="" className="h-9 w-9 rounded-lg object-cover" />
+                        ) : (
+                          <span
+                            className="h-9 w-9 rounded-lg border border-[var(--brand-border)]"
+                            style={{ backgroundColor: variant.color || "transparent" }}
+                          />
+                        )}
+                        <span className="text-xs font-bold text-[var(--brand-text)]">{colorName}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+
+                {activeVariantSizes.length > 0 && (
+                  <div className="mt-3 flex flex-wrap gap-1.5">
+                    {activeVariantSizes.map(([size, qty]) => {
+                      const count = Number(qty) || 0;
+                      return (
+                        <span
+                          key={size}
+                          className={`rounded-lg border px-2.5 py-1 text-[11px] font-bold ${
+                            count > 0
+                              ? "border-[var(--brand-border)] bg-[var(--brand-background)] text-[var(--brand-text)]"
+                              : "border-rose-200 bg-rose-50 text-rose-600"
+                          }`}
+                        >
+                          {size}: {count}
+                        </span>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+            )}
           </div>
 
-          {(product.description || product.full_description) && (
-            <p className="mt-4 line-clamp-3 text-sm leading-6 text-[var(--brand-text)]">{product.description || product.full_description}</p>
-          )}
-
-          <div className="mt-5 flex flex-wrap items-baseline gap-x-3 gap-y-1">
-            <span className="text-4xl font-black tracking-tight text-[var(--brand-danger)] sm:text-[42px]">{money(product.final_selling_price ?? offerPrice)}</span>
-            {mrp > offerPrice && <span className="text-base text-[var(--brand-muted)] line-through">{money(mrp)}</span>}
-            {discount > 0 && <span className="rounded-full bg-[var(--brand-danger)] px-3 py-1 text-xs font-extrabold text-[var(--brand-danger)]">{discount.toFixed(0)}% OFF</span>}
-          </div>
-          <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-2 text-xs font-medium text-[var(--brand-muted)]">
-            {product.purity && <span className="rounded-lg bg-[var(--brand-surface)] px-2.5 py-1.5">{product.metal_type || "Gold"} ({product.purity})</span>}
-            {product.gross_weight != null && <span className="rounded-lg bg-[var(--brand-surface)] px-2.5 py-1.5">Weight: {product.gross_weight} g</span>}
-            {product.making_charge != null && <span className="rounded-lg bg-[var(--brand-surface)] px-2.5 py-1.5">Making Charges: {product.making_charge === 0 ? "Included" : "Available"}</span>}
-          </div>
-
-          <div className="mt-6 grid grid-cols-1 gap-2.5 sm:grid-cols-3">
-            <Link to={`/admin/products/edit/${id}`} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-[var(--brand-primary-dark)] px-3 py-3 text-sm font-bold text-[var(--brand-surface)] shadow-sm transition hover:-translate-y-0.5 hover:bg-[var(--brand-primary-dark)] hover:shadow-md">
-              <FiEdit /> Edit Product
-            </Link>
-            <button type="button" onClick={refreshProduct} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-[var(--brand-border)] bg-[var(--brand-surface)] px-3 py-3 text-sm font-semibold text-[var(--brand-text)] transition hover:border-[var(--brand-primary)] hover:bg-[var(--brand-primary)] hover:text-[var(--brand-primary-dark)]">
-              <FiRefreshCw /> Refresh
-            </button>
-            <button type="button" onClick={handleDelete} disabled={deleting} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-[var(--brand-danger)] bg-[var(--brand-danger)] px-3 py-3 text-sm font-bold text-[var(--brand-danger)] transition hover:border-[var(--brand-danger)] hover:bg-[var(--brand-danger)] disabled:cursor-not-allowed disabled:opacity-60">
-              <FiTrash2 /> {deleting ? "Deleting..." : "Delete"}
-            </button>
-          </div>
-          <div className="mt-2.5 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-            <Link to={`/product/${id}`} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-[var(--brand-border)] bg-[var(--brand-surface)] px-3 py-2.5 text-sm font-semibold text-[var(--brand-text)] transition hover:border-[var(--brand-primary)] hover:bg-[var(--brand-primary)] hover:text-[var(--brand-primary-dark)]">
-              <FiExternalLink /> View on Website
-            </Link>
-            <button type="button" onClick={handleShare} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-[var(--brand-border)] bg-[var(--brand-surface)] px-3 py-2.5 text-sm font-semibold text-[var(--brand-text)] transition hover:border-[var(--brand-primary)] hover:bg-[var(--brand-primary)] hover:text-[var(--brand-primary-dark)]">
-              <FiShare2 /> Share Product
-            </button>
+          {/* Action Buttons */}
+          <div className="mt-6 space-y-2.5 border-t border-[var(--brand-border)]/70 pt-5">
+            <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
+              <Link
+                to={`/admin/products/edit/${id}`}
+                className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[var(--brand-primary-dark)] to-[var(--brand-primary)] px-4 py-2.5 text-sm font-bold text-white shadow-sm transition hover:brightness-110"
+              >
+                <FiEdit /> Edit Product
+              </Link>
+              <Link
+                to={`/product/${id}`}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-[var(--brand-border)] bg-[var(--brand-surface)] px-4 py-2.5 text-sm font-bold text-[var(--brand-text)] transition hover:border-[var(--brand-primary)] hover:bg-[var(--brand-primary)]/5 hover:text-[var(--brand-primary-dark)]"
+              >
+                <FiExternalLink /> View on Store
+              </Link>
+              <button
+                type="button"
+                onClick={handleShare}
+                className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-[var(--brand-border)] bg-[var(--brand-surface)] px-4 py-2.5 text-sm font-bold text-[var(--brand-text)] transition hover:border-[var(--brand-primary)] hover:bg-[var(--brand-primary)]/5 hover:text-[var(--brand-primary-dark)]"
+              >
+                <FiShare2 /> Share Link
+              </button>
+            </div>
+            <div className="flex justify-end">
+              <button
+                type="button"
+                onClick={handleDelete}
+                disabled={deleting}
+                className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2 text-xs font-bold text-rose-700 transition hover:bg-rose-600 hover:text-white disabled:cursor-not-allowed disabled:opacity-60"
+              >
+                <FiTrash2 size={14} /> {deleting ? "Deleting..." : "Delete Product"}
+              </button>
+            </div>
           </div>
         </section>
-
       </div>
 
-      <nav aria-label="Product details sections" className="hide-scrollbar overflow-x-auto rounded-2xl border border-[var(--brand-border)]/80 bg-[var(--brand-surface)] p-1.5 shadow-[0_5px_18px_rgba(var(--brand-text-rgb), 0.045)]">
-        <div className="flex min-w-max">
+      {/* Section Tabs */}
+      <nav aria-label="Product details sections" className="hide-scrollbar overflow-x-auto rounded-2xl border border-[var(--brand-border)]/80 bg-[var(--brand-surface)] p-1.5 shadow-sm">
+        <div className="flex min-w-max gap-1">
           {tabs.map(({ id: tabId, label, icon: Icon }) => (
-            <button key={tabId} type="button" onClick={() => setActiveTab(tabId)} aria-current={activeTab === tabId ? "page" : undefined} className={`inline-flex min-h-11 items-center gap-2 rounded-xl px-4 py-3 text-xs font-bold transition sm:px-5 ${activeTab === tabId ? "bg-[var(--brand-primary-dark)] text-[var(--brand-surface)] shadow-sm" : "text-[var(--brand-muted)] hover:bg-[var(--brand-primary)] hover:text-[var(--brand-primary-dark)]"}`}>
+            <button
+              key={tabId}
+              type="button"
+              onClick={() => setActiveTab(tabId)}
+              aria-current={activeTab === tabId ? "page" : undefined}
+              className={`inline-flex min-h-10 items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-bold transition sm:px-5 ${
+                activeTab === tabId
+                  ? "bg-gradient-to-r from-[var(--brand-primary-dark)] to-[var(--brand-primary)] text-white shadow-sm"
+                  : "text-[var(--brand-muted)] hover:bg-[var(--brand-background)] hover:text-[var(--brand-primary-dark)]"
+              }`}
+            >
               <Icon className="text-sm" />{label}
             </button>
           ))}
         </div>
       </nav>
 
+      {/* Active Tab Content */}
       {activeTab === "information" && (
-        <div className="grid items-start gap-4 lg:grid-cols-[1.35fr_0.9fr_0.9fr]">
+        <div className="grid items-start gap-4 lg:grid-cols-3">
           <DetailCard title="Basic Information" icon={FiPackage} fields={productInfo} />
           <DetailCard title="Pricing Information" icon={FiDollarSign} fields={pricingInfo} />
           <DetailCard title="Additional Details" icon={FiBookmark} fields={additionalInfo} />
@@ -405,7 +793,7 @@ function ProductDetail() {
       )}
 
       {activeTab === "pricing" && (
-        <div className="grid items-start gap-3 lg:grid-cols-2">
+        <div className="grid items-start gap-4 lg:grid-cols-2">
           <DetailCard title="Pricing Information" icon={FiDollarSign} fields={pricingInfo} />
           <DetailCard title="Stock & Publishing" icon={FiPackage} fields={[
             ["Stock Quantity", product.total_stock != null ? `${product.total_stock} units` : ""],
@@ -414,55 +802,129 @@ function ProductDetail() {
             ["Product Status", product.status],
             ["Featured Product", product.featured],
             ["New Arrival", product.new_arrival],
-            ["Best Seller", product.best_seller]
+            ["Best Seller", product.best_seller],
           ]} />
         </div>
       )}
 
       {activeTab === "images" && (
-        <section className="rounded-2xl border border-[var(--brand-border)]/80 bg-[var(--brand-surface)] p-5 shadow-[0_8px_24px_rgba(var(--brand-text-rgb), 0.045)]">
-          <h2 className="mb-5 flex items-center gap-3 text-base font-bold text-[var(--brand-primary-dark)]"><span className="grid h-9 w-9 place-items-center rounded-xl bg-[var(--brand-gold)] text-[var(--brand-gold)]"><FiImage /></span>Product Images</h2>
+        <section className="rounded-2xl border border-[var(--brand-border)]/80 bg-[var(--brand-surface)] p-5 shadow-sm">
+          <h2 className="mb-5 flex items-center gap-3 text-base font-extrabold text-[var(--brand-primary-dark)]">
+            <span className="grid h-9 w-9 place-items-center rounded-xl bg-[var(--brand-primary)]/10 text-[var(--brand-primary)]">
+              <FiImage />
+            </span>
+            Product Images ({images.length})
+          </h2>
           {images.length ? (
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
               {images.map((image, index) => (
-                <button key={`${image}-${index}`} type="button" onClick={() => { setActiveImage(index); window.scrollTo({ top: 0, behavior: "smooth" }); }} className="aspect-square overflow-hidden rounded-xl border border-[var(--brand-border)] bg-[var(--brand-surface)] transition hover:border-[var(--brand-primary)] hover:shadow-md">
+                <button
+                  key={`${image}-${index}`}
+                  type="button"
+                  onClick={() => {
+                    setActiveVariantIndex(-1);
+                    setActiveImage(index);
+                    setMainImageFailed(false);
+                    window.scrollTo({ top: 0, behavior: "smooth" });
+                  }}
+                  className="aspect-square overflow-hidden rounded-xl border border-[var(--brand-border)] bg-[var(--brand-background)] transition hover:border-[var(--brand-primary)] hover:shadow-md"
+                >
                   <img src={assetUrl(image)} alt={`${product.name} ${index + 1}`} className="h-full w-full object-cover" />
                 </button>
               ))}
             </div>
-          ) : <p className="text-sm text-[var(--brand-muted)]">No product images have been added.</p>}
-          {product.video && <video src={assetUrl(product.video)} controls preload="metadata" className="mt-5 max-h-96 w-full rounded-xl bg-[var(--brand-text)]" />}
-          {product.certificate && <a href={assetUrl(product.certificate)} target="_blank" rel="noreferrer" className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-[var(--brand-primary-dark)]"><FiExternalLink />View certificate</a>}
+          ) : (
+            <p className="text-sm text-[var(--brand-muted)]">No product images have been added.</p>
+          )}
+          {product.video && (
+            <video src={assetUrl(product.video)} controls preload="metadata" className="mt-5 max-h-96 w-full rounded-xl bg-black/90" />
+          )}
+          {product.certificate && (
+            <a
+              href={assetUrl(product.certificate)}
+              target="_blank"
+              rel="noreferrer"
+              className="mt-4 inline-flex items-center gap-2 text-sm font-bold text-[var(--brand-primary)] hover:underline"
+            >
+              <FiExternalLink /> View certificate
+            </a>
+          )}
         </section>
       )}
 
       {activeTab === "variants" && (
-        <section className="rounded-2xl border border-[var(--brand-border)]/80 bg-[var(--brand-surface)] p-5 shadow-[0_8px_24px_rgba(var(--brand-text-rgb), 0.045)]">
-          <h2 className="mb-5 flex items-center gap-3 text-base font-bold text-[var(--brand-primary-dark)]"><span className="grid h-9 w-9 place-items-center rounded-xl bg-[var(--brand-gold)] text-[var(--brand-gold)]"><FiGrid /></span>Variants & Size Stock</h2>
+        <section className="rounded-2xl border border-[var(--brand-border)]/80 bg-[var(--brand-surface)] p-5 shadow-sm">
+          <h2 className="mb-5 flex items-center gap-3 text-base font-extrabold text-[var(--brand-primary-dark)]">
+            <span className="grid h-9 w-9 place-items-center rounded-xl bg-[var(--brand-primary)]/10 text-[var(--brand-primary)]">
+              <FiGrid />
+            </span>
+            Variants & Size Stock ({variants.length})
+          </h2>
           {variants.length ? (
-            <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+            <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
               {variants.map((variant, index) => {
-                const sizes = variant.sizesStock && typeof variant.sizesStock === "object" ? Object.entries(variant.sizesStock) : [];
+                const sizes = variant.sizesStock && typeof variant.sizesStock === "object"
+                  ? Object.entries(variant.sizesStock)
+                  : [];
                 const selectedSizes = parseArray(variant.selectedSizes);
+                const variantImgCount = variantImages[index]?.length || parseArray(variant.images).length;
                 return (
-                  <article key={`${variant.colorName || variant.color || "variant"}-${index}`} className="rounded-2xl border border-[var(--brand-border)] bg-gradient-to-br from-[var(--brand-surface)] to-[var(--brand-surface)] p-4 shadow-sm transition hover:shadow-md">
-                    <div className="flex items-center gap-2 font-semibold text-[var(--brand-primary)]">
-                      {variant.color && <span className="h-5 w-5 rounded-full border border-[var(--brand-border)]" style={{ backgroundColor: variant.color }} />}
-                      {variant.colorName || variant.color || `Variant ${index + 1}`}
+                  <article
+                    key={`${variant.colorName || variant.color || "variant"}-${index}`}
+                    className="rounded-2xl border border-[var(--brand-border)] bg-[var(--brand-background)]/55 p-4 shadow-sm transition hover:border-[var(--brand-primary)]/40 hover:shadow-md"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="flex items-center gap-2.5 font-extrabold text-[var(--brand-primary-dark)]">
+                        {variant.color && (
+                          <span
+                            className="h-5 w-5 shrink-0 rounded-full border border-[var(--brand-border)] shadow-sm"
+                            style={{ backgroundColor: variant.color }}
+                          />
+                        )}
+                        <span>{variant.colorName || variant.color || `Variant ${index + 1}`}</span>
+                      </div>
+                      {variantImgCount > 0 && (
+                        <span className="rounded-full border border-[var(--brand-border)] bg-[var(--brand-surface)] px-2.5 py-0.5 text-[11px] font-bold text-[var(--brand-muted)]">
+                          {variantImgCount} {variantImgCount === 1 ? "image" : "images"}
+                        </span>
+                      )}
                     </div>
-                    {selectedSizes.length > 0 && <p className="mt-2 text-xs text-[var(--brand-text)]">Sizes: {selectedSizes.join(", ")}</p>}
-                    {sizes.length > 0 && <p className="mt-1 text-xs text-[var(--brand-text)]">{sizes.map(([size, quantity]) => `${size}: ${quantity}`).join(" · ")}</p>}
-                    {parseArray(variant.images).length > 0 && <p className="mt-2 text-xs font-medium text-[var(--brand-text)]">{parseArray(variant.images).length} image(s)</p>}
+
+                    {selectedSizes.length > 0 && sizes.length === 0 && (
+                      <p className="mt-3 text-xs font-medium text-[var(--brand-muted)]">
+                        Sizes: {selectedSizes.join(", ")}
+                      </p>
+                    )}
+
+                    {sizes.length > 0 && (
+                      <div className="mt-3 flex flex-wrap gap-1.5">
+                        {sizes.map(([size, quantity]) => {
+                          const qty = Number(quantity) || 0;
+                          const pillClass = qty <= 0
+                            ? "border-rose-200 bg-rose-50 text-rose-700"
+                            : qty < 5
+                              ? "border-amber-200 bg-amber-50 text-amber-800"
+                              : "border-emerald-200 bg-emerald-50 text-emerald-700";
+                          return (
+                            <span key={size} className={`rounded-lg border px-2.5 py-1 text-xs font-bold ${pillClass}`}>
+                              {size}: {qty}
+                            </span>
+                          );
+                        })}
+                      </div>
+                    )}
                   </article>
                 );
               })}
             </div>
-          ) : <p className="text-sm text-[var(--brand-muted)]">No product variants have been added.</p>}
+          ) : (
+            <p className="text-sm text-[var(--brand-muted)]">No product variants have been added.</p>
+          )}
         </section>
       )}
 
       {activeTab === "specifications" && (
-        <div className="grid items-start gap-3 lg:grid-cols-2">
+        <div className="grid items-start gap-4 lg:grid-cols-2">
           <DetailCard title="Specifications" icon={FiLayers} fields={[
             ["Product Size", product.product_size],
             ["Available Sizes", parseArray(product.available_sizes)],
@@ -482,29 +944,56 @@ function ProductDetail() {
             ["Neck Type", product.neck_type],
             ["Fit Type", product.fit_type],
             ["Zari Color", product.zari_color],
-            ["Age", product.age]
+            ["Age", product.age],
           ]} />
-          <section className="rounded-2xl border border-[var(--brand-border)]/80 bg-[var(--brand-surface)] p-5 shadow-[0_8px_24px_rgba(var(--brand-text-rgb), 0.045)]">
-            <h2 className="mb-4 flex items-center gap-3 text-base font-bold text-[var(--brand-primary-dark)]"><span className="grid h-9 w-9 place-items-center rounded-xl bg-[var(--brand-gold)] text-[var(--brand-gold)]"><FiLayers /></span>Product Specifications</h2>
-            <p className="whitespace-pre-wrap text-sm leading-7 text-[var(--brand-text)]">{product.specifications || "No specifications have been added."}</p>
+          <section className="rounded-2xl border border-[var(--brand-border)]/80 bg-[var(--brand-surface)] p-5 shadow-sm">
+            <h2 className="mb-4 flex items-center gap-3 text-sm font-extrabold text-[var(--brand-primary-dark)]">
+              <span className="grid h-8 w-8 place-items-center rounded-xl bg-[var(--brand-primary)]/10 text-[var(--brand-primary)]">
+                <FiLayers size={16} />
+              </span>
+              Product Specifications
+            </h2>
+            <p className="whitespace-pre-wrap text-sm leading-7 text-[var(--brand-text)]">
+              {displayValue(product.specifications) || "No specifications have been added."}
+            </p>
           </section>
         </div>
       )}
 
       {activeTab === "additional" && (
-        <div className="grid items-start gap-3 lg:grid-cols-2">
-          <DetailCard title="Additional Details" icon={FiBookmark} fields={additionalInfo} />
+        <div className="grid items-start gap-4 lg:grid-cols-2">
           <DetailCard title="Product Description" icon={FiInfo} fields={[
-            ["Short Description", product.description],
-            ["Full Description", product.full_description],
-            ["Highlights", parseArray(product.highlights)]
+            ["Description", descriptionAbout],
+            ["Full Description", fullDescriptionText !== descriptionAbout ? fullDescriptionText : ""],
+            ["Highlights", parseArray(product.highlights)],
           ]} />
+          <DetailCard title="Fabric & Dress Details" icon={FiLayers} fields={dressDetailFields} />
+          <DetailCard title="Size & Fit Reference" icon={FiGrid} fields={sizeFitFields} />
+          <DetailCard title="Additional Details" icon={FiBookmark} fields={additionalInfo} />
           {(product.size_guide_chart || product.certificate) && (
-            <section className="rounded-2xl border border-[var(--brand-border)]/80 bg-[var(--brand-surface)] p-5 shadow-[0_8px_24px_rgba(var(--brand-text-rgb), 0.045)]">
-              <h2 className="mb-4 text-base font-bold text-[var(--brand-primary-dark)]">Product Documents</h2>
+            <section className="rounded-2xl border border-[var(--brand-border)]/80 bg-[var(--brand-surface)] p-5 shadow-sm">
+              <h2 className="mb-4 text-sm font-extrabold text-[var(--brand-primary-dark)]">Product Documents</h2>
               <div className="flex flex-wrap gap-3">
-                {product.size_guide_chart && <a href={assetUrl(product.size_guide_chart)} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 text-sm font-semibold text-[var(--brand-primary-dark)]"><FiExternalLink />Size guide</a>}
-                {product.certificate && <a href={assetUrl(product.certificate)} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 text-sm font-semibold text-[var(--brand-primary-dark)]"><FiExternalLink />Certificate</a>}
+                {product.size_guide_chart && (
+                  <a
+                    href={assetUrl(product.size_guide_chart)}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-2 rounded-xl border border-[var(--brand-border)] bg-[var(--brand-background)] px-3.5 py-2 text-xs font-bold text-[var(--brand-primary-dark)] hover:border-[var(--brand-primary)]"
+                  >
+                    <FiExternalLink /> Size guide
+                  </a>
+                )}
+                {product.certificate && (
+                  <a
+                    href={assetUrl(product.certificate)}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-2 rounded-xl border border-[var(--brand-border)] bg-[var(--brand-background)] px-3.5 py-2 text-xs font-bold text-[var(--brand-primary-dark)] hover:border-[var(--brand-primary)]"
+                  >
+                    <FiExternalLink /> Certificate
+                  </a>
+                )}
               </div>
             </section>
           )}
@@ -513,8 +1002,8 @@ function ProductDetail() {
 
       {activeTab === "reviews" && (
         <DetailCard title="Customer Reviews" icon={FiStar} fields={[
-          ["Average Rating", product.rating != null ? `${Number(product.rating).toFixed(1)} / 5` : ""],
-          ["Total Reviews", product.total_reviews]
+          ["Average Rating", product.rating != null ? `${Number(product.rating).toFixed(1)} / 5` : "No ratings yet"],
+          ["Total Reviews", product.total_reviews ?? 0],
         ]} />
       )}
 
@@ -523,10 +1012,10 @@ function ProductDetail() {
           ["Product Created", dateText(product.created_at)],
           ["Last Updated", dateText(product.updated_at)],
           ["Current Status", product.status],
-          ["Product ID", product.id]
+          ["Product ID", product.id],
         ]} />
       )}
-    </main>
+    </section>
   );
 }
 

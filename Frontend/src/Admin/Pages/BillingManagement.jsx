@@ -1,14 +1,13 @@
 import CustomSelect from "../../Components/CustomSelect.jsx";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
-import { FiActivity, FiArrowLeft, FiBox, FiCalendar, FiCheckCircle, FiChevronDown, FiChevronRight, FiCreditCard, FiDollarSign, FiDownload, FiEdit2, FiEye, FiFileText, FiGrid, FiImage, FiList, FiPlus, FiPrinter, FiSave, FiSearch, FiTrash2, FiUpload, FiUser, FiX } from "react-icons/fi";
+import { FiActivity, FiArrowLeft, FiBox, FiCalendar, FiCheckCircle, FiChevronDown, FiChevronRight, FiCreditCard, FiDollarSign, FiDownload, FiEdit2, FiEye, FiFileText, FiGrid, FiImage, FiList, FiMinus, FiPlus, FiPrinter, FiSave, FiSearch, FiTrash2, FiUpload, FiUser, FiX } from "react-icons/fi";
 import { toast } from "react-hot-toast";
 import api from "../../api";
 import DateRangeFilter from "../Components/DateRangeFilter";
-import { getReceiptSettings } from "./receiptSettings";
 import { formatCompactCurrency as compactCurrency, formatCurrency as currency, roundCurrencyAmount } from "../../utils/currency";
 import { resolveBackendImageUrl } from "../../Components/Home/productDisplay";
-import { printHtmlDocument } from "../printerAgent";
+import { printOrder } from "../orderPrint";
 
 const EMPTY_CUSTOMER = {
   name: "",
@@ -95,9 +94,46 @@ function getProductVariants(product) {
     return {
       color,
       colorName: String(variant.colorName || color),
-      sizes: [...new Set(sizes.map((size) => String(size).trim()).filter(Boolean))]
+      sizes: [...new Set(sizes.map((size) => String(size).trim()).filter(Boolean))],
+      sizesStock: variant.sizesStock && typeof variant.sizesStock === "object" ? variant.sizesStock : {},
+      quantities: product?.quantities
     };
   }).filter((variant) => variant.color);
+}
+
+function getVariantSizeStock(variant, size) {
+  const normalize = (value) => String(value ?? "").trim().toLowerCase();
+  const requestedSize = normalize(size);
+  const sizeKey = Object.keys(variant?.sizesStock || {}).find((key) => normalize(key) === requestedSize);
+  let stock = sizeKey == null ? undefined : variant.sizesStock[sizeKey];
+  if (stock == null) {
+    const colors = [variant?.color, variant?.colorName];
+    for (const color of colors) {
+      if (!color) continue;
+      const stockKey = Object.keys(variant?.quantities || {}).find(
+        (key) => normalize(key) === normalize(`${size}-${color}`)
+      );
+      if (stockKey != null) {
+        stock = variant.quantities[stockKey];
+        break;
+      }
+      const colorKey = Object.keys(variant?.quantities || {}).find(
+        (key) => normalize(key) === normalize(color)
+      );
+      const colorStock = colorKey == null ? null : variant.quantities[colorKey];
+      if (colorStock && typeof colorStock === "object" && !Array.isArray(colorStock)) {
+        const nestedSizeKey = Object.keys(colorStock).find((key) => normalize(key) === requestedSize);
+        if (nestedSizeKey != null) {
+          stock = colorStock[nestedSizeKey];
+          break;
+        }
+      }
+    }
+  }
+  const quantity = Number(stock);
+  return stock == null || stock === "" || !Number.isSafeInteger(quantity) || quantity < 0
+    ? null
+    : quantity;
 }
 
 function getProductSizes(product) {
@@ -332,16 +368,6 @@ function getProductImage(product) {
     || (typeof rawImages === "string" && !rawImages.trim().startsWith("[") ? rawImages : "");
   if (!image) return "";
   return resolveBackendImageUrl(image);
-}
-
-function escapeHtml(value) {
-  return String(value ?? "").replace(/[&<>"']/g, (character) => ({
-    "&": "&amp;",
-    "<": "&lt;",
-    ">": "&gt;",
-    "\"": "&quot;",
-    "'": "&#39;"
-  })[character]);
 }
 
 function formatCustomerAddress(customer) {
@@ -606,7 +632,14 @@ function CatalogProductFields({ product, catalogProducts, loading, onSelect, onC
             required
           >
             <option value="">Choose a size</option>
-            {sizes.map((size) => <option key={size} value={size}>{size}</option>)}
+            {sizes.map((size) => {
+              const stock = getVariantSizeStock(selectedVariant, size);
+              return (
+                <option key={size} value={size} disabled={stock === 0}>
+                  {stock == null ? size : `${size} (${stock} in stock)`}
+                </option>
+              );
+            })}
           </CustomSelect>
         </label>
       )}
@@ -881,174 +914,41 @@ export default function BillingManagement() {
   };
 
   const printBill = async (bill) => {
-    const printWindow = window.open("", "_blank", "width=900,height=700");
-    if (!printWindow) {
-      toast.error("Allow pop-ups to print this bill.");
-      return;
-    }
-
     const billCustomers = decodeArray(bill.customers);
     const billProducts = decodeArray(bill.products).map(getProductWithCatalogDetails);
-    const lineItems = billProducts.map((product) => ({
-      name: product.product_name,
-      color: product.colorName || product.color || product.variant_color || "",
-      size: product.size || product.variant_size || "",
-      category: product.category,
-      quantity: Number(product.quantity) || 1,
-      amount: (Number(product.price) || 0) * (Number(product.quantity) || 1)
-    }));
-    const rows = lineItems.map((item, index) => `
-      <tr>
-        <td>${index + 1}</td>
-        <td>${escapeHtml(item.name || "—")}${item.color || item.size ? `<br /><small>${item.color ? `Color: ${escapeHtml(item.color)}` : ""}${item.color && item.size ? " · " : ""}${item.size ? `Size: ${escapeHtml(item.size)}` : ""}</small>` : ""}</td>
-        <td>${item.quantity}</td>
-        <td>${escapeHtml(item.category || "—")}</td>
-        <td class="amount">${currency(item.amount)}</td>
-      </tr>
-    `).join("");
-    const customerDetails = billCustomers.map((customer) => `
-      <div class="customer">
-        <strong>${escapeHtml(customer.name || "Customer")}</strong>
-        ${customer.phone ? `<div>${escapeHtml(customer.phone)}</div>` : ""}
-        ${customer.email ? `<div>${escapeHtml(customer.email)}</div>` : ""}
-        ${formatCustomerAddress(customer) ? `<div>${escapeHtml(formatCustomerAddress(customer))}</div>` : ""}
-      </div>
-    `).join("");
-    const date = bill.created_at ? new Date(bill.created_at).toLocaleDateString("en-IN") : "—";
-    let receiptSettings;
-    try {
-      receiptSettings = await getReceiptSettings();
-    } catch (error) {
-      printWindow.close();
-      console.error("Failed to load receipt settings for printing:", error);
-      toast.error(error.response?.data?.message || "Could not load receipt settings.");
-      return;
-    }
-    let logoUrl = "";
-    if (receiptSettings.logoUrl) {
-      try {
-        if (/^data:image\/(?:png|jpeg|webp);base64,/i.test(receiptSettings.logoUrl)) {
-          logoUrl = receiptSettings.logoUrl;
-        } else {
-          const parsedLogoUrl = new URL(receiptSettings.logoUrl, window.location.origin);
-          if (!["http:", "https:"].includes(parsedLogoUrl.protocol)) {
-            throw new Error("Logo URL must use HTTP or HTTPS.");
-          }
-          logoUrl = parsedLogoUrl.href;
-        }
-      } catch (error) {
-        toast.error("Receipt logo URL is invalid.");
-        console.error("Invalid receipt logo URL:", error);
-        printWindow.close();
-        return;
-      }
-    }
-    const shopName = escapeHtml(receiptSettings.shopName);
-    const shopAddress = escapeHtml(receiptSettings.address);
-    const shopGstNumber = escapeHtml(receiptSettings.gstNumber);
-    const footerMessage = escapeHtml(receiptSettings.footerMessage);
+    const balanceDue = Number(bill.balance_due);
+    const paidAmount = Number(bill.paid_amount) || 0;
+    const derivedPaymentStatus = bill.payment_status
+      || (Number.isFinite(balanceDue) && balanceDue <= 0
+        ? "Paid"
+        : paidAmount > 0
+          ? "Partially Paid"
+          : "Pending");
 
-    try {
-      printWindow.document.open();
-      printWindow.document.write(`<!doctype html>
-      <html lang="en">
-        <head>
-          <meta charset="utf-8" />
-          <title>Bill ${escapeHtml(bill.invoice_no)}</title>
-          <style>
-            * { box-sizing: border-box; }
-            body { margin: 0; padding: 36px; color: var(--brand-info); font: 14px Arial, sans-serif; }
-            header { display: flex; flex-direction: column; align-items: center; gap: 12px; padding-bottom: 12px; text-align: center; }
-            .brand { display: flex; flex-direction: column; align-items: center; gap: 6px; }
-            .logo { display: block; width: 96px; height: 76px; object-fit: contain; }
-            h1 { margin: 0 0 6px; color: var(--brand-primary-dark); font-size: 26px; }
-            .address { max-width: 620px; color: var(--brand-info); line-height: 1.5; }
-            .invoice-meta { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; padding: 12px 0; border-top: 1px solid var(--brand-info); border-bottom: 2px solid var(--brand-primary-dark); }
-            .invoice-meta-right { text-align: right; }
-            h2 { margin: 24px 0 10px; font-size: 16px; }
-            p { margin: 4px 0; }
-            .customers { display: flex; flex-wrap: wrap; gap: 20px; }
-            .customer { min-width: 200px; line-height: 1.6; }
-            table { width: 100%; margin-top: 12px; border-collapse: collapse; }
-            th, td { padding: 10px 8px; border-bottom: 1px solid var(--brand-surface); text-align: left; }
-            th { background: var(--brand-surface); font-size: 11px; text-transform: uppercase; }
-            .amount { text-align: right; white-space: nowrap; }
-            th.amount { text-align: right; }
-            .totals { width: min(100%, 340px); margin: 20px 0 0 auto; }
-            .total-row { display: flex; justify-content: space-between; gap: 20px; padding: 6px 0; }
-            .grand-total { margin-top: 6px; padding-top: 12px; border-top: 2px solid var(--brand-info); font-size: 18px; font-weight: 700; }
-            footer { margin-top: 36px; padding-top: 16px; border-top: 1px solid var(--brand-info); color: var(--brand-info); text-align: center; line-height: 1.6; }
-            footer strong { display: block; margin-bottom: 4px; color: var(--brand-primary-dark); font-size: 15px; }
-            footer .thanks { color: var(--brand-info); font-weight: 600; }
-            @page { margin: 0; }
-            @media print { body { padding: 12mm; } }
-          </style>
-        </head>
-        <body>
-          <header>
-            <div class="brand">
-              ${logoUrl ? `<img id="shop-logo" class="logo" src="${escapeHtml(logoUrl)}" alt="${shopName} logo" />` : ""}
-              <div>
-                <h1>${shopName}</h1>
-                ${shopAddress ? `<p class="address">${shopAddress}</p>` : ""}
-                ${shopGstNumber ? `<p class="address"><strong>GSTIN:</strong> ${shopGstNumber}</p>` : ""}
-              </div>
-            </div>
-          </header>
-          <div class="invoice-meta">
-            <p>Invoice No: <strong>${escapeHtml(bill.invoice_no || "—")}</strong></p>
-              ${bill.order_no ? `<p>Order ID: <strong>${escapeHtml(bill.order_no)}</strong></p>` : ""}
-            <div class="invoice-meta-right">
-              <p>Date: ${escapeHtml(date)}</p>
-            </div>
-          </div>
-          <h2>Customer${billCustomers.length === 1 ? "" : "s"}</h2>
-          <div class="customers">${customerDetails || "<p>No customer details</p>"}</div>
-          <h2>Items</h2>
-          <table>
-            <thead><tr><th>S.No.</th><th>Item</th><th>Qty</th><th>Category</th><th class="amount">Amount</th></tr></thead>
-            <tbody>${rows || '<tr><td colspan="5">No items</td></tr>'}</tbody>
-          </table>
-          <div class="totals">
-            <div class="total-row"><span>Sub-Total</span><span>${currency(bill.sub_total)}</span></div>
-            ${Number(bill.discount_amount) > 0 ? `<div class="total-row"><span>Discount</span><span>−${currency(bill.discount_amount)}</span></div>` : ""}
-            <div class="total-row"><span>GST (${escapeHtml(Number(bill.gst_rate || 0))}%, ${escapeHtml(bill.tax_mode || "Tax Exclusive")})</span><span>${currency(bill.gst_amount)}</span></div>
-            <div class="total-row grand-total"><span>Total</span><span>${currency(bill.total_amount)}</span></div>
-          </div>
-          <footer>
-            ${footerMessage ? `<div class="thanks">${footerMessage}</div>` : ""}
-          </footer>
-        </body>
-      </html>`);
-      printWindow.document.close();
-      printWindow.focus();
-      const routedToPrinter = await printHtmlDocument(
-        printWindow.document.documentElement.outerHTML,
-        { context: "invoice", title: `Bill ${bill.invoice_no || ""}` }
-      );
-      if (routedToPrinter) {
-        printWindow.close();
-        return;
+    await printOrder(
+      {
+        ...bill,
+        status: bill.status || bill.order_status || derivedPaymentStatus,
+        payment_status: derivedPaymentStatus,
+        customers: billCustomers,
+        items: billProducts.map((product) => ({
+          product_id: product.product_id,
+          product_name: product.product_name,
+          category: product.category,
+          color: product.colorName || product.color || product.variant_color || "",
+          size: product.size || product.variant_size || "",
+          quantity: Number(product.quantity) || 1,
+          price: Number(product.price) || 0,
+          images: product.images,
+        })),
+      },
+      {
+        isInvoice: true,
+        documentLabel: "Tax Invoice",
+        routeToPrinterAgent: true,
+        printContext: "invoice",
       }
-      let printStarted = false;
-      const startPrint = () => {
-        if (printStarted || printWindow.closed) return;
-        printStarted = true;
-        printWindow.focus();
-        printWindow.print();
-      };
-      const logo = printWindow.document.getElementById("shop-logo");
-      if (!logo || logo.complete) startPrint();
-      else {
-        logo?.addEventListener("load", startPrint, { once: true });
-        logo?.addEventListener("error", startPrint, { once: true });
-        printWindow.setTimeout(startPrint, 1000);
-      }
-    } catch (error) {
-      printWindow.close();
-      console.error("Failed to open bill print dialog:", error);
-      toast.error("Could not open the print dialog. Please try again.");
-    }
+    );
   };
 
   const resetForm = () => {
@@ -1103,7 +1003,7 @@ export default function BillingManagement() {
     try {
       await api.delete(`/billings/${bill.id}`);
       toast.success("Bill deleted.");
-      await loadBills();
+      await Promise.all([loadBills(), loadCatalogProducts()]);
     } catch (error) {
       console.error("Failed to delete bill:", error);
       toast.error(error.response?.data?.message || "Could not delete bill.");
@@ -1112,6 +1012,14 @@ export default function BillingManagement() {
 
   const updateRow = (setter, rows, index, field, value) => {
     setter(rows.map((row, rowIndex) => rowIndex === index ? { ...row, [field]: value } : row));
+  };
+
+  const changeProductQuantity = (index, amount) => {
+    setProducts((rows) => rows.map((row, rowIndex) => {
+      if (rowIndex !== index) return row;
+      const currentQuantity = Number(row.quantity) || 1;
+      return { ...row, quantity: Math.max(1, currentQuantity + amount) };
+    }));
   };
 
   const updateBillingCustomer = (index, field, value) => {
@@ -1308,7 +1216,7 @@ export default function BillingManagement() {
       navigate("/admin/billings", { replace: true, state: null });
       resetForm();
       setShowForm(false);
-      await loadBills();
+      await Promise.all([loadBills(), loadCatalogProducts()]);
     } catch (error) {
       console.error("Failed to save bill:", error);
       toast.error(error.response?.data?.message || "Could not save bill.");
@@ -1545,7 +1453,8 @@ export default function BillingManagement() {
                         </td>
                         <td className="px-4 py-4">
                           <div className="flex justify-end gap-0.5">
-                            <button type="button" onClick={() => setViewingBill(bill)} className="rounded-md p-2 text-[var(--brand-primary)] hover:bg-[var(--brand-primary)] hover:text-[var(--brand-surface)]" aria-label={`View bill ${bill.invoice_no}`} title="View"><FiEye /></button>
+                            <button type="button" onClick={() => setViewingBill(bill)} className="rounded-md p-2 text-[var(--brand-primary)] hover:bg-[var(--brand-primary)] hover:text-[var(--brand-surface)]" aria-label={`View bill ${bill.invoice_no}`} title="View bill"><FiFileText /></button>
+                            <button type="button" onClick={() => navigate(`/admin/orders/${bill.id}`)} className="rounded-md p-2 text-[var(--brand-primary)] hover:bg-[var(--brand-primary)] hover:text-[var(--brand-surface)]" aria-label={`View order details for ${bill.invoice_no}`} title="Order details"><FiEye /></button>
                             <button type="button" onClick={() => printBill(bill)} className="rounded-md p-2 text-[var(--brand-primary-dark)] hover:bg-[var(--brand-primary)] hover:text-[var(--brand-surface)]" aria-label={`Print bill ${bill.invoice_no}`} title="Print"><FiPrinter /></button>
                             {Number(bill.paid_amount) === 0 && <button type="button" onClick={() => editBill(bill)} className="rounded-md p-2 text-[var(--brand-primary)] hover:bg-[var(--brand-primary)] hover:text-[var(--brand-surface)]" aria-label={`Edit bill ${bill.invoice_no}`} title="Edit"><FiEdit2 /></button>}
                             <button type="button" onClick={() => deleteBill(bill)} disabled={Number(bill.payment_count) > 0 || Number(bill.paid_amount) > 0} className="rounded-md p-2 text-[var(--brand-danger)] hover:bg-[var(--brand-danger)] hover:text-[var(--brand-surface)] disabled:cursor-not-allowed disabled:opacity-40" aria-label={Number(bill.payment_count) > 0 || Number(bill.paid_amount) > 0 ? `Cannot delete ${bill.invoice_no}; payment history exists` : `Delete bill ${bill.invoice_no}`} title={Number(bill.payment_count) > 0 || Number(bill.paid_amount) > 0 ? "Payment history is preserved; this bill cannot be deleted" : "Delete"}><FiTrash2 /></button>
@@ -1605,7 +1514,8 @@ export default function BillingManagement() {
                             <p className="font-bold text-[var(--brand-primary)]">Paid {currency(bill.paid_amount)}</p>
                           </div>
                           <div className="flex shrink-0 items-center gap-1 border-l border-[var(--brand-surface)] pl-2">
-                            <button type="button" onClick={() => setViewingBill(bill)} className="rounded-lg p-2 text-[var(--brand-primary)] transition hover:bg-[var(--brand-primary)] hover:text-[var(--brand-surface)]" aria-label={`View bill ${bill.invoice_no}`} title="View"><FiEye /></button>
+                            <button type="button" onClick={() => setViewingBill(bill)} className="rounded-lg p-2 text-[var(--brand-primary)] transition hover:bg-[var(--brand-primary)] hover:text-[var(--brand-surface)]" aria-label={`View bill ${bill.invoice_no}`} title="View bill"><FiFileText /></button>
+                            <button type="button" onClick={() => navigate(`/admin/orders/${bill.id}`)} className="rounded-lg p-2 text-[var(--brand-primary)] transition hover:bg-[var(--brand-primary)] hover:text-[var(--brand-surface)]" aria-label={`View order details for ${bill.invoice_no}`} title="Order details"><FiEye /></button>
                             <button type="button" onClick={() => printBill(bill)} className="rounded-lg p-2 text-[var(--brand-primary-dark)] transition hover:bg-[var(--brand-primary)] hover:text-[var(--brand-surface)]" aria-label={`Print bill ${bill.invoice_no}`} title="Print"><FiPrinter /></button>
                             {Number(bill.paid_amount) === 0 && <button type="button" onClick={() => editBill(bill)} className="rounded-lg p-2 text-[var(--brand-primary)] transition hover:bg-[var(--brand-primary)] hover:text-[var(--brand-surface)]" aria-label={`Edit bill ${bill.invoice_no}`} title="Edit"><FiEdit2 /></button>}
                             <button type="button" onClick={() => deleteBill(bill)} disabled={Number(bill.payment_count) > 0 || Number(bill.paid_amount) > 0} className="rounded-lg p-2 text-[var(--brand-danger)] transition hover:bg-[var(--brand-danger)] hover:text-[var(--brand-surface)] disabled:cursor-not-allowed disabled:opacity-40" aria-label={Number(bill.payment_count) > 0 || Number(bill.paid_amount) > 0 ? `Cannot delete ${bill.invoice_no}; payment history exists` : `Delete bill ${bill.invoice_no}`} title={Number(bill.payment_count) > 0 || Number(bill.paid_amount) > 0 ? "Payment history is preserved; this bill cannot be deleted" : "Delete"}><FiTrash2 /></button>
@@ -1817,7 +1727,34 @@ export default function BillingManagement() {
                           </div>
                         </td>
                         <td className="px-4 py-3 text-sm text-[var(--brand-text)]">{product.category || "—"}</td>
-                        <td className="px-4 py-3 text-right text-sm text-[var(--brand-text)]">{Number(product.quantity) || 1}</td>
+                        <td className="px-4 py-3 text-right text-sm text-[var(--brand-text)]">
+                          {tackOrderSourceId ? (
+                            Number(product.quantity) || 1
+                          ) : (
+                            <div className="inline-flex items-center gap-2 rounded-lg border border-[var(--brand-border)] bg-[var(--brand-surface)] p-1" role="group" aria-label={`Quantity for ${product.product_name}`}>
+                              <button
+                                type="button"
+                                onClick={() => changeProductQuantity(index, -1)}
+                                disabled={(Number(product.quantity) || 1) <= 1}
+                                aria-label={`Decrease quantity for ${product.product_name}`}
+                                className="grid h-8 w-8 place-items-center rounded-md text-[var(--brand-text)] transition hover:bg-[var(--brand-primary)] disabled:cursor-not-allowed disabled:opacity-40"
+                              >
+                                <FiMinus size={14} />
+                              </button>
+                              <span className="min-w-6 text-center font-semibold" aria-live="polite">
+                                {Number(product.quantity) || 1}
+                              </span>
+                              <button
+                                type="button"
+                                onClick={() => changeProductQuantity(index, 1)}
+                                aria-label={`Increase quantity for ${product.product_name}`}
+                                className="grid h-8 w-8 place-items-center rounded-md text-[var(--brand-text)] transition hover:bg-[var(--brand-primary)]"
+                              >
+                                <FiPlus size={14} />
+                              </button>
+                            </div>
+                          )}
+                        </td>
                         <td className="px-4 py-3 text-sm font-semibold text-[var(--brand-text)]">{currency(product.price)}</td>
                         <td className="px-4 py-3 text-right text-sm font-semibold text-[var(--brand-text)]">{currency((Number(product.price) || 0) * (Number(product.quantity) || 1))}</td>
                         {!tackOrderSourceId && <td className="px-4 py-3 text-right">
@@ -1986,7 +1923,16 @@ export default function BillingManagement() {
                 <p className="text-xs font-medium text-[var(--brand-muted)]">Bill Details</p>
                 <h2 id="bill-view-title" className="mt-1 text-xl font-extrabold text-[var(--brand-text)]">{viewingBill.invoice_no}</h2>
               </div>
-              <button type="button" onClick={() => setViewingBill(null)} className="rounded-lg p-2 text-[var(--brand-muted)] hover:bg-[var(--brand-surface)]" aria-label="Close bill details"><FiX /></button>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => void printBill(viewingBill)}
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[var(--brand-primary-dark)] to-[var(--brand-primary)] px-3.5 py-2 text-xs font-bold text-white shadow-sm transition hover:brightness-110"
+                >
+                  <FiPrinter size={14} /> Print
+                </button>
+                <button type="button" onClick={() => setViewingBill(null)} className="rounded-lg p-2 text-[var(--brand-muted)] hover:bg-[var(--brand-background)]" aria-label="Close bill details"><FiX /></button>
+              </div>
             </header>
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="rounded-lg bg-[var(--brand-surface)] p-4">

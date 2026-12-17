@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
-  decrementVariantStock,
+  decrementVariantStock, incrementVariantStock,
   getVariantAvailableStock,
   InventoryError,
 } from "./checkoutInventory.js";
@@ -58,6 +58,55 @@ test("decrements only the selected size and color, along with total stock", () =
   assert.equal(data.variants[0].sizesStock.S, 3);
   assert.equal(data.variants[1].sizesStock.S, 5);
   assert.equal(data.quantities["M-Red"], 2);
+});
+
+test("restores only the selected size and color, along with total stock", () => {
+  const product = {
+    stock: 10,
+    product_data: JSON.stringify({
+      variants: [
+        { colorName: "Red", sizes: ["S", "M"], sizesStock: { S: 3, M: 2 } },
+        { colorName: "Blue", sizes: ["S"], sizesStock: { S: 5 } },
+      ],
+      quantities: { "S-Red": 3, "M-Red": 2, "S-Blue": 5 },
+    }),
+  };
+
+  const updated = incrementVariantStock(product, {
+    product_name: "Dress",
+    color: "Red",
+    size: "M",
+    quantity: 2,
+  });
+  const data = JSON.parse(updated.product_data);
+  assert.equal(updated.stock, 12);
+  assert.equal(data.variants[0].sizesStock.M, 4);
+  assert.equal(data.variants[0].sizesStock.S, 3);
+  assert.equal(data.variants[1].sizesStock.S, 5);
+  assert.equal(data.quantities["M-Red"], 4);
+});
+
+test("matches the selected color value and updates its original size stock key", () => {
+  const product = {
+    stock: 5,
+    product_data: JSON.stringify({
+      variants: [{ color: "#b53f68", colorName: "Rose", sizesStock: { M: 5 } }],
+      quantities: { "M-#b53f68": 5 },
+    }),
+  };
+
+  const updated = decrementVariantStock(product, {
+    product_name: "Dress",
+    color: "#b53f68",
+    size: "M",
+    quantity: 1,
+  });
+  const data = JSON.parse(updated.product_data);
+
+  assert.equal(updated.stock, 4);
+  assert.equal(data.variants[0].sizesStock.M, 4);
+  assert.equal(data.quantities["M-#b53f68"], 4);
+  assert.equal(data.quantities["M-Rose"], undefined);
 });
 
 test("rejects a purchase when its exact variant has insufficient stock", () => {
