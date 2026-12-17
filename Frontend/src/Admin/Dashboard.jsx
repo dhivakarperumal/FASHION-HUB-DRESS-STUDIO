@@ -9,7 +9,6 @@ import {
   FiUsers,
   FiBox,
   FiArrowRight,
-  FiMoreHorizontal,
   FiChevronRight,
   FiLayers,
   FiAlertTriangle,
@@ -25,6 +24,7 @@ import {
   ShoppingBag,
   ClipboardList,
   CheckCircle2,
+  Eye,
   Tag
 } from "lucide-react";
 import { Bar, Doughnut } from "react-chartjs-2";
@@ -326,8 +326,38 @@ const Dashboard = () => {
     }
   };
 
-  const barLabels = revenueTrends.map((t) => t.label || t.month || "");
+const CHART_THEME = {
+  primary: "#7A1F5C",
+  primaryLight: "#A83A72",
+  primaryDark: "#4A0F35",
+  gold: "#D4A017",
+  goldLight: "#F5C45E",
+  border: "#EADFCE",
+  grid: "#EFE6DA",
+  muted: "#81786B",
+  text: "#30271B",
+  surface: "#FFFFFF",
+  info: "#3B82F6",
+  success: "#16A34A",
+  danger: "#DC2626"
+};
+
+const formatCompactAxisCurrency = (value) => {
+  const amount = Number(value) || 0;
+  if (amount === 0) return "₹0";
+  if (amount >= 100000) return `₹${(amount / 100000).toFixed(amount % 100000 === 0 ? 0 : 1)}L`;
+  if (amount >= 1000) return `₹${(amount / 1000).toFixed(amount >= 10000 || amount % 1000 === 0 ? 0 : 1)}K`;
+  return `₹${Math.round(amount)}`;
+};
+
+const barLabels = revenueTrends.map((t) => t.label || t.month || "");
   const barValues = revenueTrends.map((t) => Number(t.revenue) || 0);
+  const periodRevenue = barValues.reduce((sum, value) => sum + value, 0);
+  const periodDailyAvg = revenueTrends.length > 0 ? periodRevenue / revenueTrends.length : 0;
+  const peakDay = revenueTrends.reduce(
+    (best, entry) => ((Number(entry.revenue) || 0) > (Number(best?.revenue) || -1) ? entry : best),
+    null
+  );
 
   const barChartData = {
     labels: barLabels,
@@ -335,12 +365,22 @@ const Dashboard = () => {
       {
         label: "Dress Sales",
         data: barValues,
-        backgroundColor: "var(--brand-primary-light)",
-        hoverBackgroundColor: "var(--brand-primary)",
-        borderRadius: 6,
+        backgroundColor: (context) => {
+          const { chart } = context;
+          const { ctx, chartArea } = chart;
+          if (!chartArea) return CHART_THEME.primary;
+          const gradient = ctx.createLinearGradient(0, chartArea.top, 0, chartArea.bottom);
+          gradient.addColorStop(0, CHART_THEME.primaryDark);
+          gradient.addColorStop(0.55, CHART_THEME.primary);
+          gradient.addColorStop(1, CHART_THEME.primaryLight);
+          return gradient;
+        },
+        hoverBackgroundColor: CHART_THEME.primaryDark,
+        borderRadius: 8,
         borderSkipped: false,
-        categoryPercentage: 0.65,
-        barPercentage: 0.75
+        maxBarThickness: 44,
+        categoryPercentage: 0.68,
+        barPercentage: 0.78
       }
     ]
   };
@@ -348,21 +388,26 @@ const Dashboard = () => {
   const barChartOptions = {
     responsive: true,
     maintainAspectRatio: false,
+    interaction: { mode: "index", intersect: false },
     plugins: {
       legend: { display: false },
       tooltip: {
-        backgroundColor: "var(--brand-info)",
-        titleColor: "var(--brand-surface)",
-        bodyColor: "var(--brand-primary-light)",
-        padding: { top: 8, bottom: 8, left: 12, right: 12 },
-        cornerRadius: 8,
+        backgroundColor: CHART_THEME.primaryDark,
+        titleColor: CHART_THEME.surface,
+        bodyColor: CHART_THEME.goldLight,
+        borderColor: "rgba(245, 196, 94, 0.35)",
+        borderWidth: 1,
+        padding: { top: 10, bottom: 10, left: 14, right: 14 },
+        cornerRadius: 10,
         displayColors: false,
+        titleFont: { size: 11, weight: "700" },
+        bodyFont: { size: 13, weight: "800" },
         callbacks: {
           title: (items) => {
             const idx = items[0]?.dataIndex;
             return revenueTrends[idx]?.date || items[0]?.label || "";
           },
-          label: (context) => `● ${formatCurrency(context.parsed.y)}`
+          label: (context) => `Sales: ${formatCurrency(context.parsed.y)}`
         }
       }
     },
@@ -370,25 +415,34 @@ const Dashboard = () => {
       y: {
         beginAtZero: true,
         ticks: {
-          callback: (value) => {
-            if (value === 0) return "0";
-            return `${(value / 1000).toFixed(0)}K`;
-          },
-          color: "var(--brand-info)",
-          font: { size: 11, weight: "500" }
+          maxTicksLimit: 6,
+          callback: formatCompactAxisCurrency,
+          color: CHART_THEME.muted,
+          font: { size: 11, weight: "600" }
         },
-        grid: { color: "var(--brand-surface)", drawBorder: false },
+        grid: { color: CHART_THEME.grid, drawBorder: false },
         border: { dash: [4, 4], display: false }
       },
       x: {
-        ticks: { color: "var(--brand-info)", font: { size: 11, weight: "500" } },
+        ticks: {
+          maxRotation: 0,
+          autoSkip: true,
+          color: CHART_THEME.muted,
+          font: { size: 11, weight: "600" }
+        },
         grid: { display: false, drawBorder: false }
       }
     }
   };
 
   const orderStatusLabels = ["Pending", "Processing", "Shipped", "Delivered", "Cancelled"];
-  const orderStatusColors = ["var(--brand-info)", "var(--brand-gold)", "var(--brand-primary)", "var(--brand-primary-light)", "var(--brand-danger)"];
+  const orderStatusColors = [
+    CHART_THEME.info,
+    CHART_THEME.gold,
+    CHART_THEME.primary,
+    CHART_THEME.success,
+    CHART_THEME.danger
+  ];
   const orderStatusValues = [
     orderStatusCounts.Pending ?? 0,
     orderStatusCounts.Processing ?? 0,
@@ -404,9 +458,10 @@ const Dashboard = () => {
       {
         data: orderStatusValues,
         backgroundColor: orderStatusColors,
-        borderWidth: 0,
+        borderColor: CHART_THEME.surface,
+        borderWidth: 2,
         cutout: "72%",
-        hoverOffset: 4
+        hoverOffset: 5
       }
     ]
   };
@@ -417,10 +472,11 @@ const Dashboard = () => {
     plugins: {
       legend: { display: false },
       tooltip: {
-        backgroundColor: "var(--brand-info)",
-        titleColor: "var(--brand-surface)",
-        bodyColor: "var(--brand-surface)",
-        cornerRadius: 8,
+        backgroundColor: CHART_THEME.primaryDark,
+        titleColor: CHART_THEME.surface,
+        bodyColor: CHART_THEME.goldLight,
+        padding: { top: 8, bottom: 8, left: 12, right: 12 },
+        cornerRadius: 10,
         callbacks: {
           label: (ctx) => ` ${ctx.label}: ${ctx.raw} (${((ctx.raw / totalOrderStatusSum) * 100).toFixed(0)}%)`
         }
@@ -641,39 +697,71 @@ const Dashboard = () => {
 
       {/* ── Middle Section: Charts (Sales Overview & Order Status) ── */}
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
-        <div className="flex flex-col rounded-2xl border border-[var(--brand-border)]/70 bg-gradient-to-br from-[var(--brand-surface)] via-[var(--brand-surface)] to-[var(--brand-surface)]/80 p-5 shadow-sm transition-shadow hover:shadow-md sm:p-6 lg:col-span-8">
-          <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-col rounded-2xl border border-[var(--brand-border)]/80 bg-[var(--brand-surface)] p-5 shadow-sm transition-shadow hover:shadow-md sm:p-6 lg:col-span-8">
+          <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
             <div className="flex items-center gap-3">
-              <span className="flex h-10 w-10 items-center justify-center rounded-xl border border-[var(--brand-primary)] bg-[var(--brand-primary)] text-[var(--brand-surface)]">
-                <FiFileText size={17} />
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[var(--brand-primary-dark)] to-[var(--brand-primary)] text-white shadow-sm">
+                <FaRupeeSign size={16} />
               </span>
               <div>
                 <h3 className="text-base font-extrabold text-[var(--brand-text)] sm:text-lg">Dress Sales Overview</h3>
-                <p className="mt-0.5 text-[10px] font-medium text-[var(--brand-muted)]">Live order &amp; billing revenue · refreshes every 30 seconds</p>
+                <p className="mt-0.5 text-[11px] font-medium text-[var(--brand-muted)]">Live order &amp; billing revenue · refreshes every 30s</p>
               </div>
             </div>
-            <DateRangeFilter onApply={setDateRange} className="max-w-full sm:max-w-[360px]" />
+            <DateRangeFilter onApply={setDateRange} className="max-w-full sm:max-w-[380px]" />
           </div>
-          <div className="relative h-[260px] w-full rounded-xl border border-[var(--brand-surface)]/80 bg-gradient-to-b from-[var(--brand-surface)]/70 to-[var(--brand-surface)] p-2 pt-4 sm:h-[280px]">
+
+          <div className="mb-4 grid grid-cols-1 gap-2.5 sm:grid-cols-3">
+            <div className="rounded-xl border border-[var(--brand-border)]/80 bg-[var(--brand-background)]/65 px-3.5 py-2.5">
+              <p className="text-[10px] font-extrabold uppercase tracking-wider text-[var(--brand-muted)]">Period Revenue</p>
+              <p className="mt-1 text-lg font-black tabular-nums text-[var(--brand-primary-dark)]">
+                {formatCurrency(periodRevenue)}
+              </p>
+            </div>
+            <div className="rounded-xl border border-[var(--brand-border)]/80 bg-[var(--brand-background)]/65 px-3.5 py-2.5">
+              <p className="text-[10px] font-extrabold uppercase tracking-wider text-[var(--brand-muted)]">Daily Average</p>
+              <p className="mt-1 text-lg font-black tabular-nums text-[var(--brand-text)]">
+                {formatCurrency(periodDailyAvg)}
+              </p>
+            </div>
+            <div className="rounded-xl border border-[var(--brand-border)]/80 bg-[var(--brand-background)]/65 px-3.5 py-2.5">
+              <p className="text-[10px] font-extrabold uppercase tracking-wider text-[var(--brand-muted)]">
+                Peak Day{peakDay?.label ? ` (${peakDay.label})` : ""}
+              </p>
+              <p className="mt-1 text-lg font-black tabular-nums text-[var(--brand-primary)]">
+                {peakDay ? formatCurrency(peakDay.revenue) : "—"}
+              </p>
+            </div>
+          </div>
+
+          <div className="relative h-[260px] w-full rounded-2xl border border-[var(--brand-border)]/70 bg-[var(--brand-background)]/45 p-3 pt-4 sm:h-[280px]">
             {metricsLoading
-              ? <div className="flex h-full items-center justify-center text-sm font-medium text-[var(--brand-muted)]">Loading sales data…</div>
+              ? <div className="flex h-full items-center justify-center text-sm font-semibold text-[var(--brand-muted)]">Loading sales data…</div>
               : metricsError && !dashboardData
-                ? <div className="flex h-full items-center justify-center text-sm font-medium text-[var(--brand-danger)]">Sales data is unavailable.</div>
+                ? <div className="flex h-full items-center justify-center text-sm font-semibold text-[var(--brand-danger)]">Sales data is unavailable.</div>
                 : revenueTrends.length > 0
                   ? <Bar data={barChartData} options={barChartOptions} />
-                  : <div className="flex h-full items-center justify-center text-sm font-medium text-[var(--brand-muted)]">No dress sales recorded for this period.</div>}
+                  : (
+                    <div className="flex h-full flex-col items-center justify-center gap-2 text-center">
+                      <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[var(--brand-primary)]/10 text-[var(--brand-primary)]">
+                        <FaRupeeSign size={18} />
+                      </span>
+                      <p className="text-sm font-bold text-[var(--brand-text)]">No dress sales recorded</p>
+                      <p className="text-xs text-[var(--brand-muted)]">Try selecting a wider date range above.</p>
+                    </div>
+                  )}
           </div>
         </div>
 
-        <div className="flex min-w-0 flex-col justify-between rounded-2xl border border-[var(--brand-border)]/70 bg-gradient-to-br from-[var(--brand-surface)] via-[var(--brand-surface)] to-[var(--brand-primary)]/40 p-5 shadow-sm transition-shadow hover:shadow-md sm:p-6 lg:col-span-4">
-          <div className="mb-2 flex items-center justify-between gap-3">
+        <div className="flex min-w-0 flex-col justify-between rounded-2xl border border-[var(--brand-border)]/80 bg-[var(--brand-surface)] p-5 shadow-sm transition-shadow hover:shadow-md sm:p-6 lg:col-span-4">
+          <div className="mb-3 flex items-center justify-between gap-3">
             <div className="flex items-center gap-3">
-              <span className="flex h-10 w-10 items-center justify-center rounded-xl border border-[var(--brand-gold)] bg-[var(--brand-gold)] text-[var(--brand-primary-dark)]">
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[var(--brand-gold-light)]/35 text-[var(--brand-primary-dark)]">
                 <ShoppingBag size={17} />
               </span>
               <div>
                 <h3 className="text-base font-extrabold text-[var(--brand-text)] sm:text-lg">Order Status</h3>
-                <p className="text-[10px] font-medium text-[var(--brand-muted)]">Dress fulfillment breakdown</p>
+                <p className="text-[11px] font-medium text-[var(--brand-muted)]">Dress fulfillment breakdown</p>
               </div>
             </div>
           </div>
@@ -690,10 +778,10 @@ const Dashboard = () => {
               </div>
             </div>
 
-            <div className="w-full min-w-0 flex-1 space-y-1.5">
+            <div className="w-full min-w-0 flex-1 space-y-2">
               {orderStatusLegend.map((item) => (
-                <div key={item.label} className="flex min-w-0 items-center justify-between gap-2 rounded-lg border border-[var(--brand-surface)]/80 bg-[var(--brand-surface)]/80 px-2.5 py-2 text-xs">
-                  <div className="flex min-w-0 items-center gap-2 font-medium text-[var(--brand-text)]">
+                <div key={item.label} className="flex min-w-0 items-center justify-between gap-2 rounded-xl border border-[var(--brand-border)]/70 bg-[var(--brand-background)]/55 px-3 py-2 text-xs">
+                  <div className="flex min-w-0 items-center gap-2 font-semibold text-[var(--brand-text)]">
                     <span
                       className="h-2.5 w-2.5 shrink-0 rounded-full"
                       style={{ backgroundColor: item.color }}
@@ -701,8 +789,8 @@ const Dashboard = () => {
                     <span className="min-w-0 truncate">{item.label}</span>
                   </div>
                   <div className="flex shrink-0 items-center gap-2 tabular-nums">
-                    <span className="font-bold text-[var(--brand-text)]">{item.count}</span>
-                    <span className="w-8 shrink-0 text-right font-semibold text-[var(--brand-muted)]">{item.pct}</span>
+                    <span className="font-extrabold text-[var(--brand-text)]">{item.count}</span>
+                    <span className="w-9 shrink-0 text-right font-semibold text-[var(--brand-muted)]">{item.pct}</span>
                   </div>
                 </div>
               ))}
@@ -713,45 +801,44 @@ const Dashboard = () => {
 
       {/* ── Bottom Section: Recent Orders & Latest Dresses ───────── */}
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
-        <div className="flex flex-col rounded-2xl border border-[var(--brand-border)]/70 bg-gradient-to-br from-[var(--brand-surface)] via-[var(--brand-surface)] to-[var(--brand-surface)]/80 p-5 shadow-sm transition-shadow hover:shadow-md sm:p-6 lg:col-span-8">
+        <div className="flex flex-col rounded-2xl border border-[var(--brand-border)]/80 bg-[var(--brand-surface)] p-5 shadow-sm transition-shadow hover:shadow-md sm:p-6 lg:col-span-8">
           <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-3">
-              <span className="flex h-10 w-10 items-center justify-center rounded-xl border border-[var(--brand-primary)] bg-[var(--brand-primary)] text-[var(--brand-surface)]">
+              <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[var(--brand-primary)]/10 text-[var(--brand-primary)]">
                 <ClipboardList size={17} />
               </span>
               <div>
                 <h3 className="text-base font-extrabold text-[var(--brand-text)] sm:text-lg">Recent Dress Orders</h3>
-                <p className="text-[10px] font-medium text-[var(--brand-muted)]">Latest customer orders &amp; boutique billing</p>
+                <p className="text-[11px] font-medium text-[var(--brand-muted)]">Latest customer orders &amp; boutique billing</p>
               </div>
             </div>
             <button
               type="button"
               onClick={() => navigate("/admin/orders/all")}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-100 bg-white px-3 py-2 text-[11px] font-extrabold text-[#08796B] shadow-sm transition hover:border-emerald-200 hover:bg-emerald-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--brand-primary)]/25 bg-[var(--brand-primary)]/8 px-3.5 py-2 text-[11px] font-extrabold text-[var(--brand-primary-dark)] shadow-sm transition hover:bg-[var(--brand-primary)] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-primary)]"
             >
               View All <FiArrowRight className="text-xs" />
             </button>
           </div>
 
-          <div className="overflow-x-auto rounded-xl border border-[var(--brand-surface)] shadow-sm">
+          <div className="overflow-x-auto rounded-xl border border-[var(--brand-border)]/80 shadow-sm">
             <table className="w-full min-w-[760px] border-separate border-spacing-0 text-left text-xs">
               <thead>
                 <tr className="bg-gradient-to-r from-[var(--brand-primary-dark)] via-[var(--brand-primary)] to-[var(--brand-primary)] text-[10px] font-extrabold uppercase tracking-[0.12em] text-[var(--brand-surface)]">
                   <th className="rounded-tl-xl px-4 py-3.5">S No</th>
                   <th className="px-4 py-3.5">Order ID</th>
                   <th className="px-4 py-3.5">Customer</th>
-                  <th className="px-4 py-3.5">Dress / Items</th>
                   <th className="px-4 py-3.5">Amount</th>
                   <th className="px-4 py-3.5">Status</th>
                   <th className="px-4 py-3.5">Date</th>
                   <th className="rounded-tr-xl px-4 py-3.5 text-center">Action</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[var(--brand-surface)]">
+              <tbody className="divide-y divide-[var(--brand-border)]/60">
                 {recentOrders.length === 0 ? (
                   <tr>
-                    <td colSpan={8} className="px-4 py-10 text-center">
-                      <span className="mx-auto mb-2 flex h-10 w-10 items-center justify-center rounded-xl bg-[var(--brand-primary)] text-[var(--brand-surface)]">
+                    <td colSpan={7} className="px-4 py-10 text-center">
+                      <span className="mx-auto mb-2 flex h-10 w-10 items-center justify-center rounded-xl bg-[var(--brand-primary)]/10 text-[var(--brand-primary)]">
                         <ShoppingBag size={17} />
                       </span>
                       <span className="block text-xs font-bold text-[var(--brand-text)]">No recent orders yet</span>
@@ -759,29 +846,13 @@ const Dashboard = () => {
                     </td>
                   </tr>
                 ) : recentOrders.map((order, idx) => (
-                  <tr key={order.id || idx} className="group bg-[var(--brand-surface)] text-[var(--brand-text)] transition-colors odd:bg-[var(--brand-surface)] even:bg-[var(--brand-surface)]/45 hover:bg-[var(--brand-primary)]/55">
+                  <tr key={order.id || idx} className="group bg-[var(--brand-surface)] text-[var(--brand-text)] transition-colors hover:bg-[var(--brand-background)]/80">
                     <td className="whitespace-nowrap px-4 py-3.5 font-bold text-[var(--brand-muted)]">{idx + 1}</td>
                     <td className="whitespace-nowrap px-4 py-3.5">
-                      <span className="rounded-lg border border-[var(--brand-border)] bg-[var(--brand-surface)] px-2 py-1 font-mono text-[10px] font-bold text-[var(--brand-text)]">{order.id}</span>
+                      <span className="rounded-lg border border-[var(--brand-border)] bg-[var(--brand-background)] px-2 py-1 font-mono text-[10px] font-bold text-[var(--brand-primary-dark)]">{order.id}</span>
                     </td>
                     <td className="whitespace-nowrap px-4 py-3.5 font-extrabold text-[var(--brand-text)]">{order.customer}</td>
-                    <td className="px-4 py-3.5">
-                      <div className="flex items-center gap-2">
-                        <img
-                          src={getDashboardImageUrl(order.img)}
-                          alt={order.dress || "Dress Order"}
-                          className="h-9 w-9 shrink-0 rounded-xl border border-[var(--brand-gold)] bg-gradient-to-br from-[var(--brand-gold)] to-[var(--brand-surface)] p-1 object-contain shadow-sm"
-                          onError={(e) => {
-                            e.currentTarget.onerror = null;
-                            e.currentTarget.src = FALLBACK_DRESS_IMAGE;
-                          }}
-                        />
-                        <span className="max-w-[140px] truncate font-semibold text-[var(--brand-text)] sm:max-w-none">
-                          {order.dress || "Dress Order"}
-                        </span>
-                      </div>
-                    </td>
-                    <td className="whitespace-nowrap px-4 py-3.5 font-extrabold text-[var(--brand-text)]">{formatCurrency(order.amount)}</td>
+                    <td className="whitespace-nowrap px-4 py-3.5 font-extrabold tabular-nums text-[var(--brand-primary-dark)]">{formatCurrency(order.amount)}</td>
                     <td className="px-4 py-3.5">
                       <span className={`inline-flex rounded-full border border-current/10 px-2.5 py-1 text-[10px] ${getStatusBadge(order.status)}`}>
                         {order.status}
@@ -791,12 +862,13 @@ const Dashboard = () => {
                     <td className="px-4 py-3.5 text-center">
                       <button
                         type="button"
-                        onClick={() => navigate("/admin/orders/all")}
+                        onClick={() => navigate(order.rawId ? `/admin/orders/${order.rawId}` : "/admin/orders/all")}
                         aria-label={`View order ${order.id}`}
-                        className="mx-auto inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[var(--brand-border)] bg-[var(--brand-surface)] text-[var(--brand-muted)] shadow-sm transition hover:border-[var(--brand-primary)] hover:bg-[var(--brand-primary)] hover:text-[var(--brand-surface)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-primary)]"
+                        className="mx-auto inline-flex h-8 items-center justify-center gap-1.5 rounded-lg border border-[var(--brand-border)] bg-[var(--brand-surface)] px-2.5 text-[10px] font-bold text-[var(--brand-muted)] shadow-sm transition hover:border-[var(--brand-primary)] hover:bg-[var(--brand-primary)] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-primary)]"
                         title="View details"
                       >
-                        <FiMoreHorizontal size={16} />
+                        <Eye size={14} aria-hidden="true" />
+                        View
                       </button>
                     </td>
                   </tr>
@@ -806,16 +878,16 @@ const Dashboard = () => {
           </div>
         </div>
 
-        <div className="flex flex-col justify-between rounded-2xl border border-[var(--brand-border)]/70 bg-gradient-to-br from-[var(--brand-surface)] via-[var(--brand-surface)] to-[var(--brand-gold)]/40 p-5 shadow-sm transition-shadow hover:shadow-md sm:p-6 lg:col-span-4">
+        <div className="flex flex-col justify-between rounded-2xl border border-[var(--brand-border)]/80 bg-[var(--brand-surface)] p-5 shadow-sm transition-shadow hover:shadow-md sm:p-6 lg:col-span-4">
           <div className="mb-4 flex items-center justify-between gap-3">
             <div>
               <h3 className="text-base font-extrabold text-[var(--brand-text)] sm:text-lg">Latest Dresses</h3>
-              <p className="text-[10px] font-medium text-[var(--brand-muted)]">Recently added to your dress studio</p>
+              <p className="text-[11px] font-medium text-[var(--brand-muted)]">Recently added to your dress studio</p>
             </div>
             <button
               type="button"
               onClick={() => navigate("/admin/products/all")}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--brand-gold)] bg-[var(--brand-surface)] px-3 py-2 text-[11px] font-extrabold text-[var(--brand-gold)] shadow-sm transition hover:border-[var(--brand-gold)] hover:bg-[var(--brand-gold)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-gold)]"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--brand-gold)]/50 bg-[var(--brand-gold-light)]/20 px-3.5 py-2 text-[11px] font-extrabold text-[var(--brand-primary-dark)] shadow-sm transition hover:bg-[var(--brand-gold)] hover:text-[var(--brand-primary-dark)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-gold)]"
             >
               View All <FiArrowRight className="text-xs" />
             </button>
@@ -824,7 +896,7 @@ const Dashboard = () => {
           <div className="my-auto space-y-2.5">
             {topProducts.length === 0 ? (
               <div className="py-8 text-center">
-                <span className="mx-auto mb-2 flex h-10 w-10 items-center justify-center rounded-xl bg-[var(--brand-gold)] text-[var(--brand-primary-dark)]">
+                <span className="mx-auto mb-2 flex h-10 w-10 items-center justify-center rounded-xl bg-[var(--brand-gold-light)]/35 text-[var(--brand-primary-dark)]">
                   <Shirt size={17} />
                 </span>
                 <span className="block text-xs font-bold text-[var(--brand-text)]">No dresses yet</span>
@@ -835,13 +907,13 @@ const Dashboard = () => {
                 key={prod.id}
                 type="button"
                 onClick={() => navigate(`/admin/products/${prod.id}`)}
-                className="group flex w-full items-center justify-between gap-3 rounded-xl border border-[var(--brand-surface)] bg-[var(--brand-surface)]/80 p-2.5 text-left transition hover:border-[var(--brand-gold)] hover:bg-[var(--brand-surface)] hover:shadow-sm"
+                className="group flex w-full items-center justify-between gap-3 rounded-xl border border-[var(--brand-border)]/70 bg-[var(--brand-background)]/50 p-2.5 text-left transition hover:border-[var(--brand-gold)] hover:bg-[var(--brand-surface)] hover:shadow-sm"
               >
                 <div className="flex min-w-0 items-center gap-3">
                   <img
                     src={getDashboardImageUrl(prod.img)}
                     alt={prod.name}
-                    className="h-11 w-11 shrink-0 rounded-xl border border-[var(--brand-gold)] bg-gradient-to-br from-[var(--brand-gold)] to-[var(--brand-surface)] p-1 object-cover shadow-sm"
+                    className="h-11 w-11 shrink-0 rounded-xl border border-[var(--brand-border)] bg-[var(--brand-surface)] object-cover shadow-sm"
                     onError={(e) => {
                       e.currentTarget.onerror = null;
                       e.currentTarget.src = FALLBACK_DRESS_IMAGE;
@@ -857,7 +929,7 @@ const Dashboard = () => {
                   </div>
                 </div>
                 <div className="shrink-0 text-right">
-                  <span className="text-xs font-extrabold text-[var(--brand-text)] sm:text-sm">
+                  <span className="text-xs font-extrabold tabular-nums text-[var(--brand-primary-dark)] sm:text-sm">
                     {formatCurrency(prod.price)}
                   </span>
                 </div>

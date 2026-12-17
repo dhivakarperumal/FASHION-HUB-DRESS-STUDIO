@@ -24,6 +24,7 @@ import {
 import api from "../../api";
 import { toast } from "react-hot-toast";
 import CustomSelect from "../../Components/CustomSelect.jsx";
+import { useAuth } from "../../PrivateRouter/AuthContext.jsx";
 import DateRangeFilter from "../Components/DateRangeFilter";
 import { resolveDatePreset } from "../Components/dateRange";
 
@@ -42,6 +43,7 @@ const EMPTY_USER_FORM = {
   email: "",
   phone: "",
   password: "",
+  role: "",
   status: "Active",
 };
 const CATEGORY_CARD_STYLES = {
@@ -324,6 +326,8 @@ const LIST_LOADERS = [
 ];
 
 export default function UserManagement() {
+  const { user: authUser } = useAuth();
+  const canAssignAdminRole = String(authUser?.role || "").toLowerCase() === "superadmin";
   const [lists, setLists] = useState(EMPTY_LISTS);
   const [errors, setErrors] = useState({});
   const [dateRange, setDateRange] = useState(() => resolveDatePreset("all"));
@@ -378,7 +382,10 @@ export default function UserManagement() {
 
   const openAddUser = () => {
     setEditingUser(null);
-    setUserForm(EMPTY_USER_FORM);
+    setUserForm({
+      ...EMPTY_USER_FORM,
+      role: canAssignAdminRole ? "" : "user",
+    });
     setShowPassword(false);
     setUserFormOpen(true);
   };
@@ -392,6 +399,7 @@ export default function UserManagement() {
       email: user.email || "",
       phone: user.phone || "",
       password: "",
+      role: user.role || "user",
       status: user.status || "Active",
     });
     setShowPassword(false);
@@ -415,10 +423,15 @@ export default function UserManagement() {
     if (savingUser) return;
     const username = userForm.username.trim();
     const email = userForm.email.trim();
-    if (username.length < 2 || !email || (!editingUser && userForm.password.length < 8)) {
+    if (
+      username.length < 2 ||
+      !email ||
+      !userForm.role ||
+      (!editingUser && userForm.password.length < 8)
+    ) {
       toast.error(editingUser
-        ? "Enter a username and valid email address."
-        : "Enter a username, email, and password with at least 8 characters.");
+        ? "Enter a username, valid email address, and role."
+        : "Enter a username, email, role, and password with at least 8 characters.");
       return;
     }
 
@@ -429,9 +442,10 @@ export default function UserManagement() {
         name: userForm.name.trim() || username,
         email,
         phone: userForm.phone.trim(),
+        ...(canAssignAdminRole ? { role: userForm.role } : {}),
         ...(editingUser
           ? { status: userForm.status.toLowerCase() }
-          : { password: userForm.password, role: "user" }),
+          : { password: userForm.password, ...(!canAssignAdminRole ? { role: "user" } : {}) }),
       };
       if (editingUser) {
         await api.put(`/auth/users/${editingUser.id}`, payload);
@@ -816,6 +830,10 @@ export default function UserManagement() {
                     <dd className="mt-1 break-words text-sm font-semibold text-[var(--brand-text)]">{viewingCustomer.sources.users.users[0].username || "—"}</dd>
                   </div>
                   <div className="rounded-xl border border-[var(--brand-border)] bg-[var(--brand-background)]/50 p-3">
+                    <dt className="text-[10px] font-bold uppercase tracking-wider text-[var(--brand-muted)]">Role</dt>
+                    <dd className="mt-1 text-sm font-semibold capitalize text-[var(--brand-text)]">{viewingCustomer.sources.users.users[0].role || "User"}</dd>
+                  </div>
+                  <div className="rounded-xl border border-[var(--brand-border)] bg-[var(--brand-background)]/50 p-3">
                     <dt className="text-[10px] font-bold uppercase tracking-wider text-[var(--brand-muted)]">Account status</dt>
                     <dd className="mt-1 text-sm font-semibold text-[var(--brand-text)]">{viewingCustomer.sources.users.users[0].status}</dd>
                   </div>
@@ -951,6 +969,34 @@ export default function UserManagement() {
                   </label>
                 );
               })}
+
+              <label className="block text-xs font-bold text-[var(--brand-text)]">
+                Role <span className="ml-0.5 text-rose-600">*</span>
+                <select
+                  required
+                  value={userForm.role}
+                  disabled={!canAssignAdminRole}
+                  onChange={(event) => setUserForm((current) => ({ ...current, role: event.target.value }))}
+                  className="mt-1.5 w-full rounded-xl border border-[var(--brand-border)] bg-[var(--brand-background)]/40 px-3.5 py-2.5 text-sm font-semibold text-[var(--brand-text)] outline-none transition focus:border-[var(--brand-primary)] focus:bg-[var(--brand-surface)] focus:ring-4 focus:ring-[var(--brand-primary)]/10 disabled:cursor-not-allowed disabled:opacity-70"
+                >
+                  {canAssignAdminRole && <option value="">Select a role</option>}
+                  <option value="user">User</option>
+                  {canAssignAdminRole && <option value="admin">Admin</option>}
+                  {canAssignAdminRole && editingUser?.role === "superadmin" && (
+                    <option value="superadmin" disabled>Super Admin (current)</option>
+                  )}
+                  {!canAssignAdminRole && editingUser?.role && editingUser.role !== "user" && (
+                    <option value={editingUser.role} disabled>
+                      {editingUser.role.charAt(0).toUpperCase() + editingUser.role.slice(1)} (current)
+                    </option>
+                  )}
+                </select>
+                <span className="mt-1.5 block text-[11px] font-medium text-[var(--brand-muted)]">
+                  {!canAssignAdminRole
+                    ? "Only a super admin can change account roles."
+                    : "Choose the access level for this account."}
+                </span>
+              </label>
 
               {editingUser ? (
                 <label className="block text-xs font-bold text-[var(--brand-text)] sm:col-span-2">

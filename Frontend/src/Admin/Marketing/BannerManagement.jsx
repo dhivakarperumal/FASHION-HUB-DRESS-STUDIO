@@ -73,6 +73,17 @@ const BannerManagement = () => {
         }
     }, [banners]);
 
+    useEffect(() => {
+        if (!isModalOpen) return undefined;
+        const handleKeyDown = (event) => {
+            if (event.key === "Escape" && !uploading && !mobileUploading) {
+                setIsModalOpen(false);
+            }
+        };
+        document.addEventListener("keydown", handleKeyDown);
+        return () => document.removeEventListener("keydown", handleKeyDown);
+    }, [isModalOpen, mobileUploading, uploading]);
+
     const handleDelete = async (id) => {
         if (refreshing) return;
         if (!window.confirm("Are you sure you want to delete this banner?")) return;
@@ -547,198 +558,267 @@ const BannerManagement = () => {
             {/* Modal */}
             {isModalOpen && (
                 createPortal(
-                <div className="fixed inset-0 z-[1000] flex h-screen w-screen items-center justify-center bg-slate-900/60 px-4 backdrop-blur-[3px] animate-in fade-in duration-300">
-                    <div
-                        className="bg-white w-full max-w-2xl rounded-[2.5rem] shadow-2xl overflow-hidden animate-in zoom-in-95 duration-300 max-h-[95vh] overflow-y-auto hide-scrollbar"
+                <div
+                    className="fixed inset-0 z-[1000] flex items-center justify-center bg-[var(--brand-text)]/60 p-4 backdrop-blur-sm animate-in fade-in duration-200"
+                    onMouseDown={(event) => {
+                        if (event.target === event.currentTarget && !uploading && !mobileUploading) {
+                            setIsModalOpen(false);
+                        }
+                    }}
+                >
+                    <form
+                        onSubmit={handleSubmit}
+                        role="dialog"
+                        aria-modal="true"
+                        aria-labelledby="banner-modal-title"
+                        className="flex max-h-[calc(100vh-2rem)] w-full max-w-2xl flex-col overflow-hidden rounded-2xl border border-[var(--brand-border)] bg-[var(--brand-surface)] shadow-2xl animate-in zoom-in-95 duration-200"
                         onClick={(e) => e.stopPropagation()}
                     >
-                        <div className="p-8 border-b border-gray-50 flex items-center justify-between bg-slate-50/50 sticky top-0 z-10 backdrop-blur-sm">
-                            <div className="flex items-center gap-4">
-                                <div className="w-12 h-12 bg-gradient-to-br from-[var(--brand-primary-dark)] to-[var(--brand-primary)] rounded-2xl flex items-center justify-center text-white shadow-lg">
-                                    <FiImage size={24} />
-                                </div>
+                        <header className="relative flex shrink-0 items-center justify-between gap-4 overflow-hidden border-b border-white/10 bg-gradient-to-b from-[var(--brand-primary-dark)] via-[#3B0A2A] to-[#27061C] px-5 py-4 text-white sm:px-6">
+                            <div aria-hidden="true" className="pointer-events-none absolute inset-x-8 top-0 h-px bg-gradient-to-r from-transparent via-[var(--brand-gold-light)]/60 to-transparent" />
+                            <div className="relative z-10 flex items-center gap-3.5">
+                                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-white/20 bg-white/10 text-[var(--brand-gold-light)]">
+                                    <FiImage size={20} aria-hidden="true" />
+                                </span>
                                 <div>
-                                    <h3 className="font-black text-slate-800 text-xl uppercase tracking-tighter leading-none">
-                                        {isEditing ? "Refine Creation" : "New Promotion"}
+                                    <p className="text-[10px] font-extrabold uppercase tracking-[0.18em] text-[var(--brand-gold-light)]">
+                                        Banner Studio
+                                    </p>
+                                    <h3 id="banner-modal-title" className="mt-0.5 text-lg font-black tracking-tight text-white sm:text-xl">
+                                        {isEditing ? "Edit Promotion" : "New Promotion"}
                                     </h3>
-                                    <p className="text-[10px] text-gray-400 font-bold uppercase tracking-widest mt-1.5 leading-none">Banner Studio</p>
                                 </div>
                             </div>
                             <button
+                                type="button"
+                                disabled={uploading || mobileUploading}
                                 onClick={() => setIsModalOpen(false)}
-                                className="p-3 bg-white border border-gray-100 rounded-2xl transition-all text-gray-400 hover:text-red-500 hover:shadow-lg shadow-sm"
+                                aria-label="Close banner dialog"
+                                className="relative z-10 flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-white/20 bg-white/10 text-white/85 transition hover:bg-white/20 hover:text-white disabled:opacity-50"
                             >
-                                <FiX size={20} />
+                                <FiX size={18} />
                             </button>
-                        </div>
+                        </header>
 
-                        <form onSubmit={handleSubmit} className="p-8 space-y-8">
+                        <div className="min-h-0 flex-1 space-y-5 overflow-y-auto p-5 sm:p-6">
                             {/* Visual Asset Section */}
-                            <div className="space-y-4">
-                                <label className="text-[10px] font-black text-gray-400 uppercase tracking-[0.2em] ml-2">Media Assets</label>
-                                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div className="space-y-2.5">
+                                <span className="block text-[11px] font-extrabold uppercase tracking-wider text-[var(--brand-muted)]">
+                                    Media Assets
+                                </span>
+                                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                                     {/* Desktop Asset */}
-                                    <div className="relative border-2 border-dashed rounded-[2rem] p-4 transition-all group border-gray-200 hover:border-indigo-500/50 bg-gray-50/30 overflow-hidden min-h-[160px] flex flex-col items-center justify-center text-center">
+                                    <div className="group relative flex h-36 flex-col items-center justify-center overflow-hidden rounded-2xl border-2 border-dashed border-[var(--brand-border)] bg-[var(--brand-background)]/55 p-4 text-center transition hover:border-[var(--brand-primary)]/60">
                                         <input
                                             type="file"
                                             accept="image/*"
+                                            aria-label="Upload desktop banner image"
                                             onChange={(e) => handleImageUpload(e, false)}
-                                            className="absolute inset-0 opacity-0 cursor-pointer z-10"
+                                            className="absolute inset-0 z-10 cursor-pointer opacity-0"
                                         />
                                         {currentBanner.image ? (
                                             <div className="absolute inset-0">
-                                                <img src={resolveAssetUrl(currentBanner.image)} className="w-full h-full object-cover" alt="Desktop Preview" />
-                                                <div className="absolute inset-0 bg-slate-900/40 backdrop-blur-sm opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center text-white">
-                                                    <FiUploadCloud size={24} />
+                                                <img src={resolveAssetUrl(currentBanner.image)} className="h-full w-full object-cover" alt="Desktop Preview" />
+                                                <div className="absolute inset-0 flex flex-col items-center justify-center gap-1 bg-black/45 text-white opacity-0 backdrop-blur-[2px] transition-opacity group-hover:opacity-100">
+                                                    <FiUploadCloud size={22} />
+                                                    <span className="text-[11px] font-bold">Replace Desktop Image</span>
                                                 </div>
                                             </div>
                                         ) : (
-                                            <div className="flex flex-col items-center justify-center space-y-2">
-                                                <FiUploadCloud size={24} className="text-gray-300" />
-                                                <p className="text-[10px] font-black text-slate-800 uppercase tracking-tighter">Desktop Visual</p>
+                                            <div className="flex flex-col items-center justify-center space-y-1.5">
+                                                <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[var(--brand-primary)]/10 text-[var(--brand-primary)]">
+                                                    <FiUploadCloud size={20} />
+                                                </span>
+                                                <p className="text-xs font-extrabold text-[var(--brand-text)]">Desktop Visual</p>
+                                                <p className="text-[11px] font-medium text-[var(--brand-muted)]">1920px recommended · JPG, PNG, WebP</p>
                                             </div>
                                         )}
-                                        {uploading && <div className="absolute inset-0 bg-white/80 flex items-center justify-center"><div className="w-6 h-6 border-2 border-indigo-500 border-t-transparent rounded-full animate-spin"></div></div>}
-                                        <div className="absolute top-3 left-3 bg-white/90 text-[8px] px-2 py-0.5 rounded-full font-black uppercase tracking-widest shadow-sm border border-gray-100">Desktop</div>
+                                        {uploading && (
+                                            <div className="absolute inset-0 z-20 flex items-center justify-center bg-white/80">
+                                                <div className="h-6 w-6 animate-spin rounded-full border-2 border-[var(--brand-primary)] border-t-transparent" />
+                                            </div>
+                                        )}
+                                        <span className="pointer-events-none absolute left-2.5 top-2.5 z-10 rounded-full border border-[var(--brand-border)] bg-white/95 px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-[var(--brand-primary-dark)] shadow-sm">
+                                            Desktop *
+                                        </span>
                                     </div>
 
                                     {/* Mobile Asset */}
-                                    <div className="relative border-2 border-dashed rounded-[2rem] p-4 transition-all group border-gray-200 hover:border-indigo-500/50 bg-gray-50/30 overflow-hidden min-h-[160px] flex flex-col items-center justify-center text-center">
+                                    <div className="group relative flex h-36 flex-col items-center justify-center overflow-hidden rounded-2xl border-2 border-dashed border-[var(--brand-border)] bg-[var(--brand-background)]/55 p-4 text-center transition hover:border-[var(--brand-primary)]/60">
                                         <input
                                             type="file"
                                             accept="image/*"
+                                            aria-label="Upload mobile banner image"
                                             onChange={(e) => handleImageUpload(e, true)}
-                                            className="absolute inset-0 opacity-0 cursor-pointer z-10"
+                                            className="absolute inset-0 z-10 cursor-pointer opacity-0"
                                         />
                                         {currentBanner.mobile_image ? (
                                             <div className="absolute inset-0">
-                                                <img src={resolveAssetUrl(currentBanner.mobile_image)} className="w-full h-full object-cover" alt="Mobile Preview" />
-                                                <div className="absolute inset-0 bg-slate-900/40 backdrop-blur-sm opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center text-white">
-                                                    <FiUploadCloud size={24} />
+                                                <img src={resolveAssetUrl(currentBanner.mobile_image)} className="h-full w-full object-cover" alt="Mobile Preview" />
+                                                <div className="absolute inset-0 flex flex-col items-center justify-center gap-1 bg-black/45 text-white opacity-0 backdrop-blur-[2px] transition-opacity group-hover:opacity-100">
+                                                    <FiUploadCloud size={22} />
+                                                    <span className="text-[11px] font-bold">Replace Mobile Image</span>
                                                 </div>
                                             </div>
                                         ) : (
-                                            <div className="flex flex-col items-center justify-center space-y-2">
-                                                <FiUploadCloud size={24} className="text-gray-300" />
-                                                <p className="text-[10px] font-black text-slate-800 uppercase tracking-tighter">Mobile Visual</p>
+                                            <div className="flex flex-col items-center justify-center space-y-1.5">
+                                                <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[var(--brand-primary)]/10 text-[var(--brand-primary)]">
+                                                    <FiUploadCloud size={20} />
+                                                </span>
+                                                <p className="text-xs font-extrabold text-[var(--brand-text)]">Mobile Visual</p>
+                                                <p className="text-[11px] font-medium text-[var(--brand-muted)]">Optional · 900px mobile banner</p>
                                             </div>
                                         )}
-                                        {mobileUploading && <div className="absolute inset-0 bg-white/80 flex items-center justify-center"><div className="w-6 h-6 border-2 border-indigo-500 border-t-transparent rounded-full animate-spin"></div></div>}
-                                        <div className="absolute top-3 left-3 bg-white/90 text-[8px] px-2 py-0.5 rounded-full font-black uppercase tracking-widest shadow-sm border border-gray-100">Mobile</div>
+                                        {mobileUploading && (
+                                            <div className="absolute inset-0 z-20 flex items-center justify-center bg-white/80">
+                                                <div className="h-6 w-6 animate-spin rounded-full border-2 border-[var(--brand-primary)] border-t-transparent" />
+                                            </div>
+                                        )}
+                                        <span className="pointer-events-none absolute left-2.5 top-2.5 z-10 rounded-full border border-[var(--brand-border)] bg-white/95 px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-[var(--brand-muted)] shadow-sm">
+                                            Mobile
+                                        </span>
+                                        {currentBanner.mobile_image && !mobileUploading && (
+                                            <button
+                                                type="button"
+                                                onClick={() => setCurrentBanner((prev) => ({ ...prev, mobile_image: "" }))}
+                                                aria-label="Remove mobile banner image"
+                                                className="absolute right-2.5 top-2.5 z-20 flex h-7 w-7 items-center justify-center rounded-full border border-white/60 bg-black/60 text-white transition hover:bg-rose-600"
+                                            >
+                                                <FiX size={13} />
+                                            </button>
+                                        )}
                                     </div>
                                 </div>
                             </div>
 
                             {/* Content Section */}
-                            <div className="space-y-6">
-                                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                                    <div className="space-y-3">
-                                        <label className="text-[10px] font-black text-gray-400 uppercase tracking-[0.2em] ml-2">Headline</label>
-                                        <input
-                                            type="text"
-                                            className="w-full px-6 py-4 bg-gray-50/50 border-2 border-transparent rounded-2xl outline-none focus:bg-white focus:border-indigo-500/20 focus:ring-4 focus:ring-indigo-500/5 transition-all text-slate-800 font-bold shadow-inner text-sm"
-                                            placeholder="Catchy main title"
-                                            value={currentBanner.title}
-                                            onChange={(e) => setCurrentBanner({ ...currentBanner, title: e.target.value })}
-                                        />
-                                    </div>
-                                    <div className="space-y-3">
-                                        <label className="text-[10px] font-black text-gray-400 uppercase tracking-[0.2em] ml-2">Captivating Subtitle</label>
-                                        <input
-                                            type="text"
-                                            className="w-full px-6 py-4 bg-gray-50/50 border-2 border-transparent rounded-2xl outline-none focus:bg-white focus:border-indigo-500/20 focus:ring-4 focus:ring-indigo-500/5 transition-all text-slate-800 font-bold shadow-inner text-sm"
-                                            placeholder="Supporting tag line"
-                                            value={currentBanner.subtitle}
-                                            onChange={(e) => setCurrentBanner({ ...currentBanner, subtitle: e.target.value })}
-                                        />
-                                    </div>
-                                </div>
+                            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                                <label className="block text-xs font-bold text-[var(--brand-text)]">
+                                    Headline
+                                    <input
+                                        type="text"
+                                        className="mt-1.5 w-full rounded-xl border border-[var(--brand-border)] bg-[var(--brand-background)]/40 px-3.5 py-2.5 text-sm font-semibold text-[var(--brand-text)] placeholder:font-normal placeholder:text-[var(--brand-muted)]/70 outline-none transition focus:border-[var(--brand-primary)] focus:bg-[var(--brand-surface)] focus:ring-4 focus:ring-[var(--brand-primary)]/10"
+                                        placeholder="Catchy main title"
+                                        value={currentBanner.title}
+                                        onChange={(e) => setCurrentBanner({ ...currentBanner, title: e.target.value })}
+                                    />
+                                </label>
+                                <label className="block text-xs font-bold text-[var(--brand-text)]">
+                                    Captivating Subtitle
+                                    <input
+                                        type="text"
+                                        className="mt-1.5 w-full rounded-xl border border-[var(--brand-border)] bg-[var(--brand-background)]/40 px-3.5 py-2.5 text-sm font-semibold text-[var(--brand-text)] placeholder:font-normal placeholder:text-[var(--brand-muted)]/70 outline-none transition focus:border-[var(--brand-primary)] focus:bg-[var(--brand-surface)] focus:ring-4 focus:ring-[var(--brand-primary)]/10"
+                                        placeholder="Supporting tag line"
+                                        value={currentBanner.subtitle}
+                                        onChange={(e) => setCurrentBanner({ ...currentBanner, subtitle: e.target.value })}
+                                    />
+                                </label>
+                            </div>
 
-                                <div className="space-y-3">
-                                    <label className="text-[10px] font-black text-gray-400 uppercase tracking-[0.2em] ml-2">Detailed Description</label>
-                                    <div className="relative">
-                                        <FiFileText className="absolute left-6 top-5 text-gray-400" />
-                                        <textarea
-                                            rows="3"
-                                            className="w-full pl-14 pr-6 py-4 bg-gray-50/50 border-2 border-transparent rounded-2xl outline-none focus:bg-white focus:border-indigo-500/20 focus:ring-4 focus:ring-indigo-500/5 transition-all text-slate-800 font-bold shadow-inner text-sm resize-none hide-scrollbar"
-                                            placeholder="Describe the offer or collection details..."
-                                            value={currentBanner.description}
-                                            onChange={(e) => setCurrentBanner({ ...currentBanner, description: e.target.value })}
-                                        ></textarea>
-                                    </div>
-                                </div>
+                            <label className="block text-xs font-bold text-[var(--brand-text)]">
+                                Detailed Description
+                                <span className="relative mt-1.5 block">
+                                    <FiFileText size={15} aria-hidden="true" className="pointer-events-none absolute left-3.5 top-3 text-[var(--brand-muted)]" />
+                                    <textarea
+                                        rows="2"
+                                        className="w-full resize-y rounded-xl border border-[var(--brand-border)] bg-[var(--brand-background)]/40 py-2.5 pl-10 pr-3.5 text-sm font-medium text-[var(--brand-text)] placeholder:font-normal placeholder:text-[var(--brand-muted)]/70 outline-none transition focus:border-[var(--brand-primary)] focus:bg-[var(--brand-surface)] focus:ring-4 focus:ring-[var(--brand-primary)]/10"
+                                        placeholder="Describe the offer or collection details..."
+                                        value={currentBanner.description}
+                                        onChange={(e) => setCurrentBanner({ ...currentBanner, description: e.target.value })}
+                                    />
+                                </span>
+                            </label>
 
-                                <div className="space-y-3">
-                                    <label className="text-[10px] font-black text-gray-400 uppercase tracking-[0.2em] ml-2">Action Destination (Link)</label>
-                                    <div className="relative">
-                                        <FiLink className="absolute left-6 top-1/2 -translate-y-1/2 text-gray-400" />
-                                        <input
-                                            type="text"
-                                            className="w-full pl-14 pr-6 py-4 bg-gray-50/50 border-2 border-transparent rounded-2xl outline-none focus:bg-white focus:border-indigo-500/20 focus:ring-4 focus:ring-indigo-500/5 transition-all text-slate-800 font-bold shadow-inner text-sm"
-                                            placeholder="e.g. /shop or https://..."
-                                            value={currentBanner.link}
-                                            onChange={(e) => setCurrentBanner({ ...currentBanner, link: e.target.value })}
-                                        />
-                                    </div>
-                                </div>
+                            <label className="block text-xs font-bold text-[var(--brand-text)]">
+                                Action Destination (Link)
+                                <span className="relative mt-1.5 block">
+                                    <FiLink size={15} aria-hidden="true" className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--brand-muted)]" />
+                                    <input
+                                        type="text"
+                                        className="w-full rounded-xl border border-[var(--brand-border)] bg-[var(--brand-background)]/40 py-2.5 pl-10 pr-3.5 text-sm font-medium text-[var(--brand-text)] placeholder:font-normal placeholder:text-[var(--brand-muted)]/70 outline-none transition focus:border-[var(--brand-primary)] focus:bg-[var(--brand-surface)] focus:ring-4 focus:ring-[var(--brand-primary)]/10"
+                                        placeholder="e.g. /shop or https://..."
+                                        value={currentBanner.link}
+                                        onChange={(e) => setCurrentBanner({ ...currentBanner, link: e.target.value })}
+                                    />
+                                </span>
+                            </label>
 
-                                {/* Configuration Section */}
-                                <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-4">
-                                    <div className="space-y-3">
-                                        <label className="text-[10px] font-black text-gray-400 uppercase tracking-[0.2em] ml-2">Target Section</label>
-                                        <div className="grid grid-cols-2 gap-3 p-1.5 bg-gray-50 rounded-2xl border border-gray-100">
-                                            <button
-                                                type="button"
-                                                onClick={() => setCurrentBanner({ ...currentBanner, type: 'hero' })}
-                                                className={`py-3 rounded-xl text-xs font-black uppercase tracking-widest transition-all ${currentBanner.type === 'hero' ? 'bg-white text-indigo-600 shadow-sm' : 'text-gray-400 hover:bg-white/50'}`}
-                                            >
-                                                Hero Sec
-                                            </button>
-                                            <button
-                                                type="button"
-                                                onClick={() => setCurrentBanner({ ...currentBanner, type: 'offer' })}
-                                                className={`py-3 rounded-xl text-xs font-black uppercase tracking-widest transition-all ${currentBanner.type === 'offer' ? 'bg-white text-rose-600 shadow-sm' : 'text-gray-400 hover:bg-white/50'}`}
-                                            >
-                                                Offers
-                                            </button>
-                                        </div>
-                                    </div>
-
-                                    <div className="space-y-3">
-                                        <label className="text-[10px] font-black text-gray-400 uppercase tracking-[0.2em] ml-2">Visibility</label>
+                            {/* Configuration Section */}
+                            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                                <div className="space-y-1.5">
+                                    <span className="block text-xs font-bold text-[var(--brand-text)]">Target Section</span>
+                                    <div className="grid grid-cols-2 gap-1.5 rounded-xl border border-[var(--brand-border)] bg-[var(--brand-background)]/60 p-1">
                                         <button
                                             type="button"
-                                            onClick={() => setCurrentBanner({ ...currentBanner, active: !currentBanner.active })}
-                                            className={`w-full py-4 rounded-2xl text-[10px] font-black uppercase tracking-widest transition-all border-2 flex items-center justify-center gap-3 ${currentBanner.active ? 'bg-indigo-50 text-indigo-600 border-indigo-100' : 'bg-gray-50 text-gray-400 border-transparent'}`}
+                                            onClick={() => setCurrentBanner({ ...currentBanner, type: "hero" })}
+                                            className={`rounded-lg py-2 text-xs font-extrabold transition ${
+                                                currentBanner.type === "hero"
+                                                    ? "bg-[var(--brand-primary-dark)] text-white shadow-sm"
+                                                    : "text-[var(--brand-muted)] hover:bg-[var(--brand-surface)] hover:text-[var(--brand-text)]"
+                                            }`}
                                         >
-                                            <div className={`w-2 h-2 rounded-full ${currentBanner.active ? 'bg-indigo-500 animate-pulse' : 'bg-gray-300'}`}></div>
-                                            {currentBanner.active ? 'Published on Website' : 'Held as Draft'}
+                                            Hero Section
+                                        </button>
+                                        <button
+                                            type="button"
+                                            onClick={() => setCurrentBanner({ ...currentBanner, type: "offer" })}
+                                            className={`rounded-lg py-2 text-xs font-extrabold transition ${
+                                                currentBanner.type === "offer"
+                                                    ? "bg-[var(--brand-primary-dark)] text-white shadow-sm"
+                                                    : "text-[var(--brand-muted)] hover:bg-[var(--brand-surface)] hover:text-[var(--brand-text)]"
+                                            }`}
+                                        >
+                                            Offers
                                         </button>
                                     </div>
                                 </div>
-                            </div>
 
-                            <div className="flex flex-col md:flex-row gap-4 pt-4">
-                                {!isEditing && (
+                                <div className="space-y-1.5">
+                                    <span className="block text-xs font-bold text-[var(--brand-text)]">Visibility</span>
                                     <button
                                         type="button"
-                                        disabled={uploading || mobileUploading || !currentBanner.image}
-                                        onClick={(e) => handleSubmit(e, true)}
-                                        className={`flex-1 py-5 rounded-[1.5rem] font-black text-[10px] uppercase tracking-[0.2em] transition-all border-2 active:scale-[0.98] ${uploading || mobileUploading || !currentBanner.image ? 'bg-gray-50 text-gray-300 border-transparent cursor-not-allowed' : 'bg-white text-[var(--brand-primary-dark)] border-[var(--brand-border)] hover:bg-[var(--brand-background)] hover:border-[var(--brand-primary)]'}`}
+                                        onClick={() => setCurrentBanner({ ...currentBanner, active: !currentBanner.active })}
+                                        className={`flex h-[42px] w-full items-center justify-center gap-2.5 rounded-xl border text-xs font-extrabold transition ${
+                                            currentBanner.active
+                                                ? "border-emerald-200 bg-emerald-50 text-emerald-700"
+                                                : "border-[var(--brand-border)] bg-[var(--brand-background)]/60 text-[var(--brand-muted)]"
+                                        }`}
                                     >
-                                        Save & Add Another
+                                        <span className={`h-2 w-2 rounded-full ${currentBanner.active ? "bg-emerald-500 animate-pulse" : "bg-slate-400"}`} />
+                                        {currentBanner.active ? "Published on Website" : "Held as Draft"}
                                     </button>
-                                )}
-                                <button
-                                    type="submit"
-                                    disabled={uploading || mobileUploading || !currentBanner.image}
-                                    className={`flex-[1.5] py-5 rounded-[1.5rem] font-black text-[10px] uppercase tracking-[0.2em] transition-all shadow-2xl active:scale-[0.98] ${uploading || mobileUploading || !currentBanner.image ? 'bg-gray-100 text-gray-400 cursor-not-allowed' : 'bg-gradient-to-r from-[var(--brand-primary-dark)] to-[var(--brand-primary)] hover:brightness-110 text-white'}`}
-                                >
-                                    {uploading || mobileUploading ? "Processing..." : isEditing ? "Save Changes" : "Save & Close"}
-                                </button>
+                                </div>
                             </div>
-                        </form>
-                    </div>
+                        </div>
+
+                        <footer className="flex shrink-0 flex-wrap items-center justify-end gap-2.5 border-t border-[var(--brand-border)] bg-[var(--brand-background)]/60 px-5 py-4 sm:px-6">
+                            <button
+                                type="button"
+                                disabled={uploading || mobileUploading}
+                                onClick={() => setIsModalOpen(false)}
+                                className="rounded-xl border border-[var(--brand-border)] bg-[var(--brand-surface)] px-4 py-2.5 text-sm font-bold text-[var(--brand-text)] transition hover:bg-[var(--brand-background)] disabled:opacity-50"
+                            >
+                                Cancel
+                            </button>
+                            {!isEditing && (
+                                <button
+                                    type="button"
+                                    disabled={uploading || mobileUploading || !currentBanner.image}
+                                    onClick={(e) => handleSubmit(e, true)}
+                                    className="rounded-xl border border-[var(--brand-primary)]/30 bg-[var(--brand-surface)] px-4 py-2.5 text-sm font-bold text-[var(--brand-primary-dark)] transition hover:border-[var(--brand-primary)] hover:bg-[var(--brand-primary)]/5 disabled:cursor-not-allowed disabled:opacity-45"
+                                >
+                                    Save &amp; Add Another
+                                </button>
+                            )}
+                            <button
+                                type="submit"
+                                disabled={uploading || mobileUploading || !currentBanner.image}
+                                className="rounded-xl bg-gradient-to-r from-[var(--brand-primary-dark)] to-[var(--brand-primary)] px-5 py-2.5 text-sm font-bold text-white shadow-sm transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-45"
+                            >
+                                {uploading || mobileUploading ? "Uploading..." : isEditing ? "Save Changes" : "Save & Close"}
+                            </button>
+                        </footer>
+                    </form>
                 </div>,
                 document.body
                 )
