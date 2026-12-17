@@ -63,18 +63,18 @@ const ProductCarouselSection = ({
             onClick={() => scrollCarousel(-1)}
             disabled={!canScrollLeft}
             aria-label={`Scroll ${title} left`}
-            className="flex h-9 w-9 items-center justify-center rounded-full border border-[var(--brand-gold)] bg-white text-[var(--brand-primary)] shadow-sm transition hover:bg-[var(--brand-primary)] hover:text-white disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-white disabled:hover:text-[var(--brand-primary)]"
+            className="flex h-8 w-8 items-center justify-center rounded-full border border-[var(--brand-gold)] bg-white text-[var(--brand-primary)] shadow-sm transition hover:bg-[var(--brand-primary)] hover:text-white disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-white disabled:hover:text-[var(--brand-primary)]"
           >
-            <ChevronLeft size={18} />
+            <ChevronLeft size={15} />
           </button>
           <button
             type="button"
             onClick={() => scrollCarousel(1)}
             disabled={!canScrollRight}
             aria-label={`Scroll ${title} right`}
-            className="flex h-9 w-9 items-center justify-center rounded-full border border-[var(--brand-gold)] bg-white text-[var(--brand-primary)] shadow-sm transition hover:bg-[var(--brand-primary)] hover:text-white disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-white disabled:hover:text-[var(--brand-primary)]"
+            className="flex h-8 w-8 items-center justify-center rounded-full border border-[var(--brand-gold)] bg-white text-[var(--brand-primary)] shadow-sm transition hover:bg-[var(--brand-primary)] hover:text-white disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-white disabled:hover:text-[var(--brand-primary)]"
           >
-            <ChevronRight size={18} />
+            <ChevronRight size={15} />
           </button>
         </div>
 
@@ -87,7 +87,7 @@ const ProductCarouselSection = ({
           {products.map((product) => (
             <div
               key={product.id}
-              className="w-[82%] shrink-0 snap-start sm:w-[44%] lg:w-[calc((100%-4rem)/5)]"
+              className="w-full shrink-0 snap-start sm:w-[44%] lg:w-[calc((100%-4rem)/5)]"
             >
               <ProductCard
                 product={product}
