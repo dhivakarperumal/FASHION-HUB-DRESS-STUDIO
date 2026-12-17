@@ -10,7 +10,10 @@ import ScrollNavigator from "./Components/CommenComponents/ScrollNavigator";
 import Loader from "./Components/CommenComponents/Loader";
 
 function App() {
-  const [loading, setLoading] = useState(false);
+  const [loading] = useState(
+    import.meta.env.DEV &&
+      new URLSearchParams(window.location.search).get("loadingPreview") !== "0",
+  );
 
   if (loading) {
     return <Loader />;
