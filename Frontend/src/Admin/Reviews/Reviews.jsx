@@ -1,7 +1,7 @@
 import CustomSelect from "../../Components/CustomSelect.jsx";
 import { useState, useEffect, useCallback, useRef } from "react";
 import { createPortal } from "react-dom";
-import { useAdmin } from "../../PrivateRouter/AdminContext";
+import { useAdmin } from "../../PrivateRouter/AdminContext.jsx";
 import {
   Star,
   MessageSquare,
@@ -21,9 +21,9 @@ import {
   ChevronDown,
   RefreshCw,
 } from "lucide-react";
-import api from "../../api";
+import api from "../../api.js";
 import toast from "react-hot-toast";
-import ManagementToolbar from "../Components/ManagementToolbar";
+import ManagementToolbar from "../Components/ManagementToolbar.jsx";
 
 const resolveReviewImage = (image) => {
   if (!image || /^(https?:|data:|blob:)/i.test(image)) return image;

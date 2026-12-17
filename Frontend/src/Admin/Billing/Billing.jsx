@@ -1,8 +1,8 @@
 import CustomSelect from "../../Components/CustomSelect.jsx";
 import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import api from "../../api";
-import { formatCurrency } from "../../utils/currency";
+import api from "../../api.js";
+import { formatCurrency } from "../../utils/currency.js";
 import {
     FiPlus,
     FiEye,

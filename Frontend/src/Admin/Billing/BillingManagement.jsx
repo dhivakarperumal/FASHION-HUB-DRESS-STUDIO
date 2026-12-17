@@ -3,11 +3,11 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { FiActivity, FiArrowLeft, FiBox, FiCalendar, FiCheckCircle, FiChevronDown, FiChevronRight, FiCreditCard, FiDollarSign, FiDownload, FiEdit2, FiEye, FiFileText, FiGrid, FiImage, FiList, FiMinus, FiPlus, FiPrinter, FiSave, FiSearch, FiTrash2, FiUpload, FiUser, FiX } from "react-icons/fi";
 import { toast } from "react-hot-toast";
-import api from "../../api";
-import DateRangeFilter from "../Components/DateRangeFilter";
-import { formatCompactCurrency as compactCurrency, formatCurrency as currency, roundCurrencyAmount } from "../../utils/currency";
-import { resolveBackendImageUrl } from "../../Components/Home/productDisplay";
-import { printOrder } from "../orderPrint";
+import api from "../../api.js";
+import DateRangeFilter from "../Components/DateRangeFilter.jsx";
+import { formatCompactCurrency as compactCurrency, formatCurrency as currency, roundCurrencyAmount } from "../../utils/currency.js";
+import { resolveBackendImageUrl } from "../../Components/Home/productDisplay.js";
+import { printOrder } from "../Orders/orderPrint.js";
 
 const EMPTY_CUSTOMER = {
   name: "",

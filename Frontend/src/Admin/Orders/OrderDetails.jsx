@@ -21,7 +21,7 @@ import {
 import { Link, useParams } from "react-router-dom";
 import { toast } from "react-hot-toast";
 import api from "../../api";
-import { printOrder } from "../orderPrint";
+import { printOrder } from "./orderPrint";
 import { formatCurrency } from "../../utils/currency";
 import { resolveBackendImageUrl } from "../../Components/Home/productDisplay";
 import {
