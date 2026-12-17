@@ -48,7 +48,7 @@ const ProfilePage = () => {
   const { logout } = useContext(AuthContext);
   const location = useLocation();
   const navigate = useNavigate();
-  const [orderToOpen] = useState(() => {
+  const [orderToOpen, setOrderToOpen] = useState(() => {
     if (location.state?.profileSection !== "orders") return null;
     const id = location.state.orderId == null ? "" : String(location.state.orderId);
     const orderNo = String(location.state.orderNo || "");
@@ -64,6 +64,14 @@ const ProfilePage = () => {
     : location.state?.profileSection === "orders" ? "orders" : "profile";
   const setActiveSection = (section) => {
     setSectionSelection({ locationKey: location.key, section });
+  };
+  const handleTrackedOrder = (order) => {
+    setOrderToOpen({
+      id: String(order.id),
+      orderNo: String(order.order_no || ""),
+      requestId: Date.now(),
+    });
+    setActiveSection("orders");
   };
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState("");
@@ -157,7 +165,7 @@ const ProfilePage = () => {
                 <OrdersTab orderToOpen={orderToOpen} />
               </div>
               <div hidden={activeSection !== "track"}>
-                <TrackOrderTab />
+                <TrackOrderTab onOrderFound={handleTrackedOrder} />
               </div>
               <div hidden={activeSection !== "address"}>
                 <AddressesTab profile={profile} />
