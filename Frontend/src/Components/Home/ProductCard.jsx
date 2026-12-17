@@ -444,7 +444,7 @@ const ProductCard = ({
                               setSelectedSize(size);
                               setSelectedQuantity(1);
                             }}
-                            className={`min-h-10 min-w-12 rounded-lg border px-3 text-xs font-bold transition ${
+                            className={`min-h-10 min-w-10 rounded-lg border px-2 text-xs font-bold transition sm:min-w-12 sm:px-3 ${
                               activeSize === size
                                 ? "border-[var(--brand-primary)] bg-[var(--brand-primary)] text-white"
                                 : "border-[var(--brand-border)] text-[var(--brand-text)] hover:border-[var(--brand-primary)]"
