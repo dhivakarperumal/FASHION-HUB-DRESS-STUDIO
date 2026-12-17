@@ -77,18 +77,20 @@ const ContactPage = () => {
   ];
 
   return (
-    <main className="overflow-hidden bg-[var(--brand-background)]">
+    <main className="overflow-x-clip bg-[var(--brand-background)]">
       <PageHeader title="Contact Us" />
 
       <section className="py-8 sm:py-10 lg:py-12">
         <PageContainer>
           <div className="grid gap-6 lg:grid-cols-[0.82fr_1.18fr] lg:gap-7">
-            <aside className="relative rounded-[22px] border border-[var(--brand-gold)]/80 bg-white px-5 py-7 shadow-[0_10px_30px_rgba(74,15,53,0.08)] sm:px-7">
-              <div className="absolute left-1/2 top-0 -translate-x-1/2 -translate-y-1/2 rounded-full bg-gradient-to-r from-[var(--brand-primary-dark)] to-[var(--brand-primary)] px-6 py-2.5 text-center font-serif text-lg font-bold text-white shadow-[0_8px_18px_rgba(74,15,53,0.18)] sm:text-xl">
-                Our Contact Details
-              </div>
+            <aside className="rounded-[22px] border border-[var(--brand-gold)]/80 bg-white px-4 py-5 shadow-[0_10px_30px_rgba(74,15,53,0.08)] sm:px-7 sm:py-7">
+              <h2 className="mb-5 text-center">
+                <span className="inline-flex max-w-full items-center justify-center whitespace-nowrap rounded-full bg-gradient-to-r from-[var(--brand-primary-dark)] to-[var(--brand-primary)] px-5 py-2 font-serif text-base font-bold text-white shadow-[0_8px_18px_rgba(74,15,53,0.18)] sm:px-6 sm:py-2.5 sm:text-xl">
+                  Our Contact Details
+                </span>
+              </h2>
 
-              <div className="mt-4 space-y-3">
+              <div className="space-y-3">
                 {details.map(({ label, lines, note, icon: Icon, href }) => (
                   <a
                     key={label}
@@ -142,12 +144,14 @@ const ContactPage = () => {
               </div>
             </aside>
 
-            <section className="relative rounded-[22px] border border-[var(--brand-gold)]/80 bg-white px-5 py-7 shadow-[0_10px_30px_rgba(74,15,53,0.08)] sm:px-7">
-              <div className="absolute left-1/2 top-0 -translate-x-1/2 -translate-y-1/2 whitespace-nowrap rounded-full bg-gradient-to-r from-[var(--brand-primary-dark)] to-[var(--brand-primary)] px-7 py-2.5 text-center font-serif text-lg font-bold text-white shadow-[0_8px_18px_rgba(74,15,53,0.18)] sm:text-xl">
-                Send Us a Message
-              </div>
+            <section className="rounded-[22px] border border-[var(--brand-gold)]/80 bg-white px-4 py-5 shadow-[0_10px_30px_rgba(74,15,53,0.08)] sm:px-7 sm:py-7">
+              <h2 className="mb-5 text-center">
+                <span className="inline-flex max-w-full items-center justify-center whitespace-nowrap rounded-full bg-gradient-to-r from-[var(--brand-primary-dark)] to-[var(--brand-primary)] px-5 py-2 font-serif text-base font-bold text-white shadow-[0_8px_18px_rgba(74,15,53,0.18)] sm:px-7 sm:py-2.5 sm:text-xl">
+                  Send Us a Message
+                </span>
+              </h2>
 
-              <form onSubmit={submitMessage} className="mt-4 space-y-3">
+              <form onSubmit={submitMessage} className="space-y-3">
                 <div className="grid gap-3 sm:grid-cols-2">
                   <label className="flex min-h-12 items-center gap-3 rounded-xl border border-[var(--brand-gold)]/55 bg-white px-4 shadow-[0_3px_10px_rgba(74,15,53,0.04)]">
                     <UserRound size={17} className="shrink-0 text-[var(--brand-primary)]" />
@@ -234,13 +238,15 @@ const ContactPage = () => {
 
       <section className="pb-8 sm:pb-10">
         <PageContainer>
-          <div className="relative rounded-[22px] border border-[var(--brand-gold)]/80 bg-white shadow-[0_10px_30px_rgba(74,15,53,0.08)]">
-            <div className="absolute left-1/2 top-0 z-10 -translate-x-1/2 -translate-y-1/2 whitespace-nowrap rounded-full bg-gradient-to-r from-[var(--brand-primary-dark)] to-[var(--brand-primary)] px-7 py-2.5 text-center font-serif text-base font-bold text-white shadow-[0_8px_18px_rgba(74,15,53,0.18)] sm:text-lg">
-              Find Us Easily
-            </div>
+          <div>
+            <h2 className="mb-4 text-center">
+              <span className="inline-flex max-w-full items-center justify-center whitespace-nowrap rounded-full bg-gradient-to-r from-[var(--brand-primary-dark)] to-[var(--brand-primary)] px-6 py-2 font-serif text-base font-bold text-white shadow-[0_8px_18px_rgba(74,15,53,0.18)] sm:px-7 sm:py-2.5 sm:text-lg">
+                Find Us Easily
+              </span>
+            </h2>
 
-            <div className="grid min-h-[360px] grid-cols-1 overflow-hidden rounded-[21px] sm:h-[220px] sm:min-h-0 sm:grid-cols-[1fr_1.1fr] lg:grid-cols-[2fr_1fr_1fr]">
-              <div className="relative min-h-[180px] overflow-hidden border-b border-[var(--brand-gold)]/40 sm:min-h-0 sm:border-b-0 sm:border-r">
+            <div className="grid grid-cols-1 overflow-hidden rounded-[21px] border border-[var(--brand-gold)]/80 bg-white shadow-[0_10px_30px_rgba(74,15,53,0.08)] sm:h-[240px] sm:grid-cols-[1fr_1.1fr] lg:h-[220px] lg:grid-cols-[2fr_1fr_1fr]">
+              <div className="relative h-[220px] overflow-hidden border-b border-[var(--brand-gold)]/40 sm:h-auto sm:border-b-0 sm:border-r">
                 <iframe
                   title="Fashion Hub and Dress Studio location"
                   src="https://www.openstreetmap.org/export/embed.html?bbox=77.3300%2C11.0800%2C77.3600%2C11.1200&amp;layer=mapnik&amp;marker=11.1085%2C77.3411"
@@ -249,11 +255,11 @@ const ContactPage = () => {
                 />
               </div>
 
-              <div className="flex min-h-[140px] flex-col justify-center px-4 py-3 sm:min-h-0 sm:border-r sm:border-[var(--brand-gold)]/40 sm:py-2">
-                  <h3 className="text-[11px] font-black leading-tight text-[var(--brand-primary-dark)] sm:text-xs">
+              <div className="flex flex-col justify-center px-4 py-4 sm:min-h-0 sm:border-r sm:border-[var(--brand-gold)]/40 sm:py-2">
+                  <h3 className="text-xs font-black leading-tight text-[var(--brand-primary-dark)] sm:text-xs">
                     Fashion Hub &amp; Dress Studio
                   </h3>
-                  <p className="mt-1 text-[10px] leading-[1.35] text-[var(--brand-text)] sm:text-[11px]">
+                  <p className="mt-1 text-xs leading-[1.4] text-[var(--brand-text)] sm:text-[11px]">
                     78/3 Cherry Street,
                     <br />
                     Tiruppur - 641601
@@ -265,7 +271,7 @@ const ContactPage = () => {
                     href="https://maps.google.com/?q=Fashion+Hub+Dress+Studio+Tiruppur"
                     target="_blank"
                     rel="noreferrer"
-                    className="mt-1.5 inline-flex w-fit items-center gap-1 rounded-full bg-[var(--brand-primary)] px-2 py-1 text-[9px] font-bold text-white transition hover:bg-[var(--brand-primary-dark)] sm:text-[10px]"
+                    className="mt-2 inline-flex min-h-8 w-fit items-center gap-1.5 rounded-full bg-[var(--brand-primary)] px-3 py-1.5 text-[10px] font-bold text-white transition hover:bg-[var(--brand-primary-dark)] sm:text-[10px]"
                   >
                     <Navigation size={10} />
                     Get Directions
@@ -287,10 +293,12 @@ const ContactPage = () => {
 
       <section className="pb-10 sm:pb-12">
         <PageContainer>
-          <div className="relative rounded-[18px] border border-[var(--brand-gold)]/80 bg-[var(--brand-background)] px-3 pb-6 pt-10 shadow-[0_10px_30px_rgba(74,15,53,0.08)] sm:px-5">
-            <div className="absolute left-1/2 top-0 -translate-x-1/2 -translate-y-1/2 whitespace-nowrap rounded-full bg-gradient-to-r from-[var(--brand-primary-dark)] to-[var(--brand-primary)] px-7 py-2.5 text-center font-serif text-base font-bold text-white shadow-[0_8px_18px_rgba(74,15,53,0.18)] sm:text-lg">
-              Frequently Asked Questions
-            </div>
+          <div className="rounded-[18px] border border-[var(--brand-gold)]/80 bg-[var(--brand-background)] px-3 py-5 shadow-[0_10px_30px_rgba(74,15,53,0.08)] sm:px-5 sm:py-6">
+            <h2 className="mb-5 text-center">
+              <span className="inline-flex max-w-full items-center justify-center whitespace-nowrap rounded-full bg-gradient-to-r from-[var(--brand-primary-dark)] to-[var(--brand-primary)] px-4 py-2 font-serif text-sm font-bold text-white shadow-[0_8px_18px_rgba(74,15,53,0.18)] sm:px-7 sm:py-2.5 sm:text-lg">
+                Frequently Asked Questions
+              </span>
+            </h2>
 
             <div className="grid items-center gap-3 sm:grid-cols-[0.25fr_0.75fr]">
               <div aria-hidden="true" className="hidden items-center justify-center sm:flex">
@@ -325,13 +333,13 @@ const ContactPage = () => {
                 return (
                   <div
                     key={item.question}
-                    className="overflow-hidden rounded-full border border-[var(--brand-gold)]/25 bg-white"
+                    className="overflow-hidden rounded-xl border border-[var(--brand-gold)]/25 bg-white"
                   >
                     <button
                       type="button"
                       onClick={() => setOpenFaq(isOpen ? -1 : index)}
                       aria-expanded={isOpen}
-                      className="flex min-h-10 w-full items-center justify-between gap-3 px-3 py-2 text-left text-[10px] font-bold leading-tight text-[var(--brand-primary-dark)] sm:text-[11px]"
+                      className="flex min-h-11 w-full items-center justify-between gap-3 px-3 py-2 text-left text-xs font-bold leading-tight text-[var(--brand-primary-dark)] sm:text-sm"
                     >
                       {item.question}
                       <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[var(--brand-primary)]">
