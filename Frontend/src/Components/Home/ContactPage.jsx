@@ -246,11 +246,11 @@ const ContactPage = () => {
             </h2>
 
             <div className="grid grid-cols-1 overflow-hidden rounded-[21px] border border-[var(--brand-gold)]/80 bg-white shadow-[0_10px_30px_rgba(74,15,53,0.08)] sm:h-[240px] sm:grid-cols-[1fr_1.1fr] lg:h-[220px] lg:grid-cols-[2fr_1fr_1fr]">
-              <div className="relative h-[220px] overflow-hidden border-b border-[var(--brand-gold)]/40 sm:h-auto sm:border-b-0 sm:border-r">
+              <div className="relative aspect-[4/3] w-full min-w-0 overflow-hidden border-b border-[var(--brand-gold)]/40 sm:aspect-auto sm:h-auto sm:border-b-0 sm:border-r">
                 <iframe
                   title="Fashion Hub and Dress Studio location"
                   src="https://www.openstreetmap.org/export/embed.html?bbox=77.3300%2C11.0800%2C77.3600%2C11.1200&amp;layer=mapnik&amp;marker=11.1085%2C77.3411"
-                  className="absolute inset-0 h-full w-full border-0"
+                  className="absolute inset-0 block h-full w-full max-w-none border-0"
                   loading="lazy"
                 />
               </div>
