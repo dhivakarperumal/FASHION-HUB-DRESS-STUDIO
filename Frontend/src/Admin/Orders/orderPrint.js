@@ -1,7 +1,7 @@
 import { toast } from "react-hot-toast";
-import { formatCurrency } from "../utils/currency";
-import { getReceiptSettings } from "./Pages/receiptSettings";
-import { resolveBackendImageUrl } from "../Components/Home/productDisplay";
+import { formatCurrency } from "../../utils/currency";
+import { getReceiptSettings } from "../AllSettings/receiptSettings";
+import { resolveBackendImageUrl } from "../../Components/Home/productDisplay";
 import { printHtmlDocument } from "./printerAgent";
 
 const escapeHtml = (value) => String(value ?? "").replace(/[&<>"']/g, (character) => ({

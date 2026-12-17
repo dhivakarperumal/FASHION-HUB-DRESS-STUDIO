@@ -1,5 +1,5 @@
 import toast from "react-hot-toast";
-import api from "../api";
+import api from "../../api";
 
 export const DEFAULT_PRINTER_AGENT_URL = "http://127.0.0.1:17891";
 export const AGENT_URL_KEY = "printerAgentUrl";

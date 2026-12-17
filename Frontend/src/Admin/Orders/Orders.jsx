@@ -22,7 +22,7 @@ import api from "../../api";
 import { formatCurrency } from "../../utils/currency";
 import ManagementToolbar from "../Components/ManagementToolbar";
 import { DATE_RANGE_OPTIONS, resolveDatePreset } from "../Components/dateRange";
-import { printOrder } from "../orderPrint";
+import { printOrder } from "./orderPrint";
 import {
   CANCELLATION_REASONS,
   getAvailableOrderStatuses,

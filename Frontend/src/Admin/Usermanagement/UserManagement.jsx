@@ -21,12 +21,12 @@ import {
   X,
   UsersRound
 } from "lucide-react";
-import api from "../../api";
+import api from "../../api.js";
 import { toast } from "react-hot-toast";
 import CustomSelect from "../../Components/CustomSelect.jsx";
 import { useAuth } from "../../PrivateRouter/AuthContext.jsx";
-import DateRangeFilter from "../Components/DateRangeFilter";
-import { resolveDatePreset } from "../Components/dateRange";
+import DateRangeFilter from "../Components/DateRangeFilter.jsx";
+import { resolveDatePreset } from "../Components/dateRange.js";
 
 const CATEGORIES = [
   { key: "users", label: "Registered Users", icon: UsersRound },

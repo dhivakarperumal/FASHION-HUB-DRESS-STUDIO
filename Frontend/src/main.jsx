@@ -34,25 +34,25 @@ const Dashboard = React.lazy(() => import("./Admin/Dashboard.jsx"));
 const AddProducts = React.lazy(() => import("./Admin/Products/AddProducts.jsx"));
 const DressCatalog = React.lazy(() => import("./Admin/Products/DressCatalog.jsx"));
 const AdminProductDetail = React.lazy(() => import("./Admin/Products/ProductDetail.jsx"));
-const StockDetails = React.lazy(() => import("./Admin/Pages/StockDetails.jsx"));
+const StockDetails = React.lazy(() => import("./Admin/Products/StockDetails.jsx"));
 const AddStock = React.lazy(() => import("./Admin/Products/AddStock.jsx"));
 const Category = React.lazy(() => import("./Admin/Categery/Category.jsx"));
 const BannerManagement = React.lazy(() => import("./Admin/Marketing/BannerManagement.jsx"));
 const VideoManagement = React.lazy(() => import("./Admin/Marketing/VideoManagement.jsx"));
-const Reviews = React.lazy(() => import("./Admin/Pages/Reviews.jsx"));
-const BillingManagement = React.lazy(() => import("./Admin/Pages/BillingManagement.jsx"));
-const Profile = React.lazy(() => import("./Admin/Pages/Profile.jsx"));
-const Settings = React.lazy(() => import("./Admin/Pages/Settings.jsx"));
-const ReceiptSettings = React.lazy(() => import("./Admin/Pages/ReceiptSettings.jsx"));
-const CodeSettings = React.lazy(() => import("./Admin/Pages/CodeSettings.jsx"));
-const TaxSettings = React.lazy(() => import("./Admin/Pages/TaxSettings.jsx"));
-const DeliverySettings = React.lazy(() => import("./Admin/Pages/DeliverySettings.jsx"));
-const Orders = React.lazy(() => import("./Admin/Pages/Orders.jsx"));
-const OrderDetails = React.lazy(() => import("./Admin/Pages/OrderDetails.jsx"));
-const UserManagement = React.lazy(() => import("./Admin/Pages/UserManagement.jsx"));
-const UserManagementDetails = React.lazy(() => import("./Admin/Pages/UserManagementDetails.jsx"));
-const Users = React.lazy(() => import("./Admin/Pages/Users.jsx"));
-const Reports = React.lazy(() => import("./Admin/Pages/Reports.jsx"));
+const Reviews = React.lazy(() => import("./Admin/Reviews/Reviews.jsx"));
+const BillingManagement = React.lazy(() => import("./Admin/Billing/BillingManagement.jsx"));
+const Profile = React.lazy(() => import("./Admin/AllSettings/Profile.jsx"));
+const Settings = React.lazy(() => import("./Admin/AllSettings/Settings.jsx"));
+const ReceiptSettings = React.lazy(() => import("./Admin/AllSettings/ReceiptSettings.jsx"));
+const CodeSettings = React.lazy(() => import("./Admin/AllSettings/CodeSettings.jsx"));
+const TaxSettings = React.lazy(() => import("./Admin/AllSettings/TaxSettings.jsx"));
+const DeliverySettings = React.lazy(() => import("./Admin/AllSettings/DeliverySettings.jsx"));
+const Orders = React.lazy(() => import("./Admin/Orders/Orders.jsx"));
+const OrderDetails = React.lazy(() => import("./Admin/Orders/OrderDetails.jsx"));
+const UserManagement = React.lazy(() => import("./Admin/Usermanagement/UserManagement.jsx"));
+const UserManagementDetails = React.lazy(() => import("./Admin/Usermanagement/UserManagementDetails.jsx"));
+const Users = React.lazy(() => import("./Admin/Usermanagement/Users.jsx"));
+const Reports = React.lazy(() => import("./Admin/Report/Reports.jsx"));
 const Coupons = React.lazy(() => import("./Admin/Marketing/Coupons.jsx"));
 const OffersManagement = React.lazy(() => import("./Admin/Marketing/Offers.jsx"));
 
@@ -111,6 +111,7 @@ const router = createHashRouter([
     errorElement: <ErrorPage />,
     children: [
       { index: true, element: <Dashboard /> },
+      { path: "products/all", element: <DressCatalog /> },
       { path: "products/add", element: <AddProducts /> },
       { path: "products/:id", element: <AdminProductDetail /> },
       { path: "products/edit/:id", element: <AddProducts /> },

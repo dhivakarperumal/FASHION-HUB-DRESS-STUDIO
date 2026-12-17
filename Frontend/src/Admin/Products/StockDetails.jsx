@@ -20,8 +20,8 @@ import {
     FiGrid,
     FiList,
 } from "react-icons/fi";
-import AddStock from "../Products/AddStock";
-import { normalizeStockVariants } from "../Products/stockVariants";
+import AddStock from "./AddStock";
+import { normalizeStockVariants } from "./stockVariants";
 
 const StockDetails = () => {
     const { stockCache, setStockCached } = useAdmin();

@@ -6,7 +6,7 @@ import {
   DEFAULT_RECEIPT_SETTINGS,
   getReceiptSettings,
   saveReceiptSettings
-} from "./receiptSettings";
+} from "./ReceiptSettings";
 
 const fields = [
   { key: "shopName", label: "Studio Name", placeholder: "Fashion Hub & Dress Studio", required: true },
