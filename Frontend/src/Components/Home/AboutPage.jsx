@@ -54,18 +54,18 @@ const reasons = [
 ];
 
 const AboutPage = () => (
-  <main className="overflow-hidden bg-[var(--brand-background)]">
+  <main className="overflow-x-clip bg-[var(--brand-background)]">
     <PageHeader title="About Us" />
 
-    <section className="py-10 sm:py-14">
+    <section className="py-8 sm:py-14">
       <PageContainer>
-        <div className="grid items-center gap-8 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:gap-14">
+        <div className="grid items-center gap-7 sm:gap-8 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:gap-14">
           <div className="relative mx-auto w-full max-w-[620px]">
             <div
               aria-hidden="true"
-              className="absolute -left-5 -top-5 h-full w-full rounded-[44%_44%_30px_30px] border-2 border-[var(--brand-gold)]"
+              className="absolute -left-2 -top-2 h-full w-full rounded-[38%_38%_24px_24px] border-2 border-[var(--brand-gold)] sm:-left-5 sm:-top-5 sm:rounded-[44%_44%_30px_30px]"
             />
-            <div className="relative aspect-[16/10] overflow-hidden rounded-[44%_44%_30px_30px] shadow-[0_18px_40px_rgba(74,15,53,0.14)]">
+            <div className="relative aspect-[4/3] overflow-hidden rounded-[38%_38%_24px_24px] shadow-[0_18px_40px_rgba(74,15,53,0.14)] sm:aspect-[16/10] sm:rounded-[44%_44%_30px_30px]">
               <img
                 src={storyImage}
                 alt="A refined gown at Fashion Hub & Dress Studio"
@@ -81,7 +81,7 @@ const AboutPage = () => (
               fill="currentColor"
               className="mx-auto mb-2 text-[var(--brand-gold)] lg:mx-0"
             />
-            <h2 className="font-serif text-4xl font-bold text-[var(--brand-primary-dark)] sm:text-5xl">
+            <h2 className="font-serif text-3xl font-bold text-[var(--brand-primary-dark)] sm:text-5xl">
               Our Story
             </h2>
             <div className="mx-auto mt-3 h-px w-20 bg-[var(--brand-gold)] lg:mx-0" />
@@ -107,32 +107,32 @@ const AboutPage = () => (
       </PageContainer>
     </section>
 
-    <section className="bg-white py-12 sm:py-16">
+    <section className="bg-white py-9 sm:py-16">
       <PageContainer>
-        <div className="mb-8 flex items-center justify-center gap-4 text-center">
-          <span className="h-px w-12 bg-[var(--brand-gold)] sm:w-20" />
+        <div className="mb-6 flex items-center justify-center gap-2 text-center sm:mb-8 sm:gap-4">
+          <span className="h-px w-6 bg-[var(--brand-gold)] sm:w-20" />
           <div>
             <Crown size={20} fill="currentColor" className="mx-auto mb-1 text-[var(--brand-gold)]" />
-            <h2 className="font-serif text-3xl font-bold text-[var(--brand-primary-dark)] sm:text-4xl">
+            <h2 className="whitespace-nowrap font-serif text-2xl font-bold text-[var(--brand-primary-dark)] sm:text-4xl">
               Why Choose Us
             </h2>
           </div>
-          <span className="h-px w-12 bg-[var(--brand-gold)] sm:w-20" />
+          <span className="h-px w-6 bg-[var(--brand-gold)] sm:w-20" />
         </div>
 
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
           {reasons.map(({ title, text, icon: Icon }) => (
             <article
               key={title}
-              className="group relative rounded-[28px] border border-[var(--brand-gold)]/65 bg-[var(--brand-background)] px-5 py-7 text-center shadow-[0_10px_28px_rgba(74,15,53,0.08)] transition hover:-translate-y-1"
+              className="group relative rounded-2xl border border-[var(--brand-gold)]/65 bg-[var(--brand-background)] px-3 py-5 text-center shadow-[0_10px_28px_rgba(74,15,53,0.08)] transition hover:-translate-y-1 sm:rounded-[28px] sm:px-5 sm:py-7"
             >
-              <span className="mx-auto flex h-16 w-16 items-center justify-center rounded-full border-2 border-[var(--brand-gold)] bg-gradient-to-br from-[var(--brand-primary)] to-[var(--brand-primary-dark)] text-[var(--brand-gold-light)] shadow-[0_8px_20px_rgba(74,15,53,0.18)]">
-                <Icon size={28} strokeWidth={1.7} />
+              <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full border-2 border-[var(--brand-gold)] bg-gradient-to-br from-[var(--brand-primary)] to-[var(--brand-primary-dark)] text-[var(--brand-gold-light)] shadow-[0_8px_20px_rgba(74,15,53,0.18)] sm:h-16 sm:w-16">
+                <Icon size={28} strokeWidth={1.7} className="h-[22px] w-[22px] sm:h-7 sm:w-7" />
               </span>
-              <h3 className="mt-4 font-serif text-xl font-bold text-[var(--brand-primary-dark)]">
+              <h3 className="mt-3 font-serif text-base font-bold text-[var(--brand-primary-dark)] sm:mt-4 sm:text-xl">
                 {title}
               </h3>
-              <p className="mt-1 text-sm text-[var(--brand-muted)]">{text}</p>
+              <p className="mt-1 text-xs text-[var(--brand-muted)] sm:text-sm">{text}</p>
               <span className="absolute bottom-0 left-1/2 h-1 w-12 -translate-x-1/2 rounded-t-full bg-[var(--brand-gold)]" />
             </article>
           ))}
@@ -140,15 +140,15 @@ const AboutPage = () => (
       </PageContainer>
     </section>
 
-    <section className="py-12 sm:py-16">
+    <section className="py-9 sm:py-16">
       <PageContainer>
-        <div className="grid items-center gap-10 lg:grid-cols-[0.9fr_1.1fr]">
+        <div className="grid items-center gap-8 sm:gap-10 lg:grid-cols-[0.9fr_1.1fr]">
           <div className="text-center lg:text-left">
             <div className="mb-2 flex items-center justify-center gap-3 text-[var(--brand-gold)] lg:justify-start">
               <Crown size={22} fill="currentColor" />
               <span className="h-px w-16 bg-[var(--brand-gold)]" />
             </div>
-            <h2 className="font-serif text-4xl font-bold text-[var(--brand-primary-dark)]">
+            <h2 className="font-serif text-3xl font-bold text-[var(--brand-primary-dark)] sm:text-4xl">
               Our Values
             </h2>
             <p className="mt-5 max-w-lg text-sm leading-7 text-[var(--brand-text)] sm:text-base">
@@ -178,9 +178,9 @@ const AboutPage = () => (
           <div className="relative">
             <div
               aria-hidden="true"
-              className="absolute -right-5 -top-5 h-full w-full rounded-[38%_38%_24px_24px] border-2 border-[var(--brand-gold)]"
+              className="absolute -right-2 -top-2 h-full w-full rounded-[32%_32%_20px_20px] border-2 border-[var(--brand-gold)] sm:-right-5 sm:-top-5 sm:rounded-[38%_38%_24px_24px]"
             />
-            <div className="relative aspect-[16/10] overflow-hidden rounded-[38%_38%_24px_24px] shadow-[0_18px_40px_rgba(74,15,53,0.14)]">
+            <div className="relative aspect-[4/3] overflow-hidden rounded-[32%_32%_20px_20px] shadow-[0_18px_40px_rgba(74,15,53,0.14)] sm:aspect-[16/10] sm:rounded-[38%_38%_24px_24px]">
               <img
                 src={valueImage}
                 alt="Fashion racks inside the studio"
@@ -193,22 +193,22 @@ const AboutPage = () => (
       </PageContainer>
     </section>
 
-    <section className="border-t border-[var(--brand-gold)]/25 bg-white py-12 sm:py-14">
+    <section className="border-t border-[var(--brand-gold)]/25 bg-white py-9 sm:py-14">
       <PageContainer>
         <div className="text-center">
           <Crown size={22} fill="currentColor" className="mx-auto mb-2 text-[var(--brand-gold)]" />
-          <h2 className="font-serif text-4xl font-bold text-[var(--brand-primary-dark)]">
+          <h2 className="font-serif text-3xl font-bold text-[var(--brand-primary-dark)] sm:text-4xl">
             Our Team
           </h2>
-          <p className="mt-2 text-sm text-[var(--brand-muted)]">
+          <p className="mx-auto mt-2 max-w-lg px-2 text-xs text-[var(--brand-muted)] sm:text-sm">
             A passionate team dedicated to bringing style and elegance to your wardrobe.
           </p>
         </div>
 
-        <div className="mt-8 grid grid-cols-2 gap-5 sm:grid-cols-4 lg:gap-8">
+        <div className="mt-6 grid grid-cols-2 gap-x-4 gap-y-7 sm:mt-8 sm:gap-5 md:grid-cols-4 lg:gap-8">
           {team.map((member) => (
             <article key={member.name} className="group text-center">
-              <div className="relative mx-auto aspect-square max-w-44 overflow-hidden rounded-full border-2 border-[var(--brand-gold)] p-1.5 shadow-[0_10px_28px_rgba(74,15,53,0.12)]">
+              <div className="relative mx-auto aspect-square w-full max-w-44 overflow-hidden rounded-full border-2 border-[var(--brand-gold)] p-1.5 shadow-[0_10px_28px_rgba(74,15,53,0.12)]">
                 <img
                   src={member.image}
                   alt={member.name}
@@ -216,13 +216,13 @@ const AboutPage = () => (
                   loading="lazy"
                 />
               </div>
-              <h3 className="mt-4 text-sm font-bold text-[var(--brand-primary-dark)] sm:text-base">
+              <h3 className="mt-3 text-sm font-bold text-[var(--brand-primary-dark)] sm:mt-4 sm:text-base">
                 {member.name}
               </h3>
               <p className="mt-1 text-xs text-[var(--brand-muted)] sm:text-sm">
                 {member.role}
               </p>
-              <div className="mt-3 flex justify-center gap-2 opacity-0 transition group-hover:opacity-100">
+              <div className="mt-3 flex justify-center gap-2 transition sm:opacity-0 sm:group-hover:opacity-100">
                 <span className="flex h-7 w-7 items-center justify-center rounded-full border border-[var(--brand-gold)] text-[var(--brand-primary)]">
                   <FaInstagram size={12} />
                 </span>
@@ -236,9 +236,9 @@ const AboutPage = () => (
       </PageContainer>
     </section>
 
-    <section className="relative overflow-hidden border-t border-[var(--brand-gold)]/50 bg-[var(--brand-primary-dark)] py-7 text-center">
+    <section className="relative overflow-hidden border-t border-[var(--brand-gold)]/50 bg-[var(--brand-primary-dark)] px-4 py-6 text-center sm:py-7">
       <div className="absolute inset-0 opacity-10 [background-image:radial-gradient(circle_at_center,var(--brand-gold)_1px,transparent_1px)] [background-size:18px_18px]" />
-      <p className="relative font-serif text-2xl italic text-[var(--brand-gold-light)] sm:text-3xl">
+      <p className="relative font-serif text-xl italic text-[var(--brand-gold-light)] sm:text-3xl">
         Thank you for being part of our journey!
       </p>
     </section>
