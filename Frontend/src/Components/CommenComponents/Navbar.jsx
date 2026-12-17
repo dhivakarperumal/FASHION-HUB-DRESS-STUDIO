@@ -213,24 +213,24 @@ const Navbar = () => {
         }`}
       >
         <PageContainer>
-          <div className="relative flex min-h-[68px] flex-wrap items-center justify-between gap-3 py-1.5 lg:grid lg:min-h-[78px] lg:grid-cols-[minmax(200px,1fr)_minmax(640px,1.5fr)_minmax(200px,1fr)] lg:grid-rows-[78px] lg:gap-x-3 lg:py-0">
+          <div className="relative flex min-h-[68px] flex-wrap items-center justify-between gap-3 py-1.5 xl:grid xl:min-h-[78px] xl:grid-cols-[minmax(200px,1fr)_minmax(640px,1.5fr)_minmax(200px,1fr)] xl:grid-rows-[78px] xl:gap-x-3 xl:py-0">
 
             {/* Logo */}
             <Link
               to="/"
               onClick={closeMenus}
-              className="flex shrink-0 items-center rounded-md bg-[#fffaf2] px-2 py-1 transition-transform duration-200 hover:scale-[1.02] lg:col-start-1 lg:row-start-1 lg:justify-self-start"
+              className="flex shrink-0 items-center rounded-md bg-[#fffaf2] px-2 py-1 transition-transform duration-200 hover:scale-[1.02] xl:col-start-1 xl:row-start-1 xl:justify-self-start"
               aria-label="Fashion Hub & Dress Studio home"
             >
               <img
                 src="/Images/logo.png"
                 alt="Fashion Hub & Dress Studio"
-                className="h-12 w-24 object-contain sm:h-14 sm:w-28 lg:h-[60px] lg:w-36"
+                className="h-12 w-24 object-contain sm:h-14 sm:w-28 xl:h-[60px] xl:w-36"
               />
             </Link>
 
             {/* Desktop navigation */}
-            <div className="hidden min-w-0 items-center justify-center lg:col-start-2 lg:row-start-1 lg:flex">
+            <div className="hidden min-w-0 items-center justify-center xl:col-start-2 xl:row-start-1 xl:flex">
               <div className="flex items-center gap-0.5">
 
                 <NavLink to="/" end className={navLinkClass}>
@@ -364,7 +364,7 @@ const Navbar = () => {
             </div>
 
             {/* Desktop actions */}
-            <div className="hidden items-center justify-end gap-3 lg:col-start-3 lg:row-start-1 lg:flex xl:gap-4">
+            <div className="hidden items-center justify-end gap-3 xl:col-start-3 xl:row-start-1 xl:flex xl:gap-4">
 
               {/* Cart */}
               <button
@@ -514,7 +514,7 @@ const Navbar = () => {
             </div>
 
             {/* Mobile actions */}
-            <div className="flex items-center gap-1.5 lg:hidden">
+            <div className="flex items-center gap-1.5 xl:hidden">
               <button
                 type="button"
                 onClick={() => {
@@ -563,7 +563,7 @@ const Navbar = () => {
 
           {/* Mobile menu */}
           {mobileMenuOpen && (
-            <div className={`relative z-20 mb-3 mt-1 rounded-2xl px-2.5 pb-4 pt-2.5 lg:hidden ${glassDropdownClass}`}>
+            <div className={`relative z-20 mb-3 mt-1 rounded-2xl px-2.5 pb-4 pt-2.5 xl:hidden ${glassDropdownClass}`}>
 
               <NavLink
                 to="/"

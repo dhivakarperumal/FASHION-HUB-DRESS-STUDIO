@@ -654,7 +654,7 @@ const ProductDetail = () => {
                       }}
                       disabled={!available}
                       aria-pressed={selectedSizeValue === size}
-                      className={`min-w-12 rounded-lg border px-3 py-2 text-xs font-bold transition ${
+                      className={`min-h-9 min-w-9 rounded-lg border px-2 py-1 text-xs font-bold transition sm:px-2.5 sm:py-1.5 xl:min-h-10 xl:min-w-12 xl:px-3 xl:py-2 ${
                         selectedSizeValue === size
                           ? "border-[var(--brand-primary)] bg-[var(--brand-primary)] text-white"
                           : "border-[var(--brand-border)] bg-white text-[var(--brand-text)] hover:border-[var(--brand-primary)]"
@@ -707,18 +707,18 @@ const ProductDetail = () => {
                 type="button"
                 onClick={handleAddToCart}
                 disabled={!inStock}
-                className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[var(--brand-primary-dark)] to-[var(--brand-primary)] px-4 text-sm font-bold text-white shadow-md transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50"
+                className="inline-flex min-h-10 items-center justify-center gap-1 whitespace-nowrap rounded-full bg-gradient-to-r from-[var(--brand-primary-dark)] to-[var(--brand-primary)] px-2 text-sm font-bold text-white shadow-md transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50 sm:gap-1.5 sm:px-3 xl:min-h-12 xl:gap-2 xl:px-4"
               >
-                <ShoppingCart size={17} aria-hidden="true" />
+                <ShoppingCart size={16} aria-hidden="true" />
                 Add to Cart
               </button>
               <button
                 type="button"
                 onClick={handleBuyNow}
                 disabled={!inStock}
-                className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-[var(--brand-gold)] bg-gradient-to-r from-[var(--brand-gold-light)] to-[var(--brand-gold)] px-4 text-sm font-black text-[var(--brand-primary-dark)] shadow-md transition hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-50"
+                className="inline-flex min-h-10 items-center justify-center gap-1 whitespace-nowrap rounded-full border border-[var(--brand-gold)] bg-gradient-to-r from-[var(--brand-gold-light)] to-[var(--brand-gold)] px-2 text-sm font-black text-[var(--brand-primary-dark)] shadow-md transition hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-50 sm:gap-1.5 sm:px-3 xl:min-h-12 xl:gap-2 xl:px-4"
               >
-                <Zap size={17} fill="currentColor" aria-hidden="true" />
+                <Zap size={16} fill="currentColor" aria-hidden="true" />
                 Buy Now
               </button>
             </div>
@@ -751,7 +751,7 @@ const ProductDetail = () => {
                 aria-selected={activeTab === section.id}
                 aria-controls="product-tab-panel"
                 onClick={() => setActiveTab(section.id)}
-                className={`shrink-0 border-b-2 px-4 py-4 text-xs font-bold transition sm:px-6 ${
+                className={`min-h-9 shrink-0 border-b-2 px-2.5 py-2 text-xs font-bold transition sm:px-3 sm:py-2.5 xl:min-h-11 xl:px-6 xl:py-4 ${
                   activeTab === section.id
                     ? "border-[var(--brand-primary)] bg-[var(--brand-primary)] text-white"
                     : "border-transparent text-[var(--brand-primary-dark)] hover:bg-[var(--brand-background)]"

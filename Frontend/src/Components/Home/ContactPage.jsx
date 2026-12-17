@@ -239,8 +239,8 @@ const ContactPage = () => {
               Find Us Easily
             </div>
 
-            <div className="grid h-[220px] grid-cols-[0.9fr_1.1fr] overflow-hidden rounded-[21px] sm:grid-cols-[1fr_1.1fr] lg:grid-cols-[2fr_1fr_1fr]">
-              <div className="relative min-h-0 overflow-hidden border-r border-[var(--brand-gold)]/40">
+            <div className="grid min-h-[360px] grid-cols-1 overflow-hidden rounded-[21px] sm:h-[220px] sm:min-h-0 sm:grid-cols-[1fr_1.1fr] lg:grid-cols-[2fr_1fr_1fr]">
+              <div className="relative min-h-[180px] overflow-hidden border-b border-[var(--brand-gold)]/40 sm:min-h-0 sm:border-b-0 sm:border-r">
                 <iframe
                   title="Fashion Hub and Dress Studio location"
                   src="https://www.openstreetmap.org/export/embed.html?bbox=77.3300%2C11.0800%2C77.3600%2C11.1200&amp;layer=mapnik&amp;marker=11.1085%2C77.3411"
@@ -249,7 +249,7 @@ const ContactPage = () => {
                 />
               </div>
 
-              <div className="flex min-h-0 flex-col justify-center border-r border-[var(--brand-gold)]/40 px-3 py-2 sm:px-4">
+              <div className="flex min-h-[140px] flex-col justify-center px-4 py-3 sm:min-h-0 sm:border-r sm:border-[var(--brand-gold)]/40 sm:py-2">
                   <h3 className="text-[11px] font-black leading-tight text-[var(--brand-primary-dark)] sm:text-xs">
                     Fashion Hub &amp; Dress Studio
                   </h3>

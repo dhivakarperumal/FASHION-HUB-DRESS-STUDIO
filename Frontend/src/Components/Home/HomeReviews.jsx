@@ -73,7 +73,7 @@ const HomeReviews = () => {
       <PageContainer className="relative z-10">
         <header className="mb-3 flex items-center justify-center gap-3 text-center sm:mb-4">
           <span aria-hidden="true" className="hidden h-px w-24 bg-gradient-to-r from-transparent to-[var(--brand-gold)] sm:block" />
-          <h2 className="font-serif text-[21px] font-bold leading-tight text-[var(--brand-primary-dark)] sm:text-[27px]">
+          <h2 className="font-serif text-xl font-bold leading-tight text-[var(--brand-primary-dark)] sm:text-2xl xl:text-[27px]">
             What Our Customers Say
           </h2>
           <span aria-hidden="true" className="hidden h-px w-24 bg-gradient-to-l from-transparent to-[var(--brand-gold)] sm:block" />
@@ -132,7 +132,7 @@ const HomeReviews = () => {
                 return (
                   <article
                     key={review.id}
-                    className="flex min-h-[128px] w-[82%] shrink-0 snap-start items-center gap-3 rounded-[18px] border-2 border-[var(--brand-gold)]/70 bg-white px-3 py-3 shadow-[0_5px_14px_rgba(74,15,53,0.08)] sm:w-[48%] lg:w-[calc((100%-3rem)/4)] 2xl:w-[calc((100%-4rem)/5)]"
+                    className="flex min-h-[128px] w-full shrink-0 snap-start items-center gap-3 rounded-[18px] border-2 border-[var(--brand-gold)]/70 bg-white px-3 py-3 shadow-[0_5px_14px_rgba(74,15,53,0.08)] sm:w-[48%] lg:w-[calc((100%-3rem)/4)] 2xl:w-[calc((100%-4rem)/5)]"
                   >
                     {review.review_image ? (
                       <img
@@ -147,7 +147,7 @@ const HomeReviews = () => {
                       </span>
                     )}
                     <div className="min-w-0 flex-1">
-                      <h3 className="truncate text-[13px] font-black text-[#241914] sm:text-[15px]">
+                      <h3 className="truncate text-xs font-black text-[#241914] sm:text-sm xl:text-[15px]">
                         {reviewer}
                       </h3>
                       <span className="mt-1 flex text-[var(--brand-gold)]" aria-label={`${rating} out of 5 stars`}>

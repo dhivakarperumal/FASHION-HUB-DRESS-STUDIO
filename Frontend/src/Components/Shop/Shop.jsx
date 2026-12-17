@@ -1,6 +1,15 @@
 import React, { useContext, useEffect, useMemo, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
-import { Search, X, LayoutGrid, LoaderCircle, RefreshCw, SlidersHorizontal } from "lucide-react";
+import {
+  ChevronLeft,
+  ChevronRight,
+  Search,
+  X,
+  LayoutGrid,
+  LoaderCircle,
+  RefreshCw,
+  SlidersHorizontal,
+} from "lucide-react";
 import api from "../../api";
 import PageContainer from "../CommenComponents/PageContainer";
 import PageHeader from "../CommenComponents/PageHeader";
@@ -67,14 +76,14 @@ function singularizeTerm(value) {
 }
 
 const FilterSection = ({ title, children }) => (
-  <section className="rounded-xl border border-[var(--brand-border)] bg-white px-4 py-3 shadow-sm">
-    <h3 className="mb-2 text-sm font-bold text-[var(--brand-primary-dark)]">{title}</h3>
-    <div className="space-y-1.5">{children}</div>
+  <section className="rounded-xl border border-[var(--brand-border)] bg-white px-3 py-2.5 shadow-sm xl:px-4 xl:py-3">
+    <h3 className="mb-1.5 text-sm font-bold text-[var(--brand-primary-dark)] xl:mb-2">{title}</h3>
+    <div className="space-y-1 xl:space-y-1.5">{children}</div>
   </section>
 );
 
 const FilterCheckbox = ({ label, checked, count, onChange, disabled = false }) => (
-  <label className={`flex items-center gap-2 text-xs text-[var(--brand-text)] ${disabled ? "cursor-not-allowed opacity-60" : "cursor-pointer"}`}>
+  <label className={`flex min-h-9 items-center gap-1.5 text-xs text-[var(--brand-text)] xl:min-h-10 xl:gap-2 ${disabled ? "cursor-not-allowed opacity-60" : "cursor-pointer"}`}>
     <input type="checkbox" checked={checked} onChange={onChange} disabled={disabled} className="h-3.5 w-3.5 accent-[var(--brand-primary)]" />
     <span className="flex-1">{label}</span>
     {count != null && <span className="text-[var(--brand-muted)]">({count})</span>}
@@ -100,6 +109,7 @@ const Shop = ({ offersOnly = false }) => {
   const [filtersOpen, setFiltersOpen] = useState(() =>
     typeof window !== "undefined" && window.matchMedia("(min-width: 1024px)").matches,
   );
+  const [pagination, setPagination] = useState({ page: 1, key: "" });
 
   const searchQuery = searchParams.get("search") || "";
   const categoryParam = searchParams.get("category") || "";
@@ -298,6 +308,32 @@ const Shop = ({ offersOnly = false }) => {
     return sorted;
   }, [products, searchQuery, categoryParam, subcategoryParam, subcategoryOptions, selectedGenderFilters, offerOnly, sortBy, selectedPriceLimit, sizeFilters, colorFilters, ratingFilter]);
 
+  const productsPerPage = filtersOpen ? 12 : 15;
+  const paginationKey = JSON.stringify([
+    productsPerPage,
+    searchQuery,
+    categoryParam,
+    subcategoryParam,
+    genderParam,
+    offerOnly,
+    sortBy,
+    selectedPriceLimit,
+    sizeFilters,
+    colorFilters,
+    ratingFilter,
+    filteredProducts.map((product) => product.id),
+  ]);
+  const currentPage = pagination.key === paginationKey ? pagination.page : 1;
+  const pageCount = Math.ceil(filteredProducts.length / productsPerPage);
+  const pageStart = (currentPage - 1) * productsPerPage;
+  const pageProducts = filteredProducts.slice(pageStart, pageStart + productsPerPage);
+  const firstVisibleProduct = filteredProducts.length ? pageStart + 1 : 0;
+  const lastVisibleProduct = Math.min(pageStart + productsPerPage, filteredProducts.length);
+
+  const goToPage = (page) => {
+    setPagination({ page, key: paginationKey });
+  };
+
   const updateParam = (key, value) => {
     const next = new URLSearchParams(searchParams);
     if (value) next.set(key, value);
@@ -360,7 +396,7 @@ const Shop = ({ offersOnly = false }) => {
           </nav>
           <div className="flex items-center gap-3">
             <p className="hidden text-xs font-semibold text-[var(--brand-primary-dark)] sm:block" aria-live="polite">
-              {loading ? "Loading styles..." : !error && `Showing ${filteredProducts.length} of ${products.length} products`}
+              {loading ? "Loading styles..." : !error && `Showing ${firstVisibleProduct}-${lastVisibleProduct} of ${filteredProducts.length} products`}
             </p>
             <label className="relative min-w-0 flex-1 sm:max-w-[280px] sm:ml-auto">
               <Search size={16} aria-hidden="true" className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--brand-muted)]" />
@@ -369,7 +405,7 @@ const Shop = ({ offersOnly = false }) => {
                 value={searchQuery}
                 onChange={(event) => updateParam("search", event.target.value)}
                 placeholder="Search products..."
-                className="h-10 w-full rounded-lg border border-[var(--brand-border)] bg-white py-2 pl-10 pr-4 text-sm outline-none focus:border-[var(--brand-gold)]"
+                className="h-9 w-full rounded-lg border border-[var(--brand-border)] bg-white py-1.5 pl-10 pr-3 text-sm outline-none focus:border-[var(--brand-gold)] xl:h-10 xl:py-2 xl:pr-4"
               />
             </label>
             <div className="hidden items-center gap-2 sm:flex">
@@ -378,7 +414,7 @@ const Shop = ({ offersOnly = false }) => {
                 aria-label="Sort products"
                 value={sortBy}
                 onChange={(event) => setSortBy(event.target.value)}
-                className="h-10 rounded-lg border border-[var(--brand-border)] bg-white px-3 text-xs font-semibold outline-none"
+                className="h-9 rounded-lg border border-[var(--brand-border)] bg-white px-2.5 text-xs font-semibold outline-none xl:h-10 xl:px-3"
               >
                 <option value="featured">Most Popular</option>
                 <option value="rating">Top Rated</option>
@@ -392,7 +428,7 @@ const Shop = ({ offersOnly = false }) => {
               onClick={() => setFiltersOpen((open) => !open)}
               aria-expanded={filtersOpen}
               aria-controls="shop-filters"
-              className="inline-flex h-10 shrink-0 items-center justify-center gap-2 rounded-lg border border-[var(--brand-border)] bg-white px-3 text-xs font-semibold text-[var(--brand-primary-dark)] transition hover:border-[var(--brand-primary)] hover:bg-[var(--brand-surface)]"
+              className="inline-flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-lg border border-[var(--brand-border)] bg-white px-2.5 text-xs font-semibold text-[var(--brand-primary-dark)] transition hover:border-[var(--brand-primary)] hover:bg-[var(--brand-surface)] sm:gap-2 sm:px-3 xl:h-10"
             >
               <SlidersHorizontal size={15} aria-hidden="true" />
               {filtersOpen ? "Hide filters" : "Show filters"}
@@ -403,10 +439,10 @@ const Shop = ({ offersOnly = false }) => {
         <div className={`grid items-start gap-5 ${filtersOpen ? "lg:grid-cols-[260px_minmax(0,1fr)]" : "lg:grid-cols-1"}`}>
           <aside id="shop-filters" className={`${filtersOpen ? "block" : "hidden"} space-y-4 lg:sticky lg:top-24`}>
             <section className="overflow-hidden rounded-xl border border-[var(--brand-border)] bg-white shadow-sm">
-              <h2 className="flex items-center gap-2 bg-gradient-to-r from-[var(--brand-primary)] to-[var(--brand-primary-dark)] px-4 py-3 text-sm font-bold text-white">
+              <h2 className="flex items-center gap-2 bg-gradient-to-r from-[var(--brand-primary)] to-[var(--brand-primary-dark)] px-3 py-2.5 text-sm font-bold text-white xl:px-4 xl:py-3">
                 <LayoutGrid size={16} /> Categories
               </h2>
-              <div className="space-y-1 p-3">
+              <div className="space-y-1 p-2.5 xl:p-3">
                 {categories.map((category) => {
                   const isSelected = activeCategoryPill === category;
                   const count = category === "All" ? products.length : products.filter((product) => singularizeTerm(product.category) === singularizeTerm(category)).length;
@@ -415,7 +451,7 @@ const Shop = ({ offersOnly = false }) => {
                       key={category}
                       type="button"
                       onClick={() => handleCategorySelect(category)}
-                      className={`flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-xs font-semibold transition ${
+                      className={`flex min-h-9 w-full items-center gap-2 rounded-lg px-2 py-1 text-left text-xs font-semibold transition xl:min-h-10 xl:gap-2.5 xl:px-2.5 xl:py-2 ${
                         isSelected ? "bg-[var(--brand-primary)] text-white" : "text-[var(--brand-text)] hover:bg-[var(--brand-primary)]/5"
                       }`}
                     >
@@ -531,7 +567,7 @@ const Shop = ({ offersOnly = false }) => {
             </FilterSection>
 
             {hasActiveFilters && (
-              <button type="button" onClick={clearFilters} className="flex w-full items-center justify-center gap-2 rounded-lg border border-[var(--brand-primary)] px-3 py-2 text-xs font-bold text-[var(--brand-primary)]">
+              <button type="button" onClick={clearFilters} className="flex min-h-9 w-full items-center justify-center gap-2 rounded-lg border border-[var(--brand-primary)] px-3 py-1.5 text-xs font-bold text-[var(--brand-primary)] xl:min-h-10 xl:py-2">
                 <X size={14} /> Clear Filters
               </button>
             )}
@@ -559,20 +595,50 @@ const Shop = ({ offersOnly = false }) => {
               {offerOnly ? "No offers are available right now." : "No products are available right now."}
             </p>
           ) : filteredProducts.length > 0 ? (
-            <div className={`grid grid-cols-1 gap-4 sm:grid-cols-2 ${filtersOpen ? "xl:grid-cols-4" : "xl:grid-cols-5"}`}>
-              {filteredProducts.map((product) => (
-                <ProductCard
-                  key={product.id}
-                  product={product}
-                  isWishlisted={storeWishlist.some((item) => String(item.product_id ?? item.productId ?? item.id) === String(product.id))}
-                  onToggleWishlist={toggleWishlist}
-                  onAddToCart={(item, variant, size, quantity = 1) => addToCart(item, variant, size, quantity)}
-                  onBuyNow={(item, variant, size, quantity = 1) => {
-                    navigate("/checkout", { state: { buyNowItem: { product: item, variant, size, quantity } } });
-                    return true;
-                  }}
-                />
-              ))}
+            <div className="min-w-0">
+              <div className={`grid grid-cols-1 gap-4 sm:grid-cols-2 ${filtersOpen ? "xl:grid-cols-4" : "xl:grid-cols-5"}`}>
+                {pageProducts.map((product) => (
+                  <ProductCard
+                    key={product.id}
+                    product={product}
+                    isWishlisted={storeWishlist.some((item) => String(item.product_id ?? item.productId ?? item.id) === String(product.id))}
+                    onToggleWishlist={toggleWishlist}
+                    onAddToCart={(item, variant, size, quantity = 1) => addToCart(item, variant, size, quantity)}
+                    onBuyNow={(item, variant, size, quantity = 1) => {
+                      navigate("/checkout", { state: { buyNowItem: { product: item, variant, size, quantity } } });
+                      return true;
+                    }}
+                  />
+                ))}
+              </div>
+              {pageCount > 1 && (
+                <nav
+                  aria-label="Product pagination"
+                  className="mt-6 flex items-center justify-center gap-3"
+                >
+                  <button
+                    type="button"
+                    onClick={() => goToPage(currentPage - 1)}
+                    disabled={currentPage === 1}
+                    className="inline-flex h-9 items-center gap-1 rounded-lg border border-[var(--brand-border)] bg-white px-3 text-xs font-semibold text-[var(--brand-primary-dark)] transition hover:border-[var(--brand-primary)] disabled:cursor-not-allowed disabled:opacity-40"
+                  >
+                    <ChevronLeft size={15} aria-hidden="true" />
+                    Previous
+                  </button>
+                  <span className="text-xs font-semibold text-[var(--brand-primary-dark)]" aria-current="page">
+                    Page {currentPage} of {pageCount}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => goToPage(currentPage + 1)}
+                    disabled={currentPage === pageCount}
+                    className="inline-flex h-9 items-center gap-1 rounded-lg border border-[var(--brand-border)] bg-white px-3 text-xs font-semibold text-[var(--brand-primary-dark)] transition hover:border-[var(--brand-primary)] disabled:cursor-not-allowed disabled:opacity-40"
+                  >
+                    Next
+                    <ChevronRight size={15} aria-hidden="true" />
+                  </button>
+                </nav>
+              )}
             </div>
           ) : (
           <div className="rounded-[18px] border border-[var(--brand-border)] bg-[var(--brand-surface)] px-6 py-14 text-center shadow-[0_8px_22px_rgba(74,15,53,0.07)]">

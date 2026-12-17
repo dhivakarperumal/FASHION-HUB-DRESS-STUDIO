@@ -297,7 +297,7 @@ const ProductCard = ({
             role="dialog"
             aria-modal="true"
             aria-labelledby={`quick-view-title-${product.id}`}
-            className="relative z-10 flex max-h-[90vh] w-full max-w-5xl flex-col overflow-hidden rounded-2xl border border-[var(--brand-primary)]/15 bg-white shadow-2xl"
+            className="relative z-10 flex max-h-[90vh] w-full max-w-6xl flex-col overflow-hidden rounded-2xl border border-[var(--brand-primary)]/15 bg-white shadow-2xl"
           >
             <header className="flex shrink-0 items-start justify-between gap-4 border-b border-[var(--brand-primary)]/10 px-5 py-4 sm:px-6">
               <div>
@@ -317,13 +317,13 @@ const ProductCard = ({
               </button>
             </header>
 
-            <div className="min-h-0 flex-1 grid gap-6 overflow-y-auto p-5 sm:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] sm:p-7">
-              <div className="space-y-2 self-start">
-                <div className="relative aspect-[4/5] w-full overflow-hidden rounded-xl bg-[var(--brand-background)]">
+            <div className="min-h-0 flex-1 grid gap-6 overflow-y-auto p-5 sm:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] sm:grid-rows-[minmax(0,1fr)] sm:overflow-hidden sm:p-7">
+              <div className="flex min-h-0 flex-col gap-2 sm:h-full">
+                <div className="relative aspect-[4/5] w-full shrink-0 overflow-hidden rounded-xl bg-[var(--brand-background)] sm:aspect-auto sm:min-h-0 sm:flex-1">
                   <img
                     src={quickViewImage}
                     alt={`${product.name} image ${selectedQuickImage + 1}`}
-                    className="h-full w-full object-cover"
+                    className="h-full w-full object-contain"
                   />
                   {quickViewImages.length > 1 && (
                     <span className="absolute bottom-2 right-2 rounded-full bg-white/90 px-2 py-1 text-[10px] font-bold text-[var(--brand-primary-dark)]">
@@ -331,28 +331,26 @@ const ProductCard = ({
                     </span>
                   )}
                 </div>
-                {quickViewImages.length > 1 && (
-                  <div className="flex gap-2 overflow-x-auto pb-1" aria-label="Product images">
-                    {quickViewImages.map((image, index) => (
-                      <button
-                        key={`${image}-${index}`}
-                        type="button"
-                        onClick={() => setSelectedQuickImage(index)}
-                        aria-label={`Show product image ${index + 1}`}
-                        aria-pressed={selectedQuickImage === index}
-                        className={`h-14 w-12 shrink-0 overflow-hidden rounded-lg border-2 bg-[var(--brand-background)] ${
-                          selectedQuickImage === index
-                            ? "border-[var(--brand-primary)]"
-                            : "border-[var(--brand-border)]"
-                        }`}
-                      >
-                        <img src={image} alt="" className="h-full w-full object-cover" />
-                      </button>
-                    ))}
-                  </div>
-                )}
+                <div className="flex min-h-14 shrink-0 gap-2 overflow-x-auto pb-1" aria-label="Product images">
+                  {quickViewImages.map((image, index) => (
+                    <button
+                      key={`${image}-${index}`}
+                      type="button"
+                      onClick={() => setSelectedQuickImage(index)}
+                      aria-label={`Show product image ${index + 1}`}
+                      aria-pressed={selectedQuickImage === index}
+                      className={`h-14 w-12 shrink-0 overflow-hidden rounded-lg border-2 bg-[var(--brand-background)] ${
+                        selectedQuickImage === index
+                          ? "border-[var(--brand-primary)]"
+                          : "border-[var(--brand-border)]"
+                      }`}
+                    >
+                      <img src={image} alt="" className="h-full w-full object-contain" />
+                    </button>
+                  ))}
+                </div>
               </div>
-              <div>
+              <div className="min-h-0 sm:overflow-y-auto sm:pr-2">
                 {product.category && (
                   <p className="text-xs font-bold uppercase tracking-wide text-[var(--brand-muted)]">{product.category}</p>
                 )}
@@ -379,40 +377,20 @@ const ProductCard = ({
                     {description}
                   </p>
                 )}
-                {additionalDetails.length > 0 && (
-                  <div className="mt-4 rounded-xl border border-[var(--brand-border)] bg-[var(--brand-background)]/60 p-3">
-                    <h3 className="text-xs font-extrabold uppercase tracking-wide text-[var(--brand-primary-dark)]">
-                      Product details
-                    </h3>
-                    <dl className="mt-2 grid grid-cols-2 gap-x-3 gap-y-2">
-                      {additionalDetails.map(([label, value]) => (
-                        <div key={label} className="min-w-0">
-                          <dt className="truncate text-[10px] font-semibold text-[var(--brand-muted)]">
-                            {label.replace(/([A-Z])/g, " $1").trim()}
-                          </dt>
-                          <dd className="truncate text-xs font-bold text-[var(--brand-text)]">
-                            {String(value)}
-                          </dd>
-                        </div>
-                      ))}
-                    </dl>
-                  </div>
-                )}
-
                 <fieldset className="mt-5">
                   <legend className="mb-2 text-sm font-bold text-[var(--brand-text)]">
-                    Choose color:{" "}
-                    <span className="font-medium text-[var(--brand-muted)]">
-                      {selectedVariant?.colorName || selectedVariant?.color || "Choose a color"}
-                    </span>
+                    Choose color
                   </legend>
                   <div className="flex flex-wrap gap-2">
                     {colorVariants.map((variant, index) => {
                       const colorName = variant.colorName || variant.color || `Color ${index + 1}`;
+                      const variantImage = getImageSources(variant.images)[0];
                       return (
                         <button
                           key={`${colorName}-${index}`}
                           type="button"
+                          aria-label={`Choose ${colorName}`}
+                          title={colorName}
                           aria-pressed={selectedVariant === variant}
                           onClick={() => {
                             setSelectedVariantIndex(index);
@@ -420,17 +398,24 @@ const ProductCard = ({
                             setSelectedQuickImage(0);
                             setSelectedQuantity(1);
                           }}
-                          className={`inline-flex min-h-10 items-center gap-2 rounded-full border px-3 text-xs font-bold transition ${
+                          className={`inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border p-1 transition ${
                             selectedVariant === variant
                               ? "border-[var(--brand-primary)] bg-[var(--brand-primary)]/5 text-[var(--brand-primary-dark)] ring-2 ring-[var(--brand-primary)]/10"
                               : "border-[var(--brand-border)] text-[var(--brand-text)] hover:border-[var(--brand-primary)]"
                           }`}
                         >
-                          <span
-                            className="h-4 w-4 rounded-full border border-black/10"
-                            style={{ backgroundColor: variant.colorHex || variant.color_hex || variant.color || "var(--brand-primary)" }}
-                          />
-                          {colorName}
+                          {variantImage ? (
+                            <img
+                              src={variantImage}
+                              alt=""
+                              className="h-full w-full rounded-lg border border-black/10 object-contain"
+                            />
+                          ) : (
+                            <span
+                              className="h-8 w-8 rounded-full border border-black/10"
+                              style={{ backgroundColor: variant.colorHex || variant.color_hex || variant.color || "var(--brand-primary)" }}
+                            />
+                          )}
                         </button>
                       );
                     })}
@@ -459,7 +444,7 @@ const ProductCard = ({
                               setSelectedSize(size);
                               setSelectedQuantity(1);
                             }}
-                            className={`min-h-10 min-w-12 rounded-lg border px-3 text-xs font-bold transition ${
+                            className={`min-h-9 min-w-9 rounded-lg border px-2 text-xs font-bold transition sm:min-w-10 xl:min-h-10 xl:min-w-12 xl:px-3 ${
                               activeSize === size
                                 ? "border-[var(--brand-primary)] bg-[var(--brand-primary)] text-white"
                                 : "border-[var(--brand-border)] text-[var(--brand-text)] hover:border-[var(--brand-primary)]"
@@ -508,6 +493,26 @@ const ProductCard = ({
                   </div>
                   <span className="text-xs text-[var(--brand-muted)]">Max {selectedStock}</span>
                 </div>
+
+                {additionalDetails.length > 0 && (
+                  <div className="mt-5 rounded-xl border border-[var(--brand-border)] bg-[var(--brand-background)]/60 p-3">
+                    <h3 className="text-xs font-extrabold uppercase tracking-wide text-[var(--brand-primary-dark)]">
+                      Product details
+                    </h3>
+                    <dl className="mt-2 grid grid-cols-2 gap-x-3 gap-y-2">
+                      {additionalDetails.map(([label, value]) => (
+                        <div key={label} className="min-w-0">
+                          <dt className="truncate text-[10px] font-semibold text-[var(--brand-muted)]">
+                            {label.replace(/([A-Z])/g, " $1").trim()}
+                          </dt>
+                          <dd className="truncate text-xs font-bold text-[var(--brand-text)]">
+                            {String(value)}
+                          </dd>
+                        </div>
+                      ))}
+                    </dl>
+                  </div>
+                )}
               </div>
             </div>
             <footer className="flex shrink-0 flex-col-reverse gap-2 border-t border-[var(--brand-primary)]/10 bg-white px-5 py-4 sm:flex-row sm:justify-end sm:px-6">

@@ -15,7 +15,7 @@ const ScrollNavigator = () => {
 
   return (
     <>
-      <div className="fixed right-4 bottom-5 z-30 flex flex-col items-center gap-3">
+      <div className="fixed right-4 bottom-5 z-30 hidden flex-col items-center gap-3 xl:flex">
         <a
           href="tel:+919659133504"
           className="flex h-12 w-12 items-center justify-center rounded-full bg-[var(--brand-primary)] text-[var(--brand-surface)] shadow-md transition hover:scale-105 hover:bg-[var(--brand-primary-dark)]"
