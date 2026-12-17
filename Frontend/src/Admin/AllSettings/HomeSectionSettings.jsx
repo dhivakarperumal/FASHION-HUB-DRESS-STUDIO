@@ -116,7 +116,7 @@ const HomeSectionSettings = () => {
               <span>Order</span>
               <span>Show on homepage</span>
             </div>
-            {sections.map((section) => (
+            {sections.map((section, index) => (
               <article
                 key={section.id}
                 className={`grid grid-cols-[minmax(0,1fr)_3.5rem_6.75rem] items-center gap-2 rounded-xl border p-3 transition sm:grid-cols-[minmax(0,1fr)_4.5rem_8rem] sm:gap-3 sm:p-4 ${
@@ -126,6 +126,9 @@ const HomeSectionSettings = () => {
                 }`}
               >
                 <div className="flex min-w-0 items-center gap-3">
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[var(--brand-primary)] text-sm font-black text-white">
+                    {index + 1}
+                  </span>
                   <div className="min-w-0">
                     <h2 className="font-bold text-[var(--brand-text)]">{section.label}</h2>
                     <p className="mt-0.5 text-xs text-[var(--brand-muted)]">
