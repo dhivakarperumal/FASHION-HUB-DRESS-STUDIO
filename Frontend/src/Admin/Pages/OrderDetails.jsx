@@ -141,6 +141,32 @@ function OrderDetails() {
           </p>
           <p className="mt-2 font-bold capitalize text-[var(--brand-text)]">{order.order_type || "Dress order"}</p>
         </article>
+        {String(order.status || "").trim().toLowerCase() === "shipped" && (order.courier_name || order.courier_number) && (
+          <article className="rounded-2xl border border-[var(--brand-border)] bg-[var(--brand-surface)] p-5 sm:col-span-2 lg:col-span-3">
+            <p className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[var(--brand-muted)]">
+              <Package size={15} aria-hidden="true" /> Courier details
+            </p>
+            <div className="mt-3 grid gap-3 sm:grid-cols-2">
+              <div>
+                <p className="text-[10px] font-bold uppercase tracking-wider text-[var(--brand-muted)]">Courier Name</p>
+                <p className="mt-1 font-bold text-[var(--brand-text)]">{order.courier_name || "—"}</p>
+              </div>
+              <div>
+                <p className="text-[10px] font-bold uppercase tracking-wider text-[var(--brand-muted)]">Courier Number</p>
+                <p className="mt-1 font-mono font-bold text-[var(--brand-text)]">{order.courier_number || "—"}</p>
+              </div>
+            </div>
+          </article>
+        )}
+        {String(order.status || "").trim().toLowerCase() === "cancelled" && order.cancellation_reason && (
+          <article className="rounded-2xl border border-rose-200 bg-rose-50/50 p-5 sm:col-span-2 lg:col-span-3">
+            <p className="text-xs font-bold uppercase tracking-wider text-rose-700">Cancellation Details</p>
+            <p className="mt-2 font-bold text-[var(--brand-text)]">{order.cancellation_reason}</p>
+            {order.cancellation_notes && (
+              <p className="mt-2 whitespace-pre-wrap text-sm text-[var(--brand-muted)]">{order.cancellation_notes}</p>
+            )}
+          </article>
+        )}
       </div>
 
       <section className="overflow-hidden rounded-2xl border border-[var(--brand-border)] bg-[var(--brand-surface)]">

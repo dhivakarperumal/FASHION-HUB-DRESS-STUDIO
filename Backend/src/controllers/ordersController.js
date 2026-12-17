@@ -4,12 +4,14 @@ import { getOrderItemsByOrderIds } from "../utils/orderItems.js";
 
 const STATUS_FILTERS = {
   all: null,
-  new: ["pending", "new"],
-  pending: ["pending"],
-  processing: ["processing", "confirmed", "tailoring"],
-  shipped: ["shipped", "dispatched"],
+  new: ["order placed", "pending", "new"],
+  pending: ["order placed", "pending"],
+  confirmed: ["confirmed"],
+  processing: ["processing"],
+  packed: ["packed"],
+  shipped: ["shipped"],
   delivered: ["delivered", "completed"],
-  completed: ["delivered", "completed"],
+  completed: ["completed"],
   cancelled: ["cancelled", "canceled"],
   canceled: ["cancelled", "canceled"],
 };
@@ -17,28 +19,72 @@ const STATUS_FILTERS = {
 const quoteColumn = (column) => `\`${column}\``;
 
 const VALID_ORDER_STATUSES = new Set([
-  "New",
-  "Pending",
+  "Order Placed",
   "Confirmed",
   "Processing",
-  "Tailoring",
+  "Packed",
   "Shipped",
-  "Dispatched",
   "Delivered",
   "Completed",
   "Cancelled",
-  "Canceled",
+]);
+
+const FORWARD_ORDER_STATUSES = [
+  "Order Placed",
+  "Confirmed",
+  "Processing",
+  "Packed",
+  "Shipped",
+  "Delivered",
+  "Completed",
+];
+
+function normalizeOrderStatus(status) {
+  const normalized = String(status || "").trim().toLowerCase();
+  if (["new", "pending", "order placed"].includes(normalized)) return "Order Placed";
+  if (normalized === "tailoring") return "Processing";
+  if (normalized === "dispatched") return "Shipped";
+  if (normalized === "canceled") return "Cancelled";
+  return [...FORWARD_ORDER_STATUSES, "Cancelled"].find(
+    (candidate) => candidate.toLowerCase() === normalized,
+  ) || "";
+}
+
+const VALID_CANCELLATION_REASONS = new Set([
+  "Customer Requested",
+  "Customer Changed Mind",
+  "Payment Failed",
+  "Out of Stock",
+  "Product Unavailable",
+  "Duplicate Order",
+  "Incorrect Order Details",
+  "Delivery Address Issue",
+  "Delivery Not Available",
+  "Other",
 ]);
 
 export async function updateOrderStatus(request, response) {
   const id = Number(request.params.id);
   const status = String(request.body?.status || "").trim();
+  const courierName = String(request.body?.courierName || "").trim();
+  const courierNumber = String(request.body?.courierNumber || "").trim();
+  const cancellationReason = String(request.body?.cancellationReason || "").trim();
+  const cancellationNotes = String(request.body?.cancellationNotes || "").trim();
 
   if (!Number.isSafeInteger(id) || id < 1) {
     return response.status(400).json({ message: "Order id is invalid." });
   }
   if (!VALID_ORDER_STATUSES.has(status)) {
     return response.status(400).json({ message: "Order status is invalid." });
+  }
+  if (status === "Shipped" && (!courierName || !courierNumber)) {
+    return response.status(400).json({ message: "Courier name and courier number are required for shipped orders." });
+  }
+  if (status === "Cancelled" && !VALID_CANCELLATION_REASONS.has(cancellationReason)) {
+    return response.status(400).json({ message: "Select a valid cancellation reason." });
+  }
+  if (status === "Cancelled" && cancellationNotes.length > 2000) {
+    return response.status(400).json({ message: "Cancellation notes must be 2000 characters or fewer." });
   }
 
   try {
@@ -58,12 +104,52 @@ export async function updateOrderStatus(request, response) {
       return response.status(500).json({ message: "The orders table has no status column." });
     }
 
+    const [orderRows] = await db.execute(
+      `SELECT ${quoteColumn(statusColumn)} AS current_status FROM orders WHERE id = ? LIMIT 1`,
+      [id],
+    );
+    if (orderRows.length === 0) {
+      return response.status(404).json({ message: "Order not found." });
+    }
+
+    const currentStatus = normalizeOrderStatus(orderRows[0].current_status);
+    if (!currentStatus) {
+      return response.status(409).json({ message: "This order has an unsupported current status." });
+    }
+    if (currentStatus === "Completed" || currentStatus === "Cancelled") {
+      return response.status(409).json({ message: "This order is already in a terminal status." });
+    }
+    if (status !== "Cancelled") {
+      const currentIndex = FORWARD_ORDER_STATUSES.indexOf(currentStatus);
+      const nextIndex = FORWARD_ORDER_STATUSES.indexOf(status);
+      if (nextIndex <= currentIndex) {
+        return response.status(409).json({ message: "Order status cannot move backward or remain unchanged." });
+      }
+    }
+
+    const updates = [`${quoteColumn(statusColumn)} = ?`];
+    const params = [status];
+    if (status === "Shipped") {
+      if (!columns.has("courier_name") || !columns.has("courier_number")) {
+        return response.status(500).json({ message: "Courier storage columns are not available." });
+      }
+      updates.push("`courier_name` = ?", "`courier_number` = ?");
+      params.push(courierName, courierNumber);
+    }
+    if (status === "Cancelled") {
+      if (!columns.has("cancellation_reason") || !columns.has("cancellation_notes")) {
+        return response.status(500).json({ message: "Cancellation storage columns are not available." });
+      }
+      updates.push("`cancellation_reason` = ?", "`cancellation_notes` = ?");
+      params.push(cancellationReason, cancellationNotes || null);
+    }
+    params.push(id, orderRows[0].current_status);
     const [result] = await db.execute(
-      `UPDATE orders SET ${quoteColumn(statusColumn)} = ? WHERE id = ?`,
-      [status, id],
+      `UPDATE orders SET ${updates.join(", ")} WHERE id = ? AND ${quoteColumn(statusColumn)} <=> ?`,
+      params,
     );
     if (result.affectedRows === 0) {
-      return response.status(404).json({ message: "Order not found." });
+      return response.status(409).json({ message: "Order status changed. Refresh and try again." });
     }
 
     return response.json({ id, status, message: "Order status updated." });
@@ -78,7 +164,8 @@ export async function getMyOrders(request, response) {
     const [orders] = await db.execute(
       `SELECT id, order_no, customer_name, customer_phone, sub_total, discount_amount,
               gst_amount, gst_rate, tax_mode, delivery_charge, total_amount, order_status AS status, created_at,
-              order_type, payment_status, payment_method
+              order_type, payment_status, payment_method, courier_name, courier_number,
+              cancellation_reason, cancellation_notes
        FROM orders
        WHERE user_id = ?
        ORDER BY created_at DESC, id DESC`,
@@ -171,6 +258,18 @@ export async function getOrders(request, response) {
       columns.has("payment_method")
         ? `${quoteColumn("payment_method")} AS payment_method`
         : "NULL AS payment_method",
+      columns.has("courier_name")
+        ? `${quoteColumn("courier_name")} AS courier_name`
+        : "NULL AS courier_name",
+      columns.has("courier_number")
+        ? `${quoteColumn("courier_number")} AS courier_number`
+        : "NULL AS courier_number",
+      columns.has("cancellation_reason")
+        ? `${quoteColumn("cancellation_reason")} AS cancellation_reason`
+        : "NULL AS cancellation_reason",
+      columns.has("cancellation_notes")
+        ? `${quoteColumn("cancellation_notes")} AS cancellation_notes`
+        : "NULL AS cancellation_notes",
     ];
 
     const statuses = STATUS_FILTERS[statusFilter];

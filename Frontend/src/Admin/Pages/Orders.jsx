@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { createPortal } from "react-dom";
 import { useNavigate } from "react-router-dom";
 import {
   CalendarDays,
@@ -90,27 +91,61 @@ const SORT_OPTIONS = [
 ];
 
 const ORDER_STATUS_OPTIONS = [
-  "New",
-  "Pending",
+  "Order Placed",
   "Confirmed",
   "Processing",
-  "Tailoring",
+  "Packed",
   "Shipped",
-  "Dispatched",
   "Delivered",
   "Completed",
   "Cancelled",
-  "Canceled",
+];
+
+const FORWARD_ORDER_STATUSES = [
+  "Order Placed",
+  "Confirmed",
+  "Processing",
+  "Packed",
+  "Shipped",
+  "Delivered",
+  "Completed",
+];
+
+const normalizeOrderStatus = (status) => {
+  const normalized = String(status || "").trim().toLowerCase();
+  if (["new", "pending", "order placed"].includes(normalized)) return "Order Placed";
+  if (normalized === "tailoring") return "Processing";
+  if (normalized === "dispatched") return "Shipped";
+  if (normalized === "canceled") return "Cancelled";
+  return ORDER_STATUS_OPTIONS.find((option) => option.toLowerCase() === normalized) || "";
+};
+
+const getAvailableOrderStatuses = (currentStatus) => {
+  const normalized = normalizeOrderStatus(currentStatus);
+  if (!normalized || normalized === "Completed" || normalized === "Cancelled") return [];
+  const currentIndex = FORWARD_ORDER_STATUSES.indexOf(normalized);
+  return [...FORWARD_ORDER_STATUSES.slice(currentIndex + 1), "Cancelled"];
+};
+
+const CANCELLATION_REASONS = [
+  "Customer Requested",
+  "Customer Changed Mind",
+  "Payment Failed",
+  "Out of Stock",
+  "Product Unavailable",
+  "Duplicate Order",
+  "Incorrect Order Details",
+  "Delivery Address Issue",
+  "Delivery Not Available",
+  "Other",
 ];
 
 const ACTIVE_ORDER_STATUSES = new Set([
-  "new",
-  "pending",
+  "order placed",
   "processing",
   "confirmed",
-  "tailoring",
+  "packed",
   "shipped",
-  "dispatched",
 ]);
 
 const toLocalDateKey = (dateValue) => {
@@ -238,6 +273,8 @@ const OrdersContent = ({ view = "all" }) => {
   const [customDraft, setCustomDraft] = useState({ startDate: "", endDate: "" });
   const [customDateError, setCustomDateError] = useState("");
   const [updatingOrderId, setUpdatingOrderId] = useState(null);
+  const [shipmentModal, setShipmentModal] = useState(null);
+  const [cancellationModal, setCancellationModal] = useState(null);
 
   const requestKey = `${config.status}:${refreshKey}`;
   const loading = response.key !== requestKey;
@@ -284,24 +321,96 @@ const OrdersContent = ({ view = "all" }) => {
     clearAllFilters();
   }, [clearAllFilters]);
 
-  const updateOrderStatus = useCallback(async (orderId, status) => {
+  const updateOrderStatus = useCallback(async (orderId, status, details = null) => {
     setUpdatingOrderId(orderId);
     try {
-      await api.put(`/orders/${orderId}/status`, { status });
+      await api.put(`/orders/${orderId}/status`, {
+        status,
+        courierName: details?.courierName,
+        courierNumber: details?.courierNumber,
+        cancellationReason: details?.cancellationReason,
+        cancellationNotes: details?.cancellationNotes,
+      });
       setResponse((previous) => ({
         ...previous,
         orders: previous.orders.map((order) =>
-          String(order.id) === String(orderId) ? { ...order, status } : order
+          String(order.id) === String(orderId)
+            ? {
+                ...order,
+                status,
+                courier_name: details?.courierName ?? order.courier_name,
+                courier_number: details?.courierNumber ?? order.courier_number,
+                cancellation_reason: details?.cancellationReason ?? order.cancellation_reason,
+                cancellation_notes: details?.cancellationNotes ?? order.cancellation_notes,
+              }
+            : order
         ),
       }));
       setRefreshKey((previous) => previous + 1);
+      return true;
     } catch (requestError) {
       console.error("Could not update order status:", requestError);
       window.alert(requestError.response?.data?.message || "Could not update order status.");
+      return false;
     } finally {
       setUpdatingOrderId(null);
     }
   }, []);
+
+  const handleStatusChange = useCallback((order, status) => {
+    if (!getAvailableOrderStatuses(order.status).includes(status)) return;
+    if (status === "Shipped") {
+      setShipmentModal({
+        orderId: order.id,
+        courierName: order.courier_name || "",
+        courierNumber: order.courier_number || "",
+        errors: {},
+      });
+      return;
+    }
+    if (status === "Cancelled") {
+      setCancellationModal({
+        orderId: order.id,
+        cancellationReason: "",
+        cancellationNotes: "",
+        error: "",
+      });
+      return;
+    }
+    void updateOrderStatus(order.id, status);
+  }, [updateOrderStatus]);
+
+  const confirmShipment = useCallback(async () => {
+    if (!shipmentModal) return;
+    const courierName = shipmentModal.courierName.trim();
+    const courierNumber = shipmentModal.courierNumber.trim();
+    const errors = {};
+    if (!courierName) errors.courierName = "Courier name is required.";
+    if (!courierNumber) errors.courierNumber = "Courier number is required.";
+    if (Object.keys(errors).length > 0) {
+      setShipmentModal((previous) => ({ ...previous, errors }));
+      return;
+    }
+    const updated = await updateOrderStatus(shipmentModal.orderId, "Shipped", { courierName, courierNumber });
+    if (updated) setShipmentModal(null);
+  }, [shipmentModal, updateOrderStatus]);
+
+  const confirmCancellation = useCallback(async () => {
+    if (!cancellationModal) return;
+    const cancellationReason = cancellationModal.cancellationReason;
+    if (!CANCELLATION_REASONS.includes(cancellationReason)) {
+      setCancellationModal((previous) => ({
+        ...previous,
+        error: "Select a cancellation reason.",
+      }));
+      return;
+    }
+    const updated = await updateOrderStatus(cancellationModal.orderId, "Cancelled", {
+      cancellationReason,
+      cancellationNotes: cancellationModal.cancellationNotes.trim(),
+    });
+    if (updated) setCancellationModal(null);
+  }, [cancellationModal, updateOrderStatus]);
 
   const applyDatePreset = useCallback((preset) => {
     setCustomDateError("");
@@ -411,12 +520,12 @@ const OrdersContent = ({ view = "all" }) => {
 
     const defaultStatusesByView =
       view === "new"
-        ? ["Pending", "New"]
+        ? ["Order Placed", "Pending", "New"]
         : view === "delivered"
-          ? ["Delivered", "Completed"]
+          ? ["Delivered"]
           : view === "cancelled"
             ? ["Cancelled"]
-            : ["Pending", "Processing", "Shipped", "Delivered", "Cancelled"];
+            : ["Order Placed", "Confirmed", "Processing", "Packed", "Shipped", "Delivered", "Completed", "Cancelled"];
 
     defaultStatusesByView.forEach((s) => statusSet.add(s));
 
@@ -1079,7 +1188,6 @@ const OrdersContent = ({ view = "all" }) => {
                     { label: "Payment", className: "px-5" },
                     { label: "Amount", className: "px-5" },
                     { label: "Status", className: "px-5" },
-                    { label: "Date", className: "px-5" },
                     { label: "Action", className: "px-5 text-right" },
                   ].map((heading) => (
                     <th
@@ -1137,22 +1245,19 @@ const OrdersContent = ({ view = "all" }) => {
                     </td>
                     <td className="px-5 py-4">
                       <select
-                        value={ORDER_STATUS_OPTIONS.includes(order.status) ? order.status : (order.status || "Pending")}
-                        onChange={(event) => void updateOrderStatus(order.id, event.target.value)}
-                        disabled={updatingOrderId === order.id}
+                        value=""
+                        onChange={(event) => handleStatusChange(order, event.target.value)}
+                        disabled={updatingOrderId === order.id || getAvailableOrderStatuses(order.status).length === 0}
                         aria-label={`Update status for order #${order.order_no || order.id}`}
                         className={`max-w-[150px] rounded-lg border px-2.5 py-1.5 text-[11px] font-bold outline-none transition focus:ring-2 focus:ring-[var(--brand-primary)]/20 disabled:cursor-wait disabled:opacity-60 ${statusClassName(order.status)}`}
                       >
-                        {!ORDER_STATUS_OPTIONS.includes(order.status) && (
-                          <option value={order.status || "Pending"}>{order.status || "Pending"}</option>
-                        )}
-                        {ORDER_STATUS_OPTIONS.map((status) => (
+                        <option value="" disabled>
+                          {normalizeOrderStatus(order.status) || order.status || "Unknown"}
+                        </option>
+                        {getAvailableOrderStatuses(order.status).map((status) => (
                           <option key={status} value={status}>{status}</option>
                         ))}
                       </select>
-                    </td>
-                    <td className="whitespace-nowrap px-5 py-4 text-xs font-medium text-[var(--brand-muted)]">
-                      {formatDate(order.created_at)}
                     </td>
                     <td className="px-5 py-4 text-right">
                       <div className="flex justify-end gap-2">
@@ -1200,16 +1305,16 @@ const OrdersContent = ({ view = "all" }) => {
                     </span>
                   </div>
                   <select
-                    value={ORDER_STATUS_OPTIONS.includes(order.status) ? order.status : (order.status || "Pending")}
-                    onChange={(event) => void updateOrderStatus(order.id, event.target.value)}
-                    disabled={updatingOrderId === order.id}
+                    value=""
+                    onChange={(event) => handleStatusChange(order, event.target.value)}
+                    disabled={updatingOrderId === order.id || getAvailableOrderStatuses(order.status).length === 0}
                     aria-label={`Update status for order #${order.order_no || order.id}`}
                     className={`max-w-[150px] rounded-full border px-2.5 py-1 text-[11px] font-bold outline-none transition focus:ring-2 focus:ring-[var(--brand-primary)]/20 disabled:cursor-wait disabled:opacity-60 ${statusClassName(order.status)}`}
                   >
-                    {!ORDER_STATUS_OPTIONS.includes(order.status) && (
-                      <option value={order.status || "Pending"}>{order.status || "Pending"}</option>
-                    )}
-                    {ORDER_STATUS_OPTIONS.map((status) => (
+                    <option value="" disabled>
+                      {normalizeOrderStatus(order.status) || order.status || "Unknown"}
+                    </option>
+                    {getAvailableOrderStatuses(order.status).map((status) => (
                       <option key={status} value={status}>{status}</option>
                     ))}
                   </select>
@@ -1287,6 +1392,171 @@ const OrdersContent = ({ view = "all" }) => {
             </article>
           ))}
         </div>
+      )}
+
+      {shipmentModal && createPortal(
+        <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-[var(--brand-text)]/60 p-4 backdrop-blur-sm">
+          <section
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="shipment-modal-title"
+            className="w-full max-w-md overflow-hidden rounded-2xl border border-[var(--brand-surface)]/60 bg-[var(--brand-surface)] shadow-[0_24px_80px_rgba(var(--brand-text-rgb),0.35)]"
+          >
+            <header className="flex items-start justify-between gap-4 border-b border-[var(--brand-border)] px-5 py-4">
+              <div>
+                <p className="text-[10px] font-extrabold uppercase tracking-[0.18em] text-[var(--brand-primary)]">Shipment Details</p>
+                <h2 id="shipment-modal-title" className="mt-1 text-xl font-black text-[var(--brand-text)]">Confirm Shipment</h2>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShipmentModal(null)}
+                disabled={updatingOrderId === shipmentModal.orderId}
+                aria-label="Cancel shipment"
+                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[var(--brand-border)] text-[var(--brand-muted)] hover:bg-[var(--brand-background)] disabled:opacity-50"
+              >
+                <X size={18} />
+              </button>
+            </header>
+            <div className="space-y-4 p-5">
+              <label className="block text-xs font-bold text-[var(--brand-text)]">
+                Courier Name <span className="text-rose-600">*</span>
+                <input
+                  type="text"
+                  value={shipmentModal.courierName}
+                  onChange={(event) => setShipmentModal((previous) => ({
+                    ...previous,
+                    courierName: event.target.value,
+                    errors: { ...previous.errors, courierName: "" },
+                  }))}
+                  placeholder="e.g. Blue Dart"
+                  className="mt-2 w-full rounded-xl border border-[var(--brand-border)] bg-[var(--brand-surface)] px-3.5 py-3 text-sm font-semibold text-[var(--brand-text)] outline-none focus:border-[var(--brand-primary)] focus:ring-4 focus:ring-[var(--brand-primary)]/10"
+                />
+                {shipmentModal.errors.courierName && (
+                  <span className="mt-1.5 block text-xs font-semibold text-rose-600">{shipmentModal.errors.courierName}</span>
+                )}
+              </label>
+              <label className="block text-xs font-bold text-[var(--brand-text)]">
+                Courier Number <span className="text-rose-600">*</span>
+                <input
+                  type="text"
+                  value={shipmentModal.courierNumber}
+                  onChange={(event) => setShipmentModal((previous) => ({
+                    ...previous,
+                    courierNumber: event.target.value,
+                    errors: { ...previous.errors, courierNumber: "" },
+                  }))}
+                  placeholder="e.g. BD123456789"
+                  className="mt-2 w-full rounded-xl border border-[var(--brand-border)] bg-[var(--brand-surface)] px-3.5 py-3 text-sm font-semibold text-[var(--brand-text)] outline-none focus:border-[var(--brand-primary)] focus:ring-4 focus:ring-[var(--brand-primary)]/10"
+                />
+                {shipmentModal.errors.courierNumber && (
+                  <span className="mt-1.5 block text-xs font-semibold text-rose-600">{shipmentModal.errors.courierNumber}</span>
+                )}
+              </label>
+            </div>
+            <footer className="flex justify-end gap-2 border-t border-[var(--brand-border)] bg-[var(--brand-background)]/50 px-5 py-4">
+              <button
+                type="button"
+                onClick={() => setShipmentModal(null)}
+                disabled={updatingOrderId === shipmentModal.orderId}
+                className="rounded-xl border border-[var(--brand-border)] bg-[var(--brand-surface)] px-4 py-2.5 text-sm font-bold text-[var(--brand-text)] hover:bg-[var(--brand-background)] disabled:opacity-50"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={() => void confirmShipment()}
+                disabled={updatingOrderId === shipmentModal.orderId}
+                className="rounded-xl bg-[var(--brand-primary-dark)] px-4 py-2.5 text-sm font-bold text-white shadow-sm hover:bg-[var(--brand-primary)] disabled:cursor-wait disabled:opacity-60"
+              >
+                {updatingOrderId === shipmentModal.orderId ? "Saving..." : "Confirm Shipment"}
+              </button>
+            </footer>
+          </section>
+        </div>,
+        document.body
+      )}
+
+      {cancellationModal && createPortal(
+        <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-[var(--brand-text)]/60 p-4 backdrop-blur-sm">
+          <section
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="cancellation-modal-title"
+            className="w-full max-w-md overflow-hidden rounded-2xl border border-[var(--brand-surface)]/60 bg-[var(--brand-surface)] shadow-[0_24px_80px_rgba(var(--brand-text-rgb),0.35)]"
+          >
+            <header className="flex items-start justify-between gap-4 border-b border-[var(--brand-border)] px-5 py-4">
+              <div>
+                <p className="text-[10px] font-extrabold uppercase tracking-[0.18em] text-[var(--brand-primary)]">Order Cancellation</p>
+                <h2 id="cancellation-modal-title" className="mt-1 text-xl font-black text-[var(--brand-text)]">Cancel Order</h2>
+              </div>
+              <button
+                type="button"
+                onClick={() => setCancellationModal(null)}
+                disabled={updatingOrderId === cancellationModal.orderId}
+                aria-label="Close cancellation dialog"
+                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[var(--brand-border)] text-[var(--brand-muted)] hover:bg-[var(--brand-background)] disabled:opacity-50"
+              >
+                <X size={18} />
+              </button>
+            </header>
+            <div className="space-y-4 p-5">
+              <label className="block text-xs font-bold text-[var(--brand-text)]">
+                Cancellation Reason <span className="text-rose-600">*</span>
+                <select
+                  required
+                  value={cancellationModal.cancellationReason}
+                  onChange={(event) => setCancellationModal((previous) => ({
+                    ...previous,
+                    cancellationReason: event.target.value,
+                    error: "",
+                  }))}
+                  className="mt-2 w-full rounded-xl border border-[var(--brand-border)] bg-[var(--brand-surface)] px-3.5 py-3 text-sm font-semibold text-[var(--brand-text)] outline-none focus:border-[var(--brand-primary)] focus:ring-4 focus:ring-[var(--brand-primary)]/10"
+                >
+                  <option value="">Select a reason</option>
+                  {CANCELLATION_REASONS.map((reason) => (
+                    <option key={reason} value={reason}>{reason}</option>
+                  ))}
+                </select>
+                {cancellationModal.error && (
+                  <span role="alert" className="mt-1.5 block text-xs font-semibold text-rose-600">{cancellationModal.error}</span>
+                )}
+              </label>
+              <label className="block text-xs font-bold text-[var(--brand-text)]">
+                Additional Notes <span className="font-medium text-[var(--brand-muted)]">(Optional)</span>
+                <textarea
+                  rows={3}
+                  maxLength={2000}
+                  value={cancellationModal.cancellationNotes}
+                  onChange={(event) => setCancellationModal((previous) => ({
+                    ...previous,
+                    cancellationNotes: event.target.value,
+                  }))}
+                  placeholder="Add any useful context..."
+                  className="mt-2 w-full resize-y rounded-xl border border-[var(--brand-border)] bg-[var(--brand-surface)] px-3.5 py-3 text-sm font-medium text-[var(--brand-text)] outline-none focus:border-[var(--brand-primary)] focus:ring-4 focus:ring-[var(--brand-primary)]/10"
+                />
+              </label>
+            </div>
+            <footer className="flex justify-end gap-2 border-t border-[var(--brand-border)] bg-[var(--brand-background)]/50 px-5 py-4">
+              <button
+                type="button"
+                onClick={() => setCancellationModal(null)}
+                disabled={updatingOrderId === cancellationModal.orderId}
+                className="rounded-xl border border-[var(--brand-border)] bg-[var(--brand-surface)] px-4 py-2.5 text-sm font-bold text-[var(--brand-text)] hover:bg-[var(--brand-background)] disabled:opacity-50"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={() => void confirmCancellation()}
+                disabled={updatingOrderId === cancellationModal.orderId}
+                className="rounded-xl bg-[var(--brand-primary-dark)] px-4 py-2.5 text-sm font-bold text-white shadow-sm hover:bg-[var(--brand-primary)] disabled:cursor-wait disabled:opacity-60"
+              >
+                {updatingOrderId === cancellationModal.orderId ? "Saving..." : "Confirm Cancellation"}
+              </button>
+            </footer>
+          </section>
+        </div>,
+        document.body
       )}
 
     </div>
