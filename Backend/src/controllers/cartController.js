@@ -1,4 +1,5 @@
 import { db } from "../config/db.js";
+import { getVariantAvailableStock } from "../utils/checkoutInventory.js";
 
 const MAX_QUANTITY = 999;
 
@@ -45,17 +46,31 @@ export async function getCart(request, response) {
   if (!hasUserAccess(request, response, request.params.userId)) return;
   try {
     const [items] = await db.execute(
-      `SELECT id, product_id, name, mrp, offer_price, offer_percentage, images, image,
-              category, ratings, size, color, variant_color, variant_size,
-              price, total_price, quantity, created_by, updated_by, created_at, updated_at
-       FROM cart_items WHERE user_id = ? ORDER BY created_at DESC, id DESC`,
+      `SELECT c.id, c.product_id, c.name, c.mrp, c.offer_price, c.offer_percentage, c.images, c.image,
+              c.category, c.ratings, c.size, c.color, c.variant_color, c.variant_size,
+              c.price, c.total_price, c.quantity, c.created_by, c.updated_by, c.created_at, c.updated_at,
+              p.stock AS product_stock, p.product_data, p.status AS product_status
+       FROM cart_items c
+       LEFT JOIN products p ON p.id = c.product_id
+       WHERE c.user_id = ? ORDER BY c.created_at DESC, c.id DESC`,
       [request.user.userId],
     );
-    return response.json(items.map((item) => ({
-      ...item,
-      colorName: item.color,
-      size: item.size,
-    })));
+    return response.json(items.map((item) => {
+      const { product_stock, product_data, product_status, ...cartItem } = item;
+      const availableStock = product_stock == null || String(product_status).toLowerCase() !== "active"
+        ? 0
+        : getVariantAvailableStock(
+          { stock: product_stock, product_data },
+          item.variant_color,
+          item.variant_size,
+        );
+      return {
+        ...cartItem,
+        colorName: item.color,
+        size: item.size,
+        available_stock: availableStock,
+      };
+    }));
   } catch (error) {
     console.error("Could not load cart:", error);
     return response.status(500).json({ message: "Could not load your cart." });
@@ -94,6 +109,22 @@ export async function addCartItem(request, response) {
   const duplicateMessage = "This product with the selected color and size is already in your cart.";
 
   try {
+    const [[product]] = await db.execute(
+      "SELECT stock, product_data, status FROM products WHERE id = ? LIMIT 1",
+      [productId],
+    );
+    if (!product || String(product.status).toLowerCase() !== "active") {
+      return response.status(409).json({ message: "This product is no longer available." });
+    }
+    const availableStock = getVariantAvailableStock(product, color, size);
+    if (availableStock < quantity) {
+      return response.status(409).json({
+        message: availableStock === 0
+          ? "This selected color and size is out of stock."
+          : `Only ${availableStock} item${availableStock === 1 ? "" : "s"} available in this color and size.`,
+      });
+    }
+
     const [existingItems] = await db.execute(
       `SELECT id FROM cart_items
        WHERE user_id = ? AND product_id = ? AND variant_color = ? AND variant_size = ?
@@ -138,6 +169,33 @@ export async function updateCartItem(request, response) {
   }
 
   try {
+    const [[item]] = await db.execute(
+      `SELECT c.quantity AS current_quantity, c.product_id, c.variant_color, c.variant_size,
+              p.stock AS product_stock, p.product_data, p.status AS product_status
+       FROM cart_items c
+       LEFT JOIN products p ON p.id = c.product_id
+       WHERE c.id = ? AND c.user_id = ?`,
+      [Number(request.params.cartItemId), request.user.userId],
+    );
+    if (!item) return response.status(404).json({ message: "Cart item not found." });
+    if (quantity > Number(item.current_quantity)) {
+      if (item.product_stock == null || String(item.product_status).toLowerCase() !== "active") {
+        return response.status(409).json({ message: "This product is no longer available." });
+      }
+      const availableStock = getVariantAvailableStock(
+        { stock: item.product_stock, product_data: item.product_data },
+        item.variant_color,
+        item.variant_size,
+      );
+      if (quantity > availableStock) {
+        return response.status(409).json({
+          message: availableStock === 0
+            ? "This selected color and size is out of stock."
+            : `Only ${availableStock} item${availableStock === 1 ? "" : "s"} available in this color and size.`,
+        });
+      }
+    }
+
     const [result] = await db.execute(
       `UPDATE cart_items
        SET quantity = ?, total_price = ROUND(offer_price * ?, 2), updated_by = ?, updated_at = CURRENT_TIMESTAMP

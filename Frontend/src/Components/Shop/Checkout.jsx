@@ -94,7 +94,9 @@ function makeBuyNowCheckoutItem(selection) {
   const productId = Number(product?.id ?? product?.product_id ?? product?.productId);
   const color = String(selection?.variant?.colorName ?? selection?.variant?.color ?? "").trim();
   const size = String(selection?.size ?? "").trim();
-  if (!product || !Number.isSafeInteger(productId) || productId < 1 || !color || !size) return null;
+  const quantity = Number(selection?.quantity ?? 1);
+  if (!product || !Number.isSafeInteger(productId) || productId < 1 || !color || !size ||
+      !Number.isSafeInteger(quantity) || quantity < 1 || quantity > 999) return null;
 
   const price = [
     product.final_selling_price,
@@ -116,7 +118,7 @@ function makeBuyNowCheckoutItem(selection) {
     image: resolveBackendImageUrl(image),
     offer_price: price,
     price,
-    quantity: 1,
+    quantity,
     variant_color: color,
     variant_size: size,
   };
@@ -255,6 +257,9 @@ const Checkout = () => {
   }, [user?.user_id, savedAddressesRetryKey]);
 
   const checkoutItems = buyNowCheckoutItem ? [buyNowCheckoutItem] : cart;
+  const cartQuantityExceedsStock = !isBuyNow && checkoutItems.some((item) =>
+    item.available_stock != null && Number(item.quantity) > Number(item.available_stock)
+  );
   const itemCount = checkoutItems.reduce((total, item) => total + Number(item.quantity || 0), 0);
   const subtotal = checkoutItems.reduce(
     (total, item) => total + Number(item.offer_price ?? item.price ?? 0) * Number(item.quantity || 0),
@@ -603,6 +608,7 @@ const Checkout = () => {
       setRazorpayModalOpen(true);
       razorpay.open();
     } catch (error) {
+      if (!isBuyNow && error.response?.status === 409) await fetchCart();
       setCheckoutError(error.response?.data?.message || error.message || "Could not place your order.");
     } finally {
       setPlacingOrder(false);
@@ -839,6 +845,7 @@ const Checkout = () => {
                   {checkoutItems.map((item) => {
                     const quantity = Number(item.quantity || 0);
                     const price = Number(item.offer_price ?? item.price ?? 0);
+                    const maxQuantity = Number(item.available_stock ?? 999);
                     return (
                       <article key={item.id} className="flex items-start gap-3 border-b border-[var(--brand-border)]/70 pb-4 last:border-0 last:pb-0">
                         <img src={resolveBackendImageUrl(item.image)} alt={item.name || "Product"} className="h-24 w-20 shrink-0 rounded-xl border border-[var(--brand-border)] bg-[var(--brand-background)] object-cover" />
@@ -851,6 +858,11 @@ const Checkout = () => {
                               </p>
                             )}
                             <p className="mt-2 text-xs text-[var(--brand-muted)]">{formatCurrency(price)} each</p>
+                            {!isBuyNow && item.available_stock != null && quantity > maxQuantity && (
+                              <p className="mt-1 text-[11px] font-semibold text-red-700" role="alert">
+                                Only {maxQuantity} available. Reduce the quantity to continue.
+                              </p>
+                            )}
                           </div>
                           <div className="flex shrink-0 flex-col items-end gap-1">
                             {isBuyNow ? (
@@ -872,7 +884,7 @@ const Checkout = () => {
                                 <button
                                   type="button"
                                   onClick={() => updateCartQuantity(item.id, quantity + 1)}
-                                  disabled={quantity >= 999}
+                                  disabled={quantity >= maxQuantity}
                                   aria-label={`Increase quantity of ${item.name || "product"}`}
                                   className="p-1.5 text-[var(--brand-text)] transition hover:bg-[var(--brand-surface)] disabled:cursor-not-allowed disabled:opacity-40"
                                 >
@@ -990,7 +1002,7 @@ const Checkout = () => {
                   <button
                     type="button"
                     onClick={handlePlaceOrder}
-                    disabled={placingOrder || razorpayModalOpen || paymentResolutionRequired || loadingCart || pricingSettingsLoading || !pricingSettings || deliveryCharge == null || outsideDeliveryRange || missingStoreLocation}
+                    disabled={placingOrder || razorpayModalOpen || paymentResolutionRequired || loadingCart || pricingSettingsLoading || !pricingSettings || deliveryCharge == null || outsideDeliveryRange || missingStoreLocation || cartQuantityExceedsStock}
                     className="mt-4 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[var(--brand-primary-dark)] to-[var(--brand-primary)] px-4 text-sm font-bold text-white shadow-md transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-60"
                   >
                     <LockKeyhole size={16} />

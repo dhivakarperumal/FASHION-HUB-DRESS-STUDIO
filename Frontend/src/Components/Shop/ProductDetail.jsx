@@ -9,7 +9,9 @@ import {
   Heart,
   LoaderCircle,
   MessageSquareText,
+  Minus,
   PackageCheck,
+  Plus,
   RefreshCw,
   ShieldCheck,
   ShoppingCart,
@@ -27,6 +29,7 @@ import RelatedProducts from "./RelatedProducts";
 import { getProductImageUrl, resolveBackendImageUrl } from "../Home/productDisplay";
 import { formatCurrency } from "../../utils/currency";
 import { getDiscountPercentage } from "../../utils/productPricing";
+import { getVariantAvailableStock } from "../../utils/productStock";
 
 const parseArray = (value) => {
   if (Array.isArray(value)) return value;
@@ -108,6 +111,7 @@ const ProductDetail = () => {
   const zoomPreviewImageRef = useRef(null);
   const [activeVariantIndex, setActiveVariantIndex] = useState(0);
   const [selectedSize, setSelectedSize] = useState("");
+  const [quantity, setQuantity] = useState(1);
   const [activeTab, setActiveTab] = useState("details");
   const [showReviewForm, setShowReviewForm] = useState(false);
   const [reviewName, setReviewName] = useState(user?.username || user?.name || "");
@@ -234,9 +238,9 @@ const ProductDetail = () => {
   );
   const mrp = Number(product?.mrp || 0);
   const discount = getDiscountPercentage(product);
-  const sizeStock = selectedVariant?.sizesStock?.[selectedSizeValue];
-  const stock = Number(sizeStock ?? selectedVariant?.total_stock ?? product?.total_stock ?? product?.stock ?? 0);
+  const stock = getVariantAvailableStock(product, selectedVariant, selectedSizeValue);
   const inStock = stock > 0;
+  const safeQuantity = Math.min(quantity, Math.max(stock, 1));
   const isWishlisted = wishlist.some(
     (item) => String(item.product_id ?? item.productId ?? item.id) === String(product?.id)
   );
@@ -330,7 +334,7 @@ const ProductDetail = () => {
       toast.error("This style is currently out of stock.");
       return;
     }
-    void addToCart(product, selectedVariant, selectedSizeValue);
+    void addToCart(product, selectedVariant, selectedSizeValue, safeQuantity);
   };
 
   const handleBuyNow = async () => {
@@ -352,6 +356,7 @@ const ProductDetail = () => {
           product,
           variant: selectedVariant,
           size: selectedSizeValue,
+          quantity: safeQuantity,
         },
       },
     });
@@ -588,6 +593,7 @@ const ProductDetail = () => {
                           setActiveVariantIndex(index);
                           setSelectedSize("");
                           setActiveImage(0);
+                          setQuantity(1);
                         }}
                         aria-label={`Choose ${colorName}`}
                         aria-pressed={activeVariantIndex === index}
@@ -642,7 +648,10 @@ const ProductDetail = () => {
                     <button
                       key={size}
                       type="button"
-                      onClick={() => setSelectedSize(size)}
+                      onClick={() => {
+                        setSelectedSize(size);
+                        setQuantity(1);
+                      }}
                       disabled={!available}
                       aria-pressed={selectedSizeValue === size}
                       className={`min-w-12 rounded-lg border px-3 py-2 text-xs font-bold transition ${
@@ -663,6 +672,34 @@ const ProductDetail = () => {
                 {inStock ? <Check size={14} aria-hidden="true" /> : <MessageSquareText size={14} aria-hidden="true" />}
                 {inStock ? `${stock} available` : "Contact us for availability"}
               </p>
+            </div>
+
+            <div className="mt-5 flex items-center gap-3">
+              <span className="text-sm font-bold text-[var(--brand-text)]">Quantity</span>
+              <div className="flex items-center overflow-hidden rounded-lg border border-[var(--brand-border)]">
+                <button
+                  type="button"
+                  onClick={() => setQuantity(Math.max(1, safeQuantity - 1))}
+                  disabled={safeQuantity <= 1}
+                  aria-label="Decrease quantity"
+                  className="p-2 text-[var(--brand-text)] transition hover:bg-[var(--brand-surface)] disabled:cursor-not-allowed disabled:opacity-40"
+                >
+                  <Minus size={15} aria-hidden="true" />
+                </button>
+                <span className="min-w-10 text-center text-sm font-semibold text-[var(--brand-text)]" aria-live="polite">
+                  {safeQuantity}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setQuantity(Math.min(stock, safeQuantity + 1))}
+                  disabled={!inStock || safeQuantity >= stock}
+                  aria-label={`Increase quantity up to ${stock} available`}
+                  className="p-2 text-[var(--brand-text)] transition hover:bg-[var(--brand-surface)] disabled:cursor-not-allowed disabled:opacity-40"
+                >
+                  <Plus size={15} aria-hidden="true" />
+                </button>
+              </div>
+              <span className="text-xs text-[var(--brand-muted)]">Max {stock}</span>
             </div>
 
             <div className="mt-6 grid grid-cols-2 gap-3">
@@ -964,9 +1001,9 @@ const ProductDetail = () => {
           product={product}
           wishlist={wishlist}
           onToggleWishlist={toggleWishlist}
-          onAddToCart={(item, variant, size) => addToCart(item, variant, size)}
-          onBuyNow={(item, variant, size) => {
-            navigate("/checkout", { state: { buyNowItem: { product: item, variant, size } } });
+          onAddToCart={(item, variant, size, itemQuantity = 1) => addToCart(item, variant, size, itemQuantity)}
+          onBuyNow={(item, variant, size, itemQuantity = 1) => {
+            navigate("/checkout", { state: { buyNowItem: { product: item, variant, size, quantity: itemQuantity } } });
             return true;
           }}
         />

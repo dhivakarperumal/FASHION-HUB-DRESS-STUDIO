@@ -32,9 +32,9 @@ const Home = () => {
   const carouselProps = {
     wishlist,
     onToggleWishlist: toggleWishlist,
-    onAddToCart: (product, variant, size) => addToCart(product, variant, size),
-    onBuyNow: (product, variant, size) => {
-      navigate("/checkout", { state: { buyNowItem: { product, variant, size } } });
+    onAddToCart: (product, variant, size, quantity = 1) => addToCart(product, variant, size, quantity),
+    onBuyNow: (product, variant, size, quantity = 1) => {
+      navigate("/checkout", { state: { buyNowItem: { product, variant, size, quantity } } });
       return true;
     },
   };

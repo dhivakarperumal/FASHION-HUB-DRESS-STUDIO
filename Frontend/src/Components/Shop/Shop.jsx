@@ -566,9 +566,9 @@ const Shop = ({ offersOnly = false }) => {
                   product={product}
                   isWishlisted={storeWishlist.some((item) => String(item.product_id ?? item.productId ?? item.id) === String(product.id))}
                   onToggleWishlist={toggleWishlist}
-                  onAddToCart={(item, variant, size) => addToCart(item, variant, size)}
-                  onBuyNow={(item, variant, size) => {
-                    navigate("/checkout", { state: { buyNowItem: { product: item, variant, size } } });
+                  onAddToCart={(item, variant, size, quantity = 1) => addToCart(item, variant, size, quantity)}
+                  onBuyNow={(item, variant, size, quantity = 1) => {
+                    navigate("/checkout", { state: { buyNowItem: { product: item, variant, size, quantity } } });
                     return true;
                   }}
                 />

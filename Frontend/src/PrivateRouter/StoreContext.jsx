@@ -2,6 +2,7 @@ import React, { createContext, useState, useEffect, useContext, useCallback, use
 import { toast } from "react-hot-toast";
 import api from "../api";
 import { AuthContext } from "./AuthContext";
+import { getVariantAvailableStock } from "../utils/productStock";
 
 export const StoreContext = createContext();
 
@@ -195,13 +196,7 @@ export const StoreProvider = ({ children }) => {
         }
         const selectedVariant = variant;
         const selectedSize = size.trim();
-        const stock = selectedVariant?.sizesStock?.[selectedSize]
-            ?? selectedVariant?.total_stock
-            ?? selectedVariant?.stock
-            ?? product.total_stock
-            ?? product.stock
-            ?? 0;
-        const availableStock = Math.max(0, Number.parseInt(stock, 10) || 0);
+        const availableStock = getVariantAvailableStock(product, selectedVariant, selectedSize);
         const variantColor = selectedVariant?.colorName || selectedVariant?.color || "Default";
         const duplicateExists = userCart.some((item) =>
             String(item.product_id) === String(productId)
@@ -347,6 +342,17 @@ export const StoreProvider = ({ children }) => {
         if (qty < 1) return;
         const targetItem = userCart.find((item) => String(item.id) === String(cartItemId));
         if (!targetItem) return;
+        const currentQuantity = Number(targetItem.quantity || 0);
+        const availableStock = Number(targetItem.available_stock);
+        if (qty > currentQuantity && targetItem.available_stock != null &&
+            Number.isSafeInteger(availableStock) && qty > availableStock) {
+            toast.error(
+                availableStock === 0
+                    ? "This selected color and size is out of stock."
+                    : `Only ${availableStock} item${availableStock === 1 ? "" : "s"} available in this color and size.`,
+            );
+            return false;
+        }
 
         try {
             await api.put(`/cart/${cartItemId}`, {
@@ -361,9 +367,12 @@ export const StoreProvider = ({ children }) => {
                     total_price: item.price * qty
                 } : item
             ));
+            return true;
         } catch (err) {
             console.error("Update qty error:", err);
-            toast.error("Failed to update quantity");
+            if (err.response?.status === 409) await fetchCart();
+            toast.error(err.response?.data?.message || "Failed to update quantity");
+            return false;
         }
     };
 

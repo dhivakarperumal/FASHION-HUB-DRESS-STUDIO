@@ -1,9 +1,10 @@
 import React, { useEffect, useState } from "react";
-import { Check, Heart, MessageSquareText, ShoppingCart, X, Zap } from "lucide-react";
+import { Check, Heart, MessageSquareText, Minus, Plus, ShoppingCart, X, Zap } from "lucide-react";
 import { createPortal } from "react-dom";
 import { Link } from "react-router-dom";
 import { toast } from "react-hot-toast";
 import { formatCurrency } from "../../utils/currency";
+import { getVariantAvailableStock } from "../../utils/productStock";
 import { resolveBackendImageUrl } from "./productDisplay";
 
 function parseOptions(value) {
@@ -67,18 +68,6 @@ function getSizes(variant, product) {
   return [...new Set((sizes.length ? sizes : ["Free Size"]).map(String))];
 }
 
-function getVariantStock(variant, size, product) {
-  if (!variant) {
-    return Math.max(0, Number(product?.total_stock ?? product?.stock ?? 0) || 0);
-  }
-  const sizeStock = size ? variant.sizesStock?.[size] : undefined;
-  const rawStock =
-    sizeStock !== undefined && sizeStock !== null && sizeStock !== ""
-      ? sizeStock
-      : (variant.total_stock ?? variant.stock ?? product?.total_stock ?? product?.stock ?? 0);
-  return Math.max(0, Number(rawStock) || 0);
-}
-
 const ProductCard = ({
   product,
   isWishlisted = false,
@@ -91,12 +80,14 @@ const ProductCard = ({
   const [selectedVariantIndex, setSelectedVariantIndex] = useState(0);
   const [selectedSize, setSelectedSize] = useState("");
   const [selectedQuickImage, setSelectedQuickImage] = useState(0);
+  const [selectedQuantity, setSelectedQuantity] = useState(1);
   const [submitting, setSubmitting] = useState(false);
   const colorVariants = getColorVariants(product);
   const selectedVariant = colorVariants[selectedVariantIndex] || colorVariants[0] || null;
   const sizeOptions = selectedVariant ? getSizes(selectedVariant, product) : [];
   const activeSize = selectedSize || sizeOptions[0] || (selectedVariant ? "Free Size" : "");
-  const selectedStock = getVariantStock(selectedVariant, activeSize, product);
+  const selectedStock = getVariantAvailableStock(product, selectedVariant, activeSize);
+  const safeSelectedQuantity = Math.min(selectedQuantity, Math.max(selectedStock, 1));
   const inStock = selectedStock > 0;
   const productImages = getImageSources(product.images);
   const allVariantImages = colorVariants.flatMap((variant) => getImageSources(variant.images));
@@ -151,6 +142,7 @@ const ProductCard = ({
     setSelectedVariantIndex(0);
     setSelectedSize("");
     setSelectedQuickImage(0);
+    setSelectedQuantity(1);
     setQuickViewOpen(true);
   };
 
@@ -173,7 +165,7 @@ const ProductCard = ({
     if (!action) return;
     setSubmitting(true);
     try {
-      if (await action(product, selectedVariant, activeSize)) {
+      if (await action(product, selectedVariant, activeSize, safeSelectedQuantity)) {
         setQuickViewOpen(false);
       }
     } catch (error) {
@@ -426,6 +418,7 @@ const ProductCard = ({
                             setSelectedVariantIndex(index);
                             setSelectedSize("");
                             setSelectedQuickImage(0);
+                            setSelectedQuantity(1);
                           }}
                           className={`inline-flex min-h-10 items-center gap-2 rounded-full border px-3 text-xs font-bold transition ${
                             selectedVariant === variant
@@ -454,7 +447,7 @@ const ProductCard = ({
                   {selectedVariant ? (
                     <div className="flex flex-wrap gap-2">
                       {sizeOptions.map((size) => {
-                        const sizeStock = getVariantStock(selectedVariant, size, product);
+                        const sizeStock = getVariantAvailableStock(product, selectedVariant, size);
                         return (
                           <button
                             key={size}
@@ -462,7 +455,10 @@ const ProductCard = ({
                             disabled={sizeStock < 1}
                             aria-pressed={activeSize === size}
                             title={sizeStock > 0 ? `${sizeStock} in stock` : "Out of stock"}
-                            onClick={() => setSelectedSize(size)}
+                            onClick={() => {
+                              setSelectedSize(size);
+                              setSelectedQuantity(1);
+                            }}
                             className={`min-h-10 min-w-12 rounded-lg border px-3 text-xs font-bold transition ${
                               activeSize === size
                                 ? "border-[var(--brand-primary)] bg-[var(--brand-primary)] text-white"
@@ -485,6 +481,33 @@ const ProductCard = ({
                   )}
                 </fieldset>
 
+                <div className="mt-4 flex items-center gap-3">
+                  <span className="text-sm font-bold text-[var(--brand-text)]">Quantity</span>
+                  <div className="flex items-center overflow-hidden rounded-lg border border-[var(--brand-border)]">
+                    <button
+                      type="button"
+                      onClick={() => setSelectedQuantity(Math.max(1, safeSelectedQuantity - 1))}
+                      disabled={safeSelectedQuantity <= 1}
+                      aria-label="Decrease quantity"
+                      className="p-2 text-[var(--brand-text)] transition hover:bg-[var(--brand-surface)] disabled:cursor-not-allowed disabled:opacity-40"
+                    >
+                      <Minus size={14} aria-hidden="true" />
+                    </button>
+                    <span className="min-w-9 text-center text-sm font-semibold text-[var(--brand-text)]" aria-live="polite">
+                      {safeSelectedQuantity}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setSelectedQuantity(Math.min(selectedStock, safeSelectedQuantity + 1))}
+                      disabled={!inStock || safeSelectedQuantity >= selectedStock}
+                      aria-label={`Increase quantity up to ${selectedStock} available`}
+                      className="p-2 text-[var(--brand-text)] transition hover:bg-[var(--brand-surface)] disabled:cursor-not-allowed disabled:opacity-40"
+                    >
+                      <Plus size={14} aria-hidden="true" />
+                    </button>
+                  </div>
+                  <span className="text-xs text-[var(--brand-muted)]">Max {selectedStock}</span>
+                </div>
               </div>
             </div>
             <footer className="flex shrink-0 flex-col-reverse gap-2 border-t border-[var(--brand-primary)]/10 bg-white px-5 py-4 sm:flex-row sm:justify-end sm:px-6">

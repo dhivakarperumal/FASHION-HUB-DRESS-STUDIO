@@ -1,6 +1,38 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { decrementVariantStock, InventoryError } from "./checkoutInventory.js";
+import {
+  decrementVariantStock,
+  getVariantAvailableStock,
+  InventoryError,
+} from "./checkoutInventory.js";
+
+test("reports only the stock for the selected color and size", () => {
+  const product = {
+    stock: 12,
+    product_data: JSON.stringify({
+      variants: [
+        { colorName: "Red", sizesStock: { S: 3, M: 4 } },
+        { colorName: "Blue", sizesStock: { S: 5 } },
+      ],
+    }),
+  };
+
+  assert.equal(getVariantAvailableStock(product, "red", "m"), 4);
+  assert.equal(getVariantAvailableStock(product, "Blue", "S"), 5);
+  assert.equal(getVariantAvailableStock(product, "Red", "L"), 0);
+});
+
+test("caps a variant size by the product's remaining total stock", () => {
+  assert.equal(
+    getVariantAvailableStock({
+      stock: 2,
+      product_data: JSON.stringify({
+        variants: [{ color: "Red", sizesStock: { S: 5 } }],
+      }),
+    }, "Red", "S"),
+    2,
+  );
+});
 
 test("decrements only the selected size and color, along with total stock", () => {
   const product = {

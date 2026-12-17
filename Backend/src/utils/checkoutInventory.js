@@ -36,6 +36,61 @@ function findMatchingKey(record, requestedKey) {
   return Object.keys(record).find((key) => normalizeVariant(key) === normalizedKey);
 }
 
+function getProductQuantities(productData) {
+  const quantities = {};
+  if (productData.quantities && typeof productData.quantities === "object" &&
+      !Array.isArray(productData.quantities)) {
+    for (const [key, value] of Object.entries(productData.quantities)) {
+      if (value && typeof value === "object" && !Array.isArray(value)) {
+        for (const [nestedSize, nestedQuantity] of Object.entries(value)) {
+          quantities[`${nestedSize}-${key}`] = nestedQuantity;
+        }
+      } else {
+        quantities[key] = value;
+      }
+    }
+  }
+  return quantities;
+}
+
+export function getVariantAvailableStock(product, colorValue, sizeValue) {
+  const stock = readStock(product.stock);
+  if (stock === 0) return 0;
+
+  const productData = parseProductData(product.product_data);
+  const variants = Array.isArray(productData.variants) ? productData.variants : [];
+  const quantities = getProductQuantities(productData);
+  const color = String(colorValue ?? "").trim();
+  const size = String(sizeValue ?? "").trim();
+
+  if (variants.length) {
+    const variant = variants.find((candidate) =>
+      normalizeVariant(candidate.colorName ?? candidate.color) === normalizeVariant(color));
+    if (!variant) return 0;
+
+    const sizesStock = variant.sizesStock && typeof variant.sizesStock === "object" &&
+      !Array.isArray(variant.sizesStock)
+      ? variant.sizesStock
+      : {};
+    const stockColor = String(variant.colorName ?? variant.color ?? color).trim();
+    const sizeKey = findMatchingKey(sizesStock, size) || size;
+    const stockKey = `${sizeKey}-${stockColor}`;
+    const quantityKey = findMatchingKey(quantities, stockKey);
+    const available = sizesStock[sizeKey] ?? (quantityKey ? quantities[quantityKey] : undefined);
+    return available == null || available === ""
+      ? 0
+      : Math.min(stock, readStock(available));
+  }
+
+  const legacyStockKey = findMatchingKey(quantities, `${size}-${color}`);
+  if (legacyStockKey) return Math.min(stock, readStock(quantities[legacyStockKey]));
+
+  const hasVariantInventory = Object.keys(quantities).length > 0 ||
+    (Array.isArray(productData.selectedSizes) && productData.selectedSizes.length > 0) ||
+    (Array.isArray(productData.selectedColors) && productData.selectedColors.length > 0);
+  return hasVariantInventory ? 0 : stock;
+}
+
 export function decrementVariantStock(product, item) {
   const quantity = Number(item.quantity);
   if (!Number.isSafeInteger(quantity) || quantity < 1) {
@@ -51,19 +106,7 @@ export function decrementVariantStock(product, item) {
   const variants = Array.isArray(productData.variants) ? productData.variants : [];
   const color = String(item.color ?? item.variant_color ?? "").trim();
   const size = String(item.size ?? item.variant_size ?? "").trim();
-  const quantities = {};
-  if (productData.quantities && typeof productData.quantities === "object" &&
-      !Array.isArray(productData.quantities)) {
-    for (const [key, value] of Object.entries(productData.quantities)) {
-      if (value && typeof value === "object" && !Array.isArray(value)) {
-        for (const [nestedSize, nestedQuantity] of Object.entries(value)) {
-          quantities[`${nestedSize}-${key}`] = nestedQuantity;
-        }
-      } else {
-        quantities[key] = value;
-      }
-    }
-  }
+  const quantities = getProductQuantities(productData);
 
   if (variants.length) {
     const variant = variants.find((candidate) =>

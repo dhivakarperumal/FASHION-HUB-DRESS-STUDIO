@@ -136,6 +136,7 @@ const CartDrawer = ({ isOpen, onClose }) => {
               {cart.map((item) => {
                 const itemPrice = Number(item.offer_price ?? item.price ?? 0);
                 const itemSubtotal = itemPrice * Number(item.quantity || 0);
+                const maxQuantity = Number(item.available_stock ?? 999);
                 return (
                   <div key={item.id} className="flex gap-3 rounded-lg border border-[var(--brand-border)] p-3">
                     <img
@@ -168,6 +169,11 @@ const CartDrawer = ({ isOpen, onClose }) => {
                         )}
                         {item.size && <span>Size: {item.size}</span>}
                       </div>
+                      {item.available_stock != null && Number(item.quantity) > maxQuantity && (
+                        <p className="mt-2 text-xs font-semibold text-[var(--brand-danger)]" role="alert">
+                          Only {maxQuantity} available. Reduce the quantity before checkout.
+                        </p>
+                      )}
                       <div className="mt-2 flex items-center justify-between">
                         <div className="flex items-center overflow-hidden rounded-lg border border-[var(--brand-border)]">
                           <button
@@ -183,7 +189,7 @@ const CartDrawer = ({ isOpen, onClose }) => {
                           <button
                             type="button"
                             onClick={() => updateCartQuantity(item.id, Number(item.quantity || 0) + 1)}
-                            disabled={Number(item.quantity || 0) >= 999}
+                            disabled={Number(item.quantity || 0) >= maxQuantity}
                             aria-label="Increase quantity"
                             className="p-1.5 text-[var(--brand-text)] transition hover:bg-[var(--brand-surface)] disabled:cursor-not-allowed disabled:opacity-40"
                           >
