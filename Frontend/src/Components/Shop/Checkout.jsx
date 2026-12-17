@@ -1,6 +1,7 @@
 import { useContext, useEffect, useState } from "react";
 import { CreditCard, LocateFixed, LockKeyhole, MapPin, Minus, PackageCheck, Plus, Tag } from "lucide-react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
+import toast from "react-hot-toast";
 import { StoreContext } from "../../PrivateRouter/StoreContext";
 import { useAuth } from "../../PrivateRouter/AuthContext";
 import PageContainer from "../CommenComponents/PageContainer";
@@ -71,6 +72,7 @@ const STATES = [
 ];
 
 const inputClass = "mt-1.5 min-h-11 w-full rounded-xl border border-[var(--brand-border)] bg-white px-3.5 text-sm text-[var(--brand-text)] outline-none transition placeholder:text-[var(--brand-muted)] focus:border-[var(--brand-primary)] focus:ring-4 focus:ring-[var(--brand-primary)]/10";
+const MISSING_STORE_LOCATION_MESSAGE = "The store delivery location is not saved in the delivery settings. Please contact the shop to calculate delivery charges.";
 
 function getFirstImage(value) {
   let images = value;
@@ -346,6 +348,10 @@ const Checkout = () => {
     setCouponError("");
   };
   const calculateDeliveryFromAddress = async () => {
+    if (missingStoreLocation) {
+      toast.error(MISSING_STORE_LOCATION_MESSAGE);
+      return;
+    }
     setCustomerLocation(null);
     setAddressCalculationError("");
     setLocationError("");
@@ -380,6 +386,7 @@ const Checkout = () => {
     }
   };
   const useCurrentLocation = async () => {
+    if (missingStoreLocation) toast.error(MISSING_STORE_LOCATION_MESSAGE);
     setSelectedSavedAddressId("");
     setLocatingCustomer(true);
     setLocationError("");
@@ -512,7 +519,11 @@ const Checkout = () => {
       return;
     }
     if (deliveryCharge == null || outsideDeliveryRange || missingStoreLocation || missingCustomerLocation) {
-      setCheckoutError(deliveryUnavailableReason || "Calculate delivery charges before placing your order.");
+      const message = missingStoreLocation
+        ? MISSING_STORE_LOCATION_MESSAGE
+        : deliveryUnavailableReason || "Calculate delivery charges before placing your order.";
+      setCheckoutError(message);
+      if (missingStoreLocation) toast.error(message);
       return;
     }
 
