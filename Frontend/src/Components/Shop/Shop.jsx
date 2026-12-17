@@ -1,6 +1,15 @@
 import React, { useContext, useEffect, useMemo, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
-import { Search, X, LayoutGrid, LoaderCircle, RefreshCw, SlidersHorizontal } from "lucide-react";
+import {
+  ChevronLeft,
+  ChevronRight,
+  Search,
+  X,
+  LayoutGrid,
+  LoaderCircle,
+  RefreshCw,
+  SlidersHorizontal,
+} from "lucide-react";
 import api from "../../api";
 import PageContainer from "../CommenComponents/PageContainer";
 import PageHeader from "../CommenComponents/PageHeader";
@@ -100,6 +109,7 @@ const Shop = ({ offersOnly = false }) => {
   const [filtersOpen, setFiltersOpen] = useState(() =>
     typeof window !== "undefined" && window.matchMedia("(min-width: 1024px)").matches,
   );
+  const [pagination, setPagination] = useState({ page: 1, key: "" });
 
   const searchQuery = searchParams.get("search") || "";
   const categoryParam = searchParams.get("category") || "";
@@ -298,6 +308,32 @@ const Shop = ({ offersOnly = false }) => {
     return sorted;
   }, [products, searchQuery, categoryParam, subcategoryParam, subcategoryOptions, selectedGenderFilters, offerOnly, sortBy, selectedPriceLimit, sizeFilters, colorFilters, ratingFilter]);
 
+  const productsPerPage = filtersOpen ? 12 : 15;
+  const paginationKey = JSON.stringify([
+    productsPerPage,
+    searchQuery,
+    categoryParam,
+    subcategoryParam,
+    genderParam,
+    offerOnly,
+    sortBy,
+    selectedPriceLimit,
+    sizeFilters,
+    colorFilters,
+    ratingFilter,
+    filteredProducts.map((product) => product.id),
+  ]);
+  const currentPage = pagination.key === paginationKey ? pagination.page : 1;
+  const pageCount = Math.ceil(filteredProducts.length / productsPerPage);
+  const pageStart = (currentPage - 1) * productsPerPage;
+  const pageProducts = filteredProducts.slice(pageStart, pageStart + productsPerPage);
+  const firstVisibleProduct = filteredProducts.length ? pageStart + 1 : 0;
+  const lastVisibleProduct = Math.min(pageStart + productsPerPage, filteredProducts.length);
+
+  const goToPage = (page) => {
+    setPagination({ page, key: paginationKey });
+  };
+
   const updateParam = (key, value) => {
     const next = new URLSearchParams(searchParams);
     if (value) next.set(key, value);
@@ -360,7 +396,7 @@ const Shop = ({ offersOnly = false }) => {
           </nav>
           <div className="flex items-center gap-3">
             <p className="hidden text-xs font-semibold text-[var(--brand-primary-dark)] sm:block" aria-live="polite">
-              {loading ? "Loading styles..." : !error && `Showing ${filteredProducts.length} of ${products.length} products`}
+              {loading ? "Loading styles..." : !error && `Showing ${firstVisibleProduct}-${lastVisibleProduct} of ${filteredProducts.length} products`}
             </p>
             <label className="relative min-w-0 flex-1 sm:max-w-[280px] sm:ml-auto">
               <Search size={16} aria-hidden="true" className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--brand-muted)]" />
@@ -559,20 +595,50 @@ const Shop = ({ offersOnly = false }) => {
               {offerOnly ? "No offers are available right now." : "No products are available right now."}
             </p>
           ) : filteredProducts.length > 0 ? (
-            <div className={`grid grid-cols-1 gap-4 sm:grid-cols-2 ${filtersOpen ? "xl:grid-cols-4" : "xl:grid-cols-5"}`}>
-              {filteredProducts.map((product) => (
-                <ProductCard
-                  key={product.id}
-                  product={product}
-                  isWishlisted={storeWishlist.some((item) => String(item.product_id ?? item.productId ?? item.id) === String(product.id))}
-                  onToggleWishlist={toggleWishlist}
-                  onAddToCart={(item, variant, size, quantity = 1) => addToCart(item, variant, size, quantity)}
-                  onBuyNow={(item, variant, size, quantity = 1) => {
-                    navigate("/checkout", { state: { buyNowItem: { product: item, variant, size, quantity } } });
-                    return true;
-                  }}
-                />
-              ))}
+            <div className="min-w-0">
+              <div className={`grid grid-cols-1 gap-4 sm:grid-cols-2 ${filtersOpen ? "xl:grid-cols-4" : "xl:grid-cols-5"}`}>
+                {pageProducts.map((product) => (
+                  <ProductCard
+                    key={product.id}
+                    product={product}
+                    isWishlisted={storeWishlist.some((item) => String(item.product_id ?? item.productId ?? item.id) === String(product.id))}
+                    onToggleWishlist={toggleWishlist}
+                    onAddToCart={(item, variant, size, quantity = 1) => addToCart(item, variant, size, quantity)}
+                    onBuyNow={(item, variant, size, quantity = 1) => {
+                      navigate("/checkout", { state: { buyNowItem: { product: item, variant, size, quantity } } });
+                      return true;
+                    }}
+                  />
+                ))}
+              </div>
+              {pageCount > 1 && (
+                <nav
+                  aria-label="Product pagination"
+                  className="mt-6 flex items-center justify-center gap-3"
+                >
+                  <button
+                    type="button"
+                    onClick={() => goToPage(currentPage - 1)}
+                    disabled={currentPage === 1}
+                    className="inline-flex h-9 items-center gap-1 rounded-lg border border-[var(--brand-border)] bg-white px-3 text-xs font-semibold text-[var(--brand-primary-dark)] transition hover:border-[var(--brand-primary)] disabled:cursor-not-allowed disabled:opacity-40"
+                  >
+                    <ChevronLeft size={15} aria-hidden="true" />
+                    Previous
+                  </button>
+                  <span className="text-xs font-semibold text-[var(--brand-primary-dark)]" aria-current="page">
+                    Page {currentPage} of {pageCount}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => goToPage(currentPage + 1)}
+                    disabled={currentPage === pageCount}
+                    className="inline-flex h-9 items-center gap-1 rounded-lg border border-[var(--brand-border)] bg-white px-3 text-xs font-semibold text-[var(--brand-primary-dark)] transition hover:border-[var(--brand-primary)] disabled:cursor-not-allowed disabled:opacity-40"
+                  >
+                    Next
+                    <ChevronRight size={15} aria-hidden="true" />
+                  </button>
+                </nav>
+              )}
             </div>
           ) : (
           <div className="rounded-[18px] border border-[var(--brand-border)] bg-[var(--brand-surface)] px-6 py-14 text-center shadow-[0_8px_22px_rgba(74,15,53,0.07)]">
