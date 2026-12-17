@@ -106,7 +106,7 @@ const OrdersTab = ({ orderToOpen = null }) => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [selectedOrderId, setSelectedOrderId] = useState("");
-  const [dismissedAutoOrder, setDismissedAutoOrder] = useState(false);
+  const [dismissedAutoOrderKey, setDismissedAutoOrderKey] = useState("");
   const [reviewOrder, setReviewOrder] = useState(null);
   const [reviewProductIndex, setReviewProductIndex] = useState(0);
   const [reviewName, setReviewName] = useState("");
@@ -154,12 +154,14 @@ const OrdersTab = ({ orderToOpen = null }) => {
         (orderToOpen.orderNo && candidate.order_no === orderToOpen.orderNo),
     )
     : null;
+  const requestedOrderKey = orderToOpen?.requestId ||
+    (orderToOpen ? `${orderToOpen.id || ""}:${orderToOpen.orderNo || ""}` : "");
   const selectedOrder = orders.find((order) => String(order.id) === selectedOrderId) ||
-    (dismissedAutoOrder ? null : requestedOrder);
+    (dismissedAutoOrderKey === requestedOrderKey ? null : requestedOrder);
   const closeOrderDetails = useCallback(() => {
     setSelectedOrderId("");
-    setDismissedAutoOrder(true);
-  }, []);
+    setDismissedAutoOrderKey(requestedOrderKey);
+  }, [requestedOrderKey]);
 
   useEffect(() => {
     if (!selectedOrder && !reviewOrder) return undefined;
@@ -444,7 +446,7 @@ const OrdersTab = ({ orderToOpen = null }) => {
                       type="button"
                       onClick={() => {
                         setSelectedOrderId(String(order.id));
-                        setDismissedAutoOrder(true);
+                        setDismissedAutoOrderKey(requestedOrderKey);
                       }}
                       className="inline-flex min-h-10 items-center justify-center gap-2 rounded-full border border-[var(--brand-primary)]/50 px-4 text-xs font-bold text-[var(--brand-primary-dark)] transition hover:bg-[var(--brand-primary)] hover:text-white"
                     >

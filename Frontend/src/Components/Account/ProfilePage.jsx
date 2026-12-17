@@ -1,5 +1,5 @@
 import { useCallback, useContext, useEffect, useState } from "react";
-import { KeyRound, LogOut, MapPin, ShoppingBag, UserRound } from "lucide-react";
+import { KeyRound, LogOut, MapPin, PackageSearch, ShoppingBag, UserRound } from "lucide-react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { AuthContext } from "../../PrivateRouter/AuthContext";
 import api from "../../api";
@@ -9,6 +9,7 @@ import AddressesTab from "./ProfileTabs/AddressesTab";
 import ChangePasswordTab from "./ProfileTabs/ChangePasswordTab";
 import OrdersTab from "./ProfileTabs/OrdersTab";
 import ProfileInformationTab from "./ProfileTabs/ProfileInformationTab";
+import TrackOrderTab from "./ProfileTabs/TrackOrderTab";
 
 const EMPTY_PROFILE = {
   username: "",
@@ -22,6 +23,7 @@ const EMPTY_PROFILE = {
 const SIDE_NAV = [
   ["profile", UserRound, "My Profile"],
   ["orders", ShoppingBag, "My Orders"],
+  ["track", PackageSearch, "Track Order"],
   ["address", MapPin, "My Addresses"],
   ["password", KeyRound, "Change Password"],
 ];
@@ -29,6 +31,7 @@ const SIDE_NAV = [
 const TAB_TITLES = {
   profile: "Profile Information",
   orders: "My Orders",
+  track: "Track Order",
   address: "My Addresses",
   password: "Change Password",
 };
@@ -36,6 +39,7 @@ const TAB_TITLES = {
 const TAB_ICONS = {
   profile: UserRound,
   orders: ShoppingBag,
+  track: PackageSearch,
   address: MapPin,
   password: KeyRound,
 };
@@ -44,7 +48,7 @@ const ProfilePage = () => {
   const { logout } = useContext(AuthContext);
   const location = useLocation();
   const navigate = useNavigate();
-  const [orderToOpen] = useState(() => {
+  const [orderToOpen, setOrderToOpen] = useState(() => {
     if (location.state?.profileSection !== "orders") return null;
     const id = location.state.orderId == null ? "" : String(location.state.orderId);
     const orderNo = String(location.state.orderNo || "");
@@ -60,6 +64,14 @@ const ProfilePage = () => {
     : location.state?.profileSection === "orders" ? "orders" : "profile";
   const setActiveSection = (section) => {
     setSectionSelection({ locationKey: location.key, section });
+  };
+  const handleTrackedOrder = (order) => {
+    setOrderToOpen({
+      id: String(order.id),
+      orderNo: String(order.order_no || ""),
+      requestId: Date.now(),
+    });
+    setActiveSection("orders");
   };
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState("");
@@ -151,6 +163,9 @@ const ProfilePage = () => {
               </div>
               <div hidden={activeSection !== "orders"}>
                 <OrdersTab orderToOpen={orderToOpen} />
+              </div>
+              <div hidden={activeSection !== "track"}>
+                <TrackOrderTab onOrderFound={handleTrackedOrder} />
               </div>
               <div hidden={activeSection !== "address"}>
                 <AddressesTab profile={profile} />
