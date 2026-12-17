@@ -323,7 +323,7 @@ const ProductCard = ({
                   <img
                     src={quickViewImage}
                     alt={`${product.name} image ${selectedQuickImage + 1}`}
-                    className="h-full w-full object-cover"
+                    className="h-full w-full object-contain"
                   />
                   {quickViewImages.length > 1 && (
                     <span className="absolute bottom-2 right-2 rounded-full bg-white/90 px-2 py-1 text-[10px] font-bold text-[var(--brand-primary-dark)]">
@@ -379,10 +379,7 @@ const ProductCard = ({
                 )}
                 <fieldset className="mt-5">
                   <legend className="mb-2 text-sm font-bold text-[var(--brand-text)]">
-                    Choose color:{" "}
-                    <span className="font-medium text-[var(--brand-muted)]">
-                      {selectedVariant?.colorName || selectedVariant?.color || "Choose a color"}
-                    </span>
+                    Choose color
                   </legend>
                   <div className="flex flex-wrap gap-2">
                     {colorVariants.map((variant, index) => {
@@ -392,6 +389,8 @@ const ProductCard = ({
                         <button
                           key={`${colorName}-${index}`}
                           type="button"
+                          aria-label={`Choose ${colorName}`}
+                          title={colorName}
                           aria-pressed={selectedVariant === variant}
                           onClick={() => {
                             setSelectedVariantIndex(index);
@@ -399,7 +398,7 @@ const ProductCard = ({
                             setSelectedQuickImage(0);
                             setSelectedQuantity(1);
                           }}
-                          className={`inline-flex min-h-10 items-center gap-2 rounded-full border px-3 text-xs font-bold transition ${
+                          className={`inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border p-1 transition ${
                             selectedVariant === variant
                               ? "border-[var(--brand-primary)] bg-[var(--brand-primary)]/5 text-[var(--brand-primary-dark)] ring-2 ring-[var(--brand-primary)]/10"
                               : "border-[var(--brand-border)] text-[var(--brand-text)] hover:border-[var(--brand-primary)]"
@@ -409,15 +408,14 @@ const ProductCard = ({
                             <img
                               src={variantImage}
                               alt=""
-                              className="h-8 w-8 rounded-md border border-black/10 object-cover"
+                              className="h-full w-full rounded-lg border border-black/10 object-cover"
                             />
                           ) : (
                             <span
-                              className="h-4 w-4 rounded-full border border-black/10"
+                              className="h-8 w-8 rounded-full border border-black/10"
                               style={{ backgroundColor: variant.colorHex || variant.color_hex || variant.color || "var(--brand-primary)" }}
                             />
                           )}
-                          {colorName}
                         </button>
                       );
                     })}
