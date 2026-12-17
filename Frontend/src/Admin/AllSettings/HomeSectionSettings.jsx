@@ -95,44 +95,52 @@ const HomeSectionSettings = () => {
           <p className="text-sm text-[var(--brand-muted)]">Loading home page sections...</p>
         ) : (
           <div className="space-y-3">
+            <div className="grid grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-3 px-4 text-xs font-bold uppercase tracking-wide text-[var(--brand-muted)]">
+              <span>Homepage section</span>
+              <span className="text-center">Order</span>
+              <span className="text-right">Show on homepage</span>
+            </div>
             {sections.map((section, index) => (
               <article
                 key={section.id}
-                className={`flex flex-wrap items-center gap-3 rounded-xl border p-4 transition ${
+                className={`grid grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-3 rounded-xl border p-4 transition ${
                   section.visible
                     ? "border-[var(--brand-border)] bg-white"
                     : "border-[var(--brand-border)] bg-[var(--brand-background)] opacity-75"
                 }`}
               >
-                <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[var(--brand-primary)] text-sm font-black text-white">
-                  {index + 1}
-                </span>
-                <div className="min-w-40 flex-1">
-                  <h2 className="font-bold text-[var(--brand-text)]">{section.label}</h2>
-                  <p className="mt-0.5 text-xs text-[var(--brand-muted)]">
-                    {section.visible ? "Shown on homepage" : "Hidden from homepage"}
-                  </p>
+                <div className="flex min-w-0 items-center gap-3">
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[var(--brand-primary)] text-sm font-black text-white">
+                    {index + 1}
+                  </span>
+                  <div className="min-w-0">
+                    <h2 className="font-bold text-[var(--brand-text)]">{section.label}</h2>
+                    <p className="mt-0.5 text-xs text-[var(--brand-muted)]">
+                      {section.visible ? "Shown on homepage" : "Hidden from homepage"}
+                    </p>
+                  </div>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => moveSection(index, -1)}
-                  disabled={index === 0}
-                  aria-label={`Move ${section.label} up`}
-                  className="flex h-9 w-9 items-center justify-center rounded-lg border border-[var(--brand-border)] text-[var(--brand-primary)] disabled:cursor-not-allowed disabled:opacity-35"
-                >
-                  <FiArrowUp />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => moveSection(index, 1)}
-                  disabled={index === sections.length - 1}
-                  aria-label={`Move ${section.label} down`}
-                  className="flex h-9 w-9 items-center justify-center rounded-lg border border-[var(--brand-border)] text-[var(--brand-primary)] disabled:cursor-not-allowed disabled:opacity-35"
-                >
-                  <FiArrowDown />
-                </button>
-                <label className="inline-flex cursor-pointer items-center gap-2.5 text-sm font-semibold text-[var(--brand-text)]">
-                  <span>Show on homepage</span>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => moveSection(index, -1)}
+                    disabled={index === 0}
+                    aria-label={`Move ${section.label} up`}
+                    className="flex h-9 w-9 items-center justify-center rounded-lg border border-[var(--brand-border)] text-[var(--brand-primary)] disabled:cursor-not-allowed disabled:opacity-35"
+                  >
+                    <FiArrowUp />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => moveSection(index, 1)}
+                    disabled={index === sections.length - 1}
+                    aria-label={`Move ${section.label} down`}
+                    className="flex h-9 w-9 items-center justify-center rounded-lg border border-[var(--brand-border)] text-[var(--brand-primary)] disabled:cursor-not-allowed disabled:opacity-35"
+                  >
+                    <FiArrowDown />
+                  </button>
+                </div>
+                <label className="inline-flex cursor-pointer items-center justify-self-end gap-2">
                   <input
                     type="checkbox"
                     checked={section.visible}
@@ -148,7 +156,7 @@ const HomeSectionSettings = () => {
                       section.visible ? "after:translate-x-5" : ""
                     } peer-focus-visible:outline-none peer-focus-visible:ring-2 peer-focus-visible:ring-[var(--brand-primary)] peer-focus-visible:ring-offset-2`}
                   />
-                  <span className="min-w-11 text-xs font-bold text-[var(--brand-muted)]">
+                  <span className="min-w-8 text-xs font-bold text-[var(--brand-muted)]">
                     {section.visible ? "Yes" : "No"}
                   </span>
                 </label>
