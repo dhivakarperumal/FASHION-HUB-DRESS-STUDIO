@@ -1,6 +1,6 @@
 import { useContext, useEffect, useState } from "react";
 import { CreditCard, LocateFixed, LockKeyhole, MapPin, Minus, PackageCheck, Plus, Tag } from "lucide-react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { StoreContext } from "../../PrivateRouter/StoreContext";
 import { useAuth } from "../../PrivateRouter/AuthContext";
 import PageContainer from "../CommenComponents/PageContainer";
@@ -72,10 +72,62 @@ const STATES = [
 
 const inputClass = "mt-1.5 min-h-11 w-full rounded-xl border border-[var(--brand-border)] bg-white px-3.5 text-sm text-[var(--brand-text)] outline-none transition placeholder:text-[var(--brand-muted)] focus:border-[var(--brand-primary)] focus:ring-4 focus:ring-[var(--brand-primary)]/10";
 
+function getFirstImage(value) {
+  let images = value;
+  if (typeof images === "string") {
+    try {
+      images = JSON.parse(images);
+    } catch {
+      images = [images];
+    }
+  }
+  const firstImage = (Array.isArray(images) ? images : [images])
+    .map((image) => typeof image === "string" ? image : image?.url || image?.path || image?.src || "")
+    .find(Boolean);
+  return firstImage || "";
+}
+
+function makeBuyNowCheckoutItem(selection) {
+  const product = selection?.product;
+  const productId = Number(product?.id ?? product?.product_id ?? product?.productId);
+  const color = String(selection?.variant?.colorName ?? selection?.variant?.color ?? "").trim();
+  const size = String(selection?.size ?? "").trim();
+  if (!product || !Number.isSafeInteger(productId) || productId < 1 || !color || !size) return null;
+
+  const price = [
+    product.final_selling_price,
+    product.offer_price,
+    product.offerPrice,
+    product.sellingPrice,
+    product.mrp,
+    product.price,
+  ].map(Number).find((candidate) => Number.isFinite(candidate) && candidate > 0) || 0;
+  const image = getFirstImage(selection.variant?.images)
+    || getFirstImage(product.images)
+    || product.image
+    || "";
+
+  return {
+    id: `buy-now-${productId}`,
+    product_id: productId,
+    name: product.name || "Fashion Hub style",
+    image: resolveBackendImageUrl(image),
+    offer_price: price,
+    price,
+    quantity: 1,
+    variant_color: color,
+    variant_size: size,
+  };
+}
+
 const Checkout = () => {
   const { cart, loadingCart, updateCartQuantity, fetchCart } = useContext(StoreContext);
   const { user } = useAuth();
+  const location = useLocation();
   const navigate = useNavigate();
+  const buyNowSelection = location.state?.buyNowItem;
+  const buyNowCheckoutItem = makeBuyNowCheckoutItem(buyNowSelection);
+  const isBuyNow = Boolean(buyNowCheckoutItem);
   const [paymentMethod, setPaymentMethod] = useState("online");
   const [expressDeliverySelected, setExpressDeliverySelected] = useState(false);
   const [customerLocation, setCustomerLocation] = useState(null);
@@ -200,7 +252,7 @@ const Checkout = () => {
     return () => { active = false; };
   }, [user?.user_id, savedAddressesRetryKey]);
 
-  const checkoutItems = cart;
+  const checkoutItems = buyNowCheckoutItem ? [buyNowCheckoutItem] : cart;
   const itemCount = checkoutItems.reduce((total, item) => total + Number(item.quantity || 0), 0);
   const subtotal = checkoutItems.reduce(
     (total, item) => total + Number(item.offer_price ?? item.price ?? 0) * Number(item.quantity || 0),
@@ -474,6 +526,14 @@ const Checkout = () => {
       customer_location: customerLocation,
       express_delivery: expressDeliverySelected,
       coupon_code: activeCoupon?.code || "",
+      ...(buyNowCheckoutItem && {
+        buy_now_item: {
+          product_id: buyNowCheckoutItem.product_id,
+          variant_color: buyNowCheckoutItem.variant_color,
+          variant_size: buyNowCheckoutItem.variant_size,
+          quantity: buyNowCheckoutItem.quantity,
+        },
+      }),
     };
     setPlacingOrder(true);
     try {
@@ -542,12 +602,12 @@ const Checkout = () => {
     <main className="min-h-screen bg-[var(--brand-background)] pb-12">
       <PageHeader title="Checkout" breadcrumbTitle="Checkout" />
       <PageContainer className="py-6 sm:py-8">
-        {loadingCart ? (
+        {!isBuyNow && loadingCart ? (
           <div className="flex min-h-64 items-center justify-center gap-3 text-sm font-semibold text-[var(--brand-muted)]" role="status">
             <span className="h-6 w-6 animate-spin rounded-full border-2 border-[var(--brand-primary)] border-t-transparent" />
             Loading your cart…
           </div>
-        ) : cart.length === 0 ? (
+        ) : checkoutItems.length === 0 ? (
           <section className="mx-auto max-w-xl rounded-2xl border border-[var(--brand-border)] bg-white px-6 py-14 text-center shadow-sm">
             <PackageCheck size={32} className="mx-auto text-[var(--brand-primary)]" aria-hidden="true" />
             <h2 className="mt-4 font-serif text-2xl font-bold text-[var(--brand-primary-dark)]">Your cart is empty</h2>
@@ -782,29 +842,33 @@ const Checkout = () => {
                             <p className="mt-2 text-xs text-[var(--brand-muted)]">{formatCurrency(price)} each</p>
                           </div>
                           <div className="flex shrink-0 flex-col items-end gap-1">
-                            <div className="flex items-center overflow-hidden rounded-lg border border-[var(--brand-border)]">
-                              <button
-                                type="button"
-                                onClick={() => updateCartQuantity(item.id, quantity - 1)}
-                                disabled={quantity <= 1}
-                                aria-label={`Decrease quantity of ${item.name || "product"}`}
-                                className="p-1.5 text-[var(--brand-text)] transition hover:bg-[var(--brand-surface)] disabled:cursor-not-allowed disabled:opacity-40"
-                              >
-                                <Minus size={14} aria-hidden="true" />
-                              </button>
-                              <span className="min-w-8 text-center text-xs font-semibold text-[var(--brand-text)]" aria-live="polite">
-                                {quantity}
-                              </span>
-                              <button
-                                type="button"
-                                onClick={() => updateCartQuantity(item.id, quantity + 1)}
-                                disabled={quantity >= 999}
-                                aria-label={`Increase quantity of ${item.name || "product"}`}
-                                className="p-1.5 text-[var(--brand-text)] transition hover:bg-[var(--brand-surface)] disabled:cursor-not-allowed disabled:opacity-40"
-                              >
-                                <Plus size={14} aria-hidden="true" />
-                              </button>
-                            </div>
+                            {isBuyNow ? (
+                              <span className="px-2 py-1 text-xs font-semibold text-[var(--brand-text)]">Qty: {quantity}</span>
+                            ) : (
+                              <div className="flex items-center overflow-hidden rounded-lg border border-[var(--brand-border)]">
+                                <button
+                                  type="button"
+                                  onClick={() => updateCartQuantity(item.id, quantity - 1)}
+                                  disabled={quantity <= 1}
+                                  aria-label={`Decrease quantity of ${item.name || "product"}`}
+                                  className="p-1.5 text-[var(--brand-text)] transition hover:bg-[var(--brand-surface)] disabled:cursor-not-allowed disabled:opacity-40"
+                                >
+                                  <Minus size={14} aria-hidden="true" />
+                                </button>
+                                <span className="min-w-8 text-center text-xs font-semibold text-[var(--brand-text)]" aria-live="polite">
+                                  {quantity}
+                                </span>
+                                <button
+                                  type="button"
+                                  onClick={() => updateCartQuantity(item.id, quantity + 1)}
+                                  disabled={quantity >= 999}
+                                  aria-label={`Increase quantity of ${item.name || "product"}`}
+                                  className="p-1.5 text-[var(--brand-text)] transition hover:bg-[var(--brand-surface)] disabled:cursor-not-allowed disabled:opacity-40"
+                                >
+                                  <Plus size={14} aria-hidden="true" />
+                                </button>
+                              </div>
+                            )}
                             <p className="text-right text-[10px] text-[var(--brand-muted)]">
                               {formatCurrency(price)} × {quantity}
                             </p>

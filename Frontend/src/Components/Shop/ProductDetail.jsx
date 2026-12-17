@@ -346,8 +346,15 @@ const ProductDetail = () => {
       toast.error("This style is currently out of stock.");
       return;
     }
-    const added = await addToCart(product, selectedVariant, selectedSizeValue);
-    if (added) navigate("/checkout");
+    navigate("/checkout", {
+      state: {
+        buyNowItem: {
+          product,
+          variant: selectedVariant,
+          size: selectedSizeValue,
+        },
+      },
+    });
   };
 
   const handleWishlist = () => {
@@ -958,10 +965,9 @@ const ProductDetail = () => {
           wishlist={wishlist}
           onToggleWishlist={toggleWishlist}
           onAddToCart={(item, variant, size) => addToCart(item, variant, size)}
-          onBuyNow={async (item, variant, size) => {
-            const added = await addToCart(item, variant, size);
-            if (added) navigate("/checkout");
-            return added;
+          onBuyNow={(item, variant, size) => {
+            navigate("/checkout", { state: { buyNowItem: { product: item, variant, size } } });
+            return true;
           }}
         />
       </PageContainer>

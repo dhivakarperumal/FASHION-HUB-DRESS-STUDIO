@@ -177,8 +177,12 @@ const ProductCard = ({
         setQuickViewOpen(false);
       }
     } catch (error) {
-      console.error("Could not add product from quick view:", error);
-      toast.error("Could not add this product to your cart.");
+      console.error("Could not complete product action from quick view:", error);
+      toast.error(
+        quickViewMode === "buy"
+          ? "Could not open checkout for this product."
+          : "Could not add this product to your cart.",
+      );
     } finally {
       setSubmitting(false);
     }
@@ -497,7 +501,9 @@ const ProductCard = ({
                 disabled={submitting || !inStock}
                 className="min-h-11 rounded-xl bg-[var(--brand-primary)] px-4 text-sm font-bold text-white transition hover:bg-[var(--brand-primary-dark)] disabled:cursor-not-allowed disabled:opacity-60 sm:min-w-36"
               >
-                {submitting ? "Adding..." : quickViewMode === "buy" ? "Buy Now" : "Add to Cart"}
+                {submitting
+                  ? quickViewMode === "buy" ? "Preparing checkout..." : "Adding..."
+                  : quickViewMode === "buy" ? "Buy Now" : "Add to Cart"}
               </button>
             </footer>
           </section>

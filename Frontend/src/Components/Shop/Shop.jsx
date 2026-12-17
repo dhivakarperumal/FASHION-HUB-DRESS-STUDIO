@@ -567,10 +567,9 @@ const Shop = ({ offersOnly = false }) => {
                   isWishlisted={storeWishlist.some((item) => String(item.product_id ?? item.productId ?? item.id) === String(product.id))}
                   onToggleWishlist={toggleWishlist}
                   onAddToCart={(item, variant, size) => addToCart(item, variant, size)}
-                  onBuyNow={async (item, variant, size) => {
-                    const added = await addToCart(item, variant, size);
-                    if (added) navigate("/checkout");
-                    return added;
+                  onBuyNow={(item, variant, size) => {
+                    navigate("/checkout", { state: { buyNowItem: { product: item, variant, size } } });
+                    return true;
                   }}
                 />
               ))}
