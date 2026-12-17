@@ -14,6 +14,7 @@ import {
   Shirt,
   LogOut,
   Mail,
+  PackageSearch,
   ShieldCheck,
 } from "lucide-react";
 import PageContainer from "./PageContainer";
@@ -349,6 +350,19 @@ const Navbar = () => {
         >
           <UserRound size={17} className="shrink-0 text-[var(--brand-primary)]" aria-hidden="true" />
           <span className="flex-1">My Profile</span>
+          <ChevronRight size={15} className="text-[var(--brand-muted)]" aria-hidden="true" />
+        </button>
+
+        <button
+          type="button"
+          onClick={() => {
+            setAccountOpen(false);
+            navigate("/profile", { state: { profileSection: "track" } });
+          }}
+          className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-semibold transition hover:bg-[var(--brand-primary)]/8"
+        >
+          <PackageSearch size={17} className="shrink-0 text-[var(--brand-primary)]" aria-hidden="true" />
+          <span className="flex-1">Track Order</span>
           <ChevronRight size={15} className="text-[var(--brand-muted)]" aria-hidden="true" />
         </button>
 

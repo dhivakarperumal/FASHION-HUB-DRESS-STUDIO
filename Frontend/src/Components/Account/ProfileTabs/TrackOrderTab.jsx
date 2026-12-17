@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Search } from "lucide-react";
 import api from "../../../api";
 
-const TrackOrderTab = ({ onOrderFound }) => {
+const TrackOrderTab = ({ onOrderFound, compact = false }) => {
   const [orderReference, setOrderReference] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -33,7 +33,7 @@ const TrackOrderTab = ({ onOrderFound }) => {
         setError("We couldn’t find an order matching that ID. Check it and try again.");
         return;
       }
-      onOrderFound(matchedOrder);
+      onOrderFound(matchedOrder, data);
     } catch (requestError) {
       console.error("Could not track the signed-in customer's order:", requestError);
       setError(requestError.response?.data?.message || "Could not look up your order. Please try again.");
@@ -43,20 +43,22 @@ const TrackOrderTab = ({ onOrderFound }) => {
   };
 
   return (
-    <div className="p-5 sm:p-7">
-      <div className="mb-5 border-b border-[#f0dfd4] pb-5">
-        <p className="text-[11px] font-extrabold uppercase tracking-[0.16em] text-[var(--brand-primary)]">
-          Order tracking
-        </p>
-        <h3 className="mt-1 font-serif text-2xl font-bold text-[var(--brand-primary-dark)]">
-          Find your order
-        </h3>
-        <p className="mt-2 text-sm leading-6 text-[var(--brand-muted)]">
-          Enter an order ID or order number to open its details and latest status.
-        </p>
-      </div>
+    <div className={compact ? "p-4 sm:p-5" : "p-5 sm:p-7"}>
+      {!compact && (
+        <div className="mb-5 border-b border-[#f0dfd4] pb-5">
+          <p className="text-[11px] font-extrabold uppercase tracking-[0.16em] text-[var(--brand-primary)]">
+            Order tracking
+          </p>
+          <h3 className="mt-1 font-serif text-2xl font-bold text-[var(--brand-primary-dark)]">
+            Find your order
+          </h3>
+          <p className="mt-2 text-sm leading-6 text-[var(--brand-muted)]">
+            Enter an order ID or order number to open its details and latest status.
+          </p>
+        </div>
+      )}
 
-      <form onSubmit={trackOrder} className="max-w-2xl">
+      <form onSubmit={trackOrder} className={compact ? "" : "max-w-2xl"}>
         <label htmlFor="track-order-reference" className="text-sm font-bold text-[var(--brand-primary-dark)]">
           Order ID or order number
         </label>

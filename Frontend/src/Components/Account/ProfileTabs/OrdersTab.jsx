@@ -101,9 +101,16 @@ function getItemImage(item) {
   return item?.images?.[0] ? resolveBackendImageUrl(item.images[0]) : "";
 }
 
-const OrdersTab = ({ orderToOpen = null }) => {
-  const [orders, setOrders] = useState([]);
-  const [loading, setLoading] = useState(true);
+const OrdersTab = ({
+  orderToOpen = null,
+  initialOrders = null,
+  modalOnly = false,
+  onDetailsClose,
+}) => {
+  const [orders, setOrders] = useState(() => (
+    Array.isArray(initialOrders) ? initialOrders : []
+  ));
+  const [loading, setLoading] = useState(() => !Array.isArray(initialOrders));
   const [error, setError] = useState("");
   const [selectedOrderId, setSelectedOrderId] = useState("");
   const [dismissedAutoOrderKey, setDismissedAutoOrderKey] = useState("");
@@ -124,6 +131,8 @@ const OrdersTab = ({ orderToOpen = null }) => {
   }, []);
 
   useEffect(() => {
+    if (Array.isArray(initialOrders)) return undefined;
+
     let active = true;
     requestOrders()
       .then((data) => {
@@ -146,7 +155,7 @@ const OrdersTab = ({ orderToOpen = null }) => {
     return () => {
       active = false;
     };
-  }, [requestOrders]);
+  }, [initialOrders, requestOrders]);
 
   const requestedOrder = orderToOpen
     ? orders.find((candidate) =>
@@ -161,7 +170,8 @@ const OrdersTab = ({ orderToOpen = null }) => {
   const closeOrderDetails = useCallback(() => {
     setSelectedOrderId("");
     setDismissedAutoOrderKey(requestedOrderKey);
-  }, [requestedOrderKey]);
+    onDetailsClose?.();
+  }, [onDetailsClose, requestedOrderKey]);
 
   useEffect(() => {
     if (!selectedOrder && !reviewOrder) return undefined;
@@ -327,7 +337,8 @@ const OrdersTab = ({ orderToOpen = null }) => {
   const expressDelivery = Number(selectedOrder?.express_delivery) === 1;
 
   return (
-    <div className="p-5 sm:p-7">
+    <div className={modalOnly ? "" : "p-5 sm:p-7"}>
+      <div className={modalOnly ? "hidden" : ""}>
       <div className="mb-5 border-b border-[#f0dfd4] pb-5">
         <p className="text-[11px] font-extrabold uppercase tracking-[0.16em] text-[var(--brand-primary)]">Order history</p>
         <h3 className="mt-1 font-serif text-2xl font-bold text-[var(--brand-primary-dark)]">Track and manage your orders</h3>
@@ -462,6 +473,7 @@ const OrdersTab = ({ orderToOpen = null }) => {
           </p>
         </>
       )}
+      </div>
 
       {selectedOrder && (
         <div className="fixed inset-0 z-[120] flex items-center justify-center bg-[var(--brand-primary-dark)]/55 p-3 backdrop-blur-sm sm:p-5">
