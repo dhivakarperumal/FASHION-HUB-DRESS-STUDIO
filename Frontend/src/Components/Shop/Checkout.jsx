@@ -230,6 +230,7 @@ const CheckoutDropdown = ({
                 role="option"
                 aria-selected={selected}
                 aria-disabled={option.disabled || undefined}
+                onMouseDown={(event) => event.preventDefault()}
                 onMouseEnter={() => !option.disabled && setActiveIndex(index)}
                 onClick={() => selectOption(option)}
                 className={`flex min-h-10 items-center rounded-lg px-3 text-sm transition-colors ${
