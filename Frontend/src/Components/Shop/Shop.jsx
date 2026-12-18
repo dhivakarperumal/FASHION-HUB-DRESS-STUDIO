@@ -661,3 +661,6 @@ const Shop = ({ offersOnly = false }) => {
       </PageContainer>
     </main>
   );
+};
+
+export default Shop;
