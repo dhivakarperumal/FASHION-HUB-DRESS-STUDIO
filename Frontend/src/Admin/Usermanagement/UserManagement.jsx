@@ -676,7 +676,7 @@ export default function UserManagement() {
               </thead>
               <tbody className="divide-y divide-[var(--brand-surface)]">
                 {visibleCustomers.map((customer, index) => (
-                  <tr key={customer.id} className="transition hover:bg-[var(--brand-primary)]/30">
+                  <tr key={customer.id} className="transition hover:bg-[var(--brand-primary)]/5">
                     <td className="px-5 py-4 font-semibold text-[var(--brand-muted)]">{(safePage - 1) * PAGE_SIZE + index + 1}</td>
                     <td className="px-5 py-4">
                       <p className="font-bold text-[var(--brand-text)]">{customer.name}</p>
