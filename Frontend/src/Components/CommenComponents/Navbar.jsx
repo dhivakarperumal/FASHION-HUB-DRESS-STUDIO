@@ -227,10 +227,10 @@ const Navbar = () => {
   }, []);
 
   const getDesktopNavItemClass = (isActive) =>
-    `relative flex items-center justify-center gap-1 whitespace-nowrap rounded-full border-2 border-transparent px-3 py-2 text-[13px] font-semibold tracking-[0.01em] transition-all duration-200 xl:px-4 ${
+    `relative flex items-center justify-center gap-1 whitespace-nowrap rounded-full border-2 px-3 py-2 text-[13px] font-semibold tracking-[0.01em] transition-all duration-200 xl:px-4 ${
       isActive
         ? "border-[var(--brand-gold)] bg-gradient-to-b from-[var(--brand-primary)] to-[var(--brand-primary-dark)] text-[var(--brand-surface)] shadow-[0_4px_12px_rgba(var(--brand-primary-rgb),0.2)]"
-        : "text-[var(--brand-primary-dark)] hover:bg-[var(--brand-primary)]/10 hover:text-[var(--brand-primary)]"
+        : "border-transparent text-[var(--brand-primary-dark)] hover:bg-[var(--brand-primary)]/10 hover:text-[var(--brand-primary)]"
     }`;
 
   const navLinkClass = ({ isActive }) => getDesktopNavItemClass(isActive);
