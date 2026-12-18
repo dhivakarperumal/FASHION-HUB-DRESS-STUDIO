@@ -227,9 +227,9 @@ const Navbar = () => {
   }, []);
 
   const getDesktopNavItemClass = (isActive) =>
-    `relative flex items-center justify-center gap-1 whitespace-nowrap rounded-full px-3 py-2 text-[13px] font-semibold tracking-[0.01em] transition-all duration-200 xl:px-4 ${
+    `relative flex items-center justify-center gap-1 whitespace-nowrap rounded-full border-2 border-transparent px-3 py-2 text-[13px] font-semibold tracking-[0.01em] transition-all duration-200 xl:px-4 ${
       isActive
-        ? "bg-gradient-to-r from-[#d29a2e] to-[#f5d17c] text-[#351027] shadow-[0_2px_10px_rgba(var(--brand-gold-rgb), 0.22)]"
+        ? "border-[var(--brand-gold)] bg-gradient-to-b from-[var(--brand-primary)] to-[var(--brand-primary-dark)] text-[var(--brand-surface)] shadow-[0_4px_12px_rgba(var(--brand-primary-rgb),0.2)]"
         : "text-[var(--brand-primary-dark)] hover:bg-[var(--brand-primary)]/10 hover:text-[var(--brand-primary)]"
     }`;
 
