@@ -349,6 +349,7 @@ function OrderDetails() {
       subtotal,
       discountAmount,
       discountPercent,
+      couponApplied: Boolean(order.coupon_id || order.coupon_code || order.coupon_name),
       couponCode: order.coupon_code || "",
       couponName: order.coupon_name || "",
       gstRate,
@@ -826,6 +827,14 @@ function OrderDetails() {
                         {formatCurrency(pricing.subtotal)}
                       </span>
                     </div>
+                    <div className="flex items-center justify-between gap-4">
+                      <span className="font-medium text-[var(--brand-muted)]">Coupon</span>
+                      <span className="font-semibold text-[var(--brand-text)]">
+                        {pricing.couponApplied
+                          ? [pricing.couponName, pricing.couponCode && `(${pricing.couponCode})`].filter(Boolean).join(" ") || "Applied"
+                          : "No coupon applied"}
+                      </span>
+                    </div>
                     {pricing.discountAmount > 0 && (
                       <>
                         <div className="flex items-center justify-between gap-4">
@@ -835,30 +844,27 @@ function OrderDetails() {
                           </span>
                         </div>
                         <p className="-mt-1 text-right text-xs text-[var(--brand-muted)]">
-                          {pricing.couponName || pricing.couponCode
-                            ? `Coupon: ${[pricing.couponName, pricing.couponCode && `(${pricing.couponCode})`].filter(Boolean).join(" ")} · `
-                            : ""}
                           Effective savings: {pricing.discountPercent.toFixed(2)}% of subtotal
                         </p>
                       </>
                     )}
-                    {(pricing.gstAmount > 0 || pricing.gstRate > 0) && (
-                      <>
-                        <div className="flex items-center justify-between gap-4">
-                          <span className="font-medium text-[var(--brand-muted)]">
-                            GST ({pricing.gstRate}%, {pricing.taxMode === "Tax Inclusive" ? "inclusive" : "exclusive"})
-                          </span>
-                          <span className="font-bold tabular-nums text-[var(--brand-text)]">
-                            {formatCurrency(pricing.gstAmount)}
-                          </span>
-                        </div>
-                        <p className="-mt-1 text-right text-xs text-[var(--brand-muted)]">
-                          {pricing.taxMode === "Tax Inclusive"
-                            ? "Included in the discounted item total; not added again."
-                            : "Added to the discounted subtotal."}
-                        </p>
-                      </>
-                    )}
+                    <div className="flex items-center justify-between gap-4">
+                      <span className="font-medium text-[var(--brand-muted)]">
+                        {pricing.gstAmount > 0 || pricing.gstRate > 0
+                          ? `GST (${pricing.gstRate}%, ${pricing.taxMode === "Tax Inclusive" ? "inclusive" : "exclusive"})`
+                          : "GST"}
+                      </span>
+                      <span className="font-bold tabular-nums text-[var(--brand-text)]">
+                        {formatCurrency(pricing.gstAmount)}
+                      </span>
+                    </div>
+                    <p className="-mt-1 text-right text-xs text-[var(--brand-muted)]">
+                      {pricing.gstAmount === 0 && pricing.gstRate === 0
+                        ? "No GST applied to this order."
+                        : pricing.taxMode === "Tax Inclusive"
+                          ? "Included in the discounted item total; not added again."
+                          : "Added to the discounted subtotal."}
+                    </p>
                     <div className="flex items-center justify-between gap-4">
                       <span className="font-medium text-[var(--brand-muted)]">Delivery Charge</span>
                       <span className="font-bold tabular-nums text-[var(--brand-text)]">

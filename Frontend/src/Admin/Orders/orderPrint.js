@@ -83,6 +83,7 @@ const buildOrderPrintHtml = (order, receiptSettings, logoUrl, options = {}) => {
   const discountPercent = subtotal > 0 ? (discountAmount / subtotal) * 100 : 0;
   const couponCode = order.coupon_code || "";
   const couponName = order.coupon_name || "";
+  const couponApplied = Boolean(order.coupon_id || couponCode || couponName);
   const gstRate = Math.max(0, Number(order.gst_rate) || 0);
   const gstAmount = Math.max(0, Number(order.gst_amount) || 0);
   const deliveryCharge = Math.max(0, Number(order.delivery_charge) || 0);
@@ -633,23 +634,33 @@ const buildOrderPrintHtml = (order, receiptSettings, logoUrl, options = {}) => {
 
               <div class="summary-box">
                 <div class="summary-row"><span>Subtotal</span><span>${formatCurrency(subtotal)}</span></div>
+                <div class="summary-row">
+                  <span>Coupon</span>
+                  <span>${couponApplied
+                    ? escapeHtml([couponName, couponCode && `(${couponCode})`].filter(Boolean).join(" ") || "Applied")
+                    : "No coupon applied"}</span>
+                </div>
                 ${discountAmount > 0 ? `
                   <div class="summary-row discount-row"><span>Discount</span><span>&minus;${formatCurrency(discountAmount)}</span></div>
                   <div class="summary-row summary-detail discount-row">
-                    <span>${couponName || couponCode
-                      ? `Coupon: ${escapeHtml([couponName, couponCode && `(${couponCode})`].filter(Boolean).join(" "))} · `
-                      : ""}Effective savings: ${discountPercent.toFixed(2)}% of subtotal</span>
+                    <span>Effective savings: ${discountPercent.toFixed(2)}% of subtotal</span>
                     <span></span>
                   </div>
                 ` : ""}
                 <div class="summary-row">
-                  <span>GST (${escapeHtml(gstRate)}%, ${escapeHtml(taxMode)})</span>
+                  <span>${gstAmount > 0 || gstRate > 0
+                    ? `GST (${escapeHtml(gstRate)}%, ${escapeHtml(taxMode)})`
+                    : "GST"}</span>
                   <span>${formatCurrency(gstAmount)}</span>
                 </div>
                 <div class="summary-row summary-detail">
                   <span>${taxMode === "Tax Inclusive"
-                    ? "Included in the discounted item total; not added again."
-                    : "Added to the discounted subtotal."}</span>
+                    ? gstAmount === 0 && gstRate === 0
+                      ? "No GST applied to this order."
+                      : "Included in the discounted item total; not added again."
+                    : gstAmount === 0 && gstRate === 0
+                      ? "No GST applied to this order."
+                      : "Added to the discounted subtotal."}</span>
                   <span></span>
                 </div>
                 ${`
