@@ -1,4 +1,4 @@
-import { useContext, useEffect, useMemo, useRef, useState } from "react";
+import { useContext, useEffect, useMemo, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import {
   ArrowLeft,
@@ -104,9 +104,8 @@ const ProductDetail = () => {
   const [reviewsError, setReviewsError] = useState("");
   const [reviewsRetryKey, setReviewsRetryKey] = useState(0);
   const [activeImage, setActiveImage] = useState(0);
-  const [imageZoomed, setImageZoomed] = useState(false);
-  const imageZoomOriginRef = useRef("50% 50%");
-  const zoomPreviewImageRef = useRef(null);
+  const [imageZoom, setImageZoom] = useState(null);
+  const [imageZoomScale, setImageZoomScale] = useState(2.5);
   const [activeVariantIndex, setActiveVariantIndex] = useState(0);
   const [selectedSize, setSelectedSize] = useState("");
   const [quantity, setQuantity] = useState(1);
@@ -130,6 +129,7 @@ const ProductDetail = () => {
         if (!active) return;
         setProduct(response.data);
         setError("");
+        setImageZoom(null);
         setActiveImage(0);
         setActiveVariantIndex(0);
         setSelectedSize("");
@@ -180,12 +180,6 @@ const ProductDetail = () => {
     void loadReviews();
     return () => controller.abort();
   }, [id, reviewsRetryKey]);
-
-  useEffect(() => {
-    if (imageZoomed && zoomPreviewImageRef.current) {
-      zoomPreviewImageRef.current.style.transformOrigin = imageZoomOriginRef.current;
-    }
-  }, [imageZoomed]);
 
   const variants = useMemo(() => {
     if (!product) return [];
@@ -367,17 +361,20 @@ const ProductDetail = () => {
   const handleImageZoomMove = (event) => {
     if (!window.matchMedia("(min-width: 1024px)").matches) return;
     const bounds = event.currentTarget.getBoundingClientRect();
-    const x = Math.max(0, Math.min(100, ((event.clientX - bounds.left) / bounds.width) * 100));
-    const y = Math.max(0, Math.min(100, ((event.clientY - bounds.top) / bounds.height) * 100));
-    imageZoomOriginRef.current = `${x}% ${y}%`;
-    if (zoomPreviewImageRef.current) {
-      zoomPreviewImageRef.current.style.transformOrigin = imageZoomOriginRef.current;
-    }
-    setImageZoomed(true);
-  };
-
-  const resetImageZoom = () => {
-    setImageZoomed(false);
+    const lensSize = Math.min(bounds.width * 0.5, bounds.height * 0.5, 280);
+    const x = Math.max(0, Math.min(bounds.width, event.clientX - bounds.left));
+    const y = Math.max(0, Math.min(bounds.height, event.clientY - bounds.top));
+    const left = Math.max(0, Math.min(bounds.width - lensSize, x - lensSize / 2));
+    const top = Math.max(0, Math.min(bounds.height - lensSize, y - lensSize / 2));
+    setImageZoom({
+      x,
+      y,
+      left,
+      top,
+      lensSize,
+      imageWidth: bounds.width,
+      imageHeight: bounds.height,
+    });
   };
 
   const handleReviewSubmit = async (event) => {
@@ -432,7 +429,10 @@ const ProductDetail = () => {
                   <button
                     key={`${image}-${index}`}
                     type="button"
-                    onClick={() => setActiveImage(index)}
+                    onClick={() => {
+                      setImageZoom(null);
+                      setActiveImage(index);
+                    }}
                     aria-label={`Show product image ${index + 1}`}
                     aria-pressed={activeImage === index}
                     className={`h-16 w-16 shrink-0 overflow-hidden rounded-xl border-2 bg-white sm:h-[76px] sm:w-[76px] ${
@@ -446,9 +446,9 @@ const ProductDetail = () => {
             )}
             <div className="relative order-1 min-w-0 overflow-hidden rounded-[26px] border border-[var(--brand-gold)]/35 bg-white shadow-[0_14px_38px_rgba(74,15,53,0.1)] sm:order-2">
               <div
-                className="relative aspect-[4/5] w-full max-h-[600px] cursor-zoom-in overflow-hidden lg:cursor-crosshair"
+                className="relative aspect-[4/5] w-full max-h-[600px] cursor-crosshair overflow-hidden"
                 onMouseMove={handleImageZoomMove}
-                onMouseLeave={resetImageZoom}
+                onMouseLeave={() => setImageZoom(null)}
               >
                 <img
                   src={galleryImages[activeImage] || getProductImageUrl(product)}
@@ -466,6 +466,58 @@ const ProductDetail = () => {
                     {discount}% OFF
                   </span>
                 )}
+                <div
+                  className="absolute right-4 top-4 z-30 hidden items-center gap-1 rounded-full bg-white/95 p-1 text-[var(--brand-primary-dark)] shadow-lg backdrop-blur lg:flex"
+                  onMouseMove={(event) => event.stopPropagation()}
+                >
+                  <button
+                    type="button"
+                    onClick={() => setImageZoomScale((scale) => Math.max(1.5, scale - 0.5))}
+                    disabled={imageZoomScale <= 1.5}
+                    aria-label="Decrease image zoom"
+                    className="flex h-9 w-9 items-center justify-center rounded-full transition hover:bg-[var(--brand-background)] disabled:opacity-40"
+                  >
+                    <Minus size={16} aria-hidden="true" />
+                  </button>
+                  <span className="min-w-12 text-center text-xs font-semibold" aria-live="polite">
+                    {imageZoomScale.toFixed(1)}x
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setImageZoomScale((scale) => Math.min(4, scale + 0.5))}
+                    disabled={imageZoomScale >= 4}
+                    aria-label="Increase image zoom"
+                    className="flex h-9 w-9 items-center justify-center rounded-full transition hover:bg-[var(--brand-background)] disabled:opacity-40"
+                  >
+                    <Plus size={16} aria-hidden="true" />
+                  </button>
+                </div>
+                {imageZoom && (
+                  <div
+                    className="pointer-events-none absolute z-20 overflow-hidden rounded-xl border-2 border-white bg-white/30 shadow-xl"
+                    style={{
+                      width: imageZoom.lensSize,
+                      height: imageZoom.lensSize,
+                      left: imageZoom.left,
+                      top: imageZoom.top,
+                    }}
+                  >
+                    <img
+                      src={galleryImages[activeImage] || getProductImageUrl(product)}
+                      alt=""
+                      aria-hidden="true"
+                      className="absolute max-w-none object-contain"
+                      style={{
+                        width: imageZoom.imageWidth,
+                        height: imageZoom.imageHeight,
+                        left: -imageZoom.left,
+                        top: -imageZoom.top,
+                        transform: `scale(${imageZoomScale})`,
+                        transformOrigin: `${imageZoom.x}px ${imageZoom.y}px`,
+                      }}
+                    />
+                  </div>
+                )}
                 <span className="absolute bottom-4 left-4 rounded-full bg-white/90 px-3 py-1 text-[11px] font-bold text-[var(--brand-primary-dark)]">
                   {activeImage + 1} / {galleryImages.length}
                 </span>
@@ -474,16 +526,7 @@ const ProductDetail = () => {
           </div>
 
           <div className="relative min-w-0">
-            <div className={`relative hidden min-w-0 overflow-hidden rounded-[26px] border border-[var(--brand-gold)]/30 bg-white shadow-[0_14px_38px_rgba(74,15,53,0.07)] lg:h-[600px] lg:max-h-[75vh] ${imageZoomed ? "lg:block" : ""}`}>
-              <img
-                ref={zoomPreviewImageRef}
-                src={galleryImages[activeImage] || getProductImageUrl(product)}
-                alt={`Zoomed view of ${productName}`}
-                className="h-full w-full object-contain"
-                style={{ transform: "scale(2)" }}
-              />
-            </div>
-            <div className={`flex min-w-0 flex-col rounded-[26px] border border-[var(--brand-gold)]/30 bg-white p-5 shadow-[0_14px_38px_rgba(74,15,53,0.07)] sm:p-7 lg:max-h-[600px] lg:overflow-y-auto ${imageZoomed ? "lg:hidden" : ""}`}>
+            <div className="flex min-w-0 flex-col rounded-[26px] border border-[var(--brand-gold)]/30 bg-white p-5 shadow-[0_14px_38px_rgba(74,15,53,0.07)] sm:p-7 lg:max-h-[600px] lg:overflow-y-auto">
             <div className="flex flex-wrap gap-2">
               {[product.gender, product.category, product.subcategory, product.product_type]
                 .filter(Boolean)
@@ -558,6 +601,7 @@ const ProductDetail = () => {
                         key={`${colorName}-${index}`}
                         type="button"
                         onClick={() => {
+                          setImageZoom(null);
                           setActiveVariantIndex(index);
                           setSelectedSize("");
                           setActiveImage(0);
