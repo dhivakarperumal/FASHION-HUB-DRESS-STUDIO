@@ -99,6 +99,10 @@ body {
   font-size: var(--text-base);
 }
 
+.admin-root table tbody tr:hover {
+  background-color: rgba(var(--brand-primary-rgb), 0.05);
+}
+
 /* Luxury Gradient */
 .luxury-gradient {
   background: linear-gradient(
