@@ -78,12 +78,12 @@ function singularizeTerm(value) {
 const FilterSection = ({ title, children }) => (
   <section className="rounded-xl border border-[var(--brand-border)] bg-white px-3 py-2.5 shadow-sm xl:px-4 xl:py-3">
     <h3 className="mb-1.5 text-sm font-bold text-[var(--brand-primary-dark)] xl:mb-2">{title}</h3>
-    <div className="space-y-1 xl:space-y-1.5">{children}</div>
+    <div className="space-y-0">{children}</div>
   </section>
 );
 
 const FilterCheckbox = ({ label, checked, count, onChange, disabled = false }) => (
-  <label className={`flex min-h-9 items-center gap-1.5 text-xs text-[var(--brand-text)] xl:min-h-10 xl:gap-2 ${disabled ? "cursor-not-allowed opacity-60" : "cursor-pointer"}`}>
+  <label className={`flex min-h-6 items-center gap-1.5 text-xs text-[var(--brand-text)] xl:min-h-7 xl:gap-2 ${disabled ? "cursor-not-allowed opacity-60" : "cursor-pointer"}`}>
     <input type="checkbox" checked={checked} onChange={onChange} disabled={disabled} className="h-3.5 w-3.5 accent-[var(--brand-primary)]" />
     <span className="flex-1">{label}</span>
     {count != null && <span className="text-[var(--brand-muted)]">({count})</span>}
@@ -437,12 +437,12 @@ const Shop = ({ offersOnly = false }) => {
         </div>
 
         <div className={`grid items-start gap-5 ${filtersOpen ? "lg:grid-cols-[260px_minmax(0,1fr)]" : "lg:grid-cols-1"}`}>
-          <aside id="shop-filters" className={`${filtersOpen ? "block" : "hidden"} space-y-4 lg:sticky lg:top-24`}>
+          <aside id="shop-filters" className={`${filtersOpen ? "block" : "hidden"} space-y-2 lg:sticky lg:top-24`}>
             <section className="overflow-hidden rounded-xl border border-[var(--brand-border)] bg-white shadow-sm">
               <h2 className="flex items-center gap-2 bg-gradient-to-r from-[var(--brand-primary)] to-[var(--brand-primary-dark)] px-3 py-2.5 text-sm font-bold text-white xl:px-4 xl:py-3">
                 <LayoutGrid size={16} /> Categories
               </h2>
-              <div className="space-y-1 p-2.5 xl:p-3">
+              <div className="space-y-0 p-2.5 xl:p-3">
                 {categories.map((category) => {
                   const isSelected = activeCategoryPill === category;
                   const count = category === "All" ? products.length : products.filter((product) => singularizeTerm(product.category) === singularizeTerm(category)).length;
@@ -451,7 +451,7 @@ const Shop = ({ offersOnly = false }) => {
                       key={category}
                       type="button"
                       onClick={() => handleCategorySelect(category)}
-                      className={`flex min-h-9 w-full items-center gap-2 rounded-lg px-2 py-1 text-left text-xs font-semibold transition xl:min-h-10 xl:gap-2.5 xl:px-2.5 xl:py-2 ${
+                      className={`flex min-h-6 w-full items-center gap-2 rounded-lg px-2 py-0.5 text-left text-xs font-semibold transition xl:min-h-7 xl:gap-2.5 xl:px-2.5 xl:py-1 ${
                         isSelected ? "bg-[var(--brand-primary)] text-white" : "text-[var(--brand-text)] hover:bg-[var(--brand-primary)]/5"
                       }`}
                     >
@@ -538,7 +538,7 @@ const Shop = ({ offersOnly = false }) => {
 
             <FilterSection title="Rating">
               {[0, 4, 3, 2, 1].map((rating) => (
-                <label key={rating} className="flex cursor-pointer items-center gap-2 text-xs text-[var(--brand-text)]">
+                <label key={rating} className="flex min-h-6 cursor-pointer items-center gap-1.5 text-xs text-[var(--brand-text)] xl:min-h-7 xl:gap-2">
                   <input
                     type="radio"
                     name="shop-rating-filter"
@@ -661,6 +661,3 @@ const Shop = ({ offersOnly = false }) => {
       </PageContainer>
     </main>
   );
-};
-
-export default Shop;
