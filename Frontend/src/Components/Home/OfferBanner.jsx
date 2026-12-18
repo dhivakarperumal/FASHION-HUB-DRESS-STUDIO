@@ -2,10 +2,12 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import PageContainer from "../CommenComponents/PageContainer";
 import api from "../../api";
+import HomeSkeleton from "./HomeSkeleton";
 import { resolveBackendImageUrl } from "./productDisplay";
 
 const OfferBanner = () => {
   const [banner, setBanner] = useState(null);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     let isMounted = true;
@@ -26,12 +28,35 @@ const OfferBanner = () => {
         if (isMounted) {
           console.error("Could not load offer banner:", error);
         }
+      })
+      .finally(() => {
+        if (isMounted) setLoading(false);
       });
 
     return () => {
       isMounted = false;
     };
   }, []);
+
+  if (loading) {
+    return (
+      <section className="bg-[var(--brand-background)] py-3 sm:py-4" aria-label="Loading special offer" role="status">
+        <PageContainer className="px-3 sm:px-[3%]">
+          <div aria-hidden="true" className="flex min-h-[270px] items-center justify-around gap-5 overflow-hidden rounded-[24px] border-[3px] border-[var(--brand-gold)] bg-[var(--brand-primary-dark)] px-6 py-5 sm:min-h-[150px] sm:px-8 lg:min-h-[158px]">
+            <div className="flex w-1/3 flex-col items-center gap-3 sm:items-start">
+              <HomeSkeleton className="h-5 w-4/5 bg-white/20" />
+              <HomeSkeleton className="h-4 w-2/3 bg-white/20" />
+            </div>
+            <HomeSkeleton className="h-12 w-1/4 bg-white/20 sm:h-16" />
+            <div className="flex w-1/3 flex-col items-center gap-3 sm:items-start">
+              <HomeSkeleton className="h-5 w-4/5 bg-white/20" />
+              <HomeSkeleton className="h-9 w-28 rounded-full bg-white/20" />
+            </div>
+          </div>
+        </PageContainer>
+      </section>
+    );
+  }
 
   if (!banner) return null;
 

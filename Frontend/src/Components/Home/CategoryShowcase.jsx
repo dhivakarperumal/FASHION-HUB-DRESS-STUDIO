@@ -1,8 +1,9 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import { ChevronLeft, ChevronRight, LoaderCircle } from "lucide-react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Link } from "react-router-dom";
 import api from "../../api";
 import PageContainer from "../CommenComponents/PageContainer";
+import HomeSkeleton from "./HomeSkeleton";
 import ShowcaseHeading from "./ShowcaseHeading";
 import { resolveBackendImageUrl } from "./productDisplay";
 
@@ -81,7 +82,10 @@ const CategoryShowcase = () => {
   }, [autoScrollPaused, categories.length, error, loading, scrollCategories]);
 
   return (
-    <section className="relative overflow-hidden border-y border-[var(--brand-gold)] bg-[var(--brand-background)] py-8 sm:py-10">
+    <section
+      aria-busy={loading}
+      className="relative overflow-hidden border-y border-[var(--brand-gold)] bg-[var(--brand-background)] py-8 sm:py-10"
+    >
       <div className="pointer-events-none absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-[var(--brand-primary-dark)] via-[var(--brand-gold)] to-[var(--brand-primary-dark)]" />
       <PageContainer className="relative z-10">
         <ShowcaseHeading
@@ -110,9 +114,10 @@ const CategoryShowcase = () => {
 
         <div
           ref={categoriesTrackRef}
-          aria-label="All clothing categories"
+          aria-label={loading ? "Loading categories" : "All clothing categories"}
+          aria-busy={loading}
           className="flex snap-x snap-mandatory gap-3 overflow-x-auto scroll-smooth pb-2 pt-2 sm:gap-4"
-          role="region"
+          role={loading ? "status" : "region"}
           onMouseEnter={() => setAutoScrollPaused(true)}
           onMouseLeave={() => setAutoScrollPaused(false)}
           onFocusCapture={() => setAutoScrollPaused(true)}
@@ -122,7 +127,20 @@ const CategoryShowcase = () => {
             }
           }}
         >
-          {(categories.length > 1 ? [...categories, ...categories] : categories).map((category, index) => {
+          {loading
+            ? [0, 1, 2, 3, 4, 5, 6].map((item) => (
+              <div
+                key={item}
+                aria-hidden="true"
+                className="flex-[0_0_calc((100%-0.75rem)/2)] overflow-hidden rounded-[18px] border-[1.5px] border-[var(--brand-gold)] bg-[var(--brand-surface)] sm:flex-[0_0_calc((100%-1rem)/2)] xl:flex-[0_0_calc((100%-6rem)/7)]"
+              >
+                <HomeSkeleton className="h-36 rounded-none sm:h-40 lg:h-36 xl:h-40" />
+                <div className="flex min-h-11 items-center justify-center px-2 py-2">
+                  <HomeSkeleton className="h-3 w-2/3" />
+                </div>
+              </div>
+            ))
+            : (categories.length > 1 ? [...categories, ...categories] : categories).map((category, index) => {
             const isDuplicate = index >= categories.length;
             const categoryIndex = index % categories.length;
             const image = resolveBackendImageUrl(
@@ -162,12 +180,6 @@ const CategoryShowcase = () => {
             </p>
           )}
         </div>
-        {loading && (
-          <div className="flex items-center justify-center gap-2 py-5 text-sm text-[var(--brand-muted)]" role="status">
-            <LoaderCircle size={17} className="animate-spin" aria-hidden="true" />
-            Loading categories…
-          </div>
-        )}
         {error && (
           <p className="py-5 text-center text-sm text-[var(--brand-danger)]" role="alert">
             {error}

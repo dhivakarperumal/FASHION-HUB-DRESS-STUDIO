@@ -3,10 +3,12 @@ import { Link } from "react-router-dom";
 import { ArrowUpRight, Gem, Shirt, Truck } from "lucide-react";
 import api from "../../api";
 import PageContainer from "../CommenComponents/PageContainer";
+import HomeSkeleton from "./HomeSkeleton";
 import { resolveBackendImageUrl } from "./productDisplay";
 
 const Hero = () => {
   const [banners, setBanners] = useState([]);
+  const [bannerLoading, setBannerLoading] = useState(true);
   const [{ activeIndex, previousIndex }, setSlideState] = useState({
     activeIndex: 0,
     previousIndex: null,
@@ -27,6 +29,9 @@ const Hero = () => {
       .catch((error) => {
         console.error("Could not load homepage banners:", error);
         if (isMounted) setBannerLoadError(true);
+      })
+      .finally(() => {
+        if (isMounted) setBannerLoading(false);
       });
 
     return () => {
@@ -49,7 +54,23 @@ const Hero = () => {
 
   return (
     <div className="w-full">
-      {banners.length > 0 ? (
+      {bannerLoading ? (
+        <section
+          aria-label="Loading featured collection"
+          role="status"
+          className="relative h-[420px] overflow-hidden bg-[var(--brand-background)] sm:h-[500px] xl:h-[min(80vh,700px)] xl:min-h-[560px]"
+        >
+          <HomeSkeleton className="absolute inset-0 rounded-none bg-gradient-to-br from-[var(--brand-border)]/60 via-[var(--brand-background)] to-[var(--brand-gold-light)]/30" />
+          <PageContainer className="relative flex h-full items-end justify-center pb-10 sm:pb-12 xl:items-center xl:justify-start xl:pb-0">
+            <div className="flex w-full max-w-[620px] flex-col items-center gap-4 xl:items-start">
+              <HomeSkeleton className="hidden h-5 w-48 xl:block" />
+              <HomeSkeleton className="h-9 w-4/5 sm:h-12 xl:h-16 xl:w-[85%]" />
+              <HomeSkeleton className="hidden h-5 w-3/5 xl:block" />
+              <HomeSkeleton className="h-10 w-32 rounded-full" />
+            </div>
+          </PageContainer>
+        </section>
+      ) : banners.length > 0 ? (
         <section
           aria-label="Featured collections"
           className="relative h-[420px] overflow-hidden bg-[#fbf2e7] sm:h-[500px] xl:h-[min(80vh,700px)] xl:min-h-[560px]"
