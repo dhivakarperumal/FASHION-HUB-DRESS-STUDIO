@@ -638,7 +638,9 @@ const buildOrderPrintHtml = (order, receiptSettings, logoUrl, options = {}) => {
                   <span>Coupon</span>
                   <span>${couponApplied
                     ? escapeHtml([couponName, couponCode && `(${couponCode})`].filter(Boolean).join(" ") || "Applied")
-                    : "No coupon applied"}</span>
+                    : discountAmount > 0
+                      ? "Discount applied; coupon details unavailable"
+                      : "No coupon applied"}</span>
                 </div>
                 ${discountAmount > 0 ? `
                   <div class="summary-row discount-row"><span>Discount</span><span>&minus;${formatCurrency(discountAmount)}</span></div>

@@ -1158,6 +1158,14 @@ const Checkout = () => {
                   </form>
                   <dl className="space-y-2.5 text-sm">
                     <div className="flex justify-between gap-4"><dt className="text-[var(--brand-muted)]">Subtotal</dt><dd className="font-semibold text-[var(--brand-text)]">{formatCurrency(subtotal)}</dd></div>
+                    <div className="flex justify-between gap-4">
+                      <dt className="text-[var(--brand-muted)]">Coupon</dt>
+                      <dd className="text-right font-semibold text-[var(--brand-text)]">
+                        {activeCoupon
+                          ? [activeCoupon.name, activeCoupon.code && `(${activeCoupon.code})`].filter(Boolean).join(" ")
+                          : "No coupon applied"}
+                      </dd>
+                    </div>
                     {activeCoupon && (
                       <div className="flex justify-between gap-4 text-green-700">
                         <dt>Coupon discount</dt>

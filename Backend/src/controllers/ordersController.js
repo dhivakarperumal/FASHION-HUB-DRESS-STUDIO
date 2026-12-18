@@ -18,6 +18,45 @@ const STATUS_FILTERS = {
 
 const quoteColumn = (column) => `\`${column}\``;
 
+async function restoreMissingCouponDetails(orders) {
+  const needsLookup = orders.filter((order) =>
+    (!order.coupon_code || !order.coupon_name) && (order.coupon_id || order.coupon_code)
+  );
+  const couponIds = [...new Set(needsLookup
+    .map((order) => Number(order.coupon_id))
+    .filter((id) => Number.isSafeInteger(id) && id > 0))];
+  const couponCodes = [...new Set(needsLookup
+    .map((order) => String(order.coupon_code || "").trim().toUpperCase())
+    .filter(Boolean))];
+  if (!couponIds.length && !couponCodes.length) return orders;
+
+  const conditions = [];
+  const params = [];
+  if (couponIds.length) {
+    conditions.push(`id IN (${couponIds.map(() => "?").join(", ")})`);
+    params.push(...couponIds);
+  }
+  if (couponCodes.length) {
+    conditions.push(`UPPER(code) IN (${couponCodes.map(() => "?").join(", ")})`);
+    params.push(...couponCodes);
+  }
+  const [coupons] = await db.execute(
+    `SELECT id, code, name FROM coupons WHERE ${conditions.join(" OR ")}`,
+    params,
+  );
+  const couponsById = new Map(coupons.map((coupon) => [String(coupon.id), coupon]));
+  const couponsByCode = new Map(coupons.map((coupon) => [String(coupon.code).toUpperCase(), coupon]));
+  return orders.map((order) => {
+    const coupon = couponsById.get(String(order.coupon_id)) ||
+      couponsByCode.get(String(order.coupon_code || "").toUpperCase());
+    return {
+      ...order,
+      coupon_code: order.coupon_code || coupon?.code || null,
+      coupon_name: order.coupon_name || coupon?.name || null,
+    };
+  });
+}
+
 const VALID_ORDER_STATUSES = new Set([
   "Order Placed",
   "Confirmed",
@@ -165,13 +204,14 @@ export async function getMyOrders(request, response) {
       `SELECT id, order_no, customer_name, customer_phone, sub_total, discount_amount,
               gst_amount, gst_rate, tax_mode, delivery_charge, total_amount, order_status AS status, created_at,
               order_type, payment_status, payment_method, courier_name, courier_number,
-              cancellation_reason, cancellation_notes
+              cancellation_reason, cancellation_notes, coupon_id, coupon_code, coupon_name
        FROM orders
        WHERE user_id = ?
        ORDER BY created_at DESC, id DESC`,
       [request.user.userId],
     );
-    const orderIds = orders.map((order) => order.id);
+    const ordersWithCouponDetails = await restoreMissingCouponDetails(orders);
+    const orderIds = ordersWithCouponDetails.map((order) => order.id);
     const [itemsByOrder, customersByOrder] = await Promise.all([
       getOrderItemsByOrderIds(db, orderIds),
       getOrderAddressesByOrderIds(db, orderIds),
@@ -198,7 +238,7 @@ export async function getMyOrders(request, response) {
       created_at: review.created_at,
       updated_at: review.updated_at,
     }]));
-    return response.json(orders.map((order) => ({
+    return response.json(ordersWithCouponDetails.map((order) => ({
       ...order,
       sub_total: Number(order.sub_total),
       discount_amount: Number(order.discount_amount),
@@ -344,12 +384,13 @@ export async function getOrders(request, response) {
        ORDER BY ${orderBy}`,
       params,
     );
-    const orderIds = orders.map((order) => order.id);
+    const ordersWithCouponDetails = await restoreMissingCouponDetails(orders);
+    const orderIds = ordersWithCouponDetails.map((order) => order.id);
     const [itemsByOrder, customersByOrder] = await Promise.all([
       getOrderItemsByOrderIds(db, orderIds),
       getOrderAddressesByOrderIds(db, orderIds),
     ]);
-    return response.json(orders.map((order) => ({
+    return response.json(ordersWithCouponDetails.map((order) => ({
       ...order,
       sub_total: order.sub_total == null ? null : Number(order.sub_total),
       discount_amount: order.discount_amount == null ? null : Number(order.discount_amount),

@@ -12,6 +12,7 @@ const orders = [{
   delivery_base_charge: 0,
   delivery_distance_charge: 0,
   delivery_express_charge: 0,
+  coupon_id: 7,
   coupon_code: "SAVE10",
   coupon_name: "Ten percent off",
   free_delivery: 1,
@@ -32,6 +33,7 @@ const savedReviews = [{
   updated_at: "2026-12-17T00:00:00.000Z",
 }];
 const orderStatusUpdates = [];
+let customerOrdersQuery = "";
 
 mock.module("../config/db.js", {
   namedExports: {
@@ -69,9 +71,16 @@ mock.module("../config/db.js", {
         }
         if (sql.includes("information_schema.tables")) return [[{ exists_flag: 1 }], []];
         if (sql.includes("AS current_status")) return [[{ current_status: "Shipped" }], []];
+        if (sql.includes("FROM coupons")) {
+          return [[{ id: 7, code: "SAVE10", name: "Ten percent off" }], []];
+        }
         if (sql.startsWith("UPDATE orders SET")) {
           orderStatusUpdates.push({ sql, params });
           return [{ affectedRows: 1 }, []];
+        }
+        if (sql.includes("FROM orders") && sql.includes("WHERE user_id = ?")) {
+          customerOrdersQuery = sql;
+          return [orders, []];
         }
         if (sql.includes("FROM orders")) return [orders, []];
         if (sql.includes("FROM reviews")) return [savedReviews, []];
@@ -120,6 +129,24 @@ test("returns the saved order review with the customer's orders", async () => {
   assert.equal(response.body[0].review.comment, "Great fit");
   assert.equal(response.body[0].review.rating, 4);
   assert.equal(response.body[0].review.review_image, "/uploads/reviews/review.png");
+  assert.equal(response.body[0].coupon_code, "SAVE10");
+  assert.equal(response.body[0].coupon_name, "Ten percent off");
+  assert.match(customerOrdersQuery, /coupon_code, coupon_name/);
+});
+
+test("restores coupon name and code for orders with missing snapshots", async () => {
+  const savedOrder = { ...orders[0] };
+  orders[0] = { ...orders[0], coupon_code: null, coupon_name: null };
+  const response = createResponse();
+
+  try {
+    await getMyOrders({ user: { userId: "customer-1" } }, response);
+    assert.equal(response.statusCode, 200);
+    assert.equal(response.body[0].coupon_code, "SAVE10");
+    assert.equal(response.body[0].coupon_name, "Ten percent off");
+  } finally {
+    orders[0] = savedOrder;
+  }
 });
 
 test("returns saved coupon and delivery breakdown for admin orders", async () => {

@@ -10,6 +10,7 @@ const COUPON_SCOPES = new Set([
   "specific_categories",
 ]);
 const STATUSES = new Set(["active", "inactive"]);
+const INDIA_LOCAL_NOW_SQL = "DATE_ADD(UTC_TIMESTAMP(), INTERVAL 330 MINUTE)";
 
 function parseIdList(value, label, numericOnly = false) {
   let list = value;
@@ -302,7 +303,8 @@ export async function getCouponQuote({ code: rawCode, userId, items: rawItems })
   const items = parseCheckoutItems(rawItems);
   const [[coupon]] = await db.execute(
     `SELECT id, code, name, discount_type, discount_value, min_order_value,
-            start_date > NOW() AS not_started, expiry_date < NOW() AS expired,
+            start_date > ${INDIA_LOCAL_NOW_SQL} AS not_started,
+            expiry_date < ${INDIA_LOCAL_NOW_SQL} AS expired,
             usage_limit_global, usage_limit_per_customer, usage_count, status, coupon_scope,
             applicable_product_ids, applicable_category_ids
      FROM coupons WHERE UPPER(code) = ? LIMIT 1`,

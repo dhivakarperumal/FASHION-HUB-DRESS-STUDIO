@@ -747,7 +747,12 @@ const OrdersTab = ({
                     <div className="flex justify-between gap-3">
                       <dt className="text-[var(--brand-muted)]">Coupon applied</dt>
                       <dd className="text-right font-medium text-[var(--brand-text)]">
-                        {selectedOrder.coupon_code || "None"}
+                        {selectedOrder.coupon_code ||
+                          (selectedOrder.coupon_id || selectedOrder.coupon_name
+                            ? "Applied"
+                            : Number(selectedOrder.discount_amount) > 0
+                              ? "Discount applied; coupon details unavailable"
+                              : "None")}
                         {selectedOrder.coupon_name && <span className="block text-[10px] text-[var(--brand-muted)]">{selectedOrder.coupon_name}</span>}
                       </dd>
                     </div>

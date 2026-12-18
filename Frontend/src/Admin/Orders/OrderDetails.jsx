@@ -832,7 +832,9 @@ function OrderDetails() {
                       <span className="font-semibold text-[var(--brand-text)]">
                         {pricing.couponApplied
                           ? [pricing.couponName, pricing.couponCode && `(${pricing.couponCode})`].filter(Boolean).join(" ") || "Applied"
-                          : "No coupon applied"}
+                          : pricing.discountAmount > 0
+                            ? "Discount applied; coupon details unavailable"
+                            : "No coupon applied"}
                       </span>
                     </div>
                     {pricing.discountAmount > 0 && (
