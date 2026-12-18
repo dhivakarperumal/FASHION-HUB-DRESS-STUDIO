@@ -265,7 +265,23 @@ export async function getOrders(request, response) {
       columns.has("invoice_no")
         ? `${quoteColumn("invoice_no")} AS invoice_no`
         : "NULL AS invoice_no",
-      ...["sub_total", "discount_amount", "gst_amount", "gst_rate", "delivery_charge", "paid_amount", "balance_due", "delivery_distance_km"].map((column) =>
+      ...[
+        "sub_total",
+        "discount_amount",
+        "gst_amount",
+        "gst_rate",
+        "delivery_charge",
+        "delivery_base_charge",
+        "delivery_distance_charge",
+        "delivery_express_charge",
+        "paid_amount",
+        "balance_due",
+        "delivery_distance_km",
+        "coupon_id",
+        "coupon_code",
+        "coupon_name",
+        "free_delivery",
+      ].map((column) =>
         columns.has(column)
           ? `${quoteColumn(column)} AS ${quoteColumn(column)}`
           : `NULL AS ${quoteColumn(column)}`
@@ -340,10 +356,14 @@ export async function getOrders(request, response) {
       gst_amount: order.gst_amount == null ? null : Number(order.gst_amount),
       gst_rate: order.gst_rate == null ? null : Number(order.gst_rate),
       delivery_charge: order.delivery_charge == null ? null : Number(order.delivery_charge),
+      delivery_base_charge: order.delivery_base_charge == null ? null : Number(order.delivery_base_charge),
+      delivery_distance_charge: order.delivery_distance_charge == null ? null : Number(order.delivery_distance_charge),
+      delivery_express_charge: order.delivery_express_charge == null ? null : Number(order.delivery_express_charge),
       paid_amount: order.paid_amount == null ? null : Number(order.paid_amount),
       balance_due: order.balance_due == null ? null : Number(order.balance_due),
       delivery_distance_km: order.delivery_distance_km == null ? null : Number(order.delivery_distance_km),
       express_delivery: Boolean(Number(order.express_delivery)),
+      free_delivery: order.free_delivery == null ? null : Boolean(Number(order.free_delivery)),
       total_amount: Number(order.total_amount) || 0,
       items: itemsByOrder.get(String(order.id)) || [],
       customers: customersByOrder.get(String(order.id)) || [],

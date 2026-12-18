@@ -80,9 +80,18 @@ const buildOrderPrintHtml = (order, receiptSettings, logoUrl, options = {}) => {
     ? storedSubtotal
     : itemSubtotal;
   const discountAmount = Math.max(0, Number(order.discount_amount) || 0);
+  const discountPercent = subtotal > 0 ? (discountAmount / subtotal) * 100 : 0;
+  const couponCode = order.coupon_code || "";
+  const couponName = order.coupon_name || "";
   const gstRate = Math.max(0, Number(order.gst_rate) || 0);
   const gstAmount = Math.max(0, Number(order.gst_amount) || 0);
   const deliveryCharge = Math.max(0, Number(order.delivery_charge) || 0);
+  const deliveryBaseCharge = order.delivery_base_charge == null ? null : Math.max(0, Number(order.delivery_base_charge) || 0);
+  const deliveryDistanceCharge = order.delivery_distance_charge == null ? null : Math.max(0, Number(order.delivery_distance_charge) || 0);
+  const deliveryExpressCharge = order.delivery_express_charge == null ? null : Math.max(0, Number(order.delivery_express_charge) || 0);
+  const freeDelivery = order.free_delivery == null ? null : Boolean(order.free_delivery);
+  const deliveryDistanceKm = order.delivery_distance_km == null ? null : Number(order.delivery_distance_km);
+  const expressDelivery = Boolean(order.express_delivery);
   const taxMode = order.tax_mode === "Tax Inclusive" ? "Tax Inclusive" : "Tax Exclusive";
   const calculatedTotal = Math.max(0, subtotal - discountAmount)
     + (taxMode === "Tax Exclusive" ? gstAmount : 0)
@@ -482,6 +491,15 @@ const buildOrderPrintHtml = (order, receiptSettings, logoUrl, options = {}) => {
             font-weight: 700;
             color: #2b2129;
           }
+          .summary-detail {
+            padding-top: 0;
+            font-size: 10.5px;
+            color: #6b5f68;
+          }
+          .summary-detail span:last-child {
+            font-weight: 400;
+            color: #6b5f68;
+          }
           .discount-row span:last-child { color: #047857; }
           .grand-total {
             margin-top: 8px;
@@ -615,12 +633,43 @@ const buildOrderPrintHtml = (order, receiptSettings, logoUrl, options = {}) => {
 
               <div class="summary-box">
                 <div class="summary-row"><span>Subtotal</span><span>${formatCurrency(subtotal)}</span></div>
-                ${discountAmount > 0 ? `<div class="summary-row discount-row"><span>Discount</span><span>&minus;${formatCurrency(discountAmount)}</span></div>` : ""}
+                ${discountAmount > 0 ? `
+                  <div class="summary-row discount-row"><span>Discount</span><span>&minus;${formatCurrency(discountAmount)}</span></div>
+                  <div class="summary-row summary-detail discount-row">
+                    <span>${couponName || couponCode
+                      ? `Coupon: ${escapeHtml([couponName, couponCode && `(${couponCode})`].filter(Boolean).join(" "))} · `
+                      : ""}Effective savings: ${discountPercent.toFixed(2)}% of subtotal</span>
+                    <span></span>
+                  </div>
+                ` : ""}
                 <div class="summary-row">
-                  <span>GST (${escapeHtml(gstRate)}%, ${escapeHtml(taxMode)}${taxMode === "Tax Inclusive" ? " — incl." : ""})</span>
+                  <span>GST (${escapeHtml(gstRate)}%, ${escapeHtml(taxMode)})</span>
                   <span>${formatCurrency(gstAmount)}</span>
                 </div>
-                ${(!isInvoice || deliveryCharge > 0) ? `<div class="summary-row"><span>Delivery</span><span>${deliveryCharge > 0 ? formatCurrency(deliveryCharge) : "Free"}</span></div>` : ""}
+                <div class="summary-row summary-detail">
+                  <span>${taxMode === "Tax Inclusive"
+                    ? "Included in the discounted item total; not added again."
+                    : "Added to the discounted subtotal."}</span>
+                  <span></span>
+                </div>
+                ${`
+                  <div class="summary-row"><span>Delivery</span><span>${formatCurrency(deliveryCharge)}</span></div>
+                  ${[
+                    ["Base delivery", deliveryBaseCharge],
+                    ["Distance delivery", deliveryDistanceCharge],
+                    ["Express delivery", deliveryExpressCharge],
+                  ].filter(([, amount]) => amount != null).map(([label, amount]) =>
+                    `<div class="summary-row summary-detail"><span>${label}</span><span>${formatCurrency(amount)}</span></div>`
+                  ).join("")}
+                  ${deliveryCharge === 0
+                    ? `<div class="summary-row summary-detail"><span>${freeDelivery === true
+                      ? "Free delivery applied: order met the configured minimum at checkout."
+                      : "No delivery charge was recorded for this order."}</span><span></span></div>`
+                    : ""}
+                  ${deliveryDistanceKm != null
+                    ? `<div class="summary-row summary-detail"><span>Delivery distance: ${escapeHtml(deliveryDistanceKm)} km${expressDelivery ? " · Express delivery selected" : ""}</span><span></span></div>`
+                    : ""}
+                `}
                 <div class="summary-row grand-total"><span>Grand Total</span><span>${formatCurrency(totalAmount)}</span></div>
                 ${isInvoice && paidAmount != null ? `<div class="summary-row" style="margin-top:6px;"><span>Paid</span><span style="color:#047857;">${formatCurrency(paidAmount)}</span></div>` : ""}
                 ${isInvoice && balanceDue != null && balanceDue > 0 ? `<div class="summary-row"><span>Balance Due</span><span style="color:#be123c;">${formatCurrency(balanceDue)}</span></div>` : ""}

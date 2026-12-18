@@ -321,9 +321,13 @@ function OrderDetails() {
       ? storedSubtotal
       : itemSubtotal;
     const discountAmount = Math.max(0, Number(order.discount_amount) || 0);
+    const discountPercent = subtotal > 0 ? (discountAmount / subtotal) * 100 : 0;
     const gstRate = Math.max(0, Number(order.gst_rate) || 0);
     const gstAmount = Math.max(0, Number(order.gst_amount) || 0);
     const deliveryCharge = Math.max(0, Number(order.delivery_charge) || 0);
+    const deliveryBaseCharge = order.delivery_base_charge == null ? null : Math.max(0, Number(order.delivery_base_charge) || 0);
+    const deliveryDistanceCharge = order.delivery_distance_charge == null ? null : Math.max(0, Number(order.delivery_distance_charge) || 0);
+    const deliveryExpressCharge = order.delivery_express_charge == null ? null : Math.max(0, Number(order.delivery_express_charge) || 0);
     const taxMode = order.tax_mode === "Tax Inclusive" ? "Tax Inclusive" : "Tax Exclusive";
     const calculatedTotal = Math.max(0, subtotal - discountAmount)
       + (taxMode === "Tax Exclusive" ? gstAmount : 0)
@@ -344,9 +348,18 @@ function OrderDetails() {
       totalUnits,
       subtotal,
       discountAmount,
+      discountPercent,
+      couponCode: order.coupon_code || "",
+      couponName: order.coupon_name || "",
       gstRate,
       gstAmount,
       deliveryCharge,
+      deliveryBaseCharge,
+      deliveryDistanceCharge,
+      deliveryExpressCharge,
+      freeDelivery: order.free_delivery == null ? null : Boolean(order.free_delivery),
+      deliveryDistanceKm: order.delivery_distance_km == null ? null : Number(order.delivery_distance_km),
+      expressDelivery: Boolean(order.express_delivery),
       taxMode,
       totalAmount,
       paidAmount,
@@ -814,29 +827,69 @@ function OrderDetails() {
                       </span>
                     </div>
                     {pricing.discountAmount > 0 && (
-                      <div className="flex items-center justify-between gap-4">
-                        <span className="font-medium text-[var(--brand-muted)]">Discount</span>
-                        <span className="font-bold tabular-nums text-emerald-700">
-                          −{formatCurrency(pricing.discountAmount)}
-                        </span>
-                      </div>
+                      <>
+                        <div className="flex items-center justify-between gap-4">
+                          <span className="font-medium text-[var(--brand-muted)]">Discount</span>
+                          <span className="font-bold tabular-nums text-emerald-700">
+                            −{formatCurrency(pricing.discountAmount)}
+                          </span>
+                        </div>
+                        <p className="-mt-1 text-right text-xs text-[var(--brand-muted)]">
+                          {pricing.couponName || pricing.couponCode
+                            ? `Coupon: ${[pricing.couponName, pricing.couponCode && `(${pricing.couponCode})`].filter(Boolean).join(" ")} · `
+                            : ""}
+                          Effective savings: {pricing.discountPercent.toFixed(2)}% of subtotal
+                        </p>
+                      </>
                     )}
                     {(pricing.gstAmount > 0 || pricing.gstRate > 0) && (
-                      <div className="flex items-center justify-between gap-4">
-                        <span className="font-medium text-[var(--brand-muted)]">
-                          GST ({pricing.gstRate}%, {pricing.taxMode === "Tax Inclusive" ? "included" : "exclusive"})
-                        </span>
-                        <span className="font-bold tabular-nums text-[var(--brand-text)]">
-                          {formatCurrency(pricing.gstAmount)}
-                        </span>
-                      </div>
+                      <>
+                        <div className="flex items-center justify-between gap-4">
+                          <span className="font-medium text-[var(--brand-muted)]">
+                            GST ({pricing.gstRate}%, {pricing.taxMode === "Tax Inclusive" ? "inclusive" : "exclusive"})
+                          </span>
+                          <span className="font-bold tabular-nums text-[var(--brand-text)]">
+                            {formatCurrency(pricing.gstAmount)}
+                          </span>
+                        </div>
+                        <p className="-mt-1 text-right text-xs text-[var(--brand-muted)]">
+                          {pricing.taxMode === "Tax Inclusive"
+                            ? "Included in the discounted item total; not added again."
+                            : "Added to the discounted subtotal."}
+                        </p>
+                      </>
                     )}
                     <div className="flex items-center justify-between gap-4">
                       <span className="font-medium text-[var(--brand-muted)]">Delivery Charge</span>
                       <span className="font-bold tabular-nums text-[var(--brand-text)]">
-                        {pricing.deliveryCharge > 0 ? formatCurrency(pricing.deliveryCharge) : "Free"}
+                        {formatCurrency(pricing.deliveryCharge)}
                       </span>
                     </div>
+                    {[
+                      ["Base delivery", pricing.deliveryBaseCharge],
+                      ["Distance delivery", pricing.deliveryDistanceCharge],
+                      ["Express delivery", pricing.deliveryExpressCharge],
+                    ].filter(([, amount]) => amount != null).map(([label, amount]) => (
+                      <div key={label} className="flex items-center justify-between gap-4 pl-3 text-xs">
+                        <span className="text-[var(--brand-muted)]">{label}</span>
+                        <span className="font-semibold tabular-nums text-[var(--brand-muted)]">
+                          {formatCurrency(amount)}
+                        </span>
+                      </div>
+                    ))}
+                    {pricing.deliveryCharge === 0 && (
+                      <p className="-mt-1 text-right text-xs text-[var(--brand-muted)]">
+                        {pricing.freeDelivery === true
+                          ? "Free delivery applied because the order met the configured minimum at checkout."
+                          : "No delivery charge was recorded for this order."}
+                      </p>
+                    )}
+                    {pricing.deliveryDistanceKm != null && (
+                      <p className="-mt-1 text-right text-xs text-[var(--brand-muted)]">
+                        Delivery distance: {pricing.deliveryDistanceKm} km
+                        {pricing.expressDelivery ? " · Express delivery selected" : ""}
+                      </p>
+                    )}
                     <div className="mt-2 flex items-center justify-between gap-4 rounded-xl border border-[var(--brand-primary)]/20 bg-[var(--brand-primary)]/8 px-3.5 py-2.5">
                       <span className="text-sm font-extrabold text-[var(--brand-primary-dark)]">Grand Total</span>
                       <span className="text-lg font-black tabular-nums text-[var(--brand-primary-dark)]">
