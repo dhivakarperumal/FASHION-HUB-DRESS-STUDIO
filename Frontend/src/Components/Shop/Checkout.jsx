@@ -1173,8 +1173,16 @@ const Checkout = () => {
                       </div>
                     )}
                     <div className="flex justify-between gap-4">
+                      <dt className="text-[var(--brand-muted)]">Subtotal after coupon</dt>
+                      <dd className="font-semibold text-[var(--brand-text)]">{formatCurrency(discountedSubtotal)}</dd>
+                    </div>
+                    <div className="flex justify-between gap-4">
                       <dt className="text-[var(--brand-muted)]">
-                        {!pricingSettings ? "GST" : !pricingSettings.tax.enabled ? "GST (disabled)" : `GST (${taxRate}%${pricingSettings.tax.mode === "Tax Inclusive" ? ", included" : ""})`}
+                        {!pricingSettings
+                          ? "GST"
+                          : !pricingSettings.tax.enabled
+                            ? "GST (disabled)"
+                            : `GST (${taxRate}%, ${pricingSettings.tax.mode === "Tax Inclusive" ? "inclusive" : "exclusive"})`}
                       </dt>
                       <dd className="font-semibold text-[var(--brand-text)]">
                         {taxAmount == null
@@ -1182,8 +1190,17 @@ const Checkout = () => {
                           : formatCurrency(taxAmount)}
                       </dd>
                     </div>
+                    {pricingSettings && taxAmount != null && (
+                      <p className="text-right text-xs leading-5 text-[var(--brand-muted)]" role="note">
+                        {!pricingSettings.tax.enabled
+                          ? "GST is disabled; no GST is added."
+                          : pricingSettings.tax.mode === "Tax Inclusive"
+                            ? `${formatCurrency(taxAmount)} GST is included in the after-coupon subtotal; it is not added again.`
+                            : `${formatCurrency(discountedSubtotal)} × ${taxRate}% = ${formatCurrency(taxAmount)} GST added.`}
+                      </p>
+                    )}
                     <div className="flex justify-between gap-4">
-                      <dt className="text-[var(--brand-muted)]">Delivery charges</dt>
+                      <dt className="text-[var(--brand-muted)]">Delivery total</dt>
                       <dd className="font-semibold text-[var(--brand-text)]">
                         {pricingSettingsLoading
                           ? <SkeletonBlock className="h-4 w-20" />
@@ -1191,12 +1208,25 @@ const Checkout = () => {
                       </dd>
                     </div>
                     {deliveryCharge !== null && pricingSettings && (
-                      <p className="text-right text-xs leading-5 text-[var(--brand-muted)]" role="note">
-                        {`${formatCurrency(baseCharge || 0)} base + ${formatCurrency(distanceCharge || 0)} distance + ${formatCurrency(expressCharge || 0)} express = ${formatCurrency(deliveryCharge)} total`}
-                        {freeDelivery
-                          ? `. Free delivery: ${formatCurrency(discountedSubtotal)} subtotal after discounts meets the ${formatCurrency(pricingSettings.delivery.freeDeliveryMinimum)} minimum.`
-                          : deliveryCharge === 0 ? ". No delivery fees are configured." : "."}
-                      </p>
+                      <>
+                        <div className="space-y-1 pl-3 text-xs text-[var(--brand-muted)]">
+                          <div className="flex justify-between gap-4">
+                            <span>Base delivery</span><span>{formatCurrency(baseCharge || 0)}</span>
+                          </div>
+                          <div className="flex justify-between gap-4">
+                            <span>Distance charge{distanceKm != null ? ` (${distanceKm.toFixed(2)} km)` : ""}</span>
+                            <span>{formatCurrency(distanceCharge || 0)}</span>
+                          </div>
+                          <div className="flex justify-between gap-4">
+                            <span>Express delivery</span><span>{formatCurrency(expressCharge || 0)}</span>
+                          </div>
+                        </div>
+                        <p className="text-right text-xs leading-5 text-[var(--brand-muted)]" role="note">
+                          {freeDelivery
+                            ? `Free delivery: the after-coupon subtotal of ${formatCurrency(discountedSubtotal)} meets the ${formatCurrency(pricingSettings.delivery.freeDeliveryMinimum)} minimum.`
+                            : deliveryCharge === 0 ? "No delivery fees are configured." : "Delivery is added after tax."}
+                        </p>
+                      </>
                     )}
                     <div className="flex justify-between gap-4 border-t border-[var(--brand-border)] pt-3 text-base">
                       <dt className="font-extrabold text-[var(--brand-primary-dark)]">Order total</dt>
@@ -1208,6 +1238,15 @@ const Checkout = () => {
                           : formatCurrency(orderTotal)}
                       </dd>
                     </div>
+                    {orderTotal != null && pricingSettings && deliveryCharge != null && (
+                      <p className="text-right text-xs leading-5 text-[var(--brand-muted)]" role="note">
+                        Order total = {formatCurrency(discountedSubtotal)}
+                        {pricingSettings.tax.mode === "Tax Inclusive"
+                          ? " (GST included)"
+                          : ` + ${formatCurrency(taxAmount || 0)} GST`}
+                        {` + ${formatCurrency(deliveryCharge)} delivery = ${formatCurrency(orderTotal)}`}
+                      </p>
+                    )}
                   </dl>
                   {pricingSettingsError ? (
                     <div className="mt-3 flex items-start justify-between gap-3 rounded-lg border border-red-200 bg-red-50 p-3 text-xs text-red-700">

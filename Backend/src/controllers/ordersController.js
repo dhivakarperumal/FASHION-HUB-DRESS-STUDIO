@@ -202,7 +202,9 @@ export async function getMyOrders(request, response) {
   try {
     const [orders] = await db.execute(
       `SELECT id, order_no, customer_name, customer_phone, sub_total, discount_amount,
-              gst_amount, gst_rate, tax_mode, delivery_charge, total_amount, order_status AS status, created_at,
+              gst_amount, gst_rate, tax_mode, delivery_charge, delivery_base_charge,
+              delivery_distance_charge, delivery_express_charge, delivery_distance_km,
+              free_delivery, express_delivery, total_amount, order_status AS status, created_at,
               order_type, payment_status, payment_method, courier_name, courier_number,
               cancellation_reason, cancellation_notes, coupon_id, coupon_code, coupon_name
        FROM orders
@@ -249,6 +251,8 @@ export async function getMyOrders(request, response) {
       delivery_distance_charge: order.delivery_distance_charge == null ? null : Number(order.delivery_distance_charge),
       delivery_express_charge: order.delivery_express_charge == null ? null : Number(order.delivery_express_charge),
       delivery_distance_km: order.delivery_distance_km == null ? null : Number(order.delivery_distance_km),
+      free_delivery: order.free_delivery == null ? null : Boolean(Number(order.free_delivery)),
+      express_delivery: Boolean(Number(order.express_delivery)),
       total_amount: Number(order.total_amount),
       items: itemsByOrder.get(String(order.id)) || [],
       customers: customersByOrder.get(String(order.id)) || [],

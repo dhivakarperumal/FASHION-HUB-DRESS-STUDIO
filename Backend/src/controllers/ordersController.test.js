@@ -131,6 +131,11 @@ test("returns the saved order review with the customer's orders", async () => {
   assert.equal(response.body[0].review.review_image, "/uploads/reviews/review.png");
   assert.equal(response.body[0].coupon_code, "SAVE10");
   assert.equal(response.body[0].coupon_name, "Ten percent off");
+  assert.equal(response.body[0].delivery_base_charge, 0);
+  assert.equal(response.body[0].delivery_distance_charge, 0);
+  assert.equal(response.body[0].delivery_express_charge, 0);
+  assert.match(customerOrdersQuery, /delivery_base_charge/);
+  assert.match(customerOrdersQuery, /free_delivery, express_delivery/);
   assert.match(customerOrdersQuery, /coupon_code, coupon_name/);
 });
 

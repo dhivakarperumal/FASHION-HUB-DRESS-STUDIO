@@ -322,6 +322,7 @@ function OrderDetails() {
       : itemSubtotal;
     const discountAmount = Math.max(0, Number(order.discount_amount) || 0);
     const discountPercent = subtotal > 0 ? (discountAmount / subtotal) * 100 : 0;
+    const afterCouponSubtotal = Math.max(0, subtotal - discountAmount);
     const gstRate = Math.max(0, Number(order.gst_rate) || 0);
     const gstAmount = Math.max(0, Number(order.gst_amount) || 0);
     const deliveryCharge = Math.max(0, Number(order.delivery_charge) || 0);
@@ -329,7 +330,7 @@ function OrderDetails() {
     const deliveryDistanceCharge = order.delivery_distance_charge == null ? null : Math.max(0, Number(order.delivery_distance_charge) || 0);
     const deliveryExpressCharge = order.delivery_express_charge == null ? null : Math.max(0, Number(order.delivery_express_charge) || 0);
     const taxMode = order.tax_mode === "Tax Inclusive" ? "Tax Inclusive" : "Tax Exclusive";
-    const calculatedTotal = Math.max(0, subtotal - discountAmount)
+    const calculatedTotal = afterCouponSubtotal
       + (taxMode === "Tax Exclusive" ? gstAmount : 0)
       + deliveryCharge;
     const storedTotal = Number(order.total_amount);
@@ -349,6 +350,7 @@ function OrderDetails() {
       subtotal,
       discountAmount,
       discountPercent,
+      afterCouponSubtotal,
       couponApplied: Boolean(order.coupon_id || order.coupon_code || order.coupon_name),
       couponCode: order.coupon_code || "",
       couponName: order.coupon_name || "",
@@ -850,6 +852,12 @@ function OrderDetails() {
                         </p>
                       </>
                     )}
+                    <div className="flex items-center justify-between gap-4 border-t border-[var(--brand-border)]/70 pt-2">
+                      <span className="font-semibold text-[var(--brand-text)]">Subtotal after coupon</span>
+                      <span className="font-bold tabular-nums text-[var(--brand-text)]">
+                        {formatCurrency(pricing.afterCouponSubtotal)}
+                      </span>
+                    </div>
                     <div className="flex items-center justify-between gap-4">
                       <span className="font-medium text-[var(--brand-muted)]">
                         {pricing.gstAmount > 0 || pricing.gstRate > 0
@@ -867,12 +875,6 @@ function OrderDetails() {
                           ? "Included in the discounted item total; not added again."
                           : "Added to the discounted subtotal."}
                     </p>
-                    <div className="flex items-center justify-between gap-4">
-                      <span className="font-medium text-[var(--brand-muted)]">Delivery Charge</span>
-                      <span className="font-bold tabular-nums text-[var(--brand-text)]">
-                        {formatCurrency(pricing.deliveryCharge)}
-                      </span>
-                    </div>
                     {[
                       ["Base delivery", pricing.deliveryBaseCharge],
                       ["Distance delivery", pricing.deliveryDistanceCharge],
@@ -885,6 +887,12 @@ function OrderDetails() {
                         </span>
                       </div>
                     ))}
+                    <div className="flex items-center justify-between gap-4">
+                      <span className="font-medium text-[var(--brand-muted)]">Delivery total</span>
+                      <span className="font-bold tabular-nums text-[var(--brand-text)]">
+                        {formatCurrency(pricing.deliveryCharge)}
+                      </span>
+                    </div>
                     {pricing.deliveryCharge === 0 && (
                       <p className="-mt-1 text-right text-xs text-[var(--brand-muted)]">
                         {pricing.freeDelivery === true
@@ -904,6 +912,13 @@ function OrderDetails() {
                         {formatCurrency(pricing.totalAmount)}
                       </span>
                     </div>
+                    <p className="text-right text-xs leading-5 text-[var(--brand-muted)]">
+                      Order total = {formatCurrency(pricing.afterCouponSubtotal)}
+                      {pricing.taxMode === "Tax Inclusive"
+                        ? " (GST included)"
+                        : ` + ${formatCurrency(pricing.gstAmount)} GST`}
+                      {` + ${formatCurrency(pricing.deliveryCharge)} delivery.`}
+                    </p>
                   </div>
                 </div>
               </>

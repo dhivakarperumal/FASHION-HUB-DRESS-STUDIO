@@ -73,6 +73,94 @@ const ORDER_VIEWS = {
   },
 };
 
+function AdminOrderAmountBreakdown({ order }) {
+  const items = Array.isArray(order.items) ? order.items : [];
+  const itemSubtotal = items.reduce(
+    (sum, item) => sum + (Number(item.quantity) || 0) * (Number(item.price) || 0),
+    0,
+  );
+  const savedSubtotal = Number(order.sub_total);
+  const subtotal = order.sub_total != null && Number.isFinite(savedSubtotal)
+    ? savedSubtotal
+    : itemSubtotal;
+  const discount = Math.max(0, Number(order.discount_amount) || 0);
+  const afterCoupon = Math.max(0, subtotal - discount);
+  const gst = Math.max(0, Number(order.gst_amount) || 0);
+  const gstRate = Math.max(0, Number(order.gst_rate) || 0);
+  const taxInclusive = order.tax_mode === "Tax Inclusive";
+  const delivery = Math.max(0, Number(order.delivery_charge) || 0);
+  const total = Number(order.total_amount) || 0;
+  const couponDetails = [order.coupon_name, order.coupon_code && `(${order.coupon_code})`]
+    .filter(Boolean)
+    .join(" ");
+  const deliveryParts = [
+    ["Base delivery", order.delivery_base_charge],
+    ["Distance delivery", order.delivery_distance_charge],
+    ["Express delivery", order.delivery_express_charge],
+  ].filter(([, amount]) => amount != null);
+
+  return (
+    <details className="mt-1 text-left text-xs">
+      <summary className="cursor-pointer font-semibold text-[var(--brand-primary)] hover:underline">
+        View amount calculation
+      </summary>
+      <dl className="mt-2 min-w-56 space-y-1.5 rounded-lg border border-[var(--brand-border)] bg-[var(--brand-background)]/60 p-2.5 font-medium text-[var(--brand-muted)]">
+        <div className="flex justify-between gap-3">
+          <dt>1. Items subtotal</dt><dd className="text-right text-[var(--brand-text)]">{formatCurrency(subtotal)}</dd>
+        </div>
+        <div className="flex justify-between gap-3">
+          <dt>2. Coupon</dt>
+          <dd className="text-right text-[var(--brand-text)]">
+            {couponDetails || (discount > 0 ? "Details unavailable" : "None")}
+          </dd>
+        </div>
+        {discount > 0 && (
+          <div className="flex justify-between gap-3 text-emerald-700">
+            <dt>Coupon discount</dt><dd>−{formatCurrency(discount)}</dd>
+          </div>
+        )}
+        <div className="flex justify-between gap-3 border-t border-[var(--brand-border)] pt-1.5">
+          <dt>3. Subtotal after coupon</dt><dd className="text-right text-[var(--brand-text)]">{formatCurrency(afterCoupon)}</dd>
+        </div>
+        <div className="flex justify-between gap-3">
+          <dt>4. GST ({gstRate}%, {taxInclusive ? "inclusive" : "exclusive"})</dt>
+          <dd className="text-right text-[var(--brand-text)]">{formatCurrency(gst)}</dd>
+        </div>
+        <p className="text-right leading-4">
+          {gst === 0 && gstRate === 0
+            ? "No GST applied."
+            : taxInclusive
+              ? "GST is included in the after-coupon subtotal."
+              : `${formatCurrency(afterCoupon)} × ${gstRate}% is added.`}
+        </p>
+        {deliveryParts.map(([label, amount]) => (
+          <div key={label} className="flex justify-between gap-3">
+            <dt>{label}</dt><dd className="text-right text-[var(--brand-text)]">{formatCurrency(amount)}</dd>
+          </div>
+        ))}
+        <div className="flex justify-between gap-3">
+          <dt>5. Delivery total</dt><dd className="text-right text-[var(--brand-text)]">{formatCurrency(delivery)}</dd>
+        </div>
+        {delivery === 0 && (
+          <p className="text-right leading-4">
+            {Number(order.free_delivery) === 1
+              ? "Free delivery: the minimum was met at checkout."
+              : "No delivery charge was recorded."}
+          </p>
+        )}
+        <div className="flex justify-between gap-3 border-t border-[var(--brand-border)] pt-1.5 font-bold text-[var(--brand-primary-dark)]">
+          <dt>6. Order total</dt><dd className="text-right">{formatCurrency(total)}</dd>
+        </div>
+        <p className="text-right leading-4">
+          Total = {formatCurrency(afterCoupon)}
+          {taxInclusive ? " (GST included)" : ` + ${formatCurrency(gst)} GST`}
+          {` + ${formatCurrency(delivery)} delivery.`}
+        </p>
+      </dl>
+    </details>
+  );
+}
+
 const DEFAULT_FILTERS = {
   datePreset: "all",
   startDate: "",
@@ -1176,8 +1264,9 @@ const OrdersContent = ({ view = "all" }) => {
                         <span className="text-xs text-[var(--brand-muted)]">—</span>
                       )}
                     </td>
-                    <td className="whitespace-nowrap px-5 py-4 font-extrabold tabular-nums text-[var(--brand-primary-dark)]">
+                    <td className="px-5 py-4 font-extrabold tabular-nums text-[var(--brand-primary-dark)]">
                       {formatCurrency(Number(order.total_amount) || 0)}
+                      <AdminOrderAmountBreakdown order={order} />
                     </td>
                     <td className="px-5 py-4">
                       <CustomSelect
@@ -1304,6 +1393,7 @@ const OrdersContent = ({ view = "all" }) => {
                     </button>
                   </div>
                 </div>
+                <AdminOrderAmountBreakdown order={order} />
 
                 {(order.payment_method || order.payment_status) && (
                   <div className="mt-3 flex flex-wrap items-center gap-1.5">

@@ -335,6 +335,8 @@ const OrdersTab = ({
   const selectedItems = selectedOrder ? getOrderItems(selectedOrder) : [];
   const selectedCustomer = selectedOrder?.customers?.[0];
   const orderSubtotal = selectedOrder ? getOrderSubtotal(selectedOrder) : 0;
+  const orderDiscount = Number(selectedOrder?.discount_amount || 0);
+  const afterCouponSubtotal = Math.max(0, orderSubtotal - orderDiscount);
   const orderTax = Number(selectedOrder?.gst_amount || 0);
   const deliveryCharge = Number(selectedOrder?.delivery_charge || 0);
   const taxIncluded = selectedOrder?.tax_mode === "Tax Inclusive";
@@ -738,12 +740,6 @@ const OrdersTab = ({
                       <dt className="text-[var(--brand-muted)]">Subtotal</dt>
                       <dd className="font-medium text-[var(--brand-text)]">{formatCurrency(orderSubtotal)}</dd>
                     </div>
-                    {Number(selectedOrder.discount_amount) > 0 && (
-                      <div className="flex justify-between gap-3">
-                        <dt className="text-[var(--brand-muted)]">Discount</dt>
-                        <dd className="font-medium text-green-700">−{formatCurrency(Number(selectedOrder.discount_amount))}</dd>
-                      </div>
-                    )}
                     <div className="flex justify-between gap-3">
                       <dt className="text-[var(--brand-muted)]">Coupon applied</dt>
                       <dd className="text-right font-medium text-[var(--brand-text)]">
@@ -756,12 +752,29 @@ const OrdersTab = ({
                         {selectedOrder.coupon_name && <span className="block text-[10px] text-[var(--brand-muted)]">{selectedOrder.coupon_name}</span>}
                       </dd>
                     </div>
+                    {orderDiscount > 0 && (
+                      <div className="flex justify-between gap-3">
+                        <dt className="text-[var(--brand-muted)]">Coupon discount</dt>
+                        <dd className="font-medium text-green-700">−{formatCurrency(orderDiscount)}</dd>
+                      </div>
+                    )}
+                    <div className="flex justify-between gap-3">
+                      <dt className="text-[var(--brand-muted)]">Subtotal after coupon</dt>
+                      <dd className="font-medium text-[var(--brand-text)]">{formatCurrency(afterCouponSubtotal)}</dd>
+                    </div>
                     <div className="flex justify-between gap-3">
                       <dt className="text-[var(--brand-muted)]">
                         GST ({selectedOrder.gst_rate || 0}%, {taxIncluded ? "Tax Inclusive" : "Tax Exclusive"})
                       </dt>
                       <dd className="font-medium text-[var(--brand-text)]">{formatCurrency(orderTax)}</dd>
                     </div>
+                    <p className="text-right text-[10px] leading-4 text-[var(--brand-muted)]">
+                      {orderTax === 0
+                        ? "No GST was charged."
+                        : taxIncluded
+                          ? `${formatCurrency(orderTax)} GST is included in the after-coupon subtotal; it is not added again.`
+                          : `${formatCurrency(afterCouponSubtotal)} × ${Number(selectedOrder.gst_rate || 0)}% = ${formatCurrency(orderTax)} GST added.`}
+                    </p>
                     {hasDeliveryBreakdown ? (
                       <>
                         <div className="flex justify-between gap-3">
@@ -819,6 +832,13 @@ const OrdersTab = ({
                       <dt>Order Total</dt>
                       <dd>{formatCurrency(Number(selectedOrder.total_amount || 0))}</dd>
                     </div>
+                    <p className="text-right text-[10px] leading-4 text-[var(--brand-muted)]">
+                      Order total = {formatCurrency(afterCouponSubtotal)}
+                      {taxIncluded
+                        ? " (GST included)"
+                        : ` + ${formatCurrency(orderTax)} GST`}
+                      {` + ${formatCurrency(deliveryCharge)} delivery.`}
+                    </p>
                   </dl>
                 </section>
               </div>
