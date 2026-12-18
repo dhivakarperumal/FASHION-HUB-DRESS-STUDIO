@@ -388,12 +388,7 @@ const Shop = ({ offersOnly = false }) => {
     <main className="min-h-[70vh] bg-[var(--brand-background)]">
       <PageHeader title={pageTitle} breadcrumbTitle={pageTitle} />
       <PageContainer className="py-5 sm:py-6">
-        <div className="mb-5 grid items-center gap-4 lg:grid-cols-[260px_minmax(0,1fr)]">
-          <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-xs text-[var(--brand-muted)]">
-            <span>🏠</span>
-            <span>/</span>
-            <span className="font-semibold text-[var(--brand-primary-dark)]">{pageTitle}</span>
-          </nav>
+        <div className="mb-5">
           <div className="flex items-center gap-3">
             <p className="hidden text-xs font-semibold text-[var(--brand-primary-dark)] sm:block" aria-live="polite">
               {loading ? "Loading styles..." : !error && `Showing ${firstVisibleProduct}-${lastVisibleProduct} of ${filteredProducts.length} products`}
