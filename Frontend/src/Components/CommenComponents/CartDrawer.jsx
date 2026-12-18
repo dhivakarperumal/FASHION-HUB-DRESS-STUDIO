@@ -163,7 +163,7 @@ const CartDrawer = ({ isOpen, onClose }) => {
                           type="button"
                           onClick={() => setItemToRemove(item)}
                           aria-label={`Remove ${item.name || "item"}`}
-                          className="shrink-0 rounded p-1 text-[var(--brand-muted)] transition hover:bg-[var(--brand-danger)] hover:text-[var(--brand-danger)]"
+                          className="shrink-0 rounded p-1 text-[var(--brand-muted)] transition hover:bg-[var(--brand-danger)] hover:text-[var(--brand-surface)]"
                         >
                           <FiTrash2 size={16} />
                         </button>
