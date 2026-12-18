@@ -32,6 +32,7 @@ import {
   statusClassName,
 } from "./orderStatusHelpers";
 import { CancellationModal, ShipmentModal } from "./OrderActionModals";
+import { AdminSkeletonBlock } from "../Components/AdminSkeletons";
 
 const ORDER_VIEWS = {
   new: {
@@ -1072,11 +1073,18 @@ const OrdersContent = ({ view = "all" }) => {
           </button>
         </div>
       ) : loading ? (
-        <div className="flex min-h-[280px] flex-col items-center justify-center gap-3 rounded-2xl border border-[var(--brand-border)]/80 bg-[var(--brand-surface)] p-12 shadow-sm">
-          <div className="h-10 w-10 animate-spin rounded-full border-4 border-[var(--brand-primary)]/20 border-t-[var(--brand-primary)]" />
-          <p className="text-xs font-extrabold uppercase tracking-widest text-[var(--brand-muted)]">
-            Loading {config.title.toLowerCase()}...
-          </p>
+        <div className="grid gap-4 rounded-2xl border border-[var(--brand-border)]/80 bg-[var(--brand-surface)] p-4 shadow-sm md:grid-cols-2" role="status" aria-label={`Loading ${config.title.toLowerCase()}`}>
+          {[0, 1, 2, 3].map((item) => (
+            <article key={item} aria-hidden="true" className="flex gap-4 rounded-xl border border-[var(--brand-border)]/70 p-4">
+              <AdminSkeletonBlock className="h-24 w-20 shrink-0 rounded-lg" />
+              <div className="flex-1 space-y-3">
+                <AdminSkeletonBlock className="h-4 w-2/3" />
+                <AdminSkeletonBlock className="h-3 w-1/2" />
+                <AdminSkeletonBlock className="h-6 w-1/3 rounded-full" />
+                <AdminSkeletonBlock className="h-3 w-4/5" />
+              </div>
+            </article>
+          ))}
         </div>
       ) : filteredOrders.length === 0 ? (
         <div className="flex min-h-[280px] flex-col items-center justify-center gap-3 rounded-2xl border border-dashed border-[var(--brand-border)] bg-[var(--brand-surface)] p-12 text-center shadow-sm">

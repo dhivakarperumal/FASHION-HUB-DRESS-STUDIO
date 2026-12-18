@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { FiArrowLeft, FiImage, FiSave, FiRotateCcw, FiUpload, FiX } from "react-icons/fi";
 import { Link } from "react-router-dom";
 import { toast } from "react-hot-toast";
+import { AdminFormSkeleton, AdminSkeletonBlock } from "../Components/AdminSkeletons";
 import {
   DEFAULT_RECEIPT_SETTINGS,
   getReceiptSettings,
@@ -132,7 +133,7 @@ const ReceiptSettings = () => {
         <p className="mt-2 max-w-2xl text-sm text-[var(--brand-surface)]/75">Set the shop logo, name, contact details, address, and footer shown on printed bills.</p>
       </header>
 
-      <div className="grid items-start gap-6 xl:grid-cols-2">
+      <div className="relative grid items-start gap-6 xl:grid-cols-2" aria-busy={loading}>
         <form onSubmit={saveSettings} className="space-y-6 rounded-2xl border border-[var(--brand-border)] bg-[var(--brand-surface)] p-5 shadow-sm sm:p-7">
         <section className="space-y-5">
           <div className="space-y-3">
@@ -279,6 +280,15 @@ const ReceiptSettings = () => {
             </footer>
           </section>
         </aside>
+        {loading && (
+          <div className="absolute inset-0 z-10 grid gap-6 bg-[var(--brand-background)]/75 p-1 backdrop-blur-[1px] xl:grid-cols-2" role="status" aria-label="Loading receipt settings">
+            <AdminFormSkeleton fields={6} />
+            <section aria-hidden="true" className="rounded-2xl border border-[var(--brand-border)] bg-[var(--brand-surface)] p-6 shadow-sm">
+              <AdminSkeletonBlock className="h-5 w-1/2" />
+              <AdminSkeletonBlock className="mt-5 h-64 w-full rounded-xl" />
+            </section>
+          </div>
+        )}
       </div>
     </main>
   );

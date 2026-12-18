@@ -4,6 +4,7 @@ import { Link } from "react-router-dom";
 import { toast } from "react-hot-toast";
 import api from "../../api";
 import CustomSelect from "../../Components/CustomSelect.jsx";
+import { AdminFormSkeleton } from "../Components/AdminSkeletons";
 
 function normalizeSettings(data) {
   const rate = Number(data?.rate);
@@ -86,7 +87,7 @@ const TaxSettings = () => {
 
       <form onSubmit={saveSettings} className="space-y-6 rounded-2xl border border-[var(--brand-border)] bg-[var(--brand-surface)] p-5 shadow-sm sm:p-7">
         {loading ? (
-          <p role="status" className="text-sm text-[var(--brand-muted)]">Loading tax settings...</p>
+          <AdminFormSkeleton fields={3} />
         ) : error ? (
           <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-red-200 bg-red-50 p-4">
             <p role="alert" className="text-sm font-semibold text-red-700">{error}</p>

@@ -34,6 +34,7 @@ import {
   statusClassName,
 } from "./orderStatusHelpers";
 import { CancellationModal, ShipmentModal } from "./OrderActionModals";
+import { AdminDetailSkeleton } from "../Components/AdminSkeletons";
 
 const formatDateTime = (value) => {
   if (!value) return "—";
@@ -364,12 +365,7 @@ function OrderDetails() {
             <ArrowLeft size={15} aria-hidden="true" /> Back to All Orders
           </Link>
         </div>
-        <div className="flex min-h-[320px] flex-col items-center justify-center gap-3 rounded-2xl border border-[var(--brand-border)] bg-[var(--brand-surface)] p-10 shadow-sm" role="status">
-          <div className="h-10 w-10 animate-spin rounded-full border-4 border-[var(--brand-primary)]/20 border-t-[var(--brand-primary)]" />
-          <p className="text-xs font-extrabold uppercase tracking-widest text-[var(--brand-muted)]">
-            Loading order details...
-          </p>
-        </div>
+        <AdminDetailSkeleton />
       </section>
     );
   }

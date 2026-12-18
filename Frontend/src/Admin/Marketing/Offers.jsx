@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
+import { AdminCardGridSkeleton } from "../Components/AdminSkeletons";
 import {
   BadgeCheck,
   Check,
@@ -198,12 +199,7 @@ function Offers() {
   };
 
   if (offers === null) {
-    return (
-      <div className="flex min-h-48 flex-col items-center justify-center rounded-2xl border border-gray-200 bg-white p-12 shadow-sm">
-        <div className="mb-4 h-10 w-10 animate-spin rounded-full border-4 border-orange-100 border-t-primary" />
-        <p className="font-bold text-gray-500">Loading offers...</p>
-      </div>
-    );
+    return <AdminCardGridSkeleton count={6} columns="grid-cols-1 sm:grid-cols-2 xl:grid-cols-3" />;
   }
 
   const activeCount = offers.filter((offer) => getStatusLabel(offer) === "Active").length;

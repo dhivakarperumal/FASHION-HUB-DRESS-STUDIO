@@ -23,6 +23,7 @@ import {
 import api from "../../api";
 import { formatCurrency } from "../../utils/currency";
 import { getDiscountPercentage } from "../../utils/productPricing";
+import { AdminDetailSkeleton } from "../Components/AdminSkeletons";
 
 const BACKEND_URL = (
   import.meta.env.VITE_BACKEND_URL ||
@@ -248,18 +249,7 @@ function ProductDetail() {
   };
 
   if (loading && !product) {
-    return (
-      <section className="mx-auto max-w-7xl space-y-5 pb-10">
-        <div className="flex min-h-[50vh] items-center justify-center rounded-2xl border border-[var(--brand-border)] bg-[var(--brand-surface)] p-10 shadow-sm" role="status">
-          <div className="flex flex-col items-center gap-3">
-            <span className="h-10 w-10 animate-spin rounded-full border-4 border-[var(--brand-primary)]/20 border-t-[var(--brand-primary)]" />
-            <span className="text-xs font-extrabold uppercase tracking-widest text-[var(--brand-muted)]">
-              Loading product details...
-            </span>
-          </div>
-        </div>
-      </section>
-    );
+    return <AdminDetailSkeleton />;
   }
 
   if (!loading && !product) {

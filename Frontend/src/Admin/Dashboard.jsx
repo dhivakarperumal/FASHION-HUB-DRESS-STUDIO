@@ -28,6 +28,7 @@ import {
   Tag
 } from "lucide-react";
 import { Bar, Doughnut } from "react-chartjs-2";
+import { AdminSkeletonBlock } from "./Components/AdminSkeletons";
 import {
   Chart as ChartJS,
   CategoryScale,
@@ -634,7 +635,9 @@ const barLabels = revenueTrends.map((t) => t.label || t.month || "");
 
               <div className="relative z-10 mt-5 min-w-0 w-full">
                 <p className="truncate text-[32px] font-black leading-none tracking-tight text-white tabular-nums drop-shadow-sm">
-                  {card.value}
+                  {metricsLoading
+                    ? <AdminSkeletonBlock className="h-8 w-28 bg-white/25" />
+                    : card.value}
                 </p>
                 <div className="mt-3 inline-flex max-w-full items-center gap-1.5 rounded-full border border-white/15 bg-black/25 px-2.5 py-1 text-[10px] font-bold text-white/95 backdrop-blur-sm">
                   <span
@@ -736,7 +739,7 @@ const barLabels = revenueTrends.map((t) => t.label || t.month || "");
 
           <div className="relative h-[260px] w-full rounded-2xl border border-[var(--brand-border)]/70 bg-[var(--brand-background)]/45 p-3 pt-4 sm:h-[280px]">
             {metricsLoading
-              ? <div className="flex h-full items-center justify-center text-sm font-semibold text-[var(--brand-muted)]">Loading sales data…</div>
+              ? <div className="h-full" role="status" aria-label="Loading sales data"><AdminSkeletonBlock className="h-full w-full rounded-xl" /></div>
               : metricsError && !dashboardData
                 ? <div className="flex h-full items-center justify-center text-sm font-semibold text-[var(--brand-danger)]">Sales data is unavailable.</div>
                 : revenueTrends.length > 0

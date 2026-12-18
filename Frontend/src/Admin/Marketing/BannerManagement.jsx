@@ -18,6 +18,7 @@ import {
 import { toast } from "react-hot-toast";
 import { useAuth } from "../../PrivateRouter/AuthContext";
 import { resolveBackendImageUrl } from "../../Components/Home/productDisplay";
+import { AdminTableSkeleton, AdminCardGridSkeleton } from "../Components/AdminSkeletons";
 
 const BANNERS_CACHE_KEY = "admin:banners:cache";
 
@@ -378,7 +379,11 @@ const BannerManagement = () => {
                 </p>
             )}
             <div className="bg-[var(--brand-surface)] rounded-2xl border border-[var(--brand-border)]/80 shadow-sm overflow-hidden text-[var(--brand-text)]">
-                    {viewMode === "table" ? <div className="overflow-x-auto hide-scrollbar">
+                    {loading && filteredBanners.length === 0
+                        ? viewMode === "table"
+                            ? <AdminTableSkeleton rows={6} columns={5} />
+                            : <AdminCardGridSkeleton count={6} columns="grid-cols-1 sm:grid-cols-2 xl:grid-cols-3" />
+                        : viewMode === "table" ? <div className="overflow-x-auto hide-scrollbar">
                         <table className="w-full text-left border-collapse block md:table">
                             <thead className="hidden md:table-header-group">
                                 <tr className="bg-gradient-to-r from-[var(--brand-primary-dark)] via-[var(--brand-primary)] to-[var(--brand-primary)] text-[var(--brand-surface)]">

@@ -10,6 +10,7 @@ import { toast } from "react-hot-toast";
 import api from "../../api";
 import { formatCurrency as currency } from "../../utils/currency";
 import DateRangeFilter from "../Components/DateRangeFilter";
+import { AdminTableSkeleton } from "../Components/AdminSkeletons";
 
 const TEAL = "var(--brand-primary-dark)";
 const PURITIES = ["999", "916", "833", "750", "585"];
@@ -540,7 +541,7 @@ const Dealers = () => {
     </div>
 
     <ErrorBox message={error} retry={() => void fetchAll()} />
-    {loading ? <div className="flex min-h-64 items-center justify-center gap-3 rounded-xl border border-[var(--brand-surface)] bg-[var(--brand-surface)] text-sm font-bold text-[var(--brand-muted)]"><LoaderCircle className="animate-spin" /> Loading dealer records...</div> : <>
+    {loading ? <AdminTableSkeleton rows={7} columns={6} /> : <>
       {section === "dealers" && <>
         <section aria-label="Dealer search and filters" className="space-y-4 rounded-[22px] border border-[var(--brand-border)]/80 bg-[var(--brand-surface)] p-4 shadow-[0_8px_24px_rgba(var(--brand-text-rgb), 0.045)] sm:p-5">
           <div className="flex flex-wrap items-center gap-x-3 gap-y-3">

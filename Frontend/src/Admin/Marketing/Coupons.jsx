@@ -19,6 +19,7 @@ import {
 import toast from "react-hot-toast";
 import api from "../../api";
 import CustomSelect from "../../Components/CustomSelect.jsx";
+import { AdminSkeletonBlock, AdminTableSkeleton } from "../Components/AdminSkeletons";
 
 const emptyCoupon = {
   code: "",
@@ -255,10 +256,7 @@ function Coupons() {
 
   if (loading) {
     return (
-      <div className="flex min-h-48 flex-col items-center justify-center rounded-2xl border border-gray-200 bg-white p-12 shadow-sm">
-        <div className="mb-4 h-10 w-10 animate-spin rounded-full border-4 border-orange-100 border-t-primary" />
-        <p className="font-bold text-gray-500">Loading coupons...</p>
-      </div>
+      <AdminTableSkeleton rows={6} columns={6} />
     );
   }
 
@@ -576,7 +574,9 @@ function Coupons() {
               {formData.coupon_scope === "specific_products" && (
                 <fieldset className="rounded-2xl border border-orange-100 bg-orange-50/40 p-4">
                   <legend className="px-1 text-xs font-bold text-slate-700">Select products *</legend>
-                  {optionsLoading ? <p className="text-sm text-slate-500">Loading products...</p> : products.length ? (
+                  {optionsLoading ? <div className="space-y-2" role="status" aria-label="Loading products">
+                    {[0, 1, 2].map((item) => <AdminSkeletonBlock key={item} className="h-8 w-full rounded-lg" />)}
+                  </div> : products.length ? (
                     <div className="grid max-h-52 gap-2 overflow-y-auto sm:grid-cols-2">
                       {products.map((product) => (
                         <label key={product.value} className="flex items-center gap-2 rounded-lg bg-white px-3 py-2 text-sm text-slate-700">
@@ -592,7 +592,9 @@ function Coupons() {
               {formData.coupon_scope === "specific_categories" && (
                 <fieldset className="rounded-2xl border border-orange-100 bg-orange-50/40 p-4">
                   <legend className="px-1 text-xs font-bold text-slate-700">Select categories *</legend>
-                  {optionsLoading ? <p className="text-sm text-slate-500">Loading categories...</p> : categories.length ? (
+                  {optionsLoading ? <div className="space-y-2" role="status" aria-label="Loading categories">
+                    {[0, 1, 2].map((item) => <AdminSkeletonBlock key={item} className="h-8 w-full rounded-lg" />)}
+                  </div> : categories.length ? (
                     <div className="grid max-h-52 gap-2 overflow-y-auto sm:grid-cols-2">
                       {categories.map((category) => (
                         <label key={category.value} className="flex items-center gap-2 rounded-lg bg-white px-3 py-2 text-sm text-slate-700">

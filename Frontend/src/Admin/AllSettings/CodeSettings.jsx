@@ -4,6 +4,7 @@ import { Link } from "react-router-dom";
 import { toast } from "react-hot-toast";
 import api from "../../api";
 import CustomSelect from "../../Components/CustomSelect.jsx";
+import { AdminFormSkeleton } from "../Components/AdminSkeletons";
 
 const CODE_TYPES = [
   { key: "product", label: "Dress / Product" },
@@ -98,7 +99,7 @@ const CodeSettings = () => {
 
       <form onSubmit={saveSettings} className="space-y-6 rounded-2xl border border-[var(--brand-border)] bg-[var(--brand-surface)] p-5 shadow-sm sm:p-7">
         {loading ? (
-          <p className="text-sm text-[var(--brand-muted)]">Loading code settings...</p>
+          <AdminFormSkeleton fields={6} />
         ) : settings ? (
           <>
             <section className="grid gap-5 sm:grid-cols-2">

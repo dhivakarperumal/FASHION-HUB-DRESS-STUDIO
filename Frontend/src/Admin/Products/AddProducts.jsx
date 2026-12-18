@@ -20,6 +20,7 @@ import api from "../../api";
 import CustomSelect from "../../Components/CustomSelect.jsx";
 import { useAuth } from "../../PrivateRouter/AuthContext";
 import { formatCurrency } from "../../utils/currency";
+import { AdminFormSkeleton } from "../Components/AdminSkeletons";
 
 const SIZES = ["XS", "S", "M", "L", "XL", "XXL"];
 
@@ -679,9 +680,7 @@ const AddProducts = () => {
 
   if (fetching) {
     return (
-      <div className="py-20 text-center text-sm font-semibold text-[var(--brand-muted)]">
-        Loading dress details…
-      </div>
+      <AdminFormSkeleton fields={8} />
     );
   }
 

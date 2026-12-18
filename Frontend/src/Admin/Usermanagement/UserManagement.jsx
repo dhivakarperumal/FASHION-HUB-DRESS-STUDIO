@@ -27,6 +27,7 @@ import CustomSelect from "../../Components/CustomSelect.jsx";
 import { useAuth } from "../../PrivateRouter/AuthContext.jsx";
 import DateRangeFilter from "../Components/DateRangeFilter.jsx";
 import { resolveDatePreset } from "../Components/dateRange.js";
+import { AdminSkeletonBlock } from "../Components/AdminSkeletons";
 
 const CATEGORIES = [
   { key: "users", label: "Registered Users", icon: UsersRound },
@@ -561,7 +562,11 @@ export default function UserManagement() {
               </div>
 
               <div className="relative z-10 mt-5 min-w-0 w-full">
-                <p className="truncate text-[32px] font-black leading-none tracking-tight text-white tabular-nums drop-shadow-sm">{count}</p>
+                <p className="truncate text-[32px] font-black leading-none tracking-tight text-white tabular-nums drop-shadow-sm">
+                  {loading && uniqueCustomers.length === 0
+                    ? <AdminSkeletonBlock className="h-8 w-28 bg-white/25" />
+                    : count}
+                </p>
                 <div className="mt-3 inline-flex max-w-full items-center gap-1.5 rounded-full border border-white/15 bg-black/25 px-2.5 py-1 text-[10px] font-bold text-white/95 backdrop-blur-sm">
                   <span
                     style={{ backgroundColor: style.accentColor }}
@@ -675,7 +680,15 @@ export default function UserManagement() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-[var(--brand-surface)]">
-                {visibleCustomers.map((customer, index) => (
+                {loading ? Array.from({ length: 6 }, (_, index) => (
+                  <tr key={`customer-skeleton-${index}`} aria-hidden="true">
+                    <td className="px-5 py-4"><AdminSkeletonBlock className="h-3 w-6" /></td>
+                    <td className="px-5 py-4"><AdminSkeletonBlock className="h-4 w-40" /><AdminSkeletonBlock className="mt-2 h-3 w-28" /></td>
+                    <td className="px-5 py-4"><AdminSkeletonBlock className="h-3 w-24" /></td>
+                    <td className="px-5 py-4"><AdminSkeletonBlock className="h-3 w-28" /></td>
+                    <td className="px-5 py-4"><div className="flex justify-end"><AdminSkeletonBlock className="h-8 w-24 rounded-lg" /></div></td>
+                  </tr>
+                )) : visibleCustomers.map((customer, index) => (
                   <tr key={customer.id} className="transition hover:bg-[var(--brand-primary)]/5">
                     <td className="px-5 py-4 font-semibold text-[var(--brand-muted)]">{(safePage - 1) * PAGE_SIZE + index + 1}</td>
                     <td className="px-5 py-4">
@@ -707,7 +720,14 @@ export default function UserManagement() {
           </div>
         ) : (
           <div className="grid gap-3 p-4 sm:grid-cols-2 xl:grid-cols-3">
-            {visibleCustomers.map((customer) => (
+            {loading ? [0, 1, 2, 3, 4, 5].map((item) => (
+              <article key={item} aria-hidden="true" className="rounded-xl border border-[var(--brand-border)] bg-[var(--brand-surface)] p-4 shadow-sm">
+                <AdminSkeletonBlock className="h-4 w-2/3" />
+                <AdminSkeletonBlock className="mt-3 h-3 w-4/5" />
+                <AdminSkeletonBlock className="mt-2 h-3 w-1/2" />
+                <AdminSkeletonBlock className="mt-5 h-8 w-24 rounded-lg" />
+              </article>
+            )) : visibleCustomers.map((customer) => (
               <article key={customer.id} className="rounded-xl border border-[var(--brand-border)] bg-[var(--brand-surface)] p-4 shadow-sm transition hover:border-[var(--brand-primary)] hover:shadow-md">
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
