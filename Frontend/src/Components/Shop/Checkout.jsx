@@ -117,7 +117,7 @@ const CheckoutDropdown = ({
       const desiredHeight = Math.min(320, options.length * 40 + 12);
       const spaceAbove = triggerBounds.top - 12;
       const spaceBelow = window.innerHeight - triggerBounds.bottom - 12;
-      const shouldOpenAbove = spaceBelow < desiredHeight && spaceAbove > spaceBelow;
+      const shouldOpenAbove = spaceBelow < desiredHeight;
       const availableSpace = shouldOpenAbove ? spaceAbove : spaceBelow;
       setOpensAbove(shouldOpenAbove);
       setMenuMaxHeight(Math.max(80, Math.min(desiredHeight, availableSpace - 8)));
