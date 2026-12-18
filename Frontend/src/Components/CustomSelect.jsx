@@ -41,6 +41,7 @@ const CustomSelect = ({
   id,
   disabled = false,
   required = false,
+  showFocusRing = true,
   autoComplete,
   placeholder,
   "aria-label": ariaLabel,
@@ -183,9 +184,12 @@ const CustomSelect = ({
     onBlur?.(event);
   };
   const hasCustomClassName = Boolean(className.trim());
+  const focusRingClasses = showFocusRing
+    ? "focus:border-[var(--brand-primary)] focus:ring-4 focus:ring-[var(--brand-primary)]/10"
+    : "";
   const triggerClassName = hasCustomClassName
-    ? `relative flex items-center gap-3 text-left outline-none transition focus:border-[var(--brand-primary)] focus:ring-4 focus:ring-[var(--brand-primary)]/10 ${className}`
-    : "relative mt-1.5 flex min-h-11 w-full items-center gap-3 rounded-xl border border-[var(--brand-border)] bg-white px-3.5 pr-10 text-left text-sm text-[var(--brand-text)] outline-none transition focus:border-[var(--brand-primary)] focus:ring-4 focus:ring-[var(--brand-primary)]/10";
+    ? `relative flex items-center gap-3 text-left outline-none transition ${focusRingClasses} ${className}`
+    : `relative mt-1.5 flex min-h-11 w-full items-center gap-3 rounded-xl border border-[var(--brand-border)] bg-white px-3.5 pr-10 text-left text-sm text-[var(--brand-text)] outline-none transition ${focusRingClasses}`;
   const wrapperSizingClasses = className.split(/\s+/).filter((token) =>
     token.startsWith("w-") ||
     token.startsWith("min-w-") ||
@@ -219,7 +223,7 @@ const CustomSelect = ({
           className={`${triggerClassName} ${triggerSizingClass} cursor-pointer ${disabled ? "cursor-not-allowed opacity-60" : ""}`}
           style={{
             ...buttonProps.style,
-            ...(isOpen ? {
+            ...(isOpen && showFocusRing ? {
               borderColor: "var(--brand-primary)",
               boxShadow: "0 0 0 4px rgba(var(--brand-primary-rgb), 0.1)",
             } : {}),

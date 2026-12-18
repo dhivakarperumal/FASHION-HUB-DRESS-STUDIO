@@ -196,6 +196,7 @@ const ContactPage = () => {
                     name="subject"
                     value={form.subject}
                     onChange={updateField}
+                    showFocusRing={false}
                     className="min-w-0 flex-1 appearance-none bg-transparent text-sm text-[var(--brand-muted)] outline-none"
                   >
                     <option value="">Select Subject</option>
