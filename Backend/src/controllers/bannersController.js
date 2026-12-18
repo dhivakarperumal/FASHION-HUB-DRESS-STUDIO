@@ -82,7 +82,7 @@ export async function uploadBannerImage(request, response) {
     return response.status(400).json({ message: "Select a banner image to upload." });
   }
   return response.status(201).json({
-    url: `${request.protocol}://${request.get("host")}/uploads/banners/${request.file.filename}`,
+    url: `/uploads/banners/${request.file.filename}`,
   });
 }
 
