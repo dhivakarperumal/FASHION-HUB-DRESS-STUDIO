@@ -6,13 +6,13 @@ import {
   Search,
   X,
   LayoutGrid,
-  LoaderCircle,
   RefreshCw,
   SlidersHorizontal,
 } from "lucide-react";
 import api from "../../api";
 import PageContainer from "../CommenComponents/PageContainer";
 import PageHeader from "../CommenComponents/PageHeader";
+import { ProductGridSkeleton, SkeletonBlock } from "../CommenComponents/Skeletons";
 import CustomSelect from "../CustomSelect.jsx";
 import ProductCard from "../Home/ProductCard";
 import { getProductImageUrl } from "../Home/productDisplay";
@@ -391,9 +391,11 @@ const Shop = ({ offersOnly = false }) => {
       <PageContainer className="py-5 sm:py-6">
         <div className="mb-5">
           <div className="flex items-center gap-3">
-            <p className="hidden text-xs font-semibold text-[var(--brand-primary-dark)] sm:block" aria-live="polite">
-              {loading ? "Loading styles..." : !error && `Showing ${firstVisibleProduct}-${lastVisibleProduct} of ${filteredProducts.length} products`}
-            </p>
+            <div className="hidden text-xs font-semibold text-[var(--brand-primary-dark)] sm:block" aria-live="polite">
+              {loading
+                ? <SkeletonBlock className="h-3 w-28" />
+                : !error && `Showing ${firstVisibleProduct}-${lastVisibleProduct} of ${filteredProducts.length} products`}
+            </div>
             <label className="relative min-w-0 flex-1 sm:max-w-[280px] sm:ml-auto">
               <Search size={16} aria-hidden="true" className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--brand-muted)]" />
               <input
@@ -439,7 +441,9 @@ const Shop = ({ offersOnly = false }) => {
                 <LayoutGrid size={16} /> Categories
               </h2>
               <div className="space-y-0 p-2.5 xl:p-3">
-                {categories.map((category) => {
+                {loading ? [0, 1, 2, 3, 4].map((item) => (
+                  <SkeletonBlock key={item} className="my-1.5 h-5 w-full" />
+                )) : categories.map((category) => {
                   const isSelected = activeCategoryPill === category;
                   const count = category === "All" ? products.length : products.filter((product) => singularizeTerm(product.category) === singularizeTerm(category)).length;
                   return (
@@ -480,7 +484,7 @@ const Shop = ({ offersOnly = false }) => {
                     />
                   );
                 }) : categoriesLoading ? (
-                  <p className="text-xs text-[var(--brand-muted)]">Loading subcategories…</p>
+                  <SkeletonBlock className="h-4 w-3/4" />
                 ) : categoriesError ? (
                   <p className="text-xs text-[var(--brand-danger)]" role="alert">{categoriesError}</p>
                 ) : (
@@ -529,7 +533,11 @@ const Shop = ({ offersOnly = false }) => {
                     (product.availableSizes || []).some((productSize) => normalizeSize(productSize) === normalizeSize(size))).length}
                   onChange={() => setSizeFilters((current) => current.includes(size) ? current.filter((item) => item !== size) : [...current, size])}
                 />
-              )) : <p className="text-xs text-[var(--brand-muted)]">No sizes available.</p>}
+              )) : loading ? (
+                <div className="space-y-2">
+                  {[0, 1, 2].map((item) => <SkeletonBlock key={item} className="h-4 w-4/5" />)}
+                </div>
+              ) : <p className="text-xs text-[var(--brand-muted)]">No sizes available.</p>}
             </FilterSection>
 
             <FilterSection title="Rating">
@@ -570,10 +578,10 @@ const Shop = ({ offersOnly = false }) => {
           </aside>
 
           {loading ? (
-            <div className="flex min-h-64 items-center justify-center gap-2 text-sm text-[var(--brand-muted)]" role="status">
-              <LoaderCircle size={18} className="animate-spin" aria-hidden="true" />
-              Loading products…
-            </div>
+            <ProductGridSkeleton
+              count={8}
+              className={`min-w-0 grid grid-cols-1 gap-4 sm:grid-cols-2 ${filtersOpen ? "xl:grid-cols-4" : "xl:grid-cols-5"}`}
+            />
           ) : error ? (
             <div className="flex min-h-64 flex-col items-center justify-center text-center" role="alert">
               <p className="text-sm text-[var(--brand-danger)]">{error}</p>

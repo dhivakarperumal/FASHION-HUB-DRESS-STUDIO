@@ -5,7 +5,6 @@ import {
   BadgeCheck,
   Check,
   Heart,
-  LoaderCircle,
   MessageSquareText,
   Minus,
   PackageCheck,
@@ -23,6 +22,7 @@ import { StoreContext } from "../../PrivateRouter/StoreContext";
 import { useAuth } from "../../PrivateRouter/AuthContext";
 import PageContainer from "../CommenComponents/PageContainer";
 import PageHeader from "../CommenComponents/PageHeader";
+import { SkeletonBlock } from "../CommenComponents/Skeletons";
 import RelatedProducts from "./RelatedProducts";
 import { getProductImageUrl, resolveBackendImageUrl } from "../Home/productDisplay";
 import { formatCurrency } from "../../utils/currency";
@@ -87,6 +87,38 @@ const DetailGroup = ({ title, fields }) => {
     </section>
   );
 };
+
+const ProductDetailSkeleton = () => (
+  <main className="min-h-[60vh] bg-[var(--brand-background)]">
+    <PageHeader title="Product Details" breadcrumbTitle="Shop" />
+    <PageContainer className="py-8 sm:py-10">
+      <div role="status" aria-label="Loading product details" aria-busy="true">
+        <div className="grid gap-8 lg:grid-cols-2">
+          <div>
+            <SkeletonBlock className="aspect-square w-full rounded-2xl" />
+            <div className="mt-4 flex gap-3">
+              {[0, 1, 2, 3].map((item) => <SkeletonBlock key={item} className="h-20 w-20 shrink-0 rounded-xl" />)}
+            </div>
+          </div>
+          <div className="flex flex-col gap-5">
+            <SkeletonBlock className="h-8 w-4/5" />
+            <SkeletonBlock className="h-4 w-1/3" />
+            <SkeletonBlock className="h-8 w-1/2" />
+            <SkeletonBlock className="h-4 w-full" />
+            <SkeletonBlock className="h-4 w-5/6" />
+            <div className="flex gap-3">
+              {[0, 1, 2, 3].map((item) => <SkeletonBlock key={item} className="h-10 w-16 rounded-lg" />)}
+            </div>
+            <div className="flex gap-3 pt-3">
+              <SkeletonBlock className="h-12 flex-1 rounded-xl" />
+              <SkeletonBlock className="h-12 flex-1 rounded-xl" />
+            </div>
+          </div>
+        </div>
+      </div>
+    </PageContainer>
+  </main>
+);
 
 const ProductDetail = () => {
   const { id } = useParams();
@@ -245,17 +277,7 @@ const ProductDetail = () => {
   const rating = Number(product?.rating) > 0 ? Number(product.rating) : averageReviewRating;
 
   if (productLoading) {
-    return (
-      <main className="min-h-[60vh] bg-[var(--brand-background)]">
-        <PageHeader title="Product Details" breadcrumbTitle="Shop" />
-        <PageContainer className="py-20">
-          <div className="flex items-center justify-center gap-2 text-sm text-[var(--brand-muted)]" role="status">
-            <LoaderCircle size={18} className="animate-spin" aria-hidden="true" />
-            Loading product details…
-          </div>
-        </PageContainer>
-      </main>
-    );
+    return <ProductDetailSkeleton />;
   }
 
   if (!product) {
@@ -967,9 +989,20 @@ const ProductDetail = () => {
                 )}
 
                 {productReviewsLoading ? (
-                  <div className="flex items-center gap-2 py-8 text-sm text-[var(--brand-muted)]" role="status">
-                    <LoaderCircle size={17} className="animate-spin" aria-hidden="true" />
-                    Loading reviews…
+                  <div className="grid gap-4 py-4 md:grid-cols-2" role="status" aria-label="Loading reviews">
+                    {[0, 1, 2, 3].map((item) => (
+                      <article key={item} aria-hidden="true" className="rounded-2xl border border-[var(--brand-border)] bg-white p-4">
+                        <div className="flex items-center gap-3">
+                          <SkeletonBlock className="h-10 w-10 rounded-full" />
+                          <div className="flex-1 space-y-2">
+                            <SkeletonBlock className="h-3 w-1/2" />
+                            <SkeletonBlock className="h-3 w-1/3" />
+                          </div>
+                        </div>
+                        <SkeletonBlock className="mt-4 h-3 w-full" />
+                        <SkeletonBlock className="mt-2 h-3 w-4/5" />
+                      </article>
+                    ))}
                   </div>
                 ) : reviewsError ? (
                   <div className="rounded-xl border border-[var(--brand-danger)]/25 bg-[var(--brand-background)] p-4" role="alert">

@@ -25,6 +25,7 @@ import { StoreContext } from "../../PrivateRouter/StoreContext";
 import { categoriesWithProducts, getCategorySubcategories } from "../../utils/categoryFilters";
 import api from "../../api";
 import { getProductImageUrl } from "../Home/productDisplay";
+import { SkeletonBlock } from "./Skeletons";
 
 const INFO_PAGES = [
   { label: "About Us", to: "/about" },
@@ -924,10 +925,21 @@ const Navbar = () => {
                   id="navbar-product-search-results"
                   role="listbox"
                   aria-label="Product search results"
+                  aria-busy={searchProductsLoading}
                   className="ml-auto mt-2 w-full overflow-hidden rounded-xl border border-[var(--brand-gold-light)]/70 bg-white shadow-sm lg:w-[40%]"
                 >
                   {searchProductsLoading ? (
-                    <p className="px-4 py-3 text-sm text-[var(--brand-muted)]">Loading products...</p>
+                    <div className="space-y-3 px-3 py-3" aria-hidden="true">
+                      {[0, 1, 2].map((item) => (
+                        <div key={item} aria-hidden="true" className="flex items-center gap-3">
+                          <SkeletonBlock className="h-11 w-11 shrink-0 rounded-lg" />
+                          <div className="flex-1 space-y-2">
+                            <SkeletonBlock className="h-3 w-3/4" />
+                            <SkeletonBlock className="h-3 w-1/3" />
+                          </div>
+                        </div>
+                      ))}
+                    </div>
                   ) : searchProductsError ? (
                     <p role="alert" className="px-4 py-3 text-sm text-[var(--brand-danger)]">
                       {searchProductsError}

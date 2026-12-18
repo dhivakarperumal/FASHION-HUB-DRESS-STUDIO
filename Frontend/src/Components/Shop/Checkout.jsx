@@ -6,6 +6,7 @@ import { StoreContext } from "../../PrivateRouter/StoreContext";
 import { useAuth } from "../../PrivateRouter/AuthContext";
 import PageContainer from "../CommenComponents/PageContainer";
 import PageHeader from "../CommenComponents/PageHeader";
+import { SkeletonBlock } from "../CommenComponents/Skeletons";
 import { resolveBackendImageUrl } from "../Home/productDisplay";
 import { formatCurrency } from "../../utils/currency";
 import { calculateDeliveryEstimate } from "../../utils/deliveryDistance";
@@ -298,6 +299,45 @@ function makeBuyNowCheckoutItem(selection) {
     variant_size: size,
   };
 }
+
+const CheckoutSkeleton = () => (
+  <div role="status" aria-label="Loading checkout" aria-busy="true">
+    <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1.35fr)_minmax(330px,0.8fr)]">
+      <div className="space-y-5">
+        <section className="rounded-2xl border border-[var(--brand-border)] bg-white p-5 shadow-sm sm:p-7">
+          <SkeletonBlock className="h-6 w-2/3" />
+          <SkeletonBlock className="mt-3 h-4 w-1/2" />
+          <SkeletonBlock className="mt-6 h-11 w-full rounded-xl" />
+          <div className="mt-5 grid gap-3 sm:grid-cols-2">
+            {[0, 1, 2, 3].map((item) => <SkeletonBlock key={item} className="h-11 rounded-xl" />)}
+          </div>
+          <SkeletonBlock className="mt-5 h-24 w-full rounded-xl" />
+        </section>
+        <section className="rounded-2xl border border-[var(--brand-border)] bg-white p-5 shadow-sm sm:p-7">
+          <SkeletonBlock className="h-5 w-1/2" />
+          <SkeletonBlock className="mt-4 h-10 w-full rounded-xl" />
+        </section>
+      </div>
+      <section className="rounded-2xl border border-[var(--brand-border)] bg-white p-5 shadow-sm sm:p-6">
+        <SkeletonBlock className="h-6 w-1/2" />
+        <div className="mt-5 space-y-4">
+          {[0, 1, 2].map((item) => (
+            <div key={item} className="flex items-center gap-3">
+              <SkeletonBlock className="h-16 w-16 shrink-0 rounded-xl" />
+              <div className="flex-1 space-y-2">
+                <SkeletonBlock className="h-4 w-4/5" />
+                <SkeletonBlock className="h-3 w-1/2" />
+              </div>
+            </div>
+          ))}
+        </div>
+        <SkeletonBlock className="mt-6 h-4 w-full" />
+        <SkeletonBlock className="mt-3 h-4 w-4/5" />
+        <SkeletonBlock className="mt-6 h-12 w-full rounded-xl" />
+      </section>
+    </div>
+  </div>
+);
 
 const Checkout = () => {
   const { cart, loadingCart, updateCartQuantity, fetchCart } = useContext(StoreContext);
@@ -794,10 +834,7 @@ const Checkout = () => {
       <PageHeader title="Checkout" breadcrumbTitle="Checkout" />
       <PageContainer className="py-6 sm:py-8">
         {!isBuyNow && loadingCart ? (
-          <div className="flex min-h-64 items-center justify-center gap-3 text-sm font-semibold text-[var(--brand-muted)]" role="status">
-            <span className="h-6 w-6 animate-spin rounded-full border-2 border-[var(--brand-primary)] border-t-transparent" />
-            Loading your cart…
-          </div>
+          <CheckoutSkeleton />
         ) : checkoutItems.length === 0 ? (
           <section className="mx-auto max-w-xl rounded-2xl border border-[var(--brand-border)] bg-white px-6 py-14 text-center shadow-sm">
             <PackageCheck size={32} className="mx-auto text-[var(--brand-primary)]" aria-hidden="true" />
@@ -826,17 +863,21 @@ const Checkout = () => {
                   <div className="mb-5">
                     <div className="block text-xs font-bold text-[var(--brand-text)]">
                       <label htmlFor="saved-address">Use a saved address</label>
-                      <CheckoutDropdown
-                        id="saved-address"
-                        value={selectedSavedAddressId}
-                        onChange={selectSavedAddress}
-                        options={savedAddresses.map((savedAddress) => ({
-                          value: String(savedAddress.id),
-                          label: `${savedAddress.name} — ${savedAddress.street}, ${savedAddress.city} (${savedAddress.pinCode})`,
-                        }))}
-                        placeholder={savedAddressesLoading ? "Loading saved addresses..." : "Select a saved address"}
-                        disabled={savedAddressesLoading || savedAddresses.length === 0}
-                      />
+                      {savedAddressesLoading ? (
+                        <SkeletonBlock className="mt-1.5 h-11 w-full rounded-xl" />
+                      ) : (
+                        <CheckoutDropdown
+                          id="saved-address"
+                          value={selectedSavedAddressId}
+                          onChange={selectSavedAddress}
+                          options={savedAddresses.map((savedAddress) => ({
+                            value: String(savedAddress.id),
+                            label: `${savedAddress.name} — ${savedAddress.street}, ${savedAddress.city} (${savedAddress.pinCode})`,
+                          }))}
+                          placeholder="Select a saved address"
+                          disabled={savedAddresses.length === 0}
+                        />
+                      )}
                     </div>
                     {savedAddressesError ? (
                       <p className="mt-2 text-xs font-semibold text-red-700" role="alert">
@@ -1126,12 +1167,18 @@ const Checkout = () => {
                       <dt className="text-[var(--brand-muted)]">
                         {!pricingSettings ? "GST" : !pricingSettings.tax.enabled ? "GST (disabled)" : `GST (${taxRate}%${pricingSettings.tax.mode === "Tax Inclusive" ? ", included" : ""})`}
                       </dt>
-                      <dd className="font-semibold text-[var(--brand-text)]">{taxAmount == null ? "—" : formatCurrency(taxAmount)}</dd>
+                      <dd className="font-semibold text-[var(--brand-text)]">
+                        {taxAmount == null
+                          ? (pricingSettingsLoading ? <SkeletonBlock className="h-4 w-16" /> : "—")
+                          : formatCurrency(taxAmount)}
+                      </dd>
                     </div>
                     <div className="flex justify-between gap-4">
                       <dt className="text-[var(--brand-muted)]">Delivery charges</dt>
                       <dd className="font-semibold text-[var(--brand-text)]">
-                        {formatCurrency(deliveryCharge ?? 0)}
+                        {pricingSettingsLoading
+                          ? <SkeletonBlock className="h-4 w-20" />
+                          : formatCurrency(deliveryCharge ?? 0)}
                       </dd>
                     </div>
                     {deliveryCharge !== null && pricingSettings && (
@@ -1145,7 +1192,11 @@ const Checkout = () => {
                     <div className="flex justify-between gap-4 border-t border-[var(--brand-border)] pt-3 text-base">
                       <dt className="font-extrabold text-[var(--brand-primary-dark)]">Order total</dt>
                       <dd className="font-black text-[var(--brand-primary-dark)]">
-                        {orderTotal == null ? (pricingSettingsLoading ? "Loading..." : formatCurrency(0)) : formatCurrency(orderTotal)}
+                        {orderTotal == null
+                          ? (pricingSettingsLoading
+                            ? <SkeletonBlock className="h-5 w-20" />
+                            : formatCurrency(0))
+                          : formatCurrency(orderTotal)}
                       </dd>
                     </div>
                   </dl>

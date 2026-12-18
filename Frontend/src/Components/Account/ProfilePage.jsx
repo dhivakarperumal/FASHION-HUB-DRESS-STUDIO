@@ -5,6 +5,7 @@ import { AuthContext } from "../../PrivateRouter/AuthContext";
 import api from "../../api";
 import PageContainer from "../CommenComponents/PageContainer";
 import PageHeader from "../CommenComponents/PageHeader";
+import { SkeletonBlock } from "../CommenComponents/Skeletons";
 import AddressesTab from "./ProfileTabs/AddressesTab";
 import ChangePasswordTab from "./ProfileTabs/ChangePasswordTab";
 import OrdersTab from "./ProfileTabs/OrdersTab";
@@ -43,6 +44,34 @@ const TAB_ICONS = {
   address: MapPin,
   password: KeyRound,
 };
+
+const ProfileSkeleton = () => (
+  <div role="status" aria-label="Loading account" aria-busy="true">
+    <div className="grid items-start gap-6 lg:grid-cols-[270px_minmax(0,1fr)]">
+      <aside className="overflow-hidden rounded-2xl border border-[#edcbb9] bg-[#fffaf6] p-4 shadow-sm">
+        <div className="mb-5 flex flex-col items-center gap-2 rounded-xl bg-[var(--brand-primary-dark)] p-5">
+          <SkeletonBlock className="h-5 w-2/3 bg-white/20" />
+          <SkeletonBlock className="h-3 w-4/5 bg-white/20" />
+        </div>
+        <div className="space-y-2">
+          {[0, 1, 2, 3, 4, 5].map((item) => <SkeletonBlock key={item} className="h-12 w-full rounded-xl" />)}
+        </div>
+      </aside>
+      <section className="overflow-hidden rounded-2xl border border-[#edcbb9] bg-[#fffdfb] shadow-sm">
+        <div className="bg-[var(--brand-primary-dark)] px-5 py-5 sm:px-7">
+          <SkeletonBlock className="h-6 w-48 bg-white/20" />
+        </div>
+        <div className="grid gap-5 p-5 sm:grid-cols-2 sm:p-7">
+          <SkeletonBlock className="h-16 rounded-xl" />
+          <SkeletonBlock className="h-16 rounded-xl" />
+          <SkeletonBlock className="h-16 rounded-xl" />
+          <SkeletonBlock className="h-16 rounded-xl" />
+          <SkeletonBlock className="h-12 rounded-xl sm:col-span-2" />
+        </div>
+      </section>
+    </div>
+  </div>
+);
 
 const ProfilePage = () => {
   const { logout } = useContext(AuthContext);
@@ -115,10 +144,7 @@ const ProfilePage = () => {
       <PageHeader title="My Account" />
       <PageContainer className="py-6 sm:py-8">
         {loading ? (
-          <div className="flex min-h-72 items-center justify-center gap-3 text-sm font-semibold text-[var(--brand-muted)]" role="status">
-            <span className="h-6 w-6 animate-spin rounded-full border-2 border-[var(--brand-primary)] border-t-transparent" />
-            Loading your account…
-          </div>
+          <ProfileSkeleton />
         ) : loadError ? (
           <section className="rounded-2xl border border-[var(--brand-danger)] bg-white p-6 text-center shadow-sm" role="alert">
             <p className="font-semibold text-[var(--brand-danger)]">{loadError}</p>

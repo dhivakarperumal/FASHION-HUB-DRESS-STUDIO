@@ -21,6 +21,7 @@ import {
 import toast from "react-hot-toast";
 import api from "../../../api";
 import CustomSelect from "../../CustomSelect.jsx";
+import { SkeletonBlock } from "../../CommenComponents/Skeletons";
 import { formatCurrency } from "../../../utils/currency";
 import { formatBusinessDayDeliveryWindow } from "../../../utils/deliveryDate";
 import { resolveBackendImageUrl } from "../../Home/productDisplay";
@@ -358,9 +359,19 @@ const OrdersTab = ({
       </div>
 
       {loading ? (
-        <div className="flex min-h-48 items-center justify-center gap-3 text-sm font-semibold text-[var(--brand-muted)]" role="status">
-          <span className="h-5 w-5 animate-spin rounded-full border-2 border-[var(--brand-primary)] border-t-transparent" />
-          Loading your orders…
+        <div className="grid gap-4 xl:grid-cols-2" role="status" aria-label="Loading orders">
+          {[0, 1, 2, 3].map((item) => (
+            <article key={item} aria-hidden="true" className="flex min-w-0 flex-col gap-4 rounded-2xl border border-[#f0dfd4] bg-white p-3.5 shadow-sm sm:flex-row sm:items-center sm:p-4">
+              <SkeletonBlock className="h-36 w-full shrink-0 rounded-xl sm:h-32 sm:w-28" />
+              <div className="min-w-0 flex-1 space-y-3">
+                <SkeletonBlock className="h-5 w-2/3" />
+                <SkeletonBlock className="h-3 w-1/2" />
+                <SkeletonBlock className="h-6 w-1/3 rounded-full" />
+                <SkeletonBlock className="h-4 w-4/5" />
+              </div>
+              <SkeletonBlock className="h-10 w-28 shrink-0 rounded-full" />
+            </article>
+          ))}
         </div>
       ) : error ? (
         <div className="rounded-2xl border border-red-200 bg-white px-6 py-10 text-center" role="alert">
