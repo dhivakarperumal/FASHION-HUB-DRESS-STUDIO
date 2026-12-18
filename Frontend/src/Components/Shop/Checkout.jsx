@@ -1,5 +1,5 @@
-import { useContext, useEffect, useState } from "react";
-import { CreditCard, LocateFixed, LockKeyhole, MapPin, Minus, PackageCheck, Plus, Tag } from "lucide-react";
+import { useContext, useEffect, useRef, useState } from "react";
+import { ChevronDown, CreditCard, LocateFixed, LockKeyhole, MapPin, Minus, PackageCheck, Plus, Tag } from "lucide-react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import toast from "react-hot-toast";
 import { StoreContext } from "../../PrivateRouter/StoreContext";
@@ -74,6 +74,167 @@ const STATES = [
 
 const inputClass = "mt-1.5 min-h-11 w-full rounded-xl border border-[var(--brand-border)] bg-white px-3.5 text-sm text-[var(--brand-text)] outline-none transition placeholder:text-[var(--brand-muted)] focus:border-[var(--brand-primary)] focus:ring-4 focus:ring-[var(--brand-primary)]/10";
 const MISSING_STORE_LOCATION_MESSAGE = "The store delivery location is not saved in the delivery settings. Please contact the shop to calculate delivery charges.";
+
+const CheckoutDropdown = ({
+  id,
+  value,
+  options,
+  onChange,
+  placeholder,
+  disabled = false,
+  required = false,
+}) => {
+  const [isOpen, setIsOpen] = useState(false);
+  const [activeIndex, setActiveIndex] = useState(-1);
+  const containerRef = useRef(null);
+  const triggerRef = useRef(null);
+  const selectedIndex = options.findIndex((option) => option.value === value);
+  const selectedOption = selectedIndex >= 0 ? options[selectedIndex] : null;
+  const enabledIndexes = options.flatMap((option, index) => option.disabled ? [] : [index]);
+  const firstOptionIndex = enabledIndexes[0] ?? -1;
+
+  useEffect(() => {
+    if (!isOpen) return undefined;
+    const closeOnOutsideClick = (event) => {
+      if (!containerRef.current?.contains(event.target)) setIsOpen(false);
+    };
+    document.addEventListener("mousedown", closeOnOutsideClick);
+    return () => document.removeEventListener("mousedown", closeOnOutsideClick);
+  }, [isOpen]);
+
+  useEffect(() => {
+    if (isOpen && activeIndex >= 0) {
+      document.getElementById(`${id}-option-${activeIndex}`)?.scrollIntoView({ block: "nearest" });
+    }
+  }, [activeIndex, id, isOpen]);
+
+  const openMenu = () => {
+    if (disabled) return;
+    setActiveIndex(selectedIndex >= 0 ? selectedIndex : firstOptionIndex);
+    setIsOpen(true);
+  };
+
+  const selectOption = (option) => {
+    if (option.disabled) return;
+    onChange(option.value);
+    setIsOpen(false);
+    triggerRef.current?.focus();
+  };
+
+  const handleKeyDown = (event) => {
+    if (event.key === "Escape" && isOpen) {
+      event.preventDefault();
+      setIsOpen(false);
+      return;
+    }
+
+    if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+      event.preventDefault();
+      const direction = event.key === "ArrowDown" ? 1 : -1;
+      if (!isOpen) {
+        const selectedPosition = enabledIndexes.indexOf(selectedIndex);
+        const nextPosition = selectedPosition < 0
+          ? (direction > 0 ? 0 : enabledIndexes.length - 1)
+          : Math.max(0, Math.min(enabledIndexes.length - 1, selectedPosition + direction));
+        setActiveIndex(enabledIndexes[nextPosition] ?? -1);
+        setIsOpen(true);
+        return;
+      }
+
+      const activePosition = enabledIndexes.indexOf(activeIndex);
+      const nextPosition = Math.max(0, Math.min(enabledIndexes.length - 1, activePosition + direction));
+      setActiveIndex(enabledIndexes[nextPosition] ?? -1);
+      return;
+    }
+
+    if ((event.key === "Enter" || event.key === " ") && isOpen && activeIndex >= 0) {
+      event.preventDefault();
+      selectOption(options[activeIndex]);
+      return;
+    }
+    if ((event.key === "Enter" || event.key === " ") && !isOpen) {
+      event.preventDefault();
+      openMenu();
+      return;
+    }
+    if (isOpen && event.key === "Home") {
+      event.preventDefault();
+      setActiveIndex(firstOptionIndex);
+    } else if (isOpen && event.key === "End") {
+      event.preventDefault();
+      setActiveIndex(enabledIndexes[enabledIndexes.length - 1] ?? -1);
+    }
+  };
+
+  return (
+    <div ref={containerRef} className="relative mt-1.5">
+      <button
+        ref={triggerRef}
+        id={id}
+        type="button"
+        role="combobox"
+        aria-haspopup="listbox"
+        aria-expanded={isOpen}
+        aria-controls={`${id}-listbox`}
+        aria-activedescendant={isOpen && activeIndex >= 0 ? `${id}-option-${activeIndex}` : undefined}
+        aria-required={required}
+        disabled={disabled}
+        onClick={() => (isOpen ? setIsOpen(false) : openMenu())}
+        onBlur={(event) => {
+          if (!containerRef.current?.contains(event.relatedTarget)) setIsOpen(false);
+        }}
+        onKeyDown={handleKeyDown}
+        className={`${inputClass} mt-0 flex cursor-pointer items-center justify-between gap-3 text-left font-semibold ${
+          isOpen ? "border-[var(--brand-primary)] ring-4 ring-[var(--brand-primary)]/10" : ""
+        } ${disabled ? "cursor-not-allowed bg-[var(--brand-background)] opacity-60" : ""}`}
+      >
+        <span className={selectedOption ? "truncate" : "truncate text-[var(--brand-muted)]"}>
+          {selectedOption?.label || placeholder}
+        </span>
+        <ChevronDown
+          size={17}
+          aria-hidden="true"
+          className={`shrink-0 text-[var(--brand-primary)] transition-transform ${isOpen ? "rotate-180" : ""}`}
+        />
+      </button>
+      {isOpen && (
+        <div
+          id={`${id}-listbox`}
+          role="listbox"
+          aria-labelledby={id}
+          className="absolute left-0 right-0 top-full z-50 mt-1 max-h-60 overflow-y-auto rounded-xl border border-[var(--brand-primary)]/20 bg-white p-1.5 shadow-[0_12px_30px_rgba(74,15,53,0.18)] ring-1 ring-[var(--brand-primary)]/10"
+        >
+          {options.map((option, index) => {
+            const selected = option.value === value;
+            const active = index === activeIndex;
+            return (
+              <div
+                key={`${option.value}-${index}`}
+                id={`${id}-option-${index}`}
+                role="option"
+                aria-selected={selected}
+                aria-disabled={option.disabled || undefined}
+                onMouseEnter={() => !option.disabled && setActiveIndex(index)}
+                onClick={() => selectOption(option)}
+                className={`flex min-h-10 items-center rounded-lg px-3 text-sm transition-colors ${
+                  option.disabled
+                    ? "cursor-not-allowed text-[var(--brand-muted)] opacity-60"
+                    : selected
+                      ? "bg-[var(--brand-primary)] font-semibold text-white"
+                      : active
+                        ? "bg-[var(--brand-primary)]/10 font-medium text-[var(--brand-primary-dark)]"
+                        : "cursor-pointer text-[var(--brand-text)] hover:bg-[var(--brand-primary)] hover:text-white"
+                }`}
+              >
+                {option.label}
+              </div>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+};
 
 function getFirstImage(value) {
   let images = value;
@@ -650,24 +811,20 @@ const Checkout = () => {
                   </div>
 
                   <div className="mb-5">
-                    <label className="block text-xs font-bold text-[var(--brand-text)]">
-                      Use a saved address
-                      <select
-                        className={inputClass}
+                    <div className="block text-xs font-bold text-[var(--brand-text)]">
+                      <label htmlFor="saved-address">Use a saved address</label>
+                      <CheckoutDropdown
+                        id="saved-address"
                         value={selectedSavedAddressId}
-                        onChange={(event) => selectSavedAddress(event.target.value)}
+                        onChange={selectSavedAddress}
+                        options={savedAddresses.map((savedAddress) => ({
+                          value: String(savedAddress.id),
+                          label: `${savedAddress.name} — ${savedAddress.street}, ${savedAddress.city} (${savedAddress.pinCode})`,
+                        }))}
+                        placeholder={savedAddressesLoading ? "Loading saved addresses..." : "Select a saved address"}
                         disabled={savedAddressesLoading || savedAddresses.length === 0}
-                      >
-                        <option value="">
-                          {savedAddressesLoading ? "Loading saved addresses..." : "Select a saved address"}
-                        </option>
-                        {savedAddresses.map((savedAddress) => (
-                          <option key={savedAddress.id} value={String(savedAddress.id)}>
-                            {savedAddress.name} — {savedAddress.street}, {savedAddress.city} ({savedAddress.pinCode})
-                          </option>
-                        ))}
-                      </select>
-                    </label>
+                      />
+                    </div>
                     {savedAddressesError ? (
                       <p className="mt-2 text-xs font-semibold text-red-700" role="alert">
                         {savedAddressesError}{" "}
@@ -750,23 +907,33 @@ const Checkout = () => {
                       City *
                       <input className={inputClass} value={address.city} onChange={(event) => updateAddress("city", event.target.value)} placeholder="Enter your city" autoComplete="address-level2" required />
                     </label>
-                    <label className="block text-xs font-bold text-[var(--brand-text)]">
-                      State *
-                      <select className={inputClass} value={address.state} onChange={(event) => updateAddress("state", event.target.value)} autoComplete="address-level1" required>
-                        <option value="" disabled>Select your state</option>
-                        {STATES.map((state) => <option key={state} value={state}>{state}</option>)}
-                      </select>
-                    </label>
-                    <label className="block text-xs font-bold text-[var(--brand-text)]">
-                      Country *
-                      <select className={inputClass} value={address.country} onChange={(event) => updateAddress("country", event.target.value)} autoComplete="country-name" required>
-                        <option value="" disabled>Select your country</option>
-                        <option value="India">India</option>
-                        {address.country && address.country !== "India" && (
-                          <option value={address.country}>{address.country}</option>
-                        )}
-                      </select>
-                    </label>
+                    <div className="block text-xs font-bold text-[var(--brand-text)]">
+                      <label htmlFor="address-state">State *</label>
+                      <CheckoutDropdown
+                        id="address-state"
+                        value={address.state}
+                        onChange={(value) => updateAddress("state", value)}
+                        options={STATES.map((state) => ({ value: state, label: state }))}
+                        placeholder="Select your state"
+                        required
+                      />
+                    </div>
+                    <div className="block text-xs font-bold text-[var(--brand-text)]">
+                      <label htmlFor="address-country">Country *</label>
+                      <CheckoutDropdown
+                        id="address-country"
+                        value={address.country}
+                        onChange={(value) => updateAddress("country", value)}
+                        options={[
+                          { value: "India", label: "India" },
+                          ...(address.country && address.country !== "India"
+                            ? [{ value: address.country, label: address.country }]
+                            : []),
+                        ]}
+                        placeholder="Select your country"
+                        required
+                      />
+                    </div>
                     <label className="block text-xs font-bold text-[var(--brand-text)]">
                       PIN code *
                       <input className={inputClass} inputMode="numeric" pattern="[0-9]{6}" maxLength={6} value={address.pinCode} onChange={(event) => updateAddress("pinCode", event.target.value)} placeholder="Enter 6-digit PIN code" autoComplete="postal-code" required />
