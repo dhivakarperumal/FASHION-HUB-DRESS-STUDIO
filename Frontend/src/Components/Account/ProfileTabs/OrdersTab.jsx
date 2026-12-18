@@ -20,6 +20,7 @@ import {
 } from "lucide-react";
 import toast from "react-hot-toast";
 import api from "../../../api";
+import CustomSelect from "../../CustomSelect.jsx";
 import { formatCurrency } from "../../../utils/currency";
 import { formatBusinessDayDeliveryWindow } from "../../../utils/deliveryDate";
 import { resolveBackendImageUrl } from "../../Home/productDisplay";
@@ -856,7 +857,7 @@ const OrdersTab = ({
                   <label htmlFor="order-review-product" className="block text-xs font-bold text-[var(--brand-text)]">
                     Product
                   </label>
-                  <select
+                  <CustomSelect
                     id="order-review-product"
                     value={reviewProductIndex}
                     onChange={(event) => setReviewProductIndex(Number(event.target.value))}
@@ -867,7 +868,7 @@ const OrdersTab = ({
                         {item.product_name || "Ordered product"}
                       </option>
                     ))}
-                  </select>
+                  </CustomSelect>
                 </div>
               ) : (
                 <p className="text-sm font-semibold text-[var(--brand-primary-dark)]">

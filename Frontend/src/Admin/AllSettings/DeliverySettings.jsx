@@ -5,6 +5,7 @@ import { toast } from "react-hot-toast";
 import api from "../../api";
 import { formatCurrency } from "../../utils/currency";
 import { getCurrentCoordinates, reverseGeocodeCoordinates } from "../../utils/geolocation";
+import CustomSelect from "../../Components/CustomSelect.jsx";
 
 function normalizeSettings(data) {
   const baseCharge = Number(data?.baseCharge);
@@ -382,7 +383,7 @@ const DeliverySettings = () => {
               </label>
               <label className="block text-sm font-semibold text-[var(--brand-text)]">
                 Delivery service area
-                <select
+                <CustomSelect
                   value={settings.deliveryArea}
                   onChange={(event) => setSettings((current) => ({ ...current, deliveryArea: event.target.value }))}
                   className="mt-2 block w-full rounded-xl border border-[var(--brand-border)] bg-white px-4 py-3 text-sm font-normal text-[var(--brand-text)] outline-none focus:border-[var(--brand-primary)] focus:ring-2 focus:ring-[var(--brand-primary)]"
@@ -390,7 +391,7 @@ const DeliverySettings = () => {
                   <option value="Local">Local</option>
                   <option value="City">City</option>
                   <option value="Custom radius">Custom radius</option>
-                </select>
+                </CustomSelect>
               </label>
               <label className="flex min-h-12 cursor-pointer items-center justify-between gap-4 rounded-xl border border-[var(--brand-border)] px-4 py-3 text-sm font-semibold text-[var(--brand-text)]">
                 Offer express delivery

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import CustomSelect from "../../Components/CustomSelect.jsx";
 import {
   CalendarDays,
   Check,
@@ -1171,7 +1172,7 @@ const OrdersContent = ({ view = "all" }) => {
                       {formatCurrency(Number(order.total_amount) || 0)}
                     </td>
                     <td className="px-5 py-4">
-                      <select
+                      <CustomSelect
                         value=""
                         onChange={(event) => handleStatusChange(order, event.target.value)}
                         disabled={updatingOrderId === order.id || getAvailableOrderStatuses(order.status).length === 0}
@@ -1184,7 +1185,7 @@ const OrdersContent = ({ view = "all" }) => {
                         {getAvailableOrderStatuses(order.status).map((status) => (
                           <option key={status} value={status}>{status}</option>
                         ))}
-                      </select>
+                      </CustomSelect>
                     </td>
                     <td className="px-5 py-4 text-right">
                       <div className="flex justify-end gap-2">
@@ -1231,7 +1232,7 @@ const OrdersContent = ({ view = "all" }) => {
                       S No. {index + 1}
                     </span>
                   </div>
-                  <select
+                  <CustomSelect
                     value=""
                     onChange={(event) => handleStatusChange(order, event.target.value)}
                     disabled={updatingOrderId === order.id || getAvailableOrderStatuses(order.status).length === 0}
@@ -1244,7 +1245,7 @@ const OrdersContent = ({ view = "all" }) => {
                     {getAvailableOrderStatuses(order.status).map((status) => (
                       <option key={status} value={status}>{status}</option>
                     ))}
-                  </select>
+                  </CustomSelect>
                 </div>
 
                 <div className="mt-4">

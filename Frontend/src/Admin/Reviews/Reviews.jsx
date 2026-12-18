@@ -18,7 +18,6 @@ import {
   Camera,
   Upload,
   ChevronRight,
-  ChevronDown,
   RefreshCw,
 } from "lucide-react";
 import api from "../../api.js";
@@ -773,7 +772,6 @@ const Reviews = () => {
                         </option>
                       ))}
                     </CustomSelect>
-                    <ChevronDown className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[var(--brand-muted)]" />
                   </div>
                 </div>
               </div>

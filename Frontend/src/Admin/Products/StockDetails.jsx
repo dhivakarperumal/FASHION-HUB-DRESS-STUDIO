@@ -2,6 +2,7 @@ import React, { useState, useEffect, useCallback, useRef } from "react";
 import { createPortal } from "react-dom";
 import { useAdmin } from "../../PrivateRouter/AdminContext";
 import { useAuth } from "../../PrivateRouter/AuthContext";
+import CustomSelect from "../../Components/CustomSelect.jsx";
 import api from "../../api";
 import { formatCurrency } from "../../utils/currency";
 import { toast, Toaster } from "react-hot-toast";
@@ -455,7 +456,7 @@ const StockDetails = () => {
                         />
                     </label>
                     <div className="flex flex-nowrap items-center gap-2">
-                        <select
+                        <CustomSelect
                             aria-label="Filter products by stock status"
                             value={statusFilter}
                             onChange={(event) => {
@@ -469,7 +470,7 @@ const StockDetails = () => {
                             <option>In Stock</option>
                             <option>Low Stock</option>
                             <option>Out of Stock</option>
-                        </select>
+                        </CustomSelect>
                         <button
                             type="button"
                             onClick={() => setIsAddStockOpen(true)}

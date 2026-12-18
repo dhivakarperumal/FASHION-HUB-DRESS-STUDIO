@@ -3,6 +3,7 @@ import { FiArrowLeft, FiHash, FiSave } from "react-icons/fi";
 import { Link } from "react-router-dom";
 import { toast } from "react-hot-toast";
 import api from "../../api";
+import CustomSelect from "../../Components/CustomSelect.jsx";
 
 const CODE_TYPES = [
   { key: "product", label: "Dress / Product" },
@@ -114,7 +115,7 @@ const CodeSettings = () => {
               </label>
               <label className="block text-sm font-semibold text-[var(--brand-text)]">
                 Separator
-                <select
+                <CustomSelect
                   value={settings.separator}
                   onChange={(event) => updateSetting("separator", event.target.value)}
                   className="mt-2 block w-full rounded-xl border border-[var(--brand-border)] bg-[var(--brand-surface)] px-4 py-3 text-sm font-normal text-[var(--brand-text)] outline-none focus:border-[var(--brand-primary)] focus:bg-[var(--brand-surface)] focus:ring-2 focus:ring-[var(--brand-primary)]"
@@ -122,7 +123,7 @@ const CodeSettings = () => {
                   <option value="-">Hyphen (-)</option>
                   <option value="_">Underscore (_)</option>
                   <option value="/">Slash (/)</option>
-                </select>
+                </CustomSelect>
               </label>
             </section>
 

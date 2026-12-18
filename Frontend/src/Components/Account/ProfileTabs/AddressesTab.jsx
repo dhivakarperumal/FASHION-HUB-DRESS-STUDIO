@@ -3,6 +3,7 @@ import { AlertTriangle, MapPin, Pencil, Plus, Trash2, X } from "lucide-react";
 import { toast } from "react-hot-toast";
 import api from "../../../api";
 import { profileInputClass } from "./profileStyles";
+import CustomSelect from "../../CustomSelect.jsx";
 
 const EMPTY_DELIVERY_ADDRESS = {
   name: "",
@@ -249,18 +250,18 @@ const AddressesTab = ({ profile }) => {
               </label>
               <label className="block text-xs font-bold text-[var(--brand-text)]">
                 State *
-                <select className={profileInputClass} value={deliveryAddress.state} onChange={(event) => updateDeliveryAddress("state", event.target.value)} autoComplete="address-level1" required>
+                <CustomSelect className={profileInputClass} value={deliveryAddress.state} onChange={(event) => updateDeliveryAddress("state", event.target.value)} autoComplete="address-level1" required>
                   <option value="">Select State</option>
                   {["Andhra Pradesh", "Karnataka", "Kerala", "Maharashtra", "Tamil Nadu", "Telangana", "Other"].map((state) => (
                     <option key={state} value={state}>{state}</option>
                   ))}
-                </select>
+                </CustomSelect>
               </label>
               <label className="block text-xs font-bold text-[var(--brand-text)]">
                 Country *
-                <select className={profileInputClass} value={deliveryAddress.country} onChange={(event) => updateDeliveryAddress("country", event.target.value)} autoComplete="country-name" required>
+                <CustomSelect className={profileInputClass} value={deliveryAddress.country} onChange={(event) => updateDeliveryAddress("country", event.target.value)} autoComplete="country-name" required>
                   <option value="India">India</option>
-                </select>
+                </CustomSelect>
               </label>
               <label className="block text-xs font-bold text-[var(--brand-text)]">
                 PIN code *

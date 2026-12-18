@@ -973,7 +973,7 @@ export default function UserManagement() {
 
               <label className="block text-xs font-bold text-[var(--brand-text)]">
                 Role <span className="ml-0.5 text-rose-600">*</span>
-                <select
+                <CustomSelect
                   required
                   value={userForm.role}
                   disabled={!canAssignAdminRole}
@@ -991,7 +991,7 @@ export default function UserManagement() {
                       {editingUser.role.charAt(0).toUpperCase() + editingUser.role.slice(1)} (current)
                     </option>
                   )}
-                </select>
+                </CustomSelect>
                 <span className="mt-1.5 block text-[11px] font-medium text-[var(--brand-muted)]">
                   {!canAssignAdminRole
                     ? "Only a super admin can change account roles."
@@ -1002,14 +1002,14 @@ export default function UserManagement() {
               {editingUser ? (
                 <label className="block text-xs font-bold text-[var(--brand-text)] sm:col-span-2">
                   Account Status
-                  <select
+                  <CustomSelect
                     value={userForm.status}
                     onChange={(event) => setUserForm((current) => ({ ...current, status: event.target.value }))}
                     className="mt-1.5 w-full rounded-xl border border-[var(--brand-border)] bg-[var(--brand-background)]/40 px-3.5 py-2.5 text-sm font-semibold text-[var(--brand-text)] outline-none transition focus:border-[var(--brand-primary)] focus:bg-[var(--brand-surface)] focus:ring-4 focus:ring-[var(--brand-primary)]/10"
                   >
                     <option value="Active">Active</option>
                     <option value="Inactive">Inactive</option>
-                  </select>
+                  </CustomSelect>
                 </label>
               ) : (
                 <label className="block text-xs font-bold text-[var(--brand-text)] sm:col-span-2">

@@ -633,7 +633,7 @@ const Users = () => {
                             ))}
                             <label className="text-xs font-semibold text-[var(--brand-text)]">
                                 Role
-                                <select name="role" value={formData.role} onChange={(event) => setFormData((current) => ({ ...current, role: event.target.value }))} className="mt-1.5 w-full rounded-lg border border-[var(--brand-border)] bg-[var(--brand-surface)] px-3 py-2.5 text-sm font-normal outline-none focus:border-[var(--brand-primary)]">
+                                <CustomSelect name="role" value={formData.role} onChange={(event) => setFormData((current) => ({ ...current, role: event.target.value }))} className="mt-1.5 w-full rounded-lg border border-[var(--brand-border)] bg-[var(--brand-surface)] px-3 py-2.5 text-sm font-normal outline-none focus:border-[var(--brand-primary)]">
                                     {isSuperAdminUsersPage ? (
                                         <option value="admin">Admin</option>
                                     ) : (
@@ -644,7 +644,7 @@ const Users = () => {
                                             <option value="admin">Admin</option>
                                         </>
                                     )}
-                                </select>
+                                </CustomSelect>
                             </label>
                             {!isEditing && (
                                 <label className="text-xs font-semibold text-[var(--brand-text)]">

@@ -3,7 +3,6 @@ import { createPortal } from "react-dom";
 import {
   BadgeCheck,
   CalendarDays,
-  ChevronDown,
   ChevronLeft,
   ChevronRight,
   CircleAlert,
@@ -19,6 +18,7 @@ import {
 } from "lucide-react";
 import toast from "react-hot-toast";
 import api from "../../api";
+import CustomSelect from "../../Components/CustomSelect.jsx";
 
 const emptyCoupon = {
   code: "",
@@ -379,8 +379,8 @@ function Coupons() {
           />
         </label>
         <div className="flex flex-wrap items-center gap-3">
-          <div className="relative">
-            <select
+          <div className="w-full max-w-[220px]">
+            <CustomSelect
               value={statusFilter}
               onChange={(event) => {
                 setStatusFilter(event.target.value);
@@ -392,8 +392,7 @@ function Coupons() {
               <option value="All">Select Status</option>
               <option value="active">Active</option>
               <option value="inactive">Inactive</option>
-            </select>
-            <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
+            </CustomSelect>
           </div>
           <div className="flex items-center gap-3">
           <div className="flex rounded-xl border border-gray-200 bg-white p-1 shadow-sm">
@@ -534,10 +533,10 @@ function Coupons() {
                   <textarea rows={2} maxLength={5000} name="description" value={formData.description || ""} onChange={handleChange} placeholder="Brief description of the coupon..." className={`${inputClass} mt-2 resize-y`} />
                 </label>
                 <label className="text-xs font-bold text-slate-700">Discount type *
-                  <select required name="discount_type" value={formData.discount_type} onChange={handleChange} className={`${inputClass} mt-2`}>
+                  <CustomSelect required name="discount_type" value={formData.discount_type} onChange={handleChange} className={`${inputClass} mt-2`}>
                     <option value="percentage">Percentage (%)</option>
                     <option value="fixed">Fixed amount (₹)</option>
-                  </select>
+                  </CustomSelect>
                 </label>
                 <label className="text-xs font-bold text-slate-700">Discount value *
                   <input required type="number" min="0.01" max={formData.discount_type === "percentage" ? "100" : undefined} step="0.01" name="discount_value" value={formData.discount_value} onChange={handleChange} placeholder="e.g. 10" className={`${inputClass} mt-2`} />
@@ -558,19 +557,19 @@ function Coupons() {
                   <input required type="datetime-local" name="expiry_date" value={formData.expiry_date} onChange={handleChange} className={`${inputClass} mt-2`} />
                 </label>
                 <label className="text-xs font-bold text-slate-700">Status
-                  <select name="status" value={formData.status} onChange={handleChange} className={`${inputClass} mt-2`}>
+                  <CustomSelect name="status" value={formData.status} onChange={handleChange} className={`${inputClass} mt-2`}>
                     <option value="active">Active</option>
                     <option value="inactive">Inactive</option>
-                  </select>
+                  </CustomSelect>
                 </label>
                 <label className="text-xs font-bold text-slate-700">Coupon applies to *
-                  <select required name="coupon_scope" value={formData.coupon_scope} onChange={handleChange} className={`${inputClass} mt-2`}>
+                  <CustomSelect required name="coupon_scope" value={formData.coupon_scope} onChange={handleChange} className={`${inputClass} mt-2`}>
                     <option value="all">All products</option>
                     <option value="first_order_only">First order only</option>
                     <option value="new_customers_only">New customers only</option>
                     <option value="specific_products">Specific products</option>
                     <option value="specific_categories">Specific categories</option>
-                  </select>
+                  </CustomSelect>
                 </label>
               </div>
 

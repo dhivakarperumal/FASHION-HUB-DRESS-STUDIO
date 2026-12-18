@@ -3,6 +3,7 @@ import { FiArrowLeft, FiPercent, FiSave } from "react-icons/fi";
 import { Link } from "react-router-dom";
 import { toast } from "react-hot-toast";
 import api from "../../api";
+import CustomSelect from "../../Components/CustomSelect.jsx";
 
 function normalizeSettings(data) {
   const rate = Number(data?.rate);
@@ -128,14 +129,14 @@ const TaxSettings = () => {
               </label>
               <label className="block text-sm font-semibold text-[var(--brand-text)]">
                 Tax calculation mode
-                <select
+                <CustomSelect
                   value={settings.mode}
                   onChange={(event) => setSettings((current) => ({ ...current, mode: event.target.value }))}
                   className="mt-2 block w-full rounded-xl border border-[var(--brand-border)] bg-white px-4 py-3 text-sm font-normal text-[var(--brand-text)] outline-none focus:border-[var(--brand-primary)] focus:ring-2 focus:ring-[var(--brand-primary)]"
                 >
                   <option value="Tax Exclusive">Tax Exclusive — add GST to subtotal</option>
                   <option value="Tax Inclusive">Tax Inclusive — GST is included in subtotal</option>
-                </select>
+                </CustomSelect>
               </label>
             </div>
 

@@ -18,6 +18,7 @@ import {
   UserRound,
   XCircle,
 } from "lucide-react";
+import CustomSelect from "../../Components/CustomSelect.jsx";
 import { Link, useParams } from "react-router-dom";
 import { toast } from "react-hot-toast";
 import api from "../../api";
@@ -523,7 +524,7 @@ function OrderDetails() {
                 <span className="text-[10px] font-extrabold uppercase tracking-wider text-white/75">
                   Update Status
                 </span>
-                <select
+                <CustomSelect
                   value=""
                   onChange={(event) => handleStatusChange(order, event.target.value)}
                   disabled={updatingStatus}
@@ -538,7 +539,7 @@ function OrderDetails() {
                       {statusOption}
                     </option>
                   ))}
-                </select>
+                </CustomSelect>
               </div>
             ) : (
               <span className="inline-flex items-center gap-1.5 rounded-xl border border-white/25 bg-white/15 px-3.5 py-2 text-xs font-bold text-white/90">

@@ -18,6 +18,7 @@ import {
 import { toast } from "react-hot-toast";
 import { useAuth } from "../../PrivateRouter/AuthContext";
 import { resolveBackendImageUrl } from "../../Components/Home/productDisplay";
+import CustomSelect from "../../Components/CustomSelect.jsx";
 
 const getYoutubeId = (value) => {
     if (!value) return "";
@@ -602,14 +603,14 @@ const VideoManagement = () => {
 
                                 <label className="block text-xs font-bold text-[var(--brand-text)]">
                                     Showcase Status
-                                    <select
+                                    <CustomSelect
                                         value={currentVideo.active === false ? "inactive" : "active"}
                                         onChange={(event) => setCurrentVideo({ ...currentVideo, active: event.target.value === "active" })}
                                         className="mt-1.5 h-[42px] w-full rounded-xl border border-[var(--brand-border)] bg-[var(--brand-background)]/40 px-3 text-xs font-bold text-[var(--brand-text)] outline-none transition focus:border-[var(--brand-primary)] focus:bg-[var(--brand-surface)] focus:ring-4 focus:ring-[var(--brand-primary)]/10"
                                     >
                                         <option value="active">Active — visible in showcase</option>
                                         <option value="inactive">Inactive — hidden from showcase</option>
-                                    </select>
+                                    </CustomSelect>
                                 </label>
                             </div>
 

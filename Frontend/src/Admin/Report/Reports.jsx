@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import CustomSelect from "../../Components/CustomSelect.jsx";
 import { Bar, Doughnut } from "react-chartjs-2";
 import {
   ArcElement,
@@ -931,7 +932,7 @@ const AdminReports = () => {
           </label>
           <label>
             <span className="mb-1 block text-[11px] font-bold text-[var(--brand-muted)]">Status</span>
-            <select
+            <CustomSelect
               className={inputClass}
               value={filters.status}
               onChange={(event) => updateFilter("status", event.target.value)}
@@ -940,12 +941,12 @@ const AdminReports = () => {
               {statusOptions.map((status) => (
                 <option key={status} value={status}>{status}</option>
               ))}
-            </select>
+            </CustomSelect>
           </label>
           {showPaymentFilter && (
             <label>
               <span className="mb-1 block text-[11px] font-bold text-[var(--brand-muted)]">Payment method</span>
-              <select
+              <CustomSelect
                 className={inputClass}
                 value={filters.paymentMethod}
                 onChange={(event) => updateFilter("paymentMethod", event.target.value)}
@@ -954,7 +955,7 @@ const AdminReports = () => {
                 {PAYMENT_METHODS.map((method) => (
                   <option key={method} value={method}>{method}</option>
                 ))}
-              </select>
+              </CustomSelect>
             </label>
           )}
         </div>

@@ -13,6 +13,7 @@ import {
 import api from "../../api";
 import PageContainer from "../CommenComponents/PageContainer";
 import PageHeader from "../CommenComponents/PageHeader";
+import CustomSelect from "../CustomSelect.jsx";
 import ProductCard from "../Home/ProductCard";
 import { getProductImageUrl } from "../Home/productDisplay";
 import { StoreContext } from "../../PrivateRouter/StoreContext";
@@ -405,7 +406,7 @@ const Shop = ({ offersOnly = false }) => {
             </label>
             <div className="hidden items-center gap-2 sm:flex">
               <span className="text-xs font-semibold text-[var(--brand-primary-dark)]">Sort by:</span>
-              <select
+              <CustomSelect
                 aria-label="Sort products"
                 value={sortBy}
                 onChange={(event) => setSortBy(event.target.value)}
@@ -416,7 +417,7 @@ const Shop = ({ offersOnly = false }) => {
                 <option value="price-asc">Price: Low to High</option>
                 <option value="price-desc">Price: High to Low</option>
                 <option value="discount">Biggest Discount</option>
-              </select>
+              </CustomSelect>
             </div>
             <button
               type="button"

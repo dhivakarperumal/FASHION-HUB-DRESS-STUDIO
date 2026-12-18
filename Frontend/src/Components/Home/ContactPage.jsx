@@ -1,7 +1,6 @@
 import { useState } from "react";
 import toast from "react-hot-toast";
 import {
-  ChevronDown,
   Clock3,
   Mail,
   MapPin,
@@ -22,6 +21,7 @@ import {
 } from "react-icons/fa";
 import PageContainer from "../CommenComponents/PageContainer";
 import PageHeader from "../CommenComponents/PageHeader";
+import CustomSelect from "../CustomSelect.jsx";
 
 const locationImage =
   "https://images.unsplash.com/photo-1566174053879-31528523f8ae?auto=format&fit=crop&w=700&q=88";
@@ -192,7 +192,7 @@ const ContactPage = () => {
 
                 <label className="relative flex min-h-12 items-center gap-3 rounded-xl border border-[var(--brand-gold)]/55 bg-white px-4 shadow-[0_3px_10px_rgba(74,15,53,0.04)]">
                   <Sparkles size={17} className="shrink-0 text-[var(--brand-primary)]" />
-                  <select
+                  <CustomSelect
                     name="subject"
                     value={form.subject}
                     onChange={updateField}
@@ -204,8 +204,7 @@ const ContactPage = () => {
                     <option value="delivery">Delivery Support</option>
                     <option value="return">Returns & Exchange</option>
                     <option value="feedback">Feedback</option>
-                  </select>
-                  <ChevronDown size={16} className="pointer-events-none text-[var(--brand-primary)]" />
+                  </CustomSelect>
                 </label>
 
                 <label className="flex items-start gap-3 rounded-xl border border-[var(--brand-gold)]/55 bg-white px-4 py-3 shadow-[0_3px_10px_rgba(74,15,53,0.04)]">
