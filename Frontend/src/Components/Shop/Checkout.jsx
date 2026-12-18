@@ -86,6 +86,8 @@ const CheckoutDropdown = ({
 }) => {
   const [isOpen, setIsOpen] = useState(false);
   const [activeIndex, setActiveIndex] = useState(-1);
+  const [opensAbove, setOpensAbove] = useState(false);
+  const [menuMaxHeight, setMenuMaxHeight] = useState(320);
   const containerRef = useRef(null);
   const triggerRef = useRef(null);
   const selectedIndex = options.findIndex((option) => option.value === value);
@@ -110,6 +112,16 @@ const CheckoutDropdown = ({
 
   const openMenu = () => {
     if (disabled) return;
+    const triggerBounds = triggerRef.current?.getBoundingClientRect();
+    if (triggerBounds) {
+      const desiredHeight = Math.min(320, options.length * 40 + 12);
+      const spaceAbove = triggerBounds.top - 12;
+      const spaceBelow = window.innerHeight - triggerBounds.bottom - 12;
+      const shouldOpenAbove = spaceBelow < desiredHeight && spaceAbove > spaceBelow;
+      const availableSpace = shouldOpenAbove ? spaceAbove : spaceBelow;
+      setOpensAbove(shouldOpenAbove);
+      setMenuMaxHeight(Math.max(80, Math.min(desiredHeight, availableSpace - 8)));
+    }
     setActiveIndex(selectedIndex >= 0 ? selectedIndex : firstOptionIndex);
     setIsOpen(true);
   };
@@ -202,7 +214,10 @@ const CheckoutDropdown = ({
           id={`${id}-listbox`}
           role="listbox"
           aria-labelledby={id}
-          className="absolute left-0 right-0 top-full z-50 mt-1 max-h-60 overflow-y-auto rounded-xl border border-[var(--brand-primary)]/20 bg-white p-1.5 shadow-[0_12px_30px_rgba(74,15,53,0.18)] ring-1 ring-[var(--brand-primary)]/10"
+          style={{ maxHeight: menuMaxHeight }}
+          className={`absolute left-0 right-0 z-50 overflow-y-auto rounded-xl border border-[var(--brand-primary)]/20 bg-white p-1.5 shadow-[0_12px_30px_rgba(74,15,53,0.18)] ring-1 ring-[var(--brand-primary)]/10 ${
+            opensAbove ? "bottom-full mb-1" : "top-full mt-1"
+          }`}
         >
           {options.map((option, index) => {
             const selected = option.value === value;
@@ -219,11 +234,9 @@ const CheckoutDropdown = ({
                 className={`flex min-h-10 items-center rounded-lg px-3 text-sm transition-colors ${
                   option.disabled
                     ? "cursor-not-allowed text-[var(--brand-muted)] opacity-60"
-                    : selected
-                      ? "bg-[var(--brand-primary)] font-semibold text-white"
-                      : active
-                        ? "bg-[var(--brand-primary)]/10 font-medium text-[var(--brand-primary-dark)]"
-                        : "cursor-pointer text-[var(--brand-text)] hover:bg-[var(--brand-primary)] hover:text-white"
+                    : selected || active
+                      ? "bg-[var(--brand-primary-dark)] font-semibold text-white"
+                      : "cursor-pointer text-[var(--brand-text)] hover:bg-[var(--brand-primary-dark)] hover:text-white"
                 }`}
               >
                 {option.label}
