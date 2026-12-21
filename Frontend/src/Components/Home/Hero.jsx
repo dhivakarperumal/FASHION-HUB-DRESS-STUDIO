@@ -14,6 +14,8 @@ const Hero = () => {
     previousIndex: null,
   });
   const [bannerLoadError, setBannerLoadError] = useState(false);
+  const hasMobileArtwork = banners.length > 0
+    && banners.every((banner) => Boolean(banner.mobile_image));
 
   useEffect(() => {
     let isMounted = true;
@@ -73,7 +75,9 @@ const Hero = () => {
       ) : banners.length > 0 ? (
         <section
           aria-label="Featured collections"
-          className="relative h-[420px] overflow-hidden bg-[#fbf2e7] sm:h-[500px] xl:h-[min(80vh,700px)] xl:min-h-[560px]"
+          className={`relative overflow-hidden bg-[#fbf2e7] ${
+            hasMobileArtwork ? "h-[250px]" : "h-[420px]"
+          } sm:h-[500px] xl:h-[min(80vh,700px)] xl:min-h-[560px]`}
         >
           {banners.map((banner, index) => {
             const isActive = index === activeIndex;
@@ -92,7 +96,9 @@ const Hero = () => {
 
             const slideInner = (
               <div className="relative flex h-full flex-col items-center xl:flex-row xl:items-center">
-                <picture className="relative z-0 h-[230px] w-full shrink-0 overflow-hidden bg-[#fbf2e7] sm:h-[300px] xl:absolute xl:inset-0 xl:h-full">
+                <picture className={`relative z-0 w-full shrink-0 overflow-hidden bg-[#fbf2e7] ${
+                  hasMobileArtwork ? "h-full" : "h-[230px]"
+                } sm:h-[300px] xl:absolute xl:inset-0 xl:h-full`}>
                   {banner.mobile_image && (
                     <source
                       media="(max-width: 767px)"
@@ -102,12 +108,16 @@ const Hero = () => {
                   <img
                     src={resolveBackendImageUrl(banner.image)}
                     alt={banner.title || "Fashion collection"}
-                    className="hero-ken-burns h-full w-full object-cover object-[78%_center] md:object-right xl:object-center"
+                    className={`hero-ken-burns h-full w-full object-cover ${
+                      hasMobileArtwork ? "object-center" : "object-[78%_center] md:object-right"
+                    } xl:object-center`}
                   />
                 </picture>
                 <div className="absolute inset-0 z-10 hidden bg-gradient-to-r from-[#fffaf2]/35 via-[#fffaf2]/20 via-55% to-transparent xl:block" />
 
-                <PageContainer className="relative z-20 flex flex-1 items-center justify-center py-5 text-center sm:py-6 xl:block xl:flex-none xl:py-12 xl:text-left">
+                <PageContainer className={`relative z-20 flex flex-1 items-center justify-center py-5 text-center sm:py-6 xl:block xl:flex-none xl:py-12 xl:text-left ${
+                  hasMobileArtwork ? "hidden sm:flex" : ""
+                }`}>
                   <div className="max-w-[620px]">
                     <p className="hero-stagger-1 mb-4 hidden items-center gap-3 font-serif text-xl italic text-[#7a1f5c] sm:text-2xl xl:flex">
                       <span className="h-px w-9 bg-[#d4a017]" />
