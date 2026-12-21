@@ -374,6 +374,13 @@ body {
   animation: heroKenBurns 8s ease-out both;
 }
 
+@media (max-width: 767px) {
+  .hero-slide-initial .hero-mobile-artwork,
+  .hero-slide-enter .hero-mobile-artwork {
+    animation: none;
+  }
+}
+
 .hero-slide-initial .hero-stagger-1,
 .hero-slide-initial .hero-stagger-2,
 .hero-slide-initial .hero-stagger-3,

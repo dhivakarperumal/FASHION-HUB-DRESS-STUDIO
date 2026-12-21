@@ -77,7 +77,7 @@ const Hero = () => {
           aria-label="Featured collections"
           className={`relative overflow-hidden bg-[#fbf2e7] ${
             hasMobileArtwork ? "aspect-[5/4]" : "h-[420px]"
-          } sm:aspect-auto sm:h-[500px] xl:h-[min(80vh,700px)] xl:min-h-[560px]`}
+          } md:aspect-auto md:h-[500px] xl:h-[min(80vh,700px)] xl:min-h-[560px]`}
         >
           {banners.map((banner, index) => {
             const isActive = index === activeIndex;
@@ -98,7 +98,7 @@ const Hero = () => {
               <div className="relative flex h-full flex-col items-center xl:flex-row xl:items-center">
                 <picture className={`z-0 w-full shrink-0 overflow-hidden bg-[#fbf2e7] ${
                   hasMobileArtwork ? "absolute inset-0 h-full" : "relative h-[230px]"
-                } sm:relative sm:h-[300px] xl:absolute xl:inset-0 xl:h-full`}>
+                } md:relative md:h-[300px] xl:absolute xl:inset-0 xl:h-full`}>
                   {banner.mobile_image && (
                     <source
                       media="(max-width: 767px)"
@@ -108,8 +108,8 @@ const Hero = () => {
                   <img
                     src={resolveBackendImageUrl(banner.image)}
                     alt={banner.title || "Fashion collection"}
-                    className={`hero-ken-burns h-full w-full object-cover ${
-                      hasMobileArtwork ? "object-contain sm:object-cover sm:object-center" : "object-[78%_center] md:object-right"
+                    className={`hero-ken-burns ${hasMobileArtwork ? "hero-mobile-artwork" : ""} h-full w-full ${
+                      hasMobileArtwork ? "object-contain md:object-cover md:object-center" : "object-cover object-[78%_center] md:object-right"
                     } xl:object-center`}
                   />
                 </picture>
@@ -117,10 +117,10 @@ const Hero = () => {
 
                 <PageContainer className={`z-20 flex items-center ${
                   hasMobileArtwork
-                    ? "absolute inset-0 justify-start py-3 text-left sm:relative sm:inset-auto sm:justify-center sm:py-6 sm:text-center"
+                    ? "absolute inset-0 justify-start py-3 text-left md:relative md:inset-auto md:justify-center md:py-6 md:text-center"
                     : "relative flex-1 justify-center py-5 text-center sm:py-6"
                 } xl:block xl:flex-none xl:py-12 xl:text-left`}>
-                  <div className={`max-w-[620px] ${hasMobileArtwork ? "w-[54%] sm:w-auto" : ""}`}>
+                  <div className={`max-w-[620px] ${hasMobileArtwork ? "w-[54%] md:w-auto" : ""}`}>
                     <p className="hero-stagger-1 mb-4 hidden items-center gap-3 font-serif text-xl italic text-[#7a1f5c] sm:text-2xl xl:flex">
                       <span className="h-px w-9 bg-[#d4a017]" />
                       {banner.subtitle || "Step Into Style"}
@@ -129,9 +129,9 @@ const Hero = () => {
                     {banner.title && (
                       <h1 className={`hero-stagger-2 font-serif text-4xl font-bold leading-[0.98] tracking-[-0.04em] ${
                         hasMobileArtwork
-                          ? "mx-0 text-white drop-shadow-[0_1px_3px_rgba(0,0,0,0.75)] sm:mx-auto sm:text-[#4a0f35]"
+                          ? "mx-0 text-white drop-shadow-[0_1px_3px_rgba(0,0,0,0.75)] md:mx-auto md:text-[#4a0f35]"
                           : "mx-auto text-[#4a0f35]"
-                      } sm:text-5xl xl:mx-0 xl:text-7xl`}>
+                      } md:text-5xl xl:mx-0 xl:text-7xl`}>
                         {banner.title}
                       </h1>
                     )}
@@ -142,7 +142,7 @@ const Hero = () => {
                     )}
                     <span className={`hero-stagger-4 ${
                       hasMobileArtwork ? "mx-0" : "mx-auto"
-                    } mt-4 inline-flex min-h-9 items-center gap-2 rounded-full bg-gradient-to-r from-[#d29a2e] to-[#f5d17c] px-4 py-1.5 text-xs font-bold text-[#321a20] shadow-[0_8px_24px_rgba(171,112,26,0.28)] transition hover:-translate-y-0.5 hover:shadow-[0_12px_28px_rgba(171,112,26,0.34)] sm:mx-auto xl:mx-0 xl:mt-6 xl:gap-3 xl:px-7 xl:py-3 xl:text-sm`}>
+                    } mt-4 inline-flex min-h-9 items-center gap-2 rounded-full bg-gradient-to-r from-[#d29a2e] to-[#f5d17c] px-4 py-1.5 text-xs font-bold text-[#321a20] shadow-[0_8px_24px_rgba(171,112,26,0.28)] transition hover:-translate-y-0.5 hover:shadow-[0_12px_28px_rgba(171,112,26,0.34)] md:mx-auto xl:mx-0 xl:mt-6 xl:gap-3 xl:px-7 xl:py-3 xl:text-sm`}>
                       Shop Now
                       <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#4a0f35] text-white">
                         <ArrowUpRight size={15} aria-hidden="true" />
