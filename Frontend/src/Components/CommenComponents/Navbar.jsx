@@ -496,19 +496,19 @@ const Navbar = () => {
                               key={categoryId}
                               onMouseEnter={() => setSelectedCategory(category)}
                               onFocus={() => setSelectedCategory(category)}
-                              className={`group flex items-center rounded-xl border border-transparent pr-2 transition-all duration-200 ${
+                              className={`group relative flex items-center overflow-hidden rounded-xl border border-transparent pr-2 transition-all duration-200 before:absolute before:left-0 before:top-2 before:bottom-2 before:w-1 before:origin-center before:rounded-r-full before:bg-[var(--brand-gold)] before:transition-all before:duration-200 ${
                                 selectedId === categoryId || isCategoryActive(category.name)
-                                  ? "border-[var(--brand-gold)]/35 bg-gradient-to-r from-[var(--brand-gold-light)]/15 to-[var(--brand-surface)]"
-                                  : "hover:border-[var(--brand-gold)]/45 hover:bg-gradient-to-r hover:from-[var(--brand-gold-light)]/20 hover:to-[var(--brand-primary)]/5 hover:shadow-[0_5px_14px_-10px_rgba(var(--brand-primary-rgb),0.45)]"
+                                  ? "border-[var(--brand-gold)]/35 bg-[#fff9ed] before:scale-y-100"
+                                  : "before:scale-y-0 hover:-translate-y-px hover:border-[var(--brand-gold)]/55 hover:bg-[#fff9ed] hover:shadow-[0_6px_16px_-10px_rgba(var(--brand-primary-rgb),0.5)] hover:before:scale-y-100"
                               }`}
                             >
                               <button
                                 type="button"
                                 onClick={() => handleCategoryClick(category)}
                                 aria-current={isCategoryActive(category.name) ? "page" : undefined}
-                                className="flex min-w-0 flex-1 items-center gap-3 px-2 py-2.5 text-left text-sm font-medium text-[var(--brand-gold-dark)] transition-colors group-hover:text-[var(--brand-primary)]"
+                                className="flex min-w-0 flex-1 items-center gap-3 px-2 py-2.5 text-left text-sm font-medium text-[var(--brand-gold-dark)] transition-all duration-200 group-hover:translate-x-1 group-hover:text-[var(--brand-primary)]"
                               >
-                                <span className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-[var(--brand-surface)] transition-transform duration-200 group-hover:scale-105">
+                                <span className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full border border-[var(--brand-gold-light)]/60 bg-[var(--brand-surface)] shadow-sm transition-all duration-200 group-hover:rotate-3 group-hover:border-[var(--brand-gold)] group-hover:shadow-[0_5px_12px_-8px_rgba(var(--brand-primary-rgb),0.55)]">
                                   {image ? (
                                     <img src={image} alt="" className="h-8 w-8 object-contain" loading="lazy" />
                                   ) : (
@@ -521,7 +521,7 @@ const Navbar = () => {
                                 type="button"
                                 aria-label={`Show ${category.name} subcategories`}
                                 onClick={() => setSelectedCategory(category)}
-                                className="rounded-md p-2 text-[var(--brand-gold)] transition-all duration-200 group-hover:translate-x-0.5 group-hover:text-[var(--brand-primary)]"
+                                className="rounded-full border border-transparent p-2 text-[var(--brand-gold)] transition-all duration-200 group-hover:translate-x-0.5 group-hover:border-[var(--brand-gold)]/40 group-hover:bg-[var(--brand-gold-light)]/20 group-hover:text-[var(--brand-primary)]"
                               >
                                 <ChevronRight size={16} />
                               </button>
