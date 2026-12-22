@@ -116,7 +116,7 @@ const CategoryShowcase = () => {
           ref={categoriesTrackRef}
           aria-label={loading ? "Loading categories" : "All clothing categories"}
           aria-busy={loading}
-          className="flex snap-x snap-mandatory gap-3 overflow-x-auto scroll-smooth pb-2 pt-2 sm:gap-4"
+          className="flex snap-x snap-mandatory gap-3 overflow-x-auto scroll-smooth pb-2 pt-2 sm:gap-4 xl:gap-6"
           role={loading ? "status" : "region"}
           onMouseEnter={() => setAutoScrollPaused(true)}
           onMouseLeave={() => setAutoScrollPaused(false)}
@@ -128,13 +128,13 @@ const CategoryShowcase = () => {
           }}
         >
           {loading
-            ? [0, 1, 2, 3, 4, 5, 6].map((item) => (
+            ? [0, 1, 2, 3, 4, 5, 6, 7, 8].map((item) => (
               <div
                 key={item}
                 aria-hidden="true"
-                className="relative flex-[0_0_130px] overflow-hidden sm:flex-[0_0_140px] xl:flex-[0_0_150px]"
+                className="relative flex-[0_0_130px] overflow-hidden sm:flex-[0_0_140px] xl:flex-[0_0_calc((100%-12rem)/9)]"
               >
-                <HomeSkeleton className="aspect-square w-full rounded-full border-[1.5px] border-[var(--brand-gold)]" />
+                <HomeSkeleton className="aspect-square w-full rounded-full border-[3px] border-[var(--brand-gold)]" />
                 <div className="flex h-9 items-center justify-center px-2 py-2">
                   <HomeSkeleton className="h-3 w-2/3" />
                 </div>
@@ -155,9 +155,9 @@ const CategoryShowcase = () => {
                 data-category-loop-point={isDuplicate && categoryIndex === 0 ? "" : undefined}
                 aria-hidden={isDuplicate}
                 tabIndex={isDuplicate ? -1 : undefined}
-                className="group flex-[0_0_130px] snap-start text-center transition duration-300 hover:-translate-y-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-primary)] focus-visible:ring-offset-2 sm:flex-[0_0_140px] xl:flex-[0_0_150px]"
+                className="group flex-[0_0_130px] snap-start text-center transition duration-300 hover:-translate-y-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-primary)] focus-visible:ring-offset-2 sm:flex-[0_0_140px] xl:flex-[0_0_calc((100%-12rem)/9)]"
               >
-                <span className="relative block aspect-square w-full overflow-hidden rounded-full border-[1.5px] border-[var(--brand-gold)] bg-[var(--brand-background)] shadow-[0_3px_10px_rgba(var(--brand-primary-rgb),0.06)] transition duration-300 group-hover:border-[var(--brand-primary)] group-hover:shadow-[0_10px_22px_rgba(var(--brand-primary-rgb),0.14)]">
+                <span className="relative block aspect-square w-full overflow-hidden rounded-full border-[3px] border-[var(--brand-gold)] bg-[var(--brand-background)] shadow-[0_3px_10px_rgba(var(--brand-primary-rgb),0.06)] transition duration-300 group-hover:border-[var(--brand-primary)] group-hover:shadow-[0_10px_22px_rgba(var(--brand-primary-rgb),0.14)]">
                   <img
                     src={image}
                     alt={category.name}
