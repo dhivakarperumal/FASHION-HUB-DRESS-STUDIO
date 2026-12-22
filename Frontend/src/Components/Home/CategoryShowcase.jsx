@@ -132,10 +132,10 @@ const CategoryShowcase = () => {
               <div
                 key={item}
                 aria-hidden="true"
-                className="flex-[0_0_calc((100%-0.75rem)/2)] overflow-hidden rounded-[18px] border-[1.5px] border-[var(--brand-gold)] bg-[var(--brand-surface)] sm:flex-[0_0_calc((100%-1rem)/2)] xl:flex-[0_0_calc((100%-6rem)/7)]"
+                className="relative flex-[0_0_130px] overflow-hidden sm:flex-[0_0_140px] xl:flex-[0_0_150px]"
               >
-                <HomeSkeleton className="h-36 rounded-none sm:h-40 lg:h-36 xl:h-40" />
-                <div className="flex min-h-11 items-center justify-center px-2 py-2">
+                <HomeSkeleton className="aspect-square w-full rounded-full border-[1.5px] border-[var(--brand-gold)]" />
+                <div className="flex h-9 items-center justify-center px-2 py-2">
                   <HomeSkeleton className="h-3 w-2/3" />
                 </div>
               </div>
@@ -155,9 +155,9 @@ const CategoryShowcase = () => {
                 data-category-loop-point={isDuplicate && categoryIndex === 0 ? "" : undefined}
                 aria-hidden={isDuplicate}
                 tabIndex={isDuplicate ? -1 : undefined}
-                className="group flex-[0_0_calc((100%-0.75rem)/2)] snap-start overflow-hidden rounded-[18px] border-[1.5px] border-[var(--brand-gold)] bg-[var(--brand-surface)] text-center shadow-[0_3px_10px_rgba(var(--brand-primary-rgb),0.06)] transition duration-300 hover:-translate-y-1 hover:border-[var(--brand-primary)] hover:shadow-[0_10px_22px_rgba(var(--brand-primary-rgb),0.14)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-primary)] focus-visible:ring-offset-2 sm:flex-[0_0_calc((100%-1rem)/2)] xl:flex-[0_0_calc((100%-6rem)/7)]"
+                className="group flex-[0_0_130px] snap-start text-center transition duration-300 hover:-translate-y-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-primary)] focus-visible:ring-offset-2 sm:flex-[0_0_140px] xl:flex-[0_0_150px]"
               >
-                <span className="relative block h-36 overflow-hidden bg-[var(--brand-background)] sm:h-40 lg:h-36 xl:h-40">
+                <span className="relative block aspect-square w-full overflow-hidden rounded-full border-[1.5px] border-[var(--brand-gold)] bg-[var(--brand-background)] shadow-[0_3px_10px_rgba(var(--brand-primary-rgb),0.06)] transition duration-300 group-hover:border-[var(--brand-primary)] group-hover:shadow-[0_10px_22px_rgba(var(--brand-primary-rgb),0.14)]">
                   <img
                     src={image}
                     alt={category.name}
@@ -168,7 +168,7 @@ const CategoryShowcase = () => {
                     className="h-full w-full object-cover object-top transition duration-500 group-hover:scale-105"
                   />
                 </span>
-                <span className="flex min-h-11 items-center justify-center border-t border-[var(--brand-border)] px-2 py-2 text-sm font-bold text-[var(--brand-text)] transition group-hover:text-[var(--brand-primary)]">
+                <span className="flex min-h-9 items-center justify-center px-2 py-2 text-sm font-bold text-[var(--brand-text)] transition group-hover:text-[var(--brand-primary)]">
                   {category.name}
                 </span>
               </Link>
