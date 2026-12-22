@@ -36,7 +36,10 @@ import { initializeDeliverySettingsModule } from "./src/modules/deliverySettings
 import { initializeVideosModule } from "./src/modules/videosModule.js";
 import { initializeWishlistModule } from "./src/modules/wishlistModule.js";
 
-dotenv.config({ path: path.join(path.dirname(fileURLToPath(import.meta.url)), ".env") });
+const backendDirectory = path.dirname(fileURLToPath(import.meta.url));
+dotenv.config({ path: path.join(process.cwd(), "Backend", ".env") });
+dotenv.config({ path: path.join(backendDirectory, ".env") });
+dotenv.config({ path: path.join(process.cwd(), ".env") });
 
 const app = express();
 const port = Number(process.env.PORT) || 5000;

@@ -22,6 +22,7 @@ import {
 } from "../modules/authModule.js";
 
 const profilesUploadDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../uploads/profiles");
+const fallbackGoogleClientId = "178343509419-ncnkl3knrk34gq7lcmtvei61ipe2rb8a.apps.googleusercontent.com";
 let googleOAuthClient;
 let googleOAuthAudience = "";
 
@@ -129,11 +130,7 @@ export async function googleLogin(request, response) {
   const credential = typeof request.body?.credential === "string"
     ? request.body.credential.trim()
     : "";
-  const clientId = process.env.GOOGLE_CLIENT_ID?.trim();
-  if (!clientId) {
-    console.error("Google login is unavailable because GOOGLE_CLIENT_ID is not configured.");
-    return response.status(503).json({ message: "Google sign-in is not configured on the server." });
-  }
+  const clientId = process.env.GOOGLE_CLIENT_ID?.trim() || fallbackGoogleClientId;
   if (!credential || credential.length > 8192) {
     return response.status(400).json({ message: "A valid Google credential is required." });
   }

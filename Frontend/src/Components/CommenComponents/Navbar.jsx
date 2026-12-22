@@ -34,6 +34,11 @@ const INFO_PAGES = [
   { label: "Privacy Policy", to: "/privacy-policy" },
 ];
 
+const PAGE_MENU_ITEMS = INFO_PAGES.filter(({ to }) =>
+  ["/about", "/contactus", "/privacy-policy"].includes(to)
+);
+const DIRECT_INFO_PAGE = INFO_PAGES.find(({ to }) => to === "/offers");
+
 const Navbar = () => {
   const navigate = useNavigate();
   const location = useLocation();
@@ -496,21 +501,19 @@ const Navbar = () => {
                               key={categoryId}
                               onMouseEnter={() => setSelectedCategory(category)}
                               onFocus={() => setSelectedCategory(category)}
-                              className={`flex items-center rounded-xl pr-2 transition ${
+                              className={`group relative flex items-center overflow-hidden rounded-xl border border-transparent pr-2 transition-all duration-200 before:absolute before:left-0 before:top-2 before:bottom-2 before:w-1 before:origin-center before:rounded-r-full before:bg-[var(--brand-gold)] before:transition-all before:duration-200 ${
                                 selectedId === categoryId || isCategoryActive(category.name)
-                                  ? "bg-[var(--brand-surface)]"
-                                  : "hover:bg-[var(--brand-surface)]"
+                                  ? "border-[var(--brand-gold)]/35 bg-[#fff9ed] before:scale-y-100"
+                                  : "before:scale-y-0 hover:-translate-y-px hover:border-[var(--brand-gold)]/55 hover:bg-[#fff9ed] hover:shadow-[0_6px_16px_-10px_rgba(var(--brand-primary-rgb),0.5)] hover:before:scale-y-100"
                               }`}
                             >
                               <button
                                 type="button"
                                 onClick={() => handleCategoryClick(category)}
                                 aria-current={isCategoryActive(category.name) ? "page" : undefined}
-                                className={`flex min-w-0 flex-1 items-center gap-3 px-2 py-2.5 text-left text-sm font-medium ${
-                                  isCategoryActive(category.name) ? "text-[var(--brand-gold-dark)]" : "text-[var(--brand-gold-dark)]"
-                                }`}
+                                className="flex min-w-0 flex-1 items-center gap-3 px-2 py-2.5 text-left text-sm font-medium text-[var(--brand-gold-dark)] transition-all duration-200 group-hover:translate-x-1 group-hover:text-[var(--brand-primary)]"
                               >
-                                <span className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-[var(--brand-surface)]">
+                                <span className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full border border-[var(--brand-gold-light)]/60 bg-[var(--brand-surface)] shadow-sm transition-all duration-200 group-hover:rotate-3 group-hover:border-[var(--brand-gold)] group-hover:shadow-[0_5px_12px_-8px_rgba(var(--brand-primary-rgb),0.55)]">
                                   {image ? (
                                     <img src={image} alt="" className="h-8 w-8 object-contain" loading="lazy" />
                                   ) : (
@@ -523,7 +526,7 @@ const Navbar = () => {
                                 type="button"
                                 aria-label={`Show ${category.name} subcategories`}
                                 onClick={() => setSelectedCategory(category)}
-                                className="rounded-md p-2 text-[var(--brand-gold)] transition hover:text-[var(--brand-gold-dark)]"
+                                className="rounded-full border border-transparent p-2 text-[var(--brand-gold)] transition-all duration-200 group-hover:translate-x-0.5 group-hover:border-[var(--brand-gold)]/40 group-hover:bg-[var(--brand-gold-light)]/20 group-hover:text-[var(--brand-primary)]"
                               >
                                 <ChevronRight size={16} />
                               </button>
@@ -543,7 +546,7 @@ const Navbar = () => {
                                 key={subcategory.value}
                                 type="button"
                                 onClick={() => handleCategoryClick(selectedCategory, subcategory.value)}
-                                className="block w-full rounded-xl px-3 py-2.5 text-left text-sm text-[var(--brand-gold-dark)] transition hover:bg-[var(--brand-surface)] hover:text-[var(--brand-gold-dark)]"
+                                className="relative block w-full overflow-hidden rounded-xl px-3 py-2.5 text-left text-sm text-[var(--brand-gold-dark)] transition-all duration-200 before:absolute before:left-0 before:top-1/2 before:h-0 before:w-1 before:-translate-y-1/2 before:rounded-full before:bg-[var(--brand-gold-light)] before:transition-all before:duration-200 hover:translate-x-1 hover:bg-gradient-to-r hover:from-[var(--brand-primary)] hover:to-[var(--brand-primary-dark)] hover:px-4 hover:text-[var(--brand-surface)] hover:shadow-[0_6px_16px_-10px_rgba(var(--brand-primary-rgb),0.55)] hover:before:h-7"
                               >
                                 {subcategory.label}
                               </button>
@@ -557,19 +560,63 @@ const Navbar = () => {
                   )}
                 </div>
 
-                {INFO_PAGES.map((page) => (
+                {DIRECT_INFO_PAGE && (
                   <NavLink
-                    key={page.to}
-                    to={page.to}
+                    to={DIRECT_INFO_PAGE.to}
                     onClick={closeMenus}
                     className={(navState) => navLinkClass({
                       ...navState,
-                      isActive: isInfoPageActive(page),
+                      isActive: isInfoPageActive(DIRECT_INFO_PAGE),
                     })}
                   >
-                    {page.label}
+                    {DIRECT_INFO_PAGE.label}
                   </NavLink>
-                ))}
+                )}
+
+                {/* Pages dropdown */}
+                <div
+                  className="relative"
+                  onMouseEnter={() => setOpenDropdown("pages")}
+                  onMouseLeave={() => setOpenDropdown(null)}
+                >
+                  <button
+                    type="button"
+                    onClick={() => setOpenDropdown(openDropdown === "pages" ? null : "pages")}
+                    aria-expanded={openDropdown === "pages"}
+                    className={getDesktopNavItemClass(
+                      PAGE_MENU_ITEMS.some((page) => isInfoPageActive(page))
+                    )}
+                  >
+                    Pages
+                    <ChevronDown
+                      size={16}
+                      className={`transition-transform duration-300 ${
+                        openDropdown === "pages" ? "rotate-180" : ""
+                      }`}
+                    />
+                  </button>
+
+                  {openDropdown === "pages" && (
+                    <div className={`absolute left-0 top-full z-50 mt-1 min-w-[190px] rounded-2xl p-2 ${glassDropdownClass}`}>
+                      {PAGE_MENU_ITEMS.map((page) => (
+                        <NavLink
+                          key={page.to}
+                          to={page.to}
+                          onClick={closeMenus}
+                          className={({ isActive }) =>
+                            `block rounded-xl px-3 py-2.5 text-sm font-semibold transition ${
+                              isActive && isInfoPageActive(page)
+                                ? "bg-[var(--brand-primary)]/10 text-[var(--brand-primary)]"
+                                : "text-[var(--brand-primary-dark)] hover:bg-[var(--brand-gold)]/10 hover:text-[var(--brand-primary)]"
+                            }`
+                          }
+                        >
+                          {page.label}
+                        </NavLink>
+                      ))}
+                    </div>
+                  )}
+                </div>
 
               </div>
             </div>

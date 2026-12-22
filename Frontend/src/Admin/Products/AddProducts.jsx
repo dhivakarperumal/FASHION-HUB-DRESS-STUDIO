@@ -147,16 +147,11 @@ const AddProducts = () => {
     phone: "+91-9944842672",
     email: "care@fashionhubstudio.in"
   });
+  const [sellingPrice, setSellingPrice] = useState("");
 
   const mrpValue = Number(mrp) || 0;
   const offerValue = Number(product.offer) || 0;
   const isFixedOffer = String(product.discountType).toLowerCase() === "fixed amount";
-  const discountAmount = isFixedOffer
-    ? Math.min(mrpValue, Math.max(0, offerValue))
-    : mrpValue * Math.min(100, Math.max(0, offerValue)) / 100;
-  const sellingPrice = mrpValue > 0
-    ? (Math.max(0, mrpValue - discountAmount)).toFixed(2)
-    : "";
 
   const total = (() => {
     const sellingNum = parseFloat(sellingPrice) || 0;
@@ -321,6 +316,7 @@ const AddProducts = () => {
           offer: Number.isFinite(existingOffer) ? String(existingOffer) : "",
         }));
         setMrp(String(data.mrp || ""));
+        setSellingPrice(String(existingSellingPrice));
         setPlatformFee(String(data.platformFee ?? "0.00"));
       } catch (err) {
         console.error("Fetch product error:", err);
@@ -574,6 +570,50 @@ const AddProducts = () => {
     }));
   };
 
+  const calculateSellingPrice = (mrpAmount, offerAmount, fixedOffer) => {
+    const mrpNumber = Number(mrpAmount) || 0;
+    const offerNumber = Number(offerAmount) || 0;
+    if (mrpNumber <= 0) return "";
+
+    const discountAmount = fixedOffer
+      ? Math.min(mrpNumber, Math.max(0, offerNumber))
+      : mrpNumber * Math.min(100, Math.max(0, offerNumber)) / 100;
+    return (Math.max(0, mrpNumber - discountAmount)).toFixed(2);
+  };
+
+  const calculateOffer = (mrpAmount, sellingPriceAmount, fixedOffer) => {
+    const mrpNumber = Number(mrpAmount) || 0;
+    const sellingPriceNumber = Number(sellingPriceAmount);
+    if (mrpNumber <= 0 || !Number.isFinite(sellingPriceNumber)) return "";
+
+    const discountAmount = Math.max(0, Math.min(mrpNumber, mrpNumber - sellingPriceNumber));
+    if (fixedOffer) return discountAmount.toFixed(2);
+    return (mrpNumber > 0 ? (discountAmount / mrpNumber) * 100 : 0).toFixed(2);
+  };
+
+  const handleMrpChange = (value) => {
+    setMrp(value);
+    setSellingPrice(calculateSellingPrice(value, product.offer, isFixedOffer));
+  };
+
+  const handleOfferChange = (value) => {
+    handleChange("offer", value);
+    setSellingPrice(calculateSellingPrice(mrp, value, isFixedOffer));
+  };
+
+  const handleSellingPriceChange = (value) => {
+    setSellingPrice(value);
+    handleChange("offer", calculateOffer(mrp, value, isFixedOffer));
+  };
+
+  const handleDiscountTypeChange = (value) => {
+    handleChange("discountType", value);
+    handleChange(
+      "offer",
+      calculateOffer(mrp, sellingPrice, String(value).toLowerCase() === "fixed amount")
+    );
+  };
+
   const handleSaveProduct = async (e) => {
     e.preventDefault();
     if (!product?.name || product.name.trim() === "") {
@@ -594,6 +634,14 @@ const AddProducts = () => {
     }
     if (!mrp || Number(mrp) <= 0) {
       toast.error("Retailer MRP must be greater than 0");
+      return;
+    }
+    if (
+      !Number.isFinite(Number(sellingPrice)) ||
+      Number(sellingPrice) < 0 ||
+      Number(sellingPrice) > mrpValue
+    ) {
+      toast.error("Selling price must be between 0 and MRP.");
       return;
     }
     if (
@@ -859,7 +907,7 @@ const AddProducts = () => {
             <Section
               number="3"
               title="Pricing, Stock & Rating"
-              subtitle="Set the MRP and offer to calculate the selling price automatically"
+              subtitle="Enter MRP, offer, or selling price to keep pricing synchronized"
               icon={FiTag}
             >
               <div className="space-y-4">
@@ -874,7 +922,7 @@ const AddProducts = () => {
                       step="0.01"
                       required
                       value={mrp}
-                      onChange={(e) => setMrp(e.target.value)}
+                      onChange={(e) => handleMrpChange(e.target.value)}
                       className={inputClass}
                       placeholder="e.g. 2499"
                     />
@@ -889,7 +937,7 @@ const AddProducts = () => {
                         max={isFixedOffer ? mrpValue : 100}
                         step="0.01"
                         value={product.offer}
-                        onChange={(e) => handleChange("offer", e.target.value)}
+                        onChange={(e) => handleOfferChange(e.target.value)}
                         className={`${inputClass} pr-10`}
                         placeholder={isFixedOffer ? "e.g. 200" : "e.g. 10"}
                       />
@@ -903,7 +951,7 @@ const AddProducts = () => {
                     <label className={labelClass}>Off Type</label>
                     <CustomSelect
                       value={product.discountType}
-                      onChange={(e) => handleChange("discountType", e.target.value)}
+                      onChange={(e) => handleDiscountTypeChange(e.target.value)}
                       className={inputClass}
                     >
                       {discountTypes.map((discountType) => (
@@ -916,13 +964,21 @@ const AddProducts = () => {
 
                   <div>
                     <label className={`${labelClass} whitespace-nowrap`}>Selling Price (AT)</label>
-                    <input
-                      type="text"
-                      readOnly
-                      value={sellingPrice ? formatCurrency(Number(sellingPrice)) : ""}
-                      className={`${inputClass} cursor-not-allowed bg-[var(--brand-background)] font-bold`}
-                      placeholder="Calculated from MRP and offer"
-                    />
+                    <div className="relative">
+                      <input
+                        type="number"
+                        min="0"
+                        max={mrpValue || undefined}
+                        step="0.01"
+                        value={sellingPrice}
+                        onChange={(e) => handleSellingPriceChange(e.target.value)}
+                        className={`${inputClass} pr-10 font-bold`}
+                        placeholder="e.g. 1999"
+                      />
+                      <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-bold text-[var(--brand-muted)]">
+                        ₹
+                      </span>
+                    </div>
                   </div>
                 </div>
 
