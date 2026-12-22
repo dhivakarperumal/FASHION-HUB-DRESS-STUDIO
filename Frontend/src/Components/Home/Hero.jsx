@@ -95,10 +95,10 @@ const Hero = () => {
             const isSafeInternalLink = bannerLink?.startsWith("/") || bannerLink?.startsWith("#");
 
             const slideInner = (
-              <div className="relative flex h-full flex-col items-center xl:flex-row xl:items-center">
+              <div className="relative flex h-full flex-col items-center md:flex-row md:items-center">
                 <picture className={`z-0 w-full shrink-0 overflow-hidden bg-[#fbf2e7] ${
                   hasMobileArtwork ? "absolute inset-0 h-full" : "relative h-[230px]"
-                } md:relative md:h-[300px] xl:absolute xl:inset-0 xl:h-full`}>
+                } md:absolute md:inset-0 md:h-full`}>
                   {banner.mobile_image && (
                     <source
                       media="(max-width: 767px)"
@@ -113,15 +113,15 @@ const Hero = () => {
                     } xl:object-center`}
                   />
                 </picture>
-                <div className="absolute inset-0 z-10 hidden bg-gradient-to-r from-[#fffaf2]/35 via-[#fffaf2]/20 via-55% to-transparent xl:block" />
+                <div className="absolute inset-0 z-10 hidden bg-gradient-to-r from-[#fffaf2]/35 via-[#fffaf2]/20 via-55% to-transparent md:block" />
 
                 <PageContainer className={`z-20 flex items-center ${
                   hasMobileArtwork
-                    ? "absolute inset-0 justify-start py-3 text-left md:relative md:inset-auto md:justify-center md:py-6 md:text-center"
+                    ? "absolute inset-0 justify-start py-3 text-left"
                     : "relative flex-1 justify-center py-5 text-center sm:py-6"
-                } xl:block xl:flex-none xl:py-12 xl:text-left`}>
-                  <div className={`max-w-[620px] ${hasMobileArtwork ? "w-[54%] md:w-auto" : ""}`}>
-                    <p className="hero-stagger-1 mb-4 hidden items-center gap-3 font-serif text-xl italic text-[#7a1f5c] sm:text-2xl xl:flex">
+                } md:absolute md:inset-0 md:block md:flex-none md:py-12 md:text-left`}>
+                  <div className={`max-w-[620px] ${hasMobileArtwork ? "w-[54%]" : ""}`}>
+                    <p className="hero-stagger-1 mb-4 hidden items-center gap-3 font-serif text-xl italic text-[#7a1f5c] sm:text-2xl md:flex">
                       <span className="h-px w-9 bg-[#d4a017]" />
                       {banner.subtitle || "Step Into Style"}
                       <span className="h-px w-9 bg-[#d4a017]" />
@@ -131,14 +131,14 @@ const Hero = () => {
                         hasMobileArtwork ? "text-3xl md:text-5xl" : "text-4xl sm:text-5xl"
                       } font-bold leading-[0.98] tracking-[-0.04em] ${
                         hasMobileArtwork
-                          ? "mx-0 text-white drop-shadow-[0_1px_3px_rgba(0,0,0,0.75)] md:mx-auto md:text-[#4a0f35]"
+                          ? "mx-0 text-white drop-shadow-[0_1px_3px_rgba(0,0,0,0.75)] md:text-[#4a0f35]"
                           : "mx-auto text-[#4a0f35]"
-                      } xl:mx-0 xl:text-7xl`}>
+                      } md:mx-0 md:text-5xl xl:text-7xl`}>
                         {banner.title}
                       </h1>
                     )}
                     {banner.description && (
-                      <p className="hero-stagger-3 mt-5 hidden max-w-[470px] text-base leading-7 text-[#30271b] sm:text-lg xl:block">
+                      <p className="hero-stagger-3 mt-5 hidden max-w-[470px] text-base leading-7 text-[#30271b] sm:text-lg md:block">
                         {banner.description}
                       </p>
                     )}
@@ -148,7 +148,7 @@ const Hero = () => {
                       hasMobileArtwork
                         ? "min-h-8 gap-1.5 px-3 py-1 md:min-h-9 md:gap-2 md:px-4 md:py-1.5"
                         : "min-h-9 gap-2 px-4 py-1.5"
-                    } items-center rounded-full bg-gradient-to-r from-[#d29a2e] to-[#f5d17c] text-xs font-bold text-[#321a20] shadow-[0_8px_24px_rgba(171,112,26,0.28)] transition hover:-translate-y-0.5 hover:shadow-[0_12px_28px_rgba(171,112,26,0.34)] md:mx-auto xl:mx-0 xl:mt-6 xl:gap-3 xl:px-7 xl:py-3 xl:text-sm`}>
+                    } items-center rounded-full bg-gradient-to-r from-[#d29a2e] to-[#f5d17c] text-xs font-bold text-[#321a20] shadow-[0_8px_24px_rgba(171,112,26,0.28)] transition hover:-translate-y-0.5 hover:shadow-[0_12px_28px_rgba(171,112,26,0.34)] md:mx-0 md:mt-6 md:gap-3 md:px-7 md:py-3 md:text-sm`}>
                       Shop Now
                       <span className={`flex ${
                         hasMobileArtwork ? "h-5 w-5 md:h-6 md:w-6" : "h-6 w-6"
@@ -157,7 +157,7 @@ const Hero = () => {
                       </span>
                     </span>
 
-                    <div className="hero-stagger-5 mt-9 hidden items-center gap-5 text-[#30271b] xl:flex">
+                    <div className="hero-stagger-5 mt-9 hidden items-center gap-5 text-[#30271b] md:flex">
                       <div className="flex items-center gap-2.5">
                         <Shirt className="text-[#b77917]" size={31} strokeWidth={1.6} aria-hidden="true" />
                         <span className="text-xs font-semibold leading-4">Curated<br />Collections</span>
