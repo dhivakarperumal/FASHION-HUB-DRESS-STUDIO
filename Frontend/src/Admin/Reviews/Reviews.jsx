@@ -18,12 +18,12 @@ import {
   Camera,
   Upload,
   ChevronRight,
-  ChevronDown,
   RefreshCw,
 } from "lucide-react";
 import api from "../../api.js";
 import toast from "react-hot-toast";
 import ManagementToolbar from "../Components/ManagementToolbar.jsx";
+import { AdminCardGridSkeleton } from "../Components/AdminSkeletons";
 
 const resolveReviewImage = (image) => {
   if (!image || /^(https?:|data:|blob:)/i.test(image)) return image;
@@ -408,12 +408,7 @@ const Reviews = () => {
 
       {/* REVIEWS GRID */}
       {loading ? (
-        <div className="min-h-[400px] flex flex-col items-center justify-center gap-4 bg-[var(--brand-surface)]/80 rounded-3xl border border-dashed border-[var(--brand-border)]">
-          <div className="relative">
-            <div className="w-12 h-12 rounded-full border-4 border-[var(--brand-border)] border-t-[var(--brand-primary)] animate-spin"></div>
-          </div>
-          <p className="text-[var(--brand-muted)] font-black text-xs uppercase tracking-widest animate-pulse">Synchronizing Feedback...</p>
-        </div>
+        <AdminCardGridSkeleton count={6} columns="grid-cols-1 sm:grid-cols-2 xl:grid-cols-3" />
       ) : reviews.length === 0 ? (
         <div className="min-h-[400px] flex flex-col items-center justify-center gap-4 bg-[var(--brand-surface)] rounded-2xl border border-[var(--brand-border)] border-dashed">
           <div className="w-20 h-20 rounded-3xl bg-[var(--brand-background)] flex items-center justify-center text-[var(--brand-border)] mb-2">
@@ -773,7 +768,6 @@ const Reviews = () => {
                         </option>
                       ))}
                     </CustomSelect>
-                    <ChevronDown className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[var(--brand-muted)]" />
                   </div>
                 </div>
               </div>

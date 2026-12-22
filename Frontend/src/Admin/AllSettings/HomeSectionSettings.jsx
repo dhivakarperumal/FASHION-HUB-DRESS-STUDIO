@@ -3,6 +3,7 @@ import { FiArrowLeft, FiSave } from "react-icons/fi";
 import { Link } from "react-router-dom";
 import { toast } from "react-hot-toast";
 import api from "../../api";
+import { AdminSkeletonBlock } from "../Components/AdminSkeletons";
 
 const normalizeSections = (sections) =>
   [...sections]
@@ -108,7 +109,21 @@ const HomeSectionSettings = () => {
 
       <section className="rounded-2xl border border-[var(--brand-border)] bg-[var(--brand-surface)] p-5 shadow-sm sm:p-7">
         {loading ? (
-          <p className="text-sm text-[var(--brand-muted)]">Loading home page sections...</p>
+          <div className="space-y-3" role="status" aria-label="Loading home page sections">
+            {[0, 1, 2, 3, 4, 5].map((item) => (
+              <article key={item} aria-hidden="true" className="grid grid-cols-[minmax(0,1fr)_3.5rem_6.75rem] items-center gap-2 rounded-xl border border-[var(--brand-border)] bg-white p-3 sm:grid-cols-[minmax(0,1fr)_4.5rem_8rem] sm:gap-3 sm:p-4">
+                <div className="flex items-center gap-3">
+                  <AdminSkeletonBlock className="h-9 w-9 shrink-0 rounded-full" />
+                  <div className="min-w-0 flex-1 space-y-2">
+                    <AdminSkeletonBlock className="h-4 w-2/3" />
+                    <AdminSkeletonBlock className="h-3 w-1/2" />
+                  </div>
+                </div>
+                <AdminSkeletonBlock className="h-9 w-full rounded-lg" />
+                <div className="flex justify-center"><AdminSkeletonBlock className="h-6 w-6 rounded-full" /></div>
+              </article>
+            ))}
+          </div>
         ) : (
           <div className="space-y-3">
             <div className="grid grid-cols-[minmax(0,1fr)_3.5rem_6.75rem] items-center gap-2 px-3 text-center text-xs font-bold uppercase leading-tight tracking-wide text-[var(--brand-muted)] sm:grid-cols-[minmax(0,1fr)_4.5rem_8rem] sm:gap-3 sm:px-4">

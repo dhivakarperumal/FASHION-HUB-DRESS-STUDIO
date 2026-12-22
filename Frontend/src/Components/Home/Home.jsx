@@ -1,6 +1,6 @@
 import React, { useContext, useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { LoaderCircle, RefreshCw } from "lucide-react";
+import { RefreshCw } from "lucide-react";
 import Hero from "./Hero";
 import OfferBanner from "./OfferBanner";
 import GenderShowcase from "./GenderShowcase";
@@ -18,6 +18,7 @@ import { StoreContext } from "../../PrivateRouter/StoreContext";
 import useHomeProducts from "./useHomeProducts";
 import api from "../../api";
 import { matchesGenderFilter } from "../../utils/shopFilters";
+import HomeSkeleton from "./HomeSkeleton";
 
 const defaultHomeSections = [
   { id: "featured-styles", visible: true, position: 1 },
@@ -27,6 +28,46 @@ const defaultHomeSections = [
   { id: "trending-styles", visible: true, position: 5 },
   { id: "new-arrivals", visible: true, position: 6 },
 ];
+
+const HomeProductsSkeleton = ({ sections }) => (
+  <div role="status" aria-label="Loading styles" aria-busy="true">
+    {sections
+      .filter((section) => section.visible)
+      .sort((first, second) => first.position - second.position)
+      .map((section) => (
+        <section key={section.id} aria-hidden="true" className="bg-[var(--brand-background)] py-7 sm:py-9">
+          <PageContainer>
+            <header className="mb-5 text-center">
+              <div className="flex justify-center">
+                <HomeSkeleton className="h-10 w-48 rounded-full border-2 border-[var(--brand-gold)] sm:w-56" />
+              </div>
+              <HomeSkeleton className="mx-auto mt-3 h-3 w-56 max-w-full" />
+            </header>
+            <div className="mb-3 flex justify-end gap-2">
+              <HomeSkeleton className="h-8 w-8 rounded-full" />
+              <HomeSkeleton className="h-8 w-8 rounded-full" />
+            </div>
+            <div className="flex gap-4 overflow-hidden pt-3 pb-3">
+              {[0, 1, 2, 3, 4].map((item) => (
+                <div
+                  key={item}
+                  className="w-full shrink-0 overflow-hidden rounded-[18px] border border-[var(--brand-border)] bg-[var(--brand-surface)] sm:w-[44%] lg:w-[calc((100%-4rem)/5)]"
+                >
+                  <HomeSkeleton className="aspect-square rounded-none" />
+                  <div className="flex flex-col gap-3 p-3">
+                    <HomeSkeleton className="h-4 w-4/5" />
+                    <HomeSkeleton className="h-3 w-1/2" />
+                    <HomeSkeleton className="h-5 w-2/5" />
+                    <HomeSkeleton className="h-9 w-full rounded-lg" />
+                  </div>
+                </div>
+              ))}
+            </div>
+          </PageContainer>
+        </section>
+      ))}
+  </div>
+);
 
 const Home = () => {
   const navigate = useNavigate();
@@ -118,14 +159,7 @@ const Home = () => {
       <Hero />
       <CategoryShowcase />
       {loading && (
-        <section className="bg-[var(--brand-background)] py-12">
-          <PageContainer>
-            <div className="flex items-center justify-center gap-2 text-sm text-[var(--brand-muted)]" role="status">
-              <LoaderCircle size={18} className="animate-spin" aria-hidden="true" />
-              Loading styles…
-            </div>
-          </PageContainer>
-        </section>
+        <HomeProductsSkeleton sections={homeSections} />
       )}
       {!loading && error && (
         <section className="bg-[var(--brand-background)] py-8">

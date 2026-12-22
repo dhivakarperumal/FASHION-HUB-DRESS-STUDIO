@@ -12,6 +12,7 @@ import api from "../../api";
 import { resolveBackendImageUrl } from "../../Components/Home/productDisplay";
 import { formatCurrency } from "../../utils/currency";
 import { getDiscountPercentage } from "../../utils/productPricing";
+import { AdminDetailSkeleton } from "../Components/AdminSkeletons";
 
 const parseArray = (value) => {
     if (Array.isArray(value)) return value;
@@ -131,11 +132,7 @@ const CustomerViewProductDetail = () => {
     }, [product, variants]);
 
     if (loading || loadedProductId !== id) {
-        return (
-            <main className="rounded-2xl border border-[var(--brand-gold-light)] bg-[var(--brand-surface)] py-20 text-center text-sm font-semibold text-[var(--brand-gold)]" role="status">
-                Loading product details...
-            </main>
-        );
+        return <AdminDetailSkeleton />;
     }
 
     if (!product) {

@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from "react";
-import { ChevronLeft, ChevronRight, LoaderCircle, Quote, RefreshCw, Star } from "lucide-react";
+import { ChevronLeft, ChevronRight, Quote, RefreshCw, Star } from "lucide-react";
 import api from "../../api";
 import PageContainer from "../CommenComponents/PageContainer";
+import HomeSkeleton from "./HomeSkeleton";
 
 const resolveReviewImage = (image) => {
   if (!image || /^(https?:|data:|blob:)/i.test(image)) return image;
@@ -80,9 +81,21 @@ const HomeReviews = () => {
         </header>
 
         {loading ? (
-          <div className="flex min-h-28 items-center justify-center gap-2 text-sm text-[var(--brand-muted)]" role="status">
-            <LoaderCircle size={18} className="animate-spin" aria-hidden="true" />
-            Loading customer stories…
+          <div className="flex gap-3 overflow-hidden pb-8 pt-1 sm:gap-4" role="status" aria-label="Loading customer stories">
+            {[0, 1, 2, 3, 4].map((item) => (
+              <article
+                key={item}
+                aria-hidden="true"
+                className="flex min-h-[128px] w-full shrink-0 items-center gap-3 rounded-[18px] border-2 border-[var(--brand-gold)]/50 bg-white px-3 py-3 sm:w-[48%] lg:w-[calc((100%-3rem)/4)] 2xl:w-[calc((100%-4rem)/5)]"
+              >
+                <HomeSkeleton className="h-[76px] w-[76px] shrink-0 rounded-full" />
+                <div className="flex min-w-0 flex-1 flex-col gap-2">
+                  <HomeSkeleton className="h-3 w-2/3" />
+                  <HomeSkeleton className="h-3 w-1/3" />
+                  <HomeSkeleton className="h-8 w-full" />
+                </div>
+              </article>
+            ))}
           </div>
         ) : error ? (
           <div className="rounded-xl border border-[var(--brand-danger)]/25 bg-white p-4 text-center" role="alert">

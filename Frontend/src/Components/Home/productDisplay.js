@@ -1,11 +1,23 @@
-const backendUrl = (import.meta.env.VITE_BACKEND_URL || "http://localhost:5000").replace(/\/$/, "");
+const backendUrl = (
+  import.meta.env.VITE_BACKEND_URL ||
+  import.meta.env.VITE_API_URL?.replace(/\/api\/?$/, "") ||
+  (import.meta.env.PROD && typeof window !== "undefined" ? window.location.origin : "http://localhost:5000")
+).replace(/\/$/, "");
+
+function upgradeSameOriginHttpUrl(url) {
+  if (typeof window === "undefined" || window.location.protocol !== "https:") return url;
+  const hostMatch = /^http:\/\/([^/?#]+)/i.exec(url);
+  if (hostMatch?.[1].toLowerCase() !== window.location.host.toLowerCase()) return url;
+  return url.replace(/^http:/i, "https:");
+}
 
 export function resolveBackendImageUrl(image, fallback = "/Images/logo1.png") {
   if (!image || typeof image !== "string") return fallback;
   const trimmed = image.trim();
   if (!trimmed) return fallback;
-  if (/^(https?:|data:|blob:|\/images\/)/i.test(trimmed)) return trimmed;
-  return `${backendUrl}${trimmed.startsWith("/") ? trimmed : `/${trimmed}`}`;
+  if (/^(https?:|data:|blob:)/i.test(trimmed)) return upgradeSameOriginHttpUrl(trimmed);
+  if (/^\/images\//i.test(trimmed)) return trimmed;
+  return `${upgradeSameOriginHttpUrl(backendUrl)}${trimmed.startsWith("/") ? trimmed : `/${trimmed}`}`;
 }
 
 function parseImageList(value) {

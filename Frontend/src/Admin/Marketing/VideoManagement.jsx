@@ -18,6 +18,8 @@ import {
 import { toast } from "react-hot-toast";
 import { useAuth } from "../../PrivateRouter/AuthContext";
 import { resolveBackendImageUrl } from "../../Components/Home/productDisplay";
+import CustomSelect from "../../Components/CustomSelect.jsx";
+import { AdminTableSkeleton, AdminCardGridSkeleton } from "../Components/AdminSkeletons";
 
 const getYoutubeId = (value) => {
     if (!value) return "";
@@ -344,10 +346,9 @@ const VideoManagement = () => {
             )}
 
             {loading && videos.length === 0 ? (
-                <div className="flex flex-col items-center justify-center py-20 bg-[var(--brand-surface)] rounded-2xl border border-[var(--brand-border)]/80 shadow-sm text-[var(--brand-text)]">
-                    <div className="w-12 h-12 border-4 border-[var(--brand-primary)]/20 border-t-[var(--brand-primary)] rounded-full animate-spin mb-4"></div>
-                    <p className="text-[var(--brand-muted)] font-bold">Loading videos...</p>
-                </div>
+                viewMode === "table"
+                    ? <AdminTableSkeleton rows={6} columns={5} />
+                    : <AdminCardGridSkeleton count={6} columns="grid-cols-1 sm:grid-cols-2 xl:grid-cols-3" />
             ) : (
                 <div className="bg-[var(--brand-surface)] rounded-2xl border border-[var(--brand-border)]/80 shadow-sm overflow-hidden text-[var(--brand-text)]">
                     {viewMode === "table" ? <div className="overflow-x-auto">
@@ -602,14 +603,14 @@ const VideoManagement = () => {
 
                                 <label className="block text-xs font-bold text-[var(--brand-text)]">
                                     Showcase Status
-                                    <select
+                                    <CustomSelect
                                         value={currentVideo.active === false ? "inactive" : "active"}
                                         onChange={(event) => setCurrentVideo({ ...currentVideo, active: event.target.value === "active" })}
                                         className="mt-1.5 h-[42px] w-full rounded-xl border border-[var(--brand-border)] bg-[var(--brand-background)]/40 px-3 text-xs font-bold text-[var(--brand-text)] outline-none transition focus:border-[var(--brand-primary)] focus:bg-[var(--brand-surface)] focus:ring-4 focus:ring-[var(--brand-primary)]/10"
                                     >
                                         <option value="active">Active — visible in showcase</option>
                                         <option value="inactive">Inactive — hidden from showcase</option>
-                                    </select>
+                                    </CustomSelect>
                                 </label>
                             </div>
 

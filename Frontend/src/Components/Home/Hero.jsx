@@ -3,15 +3,19 @@ import { Link } from "react-router-dom";
 import { ArrowUpRight, Gem, Shirt, Truck } from "lucide-react";
 import api from "../../api";
 import PageContainer from "../CommenComponents/PageContainer";
+import HomeSkeleton from "./HomeSkeleton";
 import { resolveBackendImageUrl } from "./productDisplay";
 
 const Hero = () => {
   const [banners, setBanners] = useState([]);
+  const [bannerLoading, setBannerLoading] = useState(true);
   const [{ activeIndex, previousIndex }, setSlideState] = useState({
     activeIndex: 0,
     previousIndex: null,
   });
   const [bannerLoadError, setBannerLoadError] = useState(false);
+  const hasMobileArtwork = banners.length > 0
+    && banners.every((banner) => Boolean(banner.mobile_image));
 
   useEffect(() => {
     let isMounted = true;
@@ -27,6 +31,9 @@ const Hero = () => {
       .catch((error) => {
         console.error("Could not load homepage banners:", error);
         if (isMounted) setBannerLoadError(true);
+      })
+      .finally(() => {
+        if (isMounted) setBannerLoading(false);
       });
 
     return () => {
@@ -49,10 +56,28 @@ const Hero = () => {
 
   return (
     <div className="w-full">
-      {banners.length > 0 ? (
+      {bannerLoading ? (
+        <section
+          aria-label="Loading featured collection"
+          role="status"
+          className="relative h-[420px] overflow-hidden bg-[var(--brand-background)] sm:h-[500px] xl:h-[min(80vh,700px)] xl:min-h-[560px]"
+        >
+          <HomeSkeleton className="absolute inset-0 rounded-none bg-gradient-to-br from-[var(--brand-border)]/60 via-[var(--brand-background)] to-[var(--brand-gold-light)]/30" />
+          <PageContainer className="relative flex h-full items-end justify-center pb-10 sm:pb-12 xl:items-center xl:justify-start xl:pb-0">
+            <div className="flex w-full max-w-[620px] flex-col items-center gap-4 xl:items-start">
+              <HomeSkeleton className="hidden h-5 w-48 xl:block" />
+              <HomeSkeleton className="h-9 w-4/5 sm:h-12 xl:h-16 xl:w-[85%]" />
+              <HomeSkeleton className="hidden h-5 w-3/5 xl:block" />
+              <HomeSkeleton className="h-10 w-32 rounded-full" />
+            </div>
+          </PageContainer>
+        </section>
+      ) : banners.length > 0 ? (
         <section
           aria-label="Featured collections"
-          className="relative h-[420px] overflow-hidden bg-[#fbf2e7] sm:h-[500px] xl:h-[min(80vh,700px)] xl:min-h-[560px]"
+          className={`relative overflow-hidden bg-[#fbf2e7] ${
+            hasMobileArtwork ? "aspect-[16/9]" : "h-[420px]"
+          } md:aspect-auto md:h-[500px] xl:h-[min(80vh,700px)] xl:min-h-[560px]`}
         >
           {banners.map((banner, index) => {
             const isActive = index === activeIndex;
@@ -71,7 +96,9 @@ const Hero = () => {
 
             const slideInner = (
               <div className="relative flex h-full flex-col items-center xl:flex-row xl:items-center">
-                <picture className="relative z-0 h-[230px] w-full shrink-0 overflow-hidden bg-[#fbf2e7] sm:h-[300px] xl:absolute xl:inset-0 xl:h-full">
+                <picture className={`z-0 w-full shrink-0 overflow-hidden bg-[#fbf2e7] ${
+                  hasMobileArtwork ? "absolute inset-0 h-full" : "relative h-[230px]"
+                } md:relative md:h-[300px] xl:absolute xl:inset-0 xl:h-full`}>
                   {banner.mobile_image && (
                     <source
                       media="(max-width: 767px)"
@@ -81,20 +108,32 @@ const Hero = () => {
                   <img
                     src={resolveBackendImageUrl(banner.image)}
                     alt={banner.title || "Fashion collection"}
-                    className="hero-ken-burns h-full w-full object-cover object-[78%_center] md:object-right xl:object-center"
+                    className={`hero-ken-burns ${hasMobileArtwork ? "hero-mobile-artwork" : ""} h-full w-full ${
+                      hasMobileArtwork ? "object-contain md:object-cover md:object-center" : "object-cover object-[78%_center] md:object-right"
+                    } xl:object-center`}
                   />
                 </picture>
                 <div className="absolute inset-0 z-10 hidden bg-gradient-to-r from-[#fffaf2]/35 via-[#fffaf2]/20 via-55% to-transparent xl:block" />
 
-                <PageContainer className="relative z-20 flex flex-1 items-center justify-center py-5 text-center sm:py-6 xl:block xl:flex-none xl:py-12 xl:text-left">
-                  <div className="max-w-[620px]">
+                <PageContainer className={`z-20 flex items-center ${
+                  hasMobileArtwork
+                    ? "absolute inset-0 justify-start py-3 text-left md:relative md:inset-auto md:justify-center md:py-6 md:text-center"
+                    : "relative flex-1 justify-center py-5 text-center sm:py-6"
+                } xl:block xl:flex-none xl:py-12 xl:text-left`}>
+                  <div className={`max-w-[620px] ${hasMobileArtwork ? "w-[54%] md:w-auto" : ""}`}>
                     <p className="hero-stagger-1 mb-4 hidden items-center gap-3 font-serif text-xl italic text-[#7a1f5c] sm:text-2xl xl:flex">
                       <span className="h-px w-9 bg-[#d4a017]" />
                       {banner.subtitle || "Step Into Style"}
                       <span className="h-px w-9 bg-[#d4a017]" />
                     </p>
                     {banner.title && (
-                      <h1 className="hero-stagger-2 mx-auto font-serif text-4xl font-bold leading-[0.98] tracking-[-0.04em] text-[#4a0f35] sm:text-5xl xl:mx-0 xl:text-7xl">
+                      <h1 className={`hero-stagger-2 font-serif ${
+                        hasMobileArtwork ? "text-3xl md:text-5xl" : "text-4xl sm:text-5xl"
+                      } font-bold leading-[0.98] tracking-[-0.04em] ${
+                        hasMobileArtwork
+                          ? "mx-0 text-white drop-shadow-[0_1px_3px_rgba(0,0,0,0.75)] md:mx-auto md:text-[#4a0f35]"
+                          : "mx-auto text-[#4a0f35]"
+                      } xl:mx-0 xl:text-7xl`}>
                         {banner.title}
                       </h1>
                     )}
@@ -103,10 +142,18 @@ const Hero = () => {
                         {banner.description}
                       </p>
                     )}
-                    <span className="hero-stagger-4 mx-auto mt-4 inline-flex min-h-9 items-center gap-2 rounded-full bg-gradient-to-r from-[#d29a2e] to-[#f5d17c] px-4 py-1.5 text-xs font-bold text-[#321a20] shadow-[0_8px_24px_rgba(171,112,26,0.28)] transition hover:-translate-y-0.5 hover:shadow-[0_12px_28px_rgba(171,112,26,0.34)] xl:mx-0 xl:mt-6 xl:gap-3 xl:px-7 xl:py-3 xl:text-sm">
+                    <span className={`hero-stagger-4 ${
+                      hasMobileArtwork ? "mx-0" : "mx-auto"
+                    } mt-4 inline-flex ${
+                      hasMobileArtwork
+                        ? "min-h-8 gap-1.5 px-3 py-1 md:min-h-9 md:gap-2 md:px-4 md:py-1.5"
+                        : "min-h-9 gap-2 px-4 py-1.5"
+                    } items-center rounded-full bg-gradient-to-r from-[#d29a2e] to-[#f5d17c] text-xs font-bold text-[#321a20] shadow-[0_8px_24px_rgba(171,112,26,0.28)] transition hover:-translate-y-0.5 hover:shadow-[0_12px_28px_rgba(171,112,26,0.34)] md:mx-auto xl:mx-0 xl:mt-6 xl:gap-3 xl:px-7 xl:py-3 xl:text-sm`}>
                       Shop Now
-                      <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#4a0f35] text-white">
-                        <ArrowUpRight size={15} aria-hidden="true" />
+                      <span className={`flex ${
+                        hasMobileArtwork ? "h-5 w-5 md:h-6 md:w-6" : "h-6 w-6"
+                      } items-center justify-center rounded-full bg-[#4a0f35] text-white`}>
+                        <ArrowUpRight size={hasMobileArtwork ? 13 : 15} aria-hidden="true" />
                       </span>
                     </span>
 

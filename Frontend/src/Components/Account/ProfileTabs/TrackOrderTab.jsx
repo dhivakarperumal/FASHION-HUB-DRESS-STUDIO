@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Search } from "lucide-react";
 import api from "../../../api";
+import { SkeletonBlock } from "../../CommenComponents/Skeletons";
 
 const TrackOrderTab = ({ onOrderFound, compact = false }) => {
   const [orderReference, setOrderReference] = useState("");
@@ -85,6 +86,13 @@ const TrackOrderTab = ({ onOrderFound, compact = false }) => {
           </button>
         </div>
         {error && <p className="mt-3 text-sm font-medium text-[var(--brand-danger)]" role="alert">{error}</p>}
+        {loading && (
+          <div className="mt-5 rounded-xl border border-[#edcbb9] bg-white p-4" role="status" aria-label="Searching for your order">
+            <SkeletonBlock className="h-4 w-1/3" />
+            <SkeletonBlock className="mt-3 h-3 w-2/3" />
+            <SkeletonBlock className="mt-3 h-3 w-1/2" />
+          </div>
+        )}
       </form>
     </div>
   );

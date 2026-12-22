@@ -1,11 +1,10 @@
-import { useContext, useEffect, useMemo, useRef, useState } from "react";
+import { useContext, useEffect, useMemo, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import {
   ArrowLeft,
   BadgeCheck,
   Check,
   Heart,
-  LoaderCircle,
   MessageSquareText,
   Minus,
   PackageCheck,
@@ -23,6 +22,7 @@ import { StoreContext } from "../../PrivateRouter/StoreContext";
 import { useAuth } from "../../PrivateRouter/AuthContext";
 import PageContainer from "../CommenComponents/PageContainer";
 import PageHeader from "../CommenComponents/PageHeader";
+import { SkeletonBlock } from "../CommenComponents/Skeletons";
 import RelatedProducts from "./RelatedProducts";
 import { getProductImageUrl, resolveBackendImageUrl } from "../Home/productDisplay";
 import { formatCurrency } from "../../utils/currency";
@@ -88,6 +88,38 @@ const DetailGroup = ({ title, fields }) => {
   );
 };
 
+const ProductDetailSkeleton = () => (
+  <main className="min-h-[60vh] bg-[var(--brand-background)]">
+    <PageHeader title="Product Details" breadcrumbTitle="Shop" />
+    <PageContainer className="py-8 sm:py-10">
+      <div role="status" aria-label="Loading product details" aria-busy="true">
+        <div className="grid gap-8 lg:grid-cols-2">
+          <div>
+            <SkeletonBlock className="aspect-square w-full rounded-2xl" />
+            <div className="mt-4 flex gap-3">
+              {[0, 1, 2, 3].map((item) => <SkeletonBlock key={item} className="h-20 w-20 shrink-0 rounded-xl" />)}
+            </div>
+          </div>
+          <div className="flex flex-col gap-5">
+            <SkeletonBlock className="h-8 w-4/5" />
+            <SkeletonBlock className="h-4 w-1/3" />
+            <SkeletonBlock className="h-8 w-1/2" />
+            <SkeletonBlock className="h-4 w-full" />
+            <SkeletonBlock className="h-4 w-5/6" />
+            <div className="flex gap-3">
+              {[0, 1, 2, 3].map((item) => <SkeletonBlock key={item} className="h-10 w-16 rounded-lg" />)}
+            </div>
+            <div className="flex gap-3 pt-3">
+              <SkeletonBlock className="h-12 flex-1 rounded-xl" />
+              <SkeletonBlock className="h-12 flex-1 rounded-xl" />
+            </div>
+          </div>
+        </div>
+      </div>
+    </PageContainer>
+  </main>
+);
+
 const ProductDetail = () => {
   const { id } = useParams();
   const navigate = useNavigate();
@@ -104,9 +136,8 @@ const ProductDetail = () => {
   const [reviewsError, setReviewsError] = useState("");
   const [reviewsRetryKey, setReviewsRetryKey] = useState(0);
   const [activeImage, setActiveImage] = useState(0);
-  const [imageZoomed, setImageZoomed] = useState(false);
-  const imageZoomOriginRef = useRef("50% 50%");
-  const zoomPreviewImageRef = useRef(null);
+  const [imageZoom, setImageZoom] = useState(null);
+  const [imageZoomScale, setImageZoomScale] = useState(2.5);
   const [activeVariantIndex, setActiveVariantIndex] = useState(0);
   const [selectedSize, setSelectedSize] = useState("");
   const [quantity, setQuantity] = useState(1);
@@ -130,6 +161,7 @@ const ProductDetail = () => {
         if (!active) return;
         setProduct(response.data);
         setError("");
+        setImageZoom(null);
         setActiveImage(0);
         setActiveVariantIndex(0);
         setSelectedSize("");
@@ -180,12 +212,6 @@ const ProductDetail = () => {
     void loadReviews();
     return () => controller.abort();
   }, [id, reviewsRetryKey]);
-
-  useEffect(() => {
-    if (imageZoomed && zoomPreviewImageRef.current) {
-      zoomPreviewImageRef.current.style.transformOrigin = imageZoomOriginRef.current;
-    }
-  }, [imageZoomed]);
 
   const variants = useMemo(() => {
     if (!product) return [];
@@ -251,17 +277,7 @@ const ProductDetail = () => {
   const rating = Number(product?.rating) > 0 ? Number(product.rating) : averageReviewRating;
 
   if (productLoading) {
-    return (
-      <main className="min-h-[60vh] bg-[var(--brand-background)]">
-        <PageHeader title="Product Details" breadcrumbTitle="Shop" />
-        <PageContainer className="py-20">
-          <div className="flex items-center justify-center gap-2 text-sm text-[var(--brand-muted)]" role="status">
-            <LoaderCircle size={18} className="animate-spin" aria-hidden="true" />
-            Loading product details…
-          </div>
-        </PageContainer>
-      </main>
-    );
+    return <ProductDetailSkeleton />;
   }
 
   if (!product) {
@@ -367,17 +383,20 @@ const ProductDetail = () => {
   const handleImageZoomMove = (event) => {
     if (!window.matchMedia("(min-width: 1024px)").matches) return;
     const bounds = event.currentTarget.getBoundingClientRect();
-    const x = Math.max(0, Math.min(100, ((event.clientX - bounds.left) / bounds.width) * 100));
-    const y = Math.max(0, Math.min(100, ((event.clientY - bounds.top) / bounds.height) * 100));
-    imageZoomOriginRef.current = `${x}% ${y}%`;
-    if (zoomPreviewImageRef.current) {
-      zoomPreviewImageRef.current.style.transformOrigin = imageZoomOriginRef.current;
-    }
-    setImageZoomed(true);
-  };
-
-  const resetImageZoom = () => {
-    setImageZoomed(false);
+    const lensSize = Math.min(bounds.width * 0.5, bounds.height * 0.5, 280);
+    const x = Math.max(0, Math.min(bounds.width, event.clientX - bounds.left));
+    const y = Math.max(0, Math.min(bounds.height, event.clientY - bounds.top));
+    const left = Math.max(0, Math.min(bounds.width - lensSize, x - lensSize / 2));
+    const top = Math.max(0, Math.min(bounds.height - lensSize, y - lensSize / 2));
+    setImageZoom({
+      x,
+      y,
+      left,
+      top,
+      lensSize,
+      imageWidth: bounds.width,
+      imageHeight: bounds.height,
+    });
   };
 
   const handleReviewSubmit = async (event) => {
@@ -432,7 +451,10 @@ const ProductDetail = () => {
                   <button
                     key={`${image}-${index}`}
                     type="button"
-                    onClick={() => setActiveImage(index)}
+                    onClick={() => {
+                      setImageZoom(null);
+                      setActiveImage(index);
+                    }}
                     aria-label={`Show product image ${index + 1}`}
                     aria-pressed={activeImage === index}
                     className={`h-16 w-16 shrink-0 overflow-hidden rounded-xl border-2 bg-white sm:h-[76px] sm:w-[76px] ${
@@ -446,9 +468,9 @@ const ProductDetail = () => {
             )}
             <div className="relative order-1 min-w-0 overflow-hidden rounded-[26px] border border-[var(--brand-gold)]/35 bg-white shadow-[0_14px_38px_rgba(74,15,53,0.1)] sm:order-2">
               <div
-                className="relative aspect-[4/5] w-full max-h-[600px] cursor-zoom-in overflow-hidden lg:cursor-crosshair"
+                className="relative aspect-[4/5] w-full max-h-[600px] cursor-crosshair overflow-hidden"
                 onMouseMove={handleImageZoomMove}
-                onMouseLeave={resetImageZoom}
+                onMouseLeave={() => setImageZoom(null)}
               >
                 <img
                   src={galleryImages[activeImage] || getProductImageUrl(product)}
@@ -466,6 +488,58 @@ const ProductDetail = () => {
                     {discount}% OFF
                   </span>
                 )}
+                <div
+                  className="absolute right-4 top-4 z-30 hidden items-center gap-1 rounded-full bg-white/95 p-1 text-[var(--brand-primary-dark)] shadow-lg backdrop-blur lg:flex"
+                  onMouseMove={(event) => event.stopPropagation()}
+                >
+                  <button
+                    type="button"
+                    onClick={() => setImageZoomScale((scale) => Math.max(1.5, scale - 0.5))}
+                    disabled={imageZoomScale <= 1.5}
+                    aria-label="Decrease image zoom"
+                    className="flex h-9 w-9 items-center justify-center rounded-full transition hover:bg-[var(--brand-background)] disabled:opacity-40"
+                  >
+                    <Minus size={16} aria-hidden="true" />
+                  </button>
+                  <span className="min-w-12 text-center text-xs font-semibold" aria-live="polite">
+                    {imageZoomScale.toFixed(1)}x
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setImageZoomScale((scale) => Math.min(4, scale + 0.5))}
+                    disabled={imageZoomScale >= 4}
+                    aria-label="Increase image zoom"
+                    className="flex h-9 w-9 items-center justify-center rounded-full transition hover:bg-[var(--brand-background)] disabled:opacity-40"
+                  >
+                    <Plus size={16} aria-hidden="true" />
+                  </button>
+                </div>
+                {imageZoom && (
+                  <div
+                    className="pointer-events-none absolute z-20 overflow-hidden rounded-xl border-2 border-white bg-white/30 shadow-xl"
+                    style={{
+                      width: imageZoom.lensSize,
+                      height: imageZoom.lensSize,
+                      left: imageZoom.left,
+                      top: imageZoom.top,
+                    }}
+                  >
+                    <img
+                      src={galleryImages[activeImage] || getProductImageUrl(product)}
+                      alt=""
+                      aria-hidden="true"
+                      className="absolute max-w-none object-contain"
+                      style={{
+                        width: imageZoom.imageWidth,
+                        height: imageZoom.imageHeight,
+                        left: -imageZoom.left,
+                        top: -imageZoom.top,
+                        transform: `scale(${imageZoomScale})`,
+                        transformOrigin: `${imageZoom.x}px ${imageZoom.y}px`,
+                      }}
+                    />
+                  </div>
+                )}
                 <span className="absolute bottom-4 left-4 rounded-full bg-white/90 px-3 py-1 text-[11px] font-bold text-[var(--brand-primary-dark)]">
                   {activeImage + 1} / {galleryImages.length}
                 </span>
@@ -474,16 +548,7 @@ const ProductDetail = () => {
           </div>
 
           <div className="relative min-w-0">
-            <div className={`relative hidden min-w-0 overflow-hidden rounded-[26px] border border-[var(--brand-gold)]/30 bg-white shadow-[0_14px_38px_rgba(74,15,53,0.07)] lg:h-[600px] lg:max-h-[75vh] ${imageZoomed ? "lg:block" : ""}`}>
-              <img
-                ref={zoomPreviewImageRef}
-                src={galleryImages[activeImage] || getProductImageUrl(product)}
-                alt={`Zoomed view of ${productName}`}
-                className="h-full w-full object-contain"
-                style={{ transform: "scale(2)" }}
-              />
-            </div>
-            <div className={`flex min-w-0 flex-col rounded-[26px] border border-[var(--brand-gold)]/30 bg-white p-5 shadow-[0_14px_38px_rgba(74,15,53,0.07)] sm:p-7 lg:max-h-[600px] lg:overflow-y-auto ${imageZoomed ? "lg:hidden" : ""}`}>
+            <div className="flex min-w-0 flex-col rounded-[26px] border border-[var(--brand-gold)]/30 bg-white p-5 shadow-[0_14px_38px_rgba(74,15,53,0.07)] sm:p-7 lg:max-h-[600px] lg:overflow-y-auto">
             <div className="flex flex-wrap gap-2">
               {[product.gender, product.category, product.subcategory, product.product_type]
                 .filter(Boolean)
@@ -558,6 +623,7 @@ const ProductDetail = () => {
                         key={`${colorName}-${index}`}
                         type="button"
                         onClick={() => {
+                          setImageZoom(null);
                           setActiveVariantIndex(index);
                           setSelectedSize("");
                           setActiveImage(0);
@@ -923,9 +989,20 @@ const ProductDetail = () => {
                 )}
 
                 {productReviewsLoading ? (
-                  <div className="flex items-center gap-2 py-8 text-sm text-[var(--brand-muted)]" role="status">
-                    <LoaderCircle size={17} className="animate-spin" aria-hidden="true" />
-                    Loading reviews…
+                  <div className="grid gap-4 py-4 md:grid-cols-2" role="status" aria-label="Loading reviews">
+                    {[0, 1, 2, 3].map((item) => (
+                      <article key={item} aria-hidden="true" className="rounded-2xl border border-[var(--brand-border)] bg-white p-4">
+                        <div className="flex items-center gap-3">
+                          <SkeletonBlock className="h-10 w-10 rounded-full" />
+                          <div className="flex-1 space-y-2">
+                            <SkeletonBlock className="h-3 w-1/2" />
+                            <SkeletonBlock className="h-3 w-1/3" />
+                          </div>
+                        </div>
+                        <SkeletonBlock className="mt-4 h-3 w-full" />
+                        <SkeletonBlock className="mt-2 h-3 w-4/5" />
+                      </article>
+                    ))}
                   </div>
                 ) : reviewsError ? (
                   <div className="rounded-xl border border-[var(--brand-danger)]/25 bg-[var(--brand-background)] p-4" role="alert">

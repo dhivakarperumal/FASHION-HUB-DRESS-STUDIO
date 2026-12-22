@@ -1,6 +1,7 @@
 import { createPortal } from "react-dom";
 import { X } from "lucide-react";
 import { CANCELLATION_REASONS } from "./orderStatusHelpers";
+import CustomSelect from "../../Components/CustomSelect.jsx";
 
 export function ShipmentModal({
   modal,
@@ -132,7 +133,7 @@ export function CancellationModal({
         <div className="space-y-4 p-5">
           <label className="block text-xs font-bold text-[var(--brand-text)]">
             Cancellation Reason <span className="text-rose-600">*</span>
-            <select
+            <CustomSelect
               required
               value={modal.cancellationReason}
               onChange={(event) => onChange({
@@ -146,7 +147,7 @@ export function CancellationModal({
               {CANCELLATION_REASONS.map((reason) => (
                 <option key={reason} value={reason}>{reason}</option>
               ))}
-            </select>
+            </CustomSelect>
             {modal.error && (
               <span role="alert" className="mt-1.5 block text-xs font-semibold text-rose-600">{modal.error}</span>
             )}

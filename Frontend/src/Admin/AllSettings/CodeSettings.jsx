@@ -3,6 +3,8 @@ import { FiArrowLeft, FiHash, FiSave } from "react-icons/fi";
 import { Link } from "react-router-dom";
 import { toast } from "react-hot-toast";
 import api from "../../api";
+import CustomSelect from "../../Components/CustomSelect.jsx";
+import { AdminFormSkeleton } from "../Components/AdminSkeletons";
 
 const CODE_TYPES = [
   { key: "product", label: "Dress / Product" },
@@ -97,7 +99,7 @@ const CodeSettings = () => {
 
       <form onSubmit={saveSettings} className="space-y-6 rounded-2xl border border-[var(--brand-border)] bg-[var(--brand-surface)] p-5 shadow-sm sm:p-7">
         {loading ? (
-          <p className="text-sm text-[var(--brand-muted)]">Loading code settings...</p>
+          <AdminFormSkeleton fields={6} />
         ) : settings ? (
           <>
             <section className="grid gap-5 sm:grid-cols-2">
@@ -114,7 +116,7 @@ const CodeSettings = () => {
               </label>
               <label className="block text-sm font-semibold text-[var(--brand-text)]">
                 Separator
-                <select
+                <CustomSelect
                   value={settings.separator}
                   onChange={(event) => updateSetting("separator", event.target.value)}
                   className="mt-2 block w-full rounded-xl border border-[var(--brand-border)] bg-[var(--brand-surface)] px-4 py-3 text-sm font-normal text-[var(--brand-text)] outline-none focus:border-[var(--brand-primary)] focus:bg-[var(--brand-surface)] focus:ring-2 focus:ring-[var(--brand-primary)]"
@@ -122,7 +124,7 @@ const CodeSettings = () => {
                   <option value="-">Hyphen (-)</option>
                   <option value="_">Underscore (_)</option>
                   <option value="/">Slash (/)</option>
-                </select>
+                </CustomSelect>
               </label>
             </section>
 

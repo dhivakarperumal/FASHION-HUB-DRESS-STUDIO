@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
+import { AdminCardGridSkeleton } from "../Components/AdminSkeletons";
 import {
   BadgeCheck,
   Check,
@@ -26,6 +27,7 @@ import {
 } from "lucide-react";
 import toast from "react-hot-toast";
 import api from "../../api";
+import CustomSelect from "../../Components/CustomSelect.jsx";
 
 const OFFER_ICONS = {
   Tag,
@@ -197,12 +199,7 @@ function Offers() {
   };
 
   if (offers === null) {
-    return (
-      <div className="flex min-h-48 flex-col items-center justify-center rounded-2xl border border-gray-200 bg-white p-12 shadow-sm">
-        <div className="mb-4 h-10 w-10 animate-spin rounded-full border-4 border-orange-100 border-t-primary" />
-        <p className="font-bold text-gray-500">Loading offers...</p>
-      </div>
-    );
+    return <AdminCardGridSkeleton count={6} columns="grid-cols-1 sm:grid-cols-2 xl:grid-cols-3" />;
   }
 
   const activeCount = offers.filter((offer) => getStatusLabel(offer) === "Active").length;
@@ -373,12 +370,12 @@ function Offers() {
           <input type="search" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search by title or offer ID..." aria-label="Search offers" className="w-full rounded-xl border border-gray-100 bg-gray-50 py-2.5 pl-11 pr-4 text-sm font-medium text-gray-700 outline-none transition-all placeholder:text-gray-400 focus:border-primary focus:bg-white focus:ring-2 focus:ring-orange-100" />
         </label>
         <div className="flex flex-wrap items-center gap-3">
-          <select value={statusFilter} onChange={(event) => setStatusFilter(event.target.value)} aria-label="Filter offers by status" className="cursor-pointer rounded-xl border border-gray-200 bg-white px-4 py-2.5 text-sm font-bold text-gray-600 outline-none focus:border-primary">
+          <CustomSelect value={statusFilter} onChange={(event) => setStatusFilter(event.target.value)} aria-label="Filter offers by status" className="cursor-pointer rounded-xl border border-gray-200 bg-white px-4 py-2.5 text-sm font-bold text-gray-600 outline-none focus:border-primary">
             <option value="all">All statuses</option>
             <option value="active">Active</option>
             <option value="inactive">Inactive</option>
             <option value="header">Shown in website header</option>
-          </select>
+          </CustomSelect>
           <div className="flex items-center gap-1 rounded-xl border border-gray-200 bg-white p-1 shadow-sm" role="group" aria-label="Offer view">
             <button type="button" onClick={() => setViewMode("table")} aria-label="Table view" aria-pressed={viewMode === "table"} className={`rounded-lg p-2 transition-all ${viewMode === "table" ? "bg-orange-100 text-primary-dark" : "text-gray-400 hover:text-slate-600"}`}><List className="h-4 w-4" /></button>
             <button type="button" onClick={() => setViewMode("cards")} aria-label="Card view" aria-pressed={viewMode === "cards"} className={`rounded-lg p-2 transition-all ${viewMode === "cards" ? "bg-orange-100 text-primary-dark" : "text-gray-400 hover:text-slate-600"}`}><LayoutGrid className="h-4 w-4" /></button>
@@ -505,9 +502,9 @@ function Offers() {
                     </label>
                     <label>
                       <span className="mb-1.5 block text-sm font-semibold text-slate-700">Offer icon</span>
-                      <select value={form.icon} onChange={(event) => setForm((current) => ({ ...current, icon: event.target.value }))} className="w-full rounded-xl border border-gray-200 bg-white px-4 py-2.5 text-sm outline-none transition focus:border-primary focus:ring-2 focus:ring-orange-500/20">
+                      <CustomSelect value={form.icon} onChange={(event) => setForm((current) => ({ ...current, icon: event.target.value }))} className="w-full rounded-xl border border-gray-200 bg-white px-4 py-2.5 text-sm outline-none transition focus:border-primary focus:ring-2 focus:ring-orange-500/20">
                         {Object.keys(OFFER_ICONS).map((icon) => <option key={icon} value={icon}>{icon}</option>)}
-                      </select>
+                      </CustomSelect>
                       <span className="mt-2 inline-flex items-center gap-2 text-xs text-slate-500">{(() => { const Icon = OFFER_ICONS[form.icon]; return <Icon className="h-4 w-4 text-primary" />; })()}Preview</span>
                     </label>
                     <label className="sm:col-span-2">
@@ -517,10 +514,10 @@ function Offers() {
                     </label>
                     <label className="sm:col-span-2">
                       <span className="mb-1.5 block text-sm font-semibold text-slate-700">Offer status</span>
-                      <select value={form.status} onChange={(event) => setForm((current) => ({ ...current, status: event.target.value }))} className="w-full rounded-xl border border-gray-200 bg-white px-4 py-2.5 text-sm outline-none transition focus:border-primary focus:ring-2 focus:ring-orange-500/20">
+                      <CustomSelect value={form.status} onChange={(event) => setForm((current) => ({ ...current, status: event.target.value }))} className="w-full rounded-xl border border-gray-200 bg-white px-4 py-2.5 text-sm outline-none transition focus:border-primary focus:ring-2 focus:ring-orange-500/20">
                         <option value="active">Active</option>
                         <option value="inactive">Inactive</option>
-                      </select>
+                      </CustomSelect>
                     </label>
                   </div>
                 </div>

@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { LoaderCircle } from "lucide-react";
 import api from "../../api";
+import { ProductGridSkeleton } from "../CommenComponents/Skeletons";
 import ProductCard from "../Home/ProductCard";
 import { getProductImageUrl } from "../Home/productDisplay";
 
@@ -68,10 +68,10 @@ const RelatedProducts = ({ product, wishlist, onToggleWishlist, onAddToCart, onB
       </div>
 
       {loading ? (
-        <div className="flex items-center justify-center gap-2 rounded-xl bg-white p-8 text-sm text-[var(--brand-muted)]" role="status">
-          <LoaderCircle size={17} className="animate-spin" aria-hidden="true" />
-          Loading styles…
-        </div>
+        <ProductGridSkeleton
+          count={5}
+          className="grid grid-cols-1 gap-3 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 lg:gap-4"
+        />
       ) : error ? (
         <p className="rounded-xl bg-white p-4 text-sm text-[var(--brand-danger)]" role="alert">
           {error}

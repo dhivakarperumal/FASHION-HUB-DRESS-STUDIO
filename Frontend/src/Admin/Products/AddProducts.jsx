@@ -17,8 +17,10 @@ import {
 } from "react-icons/fi";
 import { Shirt } from "lucide-react";
 import api from "../../api";
+import CustomSelect from "../../Components/CustomSelect.jsx";
 import { useAuth } from "../../PrivateRouter/AuthContext";
 import { formatCurrency } from "../../utils/currency";
+import { AdminFormSkeleton } from "../Components/AdminSkeletons";
 
 const SIZES = ["XS", "S", "M", "L", "XL", "XXL"];
 
@@ -678,9 +680,7 @@ const AddProducts = () => {
 
   if (fetching) {
     return (
-      <div className="py-20 text-center text-sm font-semibold text-[var(--brand-muted)]">
-        Loading dress details…
-      </div>
+      <AdminFormSkeleton fields={8} />
     );
   }
 
@@ -791,7 +791,7 @@ const AddProducts = () => {
                     <label className={labelClass}>
                       Gender <span className="text-[var(--brand-danger)]">*</span>
                     </label>
-                    <select
+                    <CustomSelect
                       value={gender}
                       onChange={(e) => setGender(e.target.value)}
                       required
@@ -803,14 +803,14 @@ const AddProducts = () => {
                           {g}
                         </option>
                       ))}
-                    </select>
+                    </CustomSelect>
                   </div>
 
                   <div>
                     <label className={labelClass}>
                       Category <span className="text-[var(--brand-danger)]">*</span>
                     </label>
-                    <select
+                    <CustomSelect
                       value={effectiveCategoryId}
                       onChange={(e) => {
                         const nextId = e.target.value;
@@ -830,14 +830,14 @@ const AddProducts = () => {
                           {cat.cname}
                         </option>
                       ))}
-                    </select>
+                    </CustomSelect>
                   </div>
 
                   <div>
                     <label className={labelClass}>
                       Subcategory {resolvedSubcategories.length > 0 && <span className="text-[var(--brand-danger)]">*</span>}
                     </label>
-                    <select
+                    <CustomSelect
                       value={selectedSubcategory}
                       onChange={(e) => setSelectedSubcategory(e.target.value)}
                       disabled={!effectiveCategoryId}
@@ -850,7 +850,7 @@ const AddProducts = () => {
                           {subcat.name || subcat}
                         </option>
                       ))}
-                    </select>
+                    </CustomSelect>
                   </div>
                 </div>
               </div>
@@ -901,7 +901,7 @@ const AddProducts = () => {
 
                   <div>
                     <label className={labelClass}>Off Type</label>
-                    <select
+                    <CustomSelect
                       value={product.discountType}
                       onChange={(e) => handleChange("discountType", e.target.value)}
                       className={inputClass}
@@ -911,7 +911,7 @@ const AddProducts = () => {
                           {discountType}
                         </option>
                       ))}
-                    </select>
+                    </CustomSelect>
                   </div>
 
                   <div>

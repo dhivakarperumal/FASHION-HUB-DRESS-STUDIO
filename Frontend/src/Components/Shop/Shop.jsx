@@ -6,13 +6,14 @@ import {
   Search,
   X,
   LayoutGrid,
-  LoaderCircle,
   RefreshCw,
   SlidersHorizontal,
 } from "lucide-react";
 import api from "../../api";
 import PageContainer from "../CommenComponents/PageContainer";
 import PageHeader from "../CommenComponents/PageHeader";
+import { ProductGridSkeleton, SkeletonBlock } from "../CommenComponents/Skeletons";
+import CustomSelect from "../CustomSelect.jsx";
 import ProductCard from "../Home/ProductCard";
 import { getProductImageUrl } from "../Home/productDisplay";
 import { StoreContext } from "../../PrivateRouter/StoreContext";
@@ -78,12 +79,12 @@ function singularizeTerm(value) {
 const FilterSection = ({ title, children }) => (
   <section className="rounded-xl border border-[var(--brand-border)] bg-white px-3 py-2.5 shadow-sm xl:px-4 xl:py-3">
     <h3 className="mb-1.5 text-sm font-bold text-[var(--brand-primary-dark)] xl:mb-2">{title}</h3>
-    <div className="space-y-1 xl:space-y-1.5">{children}</div>
+    <div className="space-y-0">{children}</div>
   </section>
 );
 
 const FilterCheckbox = ({ label, checked, count, onChange, disabled = false }) => (
-  <label className={`flex min-h-9 items-center gap-1.5 text-xs text-[var(--brand-text)] xl:min-h-10 xl:gap-2 ${disabled ? "cursor-not-allowed opacity-60" : "cursor-pointer"}`}>
+  <label className={`flex min-h-6 items-center gap-1.5 text-xs text-[var(--brand-text)] xl:min-h-7 xl:gap-2 ${disabled ? "cursor-not-allowed opacity-60" : "cursor-pointer"}`}>
     <input type="checkbox" checked={checked} onChange={onChange} disabled={disabled} className="h-3.5 w-3.5 accent-[var(--brand-primary)]" />
     <span className="flex-1">{label}</span>
     {count != null && <span className="text-[var(--brand-muted)]">({count})</span>}
@@ -388,16 +389,13 @@ const Shop = ({ offersOnly = false }) => {
     <main className="min-h-[70vh] bg-[var(--brand-background)]">
       <PageHeader title={pageTitle} breadcrumbTitle={pageTitle} />
       <PageContainer className="py-5 sm:py-6">
-        <div className="mb-5 grid items-center gap-4 lg:grid-cols-[260px_minmax(0,1fr)]">
-          <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-xs text-[var(--brand-muted)]">
-            <span>🏠</span>
-            <span>/</span>
-            <span className="font-semibold text-[var(--brand-primary-dark)]">{pageTitle}</span>
-          </nav>
+        <div className="mb-5">
           <div className="flex items-center gap-3">
-            <p className="hidden text-xs font-semibold text-[var(--brand-primary-dark)] sm:block" aria-live="polite">
-              {loading ? "Loading styles..." : !error && `Showing ${firstVisibleProduct}-${lastVisibleProduct} of ${filteredProducts.length} products`}
-            </p>
+            <div className="hidden text-xs font-semibold text-[var(--brand-primary-dark)] sm:block" aria-live="polite">
+              {loading
+                ? <SkeletonBlock className="h-3 w-28" />
+                : !error && `Showing ${firstVisibleProduct}-${lastVisibleProduct} of ${filteredProducts.length} products`}
+            </div>
             <label className="relative min-w-0 flex-1 sm:max-w-[280px] sm:ml-auto">
               <Search size={16} aria-hidden="true" className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--brand-muted)]" />
               <input
@@ -410,7 +408,7 @@ const Shop = ({ offersOnly = false }) => {
             </label>
             <div className="hidden items-center gap-2 sm:flex">
               <span className="text-xs font-semibold text-[var(--brand-primary-dark)]">Sort by:</span>
-              <select
+              <CustomSelect
                 aria-label="Sort products"
                 value={sortBy}
                 onChange={(event) => setSortBy(event.target.value)}
@@ -421,7 +419,7 @@ const Shop = ({ offersOnly = false }) => {
                 <option value="price-asc">Price: Low to High</option>
                 <option value="price-desc">Price: High to Low</option>
                 <option value="discount">Biggest Discount</option>
-              </select>
+              </CustomSelect>
             </div>
             <button
               type="button"
@@ -437,13 +435,15 @@ const Shop = ({ offersOnly = false }) => {
         </div>
 
         <div className={`grid items-start gap-5 ${filtersOpen ? "lg:grid-cols-[260px_minmax(0,1fr)]" : "lg:grid-cols-1"}`}>
-          <aside id="shop-filters" className={`${filtersOpen ? "block" : "hidden"} space-y-4 lg:sticky lg:top-24`}>
+          <aside id="shop-filters" className={`${filtersOpen ? "block" : "hidden"} space-y-2 lg:sticky lg:top-24`}>
             <section className="overflow-hidden rounded-xl border border-[var(--brand-border)] bg-white shadow-sm">
               <h2 className="flex items-center gap-2 bg-gradient-to-r from-[var(--brand-primary)] to-[var(--brand-primary-dark)] px-3 py-2.5 text-sm font-bold text-white xl:px-4 xl:py-3">
                 <LayoutGrid size={16} /> Categories
               </h2>
-              <div className="space-y-1 p-2.5 xl:p-3">
-                {categories.map((category) => {
+              <div className="space-y-0 p-2.5 xl:p-3">
+                {loading ? [0, 1, 2, 3, 4].map((item) => (
+                  <SkeletonBlock key={item} className="my-1.5 h-5 w-full" />
+                )) : categories.map((category) => {
                   const isSelected = activeCategoryPill === category;
                   const count = category === "All" ? products.length : products.filter((product) => singularizeTerm(product.category) === singularizeTerm(category)).length;
                   return (
@@ -451,7 +451,7 @@ const Shop = ({ offersOnly = false }) => {
                       key={category}
                       type="button"
                       onClick={() => handleCategorySelect(category)}
-                      className={`flex min-h-9 w-full items-center gap-2 rounded-lg px-2 py-1 text-left text-xs font-semibold transition xl:min-h-10 xl:gap-2.5 xl:px-2.5 xl:py-2 ${
+                      className={`flex min-h-6 w-full items-center gap-2 rounded-lg px-2 py-0.5 text-left text-xs font-semibold transition xl:min-h-7 xl:gap-2.5 xl:px-2.5 xl:py-1 ${
                         isSelected ? "bg-[var(--brand-primary)] text-white" : "text-[var(--brand-text)] hover:bg-[var(--brand-primary)]/5"
                       }`}
                     >
@@ -484,7 +484,7 @@ const Shop = ({ offersOnly = false }) => {
                     />
                   );
                 }) : categoriesLoading ? (
-                  <p className="text-xs text-[var(--brand-muted)]">Loading subcategories…</p>
+                  <SkeletonBlock className="h-4 w-3/4" />
                 ) : categoriesError ? (
                   <p className="text-xs text-[var(--brand-danger)]" role="alert">{categoriesError}</p>
                 ) : (
@@ -533,12 +533,16 @@ const Shop = ({ offersOnly = false }) => {
                     (product.availableSizes || []).some((productSize) => normalizeSize(productSize) === normalizeSize(size))).length}
                   onChange={() => setSizeFilters((current) => current.includes(size) ? current.filter((item) => item !== size) : [...current, size])}
                 />
-              )) : <p className="text-xs text-[var(--brand-muted)]">No sizes available.</p>}
+              )) : loading ? (
+                <div className="space-y-2">
+                  {[0, 1, 2].map((item) => <SkeletonBlock key={item} className="h-4 w-4/5" />)}
+                </div>
+              ) : <p className="text-xs text-[var(--brand-muted)]">No sizes available.</p>}
             </FilterSection>
 
             <FilterSection title="Rating">
               {[0, 4, 3, 2, 1].map((rating) => (
-                <label key={rating} className="flex cursor-pointer items-center gap-2 text-xs text-[var(--brand-text)]">
+                <label key={rating} className="flex min-h-6 cursor-pointer items-center gap-1.5 text-xs text-[var(--brand-text)] xl:min-h-7 xl:gap-2">
                   <input
                     type="radio"
                     name="shop-rating-filter"
@@ -574,10 +578,10 @@ const Shop = ({ offersOnly = false }) => {
           </aside>
 
           {loading ? (
-            <div className="flex min-h-64 items-center justify-center gap-2 text-sm text-[var(--brand-muted)]" role="status">
-              <LoaderCircle size={18} className="animate-spin" aria-hidden="true" />
-              Loading products…
-            </div>
+            <ProductGridSkeleton
+              count={8}
+              className={`min-w-0 grid grid-cols-1 gap-4 sm:grid-cols-2 ${filtersOpen ? "xl:grid-cols-4" : "xl:grid-cols-5"}`}
+            />
           ) : error ? (
             <div className="flex min-h-64 flex-col items-center justify-center text-center" role="alert">
               <p className="text-sm text-[var(--brand-danger)]">{error}</p>

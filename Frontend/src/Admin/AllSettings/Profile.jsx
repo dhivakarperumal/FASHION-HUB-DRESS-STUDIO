@@ -10,6 +10,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { getReceiptSettings } from "./receiptSettings";
 import { resolveBackendImageUrl } from "../../Components/Home/productDisplay";
 import { formatCurrency } from "../../utils/currency";
+import { AdminFormSkeleton } from "../Components/AdminSkeletons";
 
 const EMPTY_PROFILE = {
   user_id: "",
@@ -343,10 +344,7 @@ const Profile = () => {
   const labelClass = "block text-xs font-bold tracking-wide text-[var(--brand-text)]";
 
   if (loading) {
-    return <div className="flex min-h-80 flex-col items-center justify-center gap-3 rounded-[24px] border border-[var(--brand-border)]/80 bg-[var(--brand-surface)] text-sm font-semibold text-[var(--brand-muted)] shadow-sm" role="status">
-      <span className="h-9 w-9 animate-spin rounded-full border-4 border-[var(--brand-border)] border-t-[var(--brand-primary)]" />
-      Loading your profile…
-    </div>;
+    return <AdminFormSkeleton fields={6} />;
   }
 
   if (loadError) {

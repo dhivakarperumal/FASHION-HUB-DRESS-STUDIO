@@ -18,6 +18,7 @@ import {
   UserRound,
   XCircle,
 } from "lucide-react";
+import CustomSelect from "../../Components/CustomSelect.jsx";
 import { Link, useParams } from "react-router-dom";
 import { toast } from "react-hot-toast";
 import api from "../../api";
@@ -33,6 +34,7 @@ import {
   statusClassName,
 } from "./orderStatusHelpers";
 import { CancellationModal, ShipmentModal } from "./OrderActionModals";
+import { AdminDetailSkeleton } from "../Components/AdminSkeletons";
 
 const formatDateTime = (value) => {
   if (!value) return "—";
@@ -319,11 +321,16 @@ function OrderDetails() {
       ? storedSubtotal
       : itemSubtotal;
     const discountAmount = Math.max(0, Number(order.discount_amount) || 0);
+    const discountPercent = subtotal > 0 ? (discountAmount / subtotal) * 100 : 0;
+    const afterCouponSubtotal = Math.max(0, subtotal - discountAmount);
     const gstRate = Math.max(0, Number(order.gst_rate) || 0);
     const gstAmount = Math.max(0, Number(order.gst_amount) || 0);
     const deliveryCharge = Math.max(0, Number(order.delivery_charge) || 0);
+    const deliveryBaseCharge = order.delivery_base_charge == null ? null : Math.max(0, Number(order.delivery_base_charge) || 0);
+    const deliveryDistanceCharge = order.delivery_distance_charge == null ? null : Math.max(0, Number(order.delivery_distance_charge) || 0);
+    const deliveryExpressCharge = order.delivery_express_charge == null ? null : Math.max(0, Number(order.delivery_express_charge) || 0);
     const taxMode = order.tax_mode === "Tax Inclusive" ? "Tax Inclusive" : "Tax Exclusive";
-    const calculatedTotal = Math.max(0, subtotal - discountAmount)
+    const calculatedTotal = afterCouponSubtotal
       + (taxMode === "Tax Exclusive" ? gstAmount : 0)
       + deliveryCharge;
     const storedTotal = Number(order.total_amount);
@@ -342,9 +349,20 @@ function OrderDetails() {
       totalUnits,
       subtotal,
       discountAmount,
+      discountPercent,
+      afterCouponSubtotal,
+      couponApplied: Boolean(order.coupon_id || order.coupon_code || order.coupon_name),
+      couponCode: order.coupon_code || "",
+      couponName: order.coupon_name || "",
       gstRate,
       gstAmount,
       deliveryCharge,
+      deliveryBaseCharge,
+      deliveryDistanceCharge,
+      deliveryExpressCharge,
+      freeDelivery: order.free_delivery == null ? null : Boolean(order.free_delivery),
+      deliveryDistanceKm: order.delivery_distance_km == null ? null : Number(order.delivery_distance_km),
+      expressDelivery: Boolean(order.express_delivery),
       taxMode,
       totalAmount,
       paidAmount,
@@ -363,12 +381,7 @@ function OrderDetails() {
             <ArrowLeft size={15} aria-hidden="true" /> Back to All Orders
           </Link>
         </div>
-        <div className="flex min-h-[320px] flex-col items-center justify-center gap-3 rounded-2xl border border-[var(--brand-border)] bg-[var(--brand-surface)] p-10 shadow-sm" role="status">
-          <div className="h-10 w-10 animate-spin rounded-full border-4 border-[var(--brand-primary)]/20 border-t-[var(--brand-primary)]" />
-          <p className="text-xs font-extrabold uppercase tracking-widest text-[var(--brand-muted)]">
-            Loading order details...
-          </p>
-        </div>
+        <AdminDetailSkeleton />
       </section>
     );
   }
@@ -523,7 +536,7 @@ function OrderDetails() {
                 <span className="text-[10px] font-extrabold uppercase tracking-wider text-white/75">
                   Update Status
                 </span>
-                <select
+                <CustomSelect
                   value=""
                   onChange={(event) => handleStatusChange(order, event.target.value)}
                   disabled={updatingStatus}
@@ -538,7 +551,7 @@ function OrderDetails() {
                       {statusOption}
                     </option>
                   ))}
-                </select>
+                </CustomSelect>
               </div>
             ) : (
               <span className="inline-flex items-center gap-1.5 rounded-xl border border-white/25 bg-white/15 px-3.5 py-2 text-xs font-bold text-white/90">
@@ -816,36 +829,96 @@ function OrderDetails() {
                         {formatCurrency(pricing.subtotal)}
                       </span>
                     </div>
-                    {pricing.discountAmount > 0 && (
-                      <div className="flex items-center justify-between gap-4">
-                        <span className="font-medium text-[var(--brand-muted)]">Discount</span>
-                        <span className="font-bold tabular-nums text-emerald-700">
-                          −{formatCurrency(pricing.discountAmount)}
-                        </span>
-                      </div>
-                    )}
-                    {(pricing.gstAmount > 0 || pricing.gstRate > 0) && (
-                      <div className="flex items-center justify-between gap-4">
-                        <span className="font-medium text-[var(--brand-muted)]">
-                          GST ({pricing.gstRate}%, {pricing.taxMode === "Tax Inclusive" ? "included" : "exclusive"})
-                        </span>
-                        <span className="font-bold tabular-nums text-[var(--brand-text)]">
-                          {formatCurrency(pricing.gstAmount)}
-                        </span>
-                      </div>
-                    )}
                     <div className="flex items-center justify-between gap-4">
-                      <span className="font-medium text-[var(--brand-muted)]">Delivery Charge</span>
-                      <span className="font-bold tabular-nums text-[var(--brand-text)]">
-                        {pricing.deliveryCharge > 0 ? formatCurrency(pricing.deliveryCharge) : "Free"}
+                      <span className="font-medium text-[var(--brand-muted)]">Coupon</span>
+                      <span className="font-semibold text-[var(--brand-text)]">
+                        {pricing.couponApplied
+                          ? [pricing.couponName, pricing.couponCode && `(${pricing.couponCode})`].filter(Boolean).join(" ") || "Applied"
+                          : pricing.discountAmount > 0
+                            ? "Discount applied; coupon details unavailable"
+                            : "No coupon applied"}
                       </span>
                     </div>
+                    {pricing.discountAmount > 0 && (
+                      <>
+                        <div className="flex items-center justify-between gap-4">
+                          <span className="font-medium text-[var(--brand-muted)]">Discount</span>
+                          <span className="font-bold tabular-nums text-emerald-700">
+                            −{formatCurrency(pricing.discountAmount)}
+                          </span>
+                        </div>
+                        <p className="-mt-1 text-right text-xs text-[var(--brand-muted)]">
+                          Effective savings: {pricing.discountPercent.toFixed(2)}% of subtotal
+                        </p>
+                      </>
+                    )}
+                    <div className="flex items-center justify-between gap-4 border-t border-[var(--brand-border)]/70 pt-2">
+                      <span className="font-semibold text-[var(--brand-text)]">Subtotal after coupon</span>
+                      <span className="font-bold tabular-nums text-[var(--brand-text)]">
+                        {formatCurrency(pricing.afterCouponSubtotal)}
+                      </span>
+                    </div>
+                    <div className="flex items-center justify-between gap-4">
+                      <span className="font-medium text-[var(--brand-muted)]">
+                        {pricing.gstAmount > 0 || pricing.gstRate > 0
+                          ? `GST (${pricing.gstRate}%, ${pricing.taxMode === "Tax Inclusive" ? "inclusive" : "exclusive"})`
+                          : "GST"}
+                      </span>
+                      <span className="font-bold tabular-nums text-[var(--brand-text)]">
+                        {formatCurrency(pricing.gstAmount)}
+                      </span>
+                    </div>
+                    <p className="-mt-1 text-right text-xs text-[var(--brand-muted)]">
+                      {pricing.gstAmount === 0 && pricing.gstRate === 0
+                        ? "No GST applied to this order."
+                        : pricing.taxMode === "Tax Inclusive"
+                          ? "Included in the discounted item total; not added again."
+                          : "Added to the discounted subtotal."}
+                    </p>
+                    {[
+                      ["Base delivery", pricing.deliveryBaseCharge],
+                      ["Distance delivery", pricing.deliveryDistanceCharge],
+                      ["Express delivery", pricing.deliveryExpressCharge],
+                    ].filter(([, amount]) => amount != null).map(([label, amount]) => (
+                      <div key={label} className="flex items-center justify-between gap-4 pl-3 text-xs">
+                        <span className="text-[var(--brand-muted)]">{label}</span>
+                        <span className="font-semibold tabular-nums text-[var(--brand-muted)]">
+                          {formatCurrency(amount)}
+                        </span>
+                      </div>
+                    ))}
+                    <div className="flex items-center justify-between gap-4">
+                      <span className="font-medium text-[var(--brand-muted)]">Delivery total</span>
+                      <span className="font-bold tabular-nums text-[var(--brand-text)]">
+                        {formatCurrency(pricing.deliveryCharge)}
+                      </span>
+                    </div>
+                    {pricing.deliveryCharge === 0 && (
+                      <p className="-mt-1 text-right text-xs text-[var(--brand-muted)]">
+                        {pricing.freeDelivery === true
+                          ? "Free delivery applied because the order met the configured minimum at checkout."
+                          : "No delivery charge was recorded for this order."}
+                      </p>
+                    )}
+                    {pricing.deliveryDistanceKm != null && (
+                      <p className="-mt-1 text-right text-xs text-[var(--brand-muted)]">
+                        Delivery distance: {pricing.deliveryDistanceKm} km
+                        {pricing.expressDelivery ? " · Express delivery selected" : ""}
+                      </p>
+                    )}
                     <div className="mt-2 flex items-center justify-between gap-4 rounded-xl border border-[var(--brand-primary)]/20 bg-[var(--brand-primary)]/8 px-3.5 py-2.5">
                       <span className="text-sm font-extrabold text-[var(--brand-primary-dark)]">Grand Total</span>
                       <span className="text-lg font-black tabular-nums text-[var(--brand-primary-dark)]">
                         {formatCurrency(pricing.totalAmount)}
                       </span>
                     </div>
+                    <p className="text-right text-xs leading-5 text-[var(--brand-muted)]">
+                      Order total = {formatCurrency(pricing.afterCouponSubtotal)}
+                      {pricing.taxMode === "Tax Inclusive"
+                        ? " (GST included)"
+                        : ` + ${formatCurrency(pricing.gstAmount)} GST`}
+                      {` + ${formatCurrency(pricing.deliveryCharge)} delivery.`}
+                    </p>
                   </div>
                 </div>
               </>

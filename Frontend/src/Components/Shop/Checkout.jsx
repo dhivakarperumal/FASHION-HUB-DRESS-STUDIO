@@ -1,11 +1,12 @@
-import { useContext, useEffect, useState } from "react";
-import { CreditCard, LocateFixed, LockKeyhole, MapPin, Minus, PackageCheck, Plus, Tag } from "lucide-react";
+import { useContext, useEffect, useRef, useState } from "react";
+import { ChevronDown, CreditCard, LocateFixed, LockKeyhole, MapPin, Minus, PackageCheck, Plus, Tag } from "lucide-react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import toast from "react-hot-toast";
 import { StoreContext } from "../../PrivateRouter/StoreContext";
 import { useAuth } from "../../PrivateRouter/AuthContext";
 import PageContainer from "../CommenComponents/PageContainer";
 import PageHeader from "../CommenComponents/PageHeader";
+import { SkeletonBlock } from "../CommenComponents/Skeletons";
 import { resolveBackendImageUrl } from "../Home/productDisplay";
 import { formatCurrency } from "../../utils/currency";
 import { calculateDeliveryEstimate } from "../../utils/deliveryDistance";
@@ -75,6 +76,181 @@ const STATES = [
 const inputClass = "mt-1.5 min-h-11 w-full rounded-xl border border-[var(--brand-border)] bg-white px-3.5 text-sm text-[var(--brand-text)] outline-none transition placeholder:text-[var(--brand-muted)] focus:border-[var(--brand-primary)] focus:ring-4 focus:ring-[var(--brand-primary)]/10";
 const MISSING_STORE_LOCATION_MESSAGE = "The store delivery location is not saved in the delivery settings. Please contact the shop to calculate delivery charges.";
 
+const CheckoutDropdown = ({
+  id,
+  value,
+  options,
+  onChange,
+  placeholder,
+  disabled = false,
+  required = false,
+}) => {
+  const [isOpen, setIsOpen] = useState(false);
+  const [activeIndex, setActiveIndex] = useState(-1);
+  const [opensAbove, setOpensAbove] = useState(false);
+  const [menuMaxHeight, setMenuMaxHeight] = useState(320);
+  const containerRef = useRef(null);
+  const triggerRef = useRef(null);
+  const selectedIndex = options.findIndex((option) => option.value === value);
+  const selectedOption = selectedIndex >= 0 ? options[selectedIndex] : null;
+  const enabledIndexes = options.flatMap((option, index) => option.disabled ? [] : [index]);
+  const firstOptionIndex = enabledIndexes[0] ?? -1;
+
+  useEffect(() => {
+    if (!isOpen) return undefined;
+    const closeOnOutsideClick = (event) => {
+      if (!containerRef.current?.contains(event.target)) setIsOpen(false);
+    };
+    document.addEventListener("mousedown", closeOnOutsideClick);
+    return () => document.removeEventListener("mousedown", closeOnOutsideClick);
+  }, [isOpen]);
+
+  useEffect(() => {
+    if (isOpen && activeIndex >= 0) {
+      document.getElementById(`${id}-option-${activeIndex}`)?.scrollIntoView({ block: "nearest" });
+    }
+  }, [activeIndex, id, isOpen]);
+
+  const openMenu = () => {
+    if (disabled) return;
+    const triggerBounds = triggerRef.current?.getBoundingClientRect();
+    if (triggerBounds) {
+      const desiredHeight = Math.min(320, options.length * 40 + 12);
+      const spaceAbove = triggerBounds.top - 12;
+      const spaceBelow = window.innerHeight - triggerBounds.bottom - 12;
+      const shouldOpenAbove = spaceBelow < desiredHeight;
+      const availableSpace = shouldOpenAbove ? spaceAbove : spaceBelow;
+      setOpensAbove(shouldOpenAbove);
+      setMenuMaxHeight(Math.max(80, Math.min(desiredHeight, availableSpace - 8)));
+    }
+    setActiveIndex(selectedIndex >= 0 ? selectedIndex : firstOptionIndex);
+    setIsOpen(true);
+  };
+
+  const selectOption = (option) => {
+    if (option.disabled) return;
+    onChange(option.value);
+    setIsOpen(false);
+    triggerRef.current?.focus();
+  };
+
+  const handleKeyDown = (event) => {
+    if (event.key === "Escape" && isOpen) {
+      event.preventDefault();
+      setIsOpen(false);
+      return;
+    }
+
+    if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+      event.preventDefault();
+      const direction = event.key === "ArrowDown" ? 1 : -1;
+      if (!isOpen) {
+        const selectedPosition = enabledIndexes.indexOf(selectedIndex);
+        const nextPosition = selectedPosition < 0
+          ? (direction > 0 ? 0 : enabledIndexes.length - 1)
+          : Math.max(0, Math.min(enabledIndexes.length - 1, selectedPosition + direction));
+        setActiveIndex(enabledIndexes[nextPosition] ?? -1);
+        setIsOpen(true);
+        return;
+      }
+
+      const activePosition = enabledIndexes.indexOf(activeIndex);
+      const nextPosition = Math.max(0, Math.min(enabledIndexes.length - 1, activePosition + direction));
+      setActiveIndex(enabledIndexes[nextPosition] ?? -1);
+      return;
+    }
+
+    if ((event.key === "Enter" || event.key === " ") && isOpen && activeIndex >= 0) {
+      event.preventDefault();
+      selectOption(options[activeIndex]);
+      return;
+    }
+    if ((event.key === "Enter" || event.key === " ") && !isOpen) {
+      event.preventDefault();
+      openMenu();
+      return;
+    }
+    if (isOpen && event.key === "Home") {
+      event.preventDefault();
+      setActiveIndex(firstOptionIndex);
+    } else if (isOpen && event.key === "End") {
+      event.preventDefault();
+      setActiveIndex(enabledIndexes[enabledIndexes.length - 1] ?? -1);
+    }
+  };
+
+  return (
+    <div ref={containerRef} className="relative mt-1.5">
+      <button
+        ref={triggerRef}
+        id={id}
+        type="button"
+        role="combobox"
+        aria-haspopup="listbox"
+        aria-expanded={isOpen}
+        aria-controls={`${id}-listbox`}
+        aria-activedescendant={isOpen && activeIndex >= 0 ? `${id}-option-${activeIndex}` : undefined}
+        aria-required={required}
+        disabled={disabled}
+        onClick={() => (isOpen ? setIsOpen(false) : openMenu())}
+        onBlur={(event) => {
+          if (!containerRef.current?.contains(event.relatedTarget)) setIsOpen(false);
+        }}
+        onKeyDown={handleKeyDown}
+        className={`${inputClass} mt-0 flex cursor-pointer items-center justify-between gap-3 text-left font-semibold ${
+          isOpen ? "border-[var(--brand-primary)] ring-4 ring-[var(--brand-primary)]/10" : ""
+        } ${disabled ? "cursor-not-allowed bg-[var(--brand-background)] opacity-60" : ""}`}
+      >
+        <span className={selectedOption ? "truncate" : "truncate text-[var(--brand-muted)]"}>
+          {selectedOption?.label || placeholder}
+        </span>
+        <ChevronDown
+          size={17}
+          aria-hidden="true"
+          className={`shrink-0 text-[var(--brand-primary)] transition-transform ${isOpen ? "rotate-180" : ""}`}
+        />
+      </button>
+      {isOpen && (
+        <div
+          id={`${id}-listbox`}
+          role="listbox"
+          aria-labelledby={id}
+          style={{ maxHeight: menuMaxHeight }}
+          className={`absolute left-0 right-0 z-50 overflow-y-auto rounded-xl border border-[var(--brand-primary)]/20 bg-white p-1.5 shadow-[0_12px_30px_rgba(74,15,53,0.18)] ring-1 ring-[var(--brand-primary)]/10 ${
+            opensAbove ? "bottom-full mb-1" : "top-full mt-1"
+          }`}
+        >
+          {options.map((option, index) => {
+            const selected = option.value === value;
+            const active = index === activeIndex;
+            return (
+              <div
+                key={`${option.value}-${index}`}
+                id={`${id}-option-${index}`}
+                role="option"
+                aria-selected={selected}
+                aria-disabled={option.disabled || undefined}
+                onMouseDown={(event) => event.preventDefault()}
+                onMouseEnter={() => !option.disabled && setActiveIndex(index)}
+                onClick={() => selectOption(option)}
+                className={`flex min-h-10 items-center rounded-lg px-3 text-sm transition-colors ${
+                  option.disabled
+                    ? "cursor-not-allowed text-[var(--brand-muted)] opacity-60"
+                    : selected || active
+                      ? "bg-[var(--brand-primary-dark)] font-semibold text-white"
+                      : "cursor-pointer text-[var(--brand-text)] hover:bg-[var(--brand-primary-dark)] hover:text-white"
+                }`}
+              >
+                {option.label}
+              </div>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+};
+
 function getFirstImage(value) {
   let images = value;
   if (typeof images === "string") {
@@ -124,6 +300,45 @@ function makeBuyNowCheckoutItem(selection) {
     variant_size: size,
   };
 }
+
+const CheckoutSkeleton = () => (
+  <div role="status" aria-label="Loading checkout" aria-busy="true">
+    <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1.35fr)_minmax(330px,0.8fr)]">
+      <div className="space-y-5">
+        <section className="rounded-2xl border border-[var(--brand-border)] bg-white p-5 shadow-sm sm:p-7">
+          <SkeletonBlock className="h-6 w-2/3" />
+          <SkeletonBlock className="mt-3 h-4 w-1/2" />
+          <SkeletonBlock className="mt-6 h-11 w-full rounded-xl" />
+          <div className="mt-5 grid gap-3 sm:grid-cols-2">
+            {[0, 1, 2, 3].map((item) => <SkeletonBlock key={item} className="h-11 rounded-xl" />)}
+          </div>
+          <SkeletonBlock className="mt-5 h-24 w-full rounded-xl" />
+        </section>
+        <section className="rounded-2xl border border-[var(--brand-border)] bg-white p-5 shadow-sm sm:p-7">
+          <SkeletonBlock className="h-5 w-1/2" />
+          <SkeletonBlock className="mt-4 h-10 w-full rounded-xl" />
+        </section>
+      </div>
+      <section className="rounded-2xl border border-[var(--brand-border)] bg-white p-5 shadow-sm sm:p-6">
+        <SkeletonBlock className="h-6 w-1/2" />
+        <div className="mt-5 space-y-4">
+          {[0, 1, 2].map((item) => (
+            <div key={item} className="flex items-center gap-3">
+              <SkeletonBlock className="h-16 w-16 shrink-0 rounded-xl" />
+              <div className="flex-1 space-y-2">
+                <SkeletonBlock className="h-4 w-4/5" />
+                <SkeletonBlock className="h-3 w-1/2" />
+              </div>
+            </div>
+          ))}
+        </div>
+        <SkeletonBlock className="mt-6 h-4 w-full" />
+        <SkeletonBlock className="mt-3 h-4 w-4/5" />
+        <SkeletonBlock className="mt-6 h-12 w-full rounded-xl" />
+      </section>
+    </div>
+  </div>
+);
 
 const Checkout = () => {
   const { cart, loadingCart, updateCartQuantity, fetchCart } = useContext(StoreContext);
@@ -620,10 +835,7 @@ const Checkout = () => {
       <PageHeader title="Checkout" breadcrumbTitle="Checkout" />
       <PageContainer className="py-6 sm:py-8">
         {!isBuyNow && loadingCart ? (
-          <div className="flex min-h-64 items-center justify-center gap-3 text-sm font-semibold text-[var(--brand-muted)]" role="status">
-            <span className="h-6 w-6 animate-spin rounded-full border-2 border-[var(--brand-primary)] border-t-transparent" />
-            Loading your cart…
-          </div>
+          <CheckoutSkeleton />
         ) : checkoutItems.length === 0 ? (
           <section className="mx-auto max-w-xl rounded-2xl border border-[var(--brand-border)] bg-white px-6 py-14 text-center shadow-sm">
             <PackageCheck size={32} className="mx-auto text-[var(--brand-primary)]" aria-hidden="true" />
@@ -650,24 +862,24 @@ const Checkout = () => {
                   </div>
 
                   <div className="mb-5">
-                    <label className="block text-xs font-bold text-[var(--brand-text)]">
-                      Use a saved address
-                      <select
-                        className={inputClass}
-                        value={selectedSavedAddressId}
-                        onChange={(event) => selectSavedAddress(event.target.value)}
-                        disabled={savedAddressesLoading || savedAddresses.length === 0}
-                      >
-                        <option value="">
-                          {savedAddressesLoading ? "Loading saved addresses..." : "Select a saved address"}
-                        </option>
-                        {savedAddresses.map((savedAddress) => (
-                          <option key={savedAddress.id} value={String(savedAddress.id)}>
-                            {savedAddress.name} — {savedAddress.street}, {savedAddress.city} ({savedAddress.pinCode})
-                          </option>
-                        ))}
-                      </select>
-                    </label>
+                    <div className="block text-xs font-bold text-[var(--brand-text)]">
+                      <label htmlFor="saved-address">Use a saved address</label>
+                      {savedAddressesLoading ? (
+                        <SkeletonBlock className="mt-1.5 h-11 w-full rounded-xl" />
+                      ) : (
+                        <CheckoutDropdown
+                          id="saved-address"
+                          value={selectedSavedAddressId}
+                          onChange={selectSavedAddress}
+                          options={savedAddresses.map((savedAddress) => ({
+                            value: String(savedAddress.id),
+                            label: `${savedAddress.name} — ${savedAddress.street}, ${savedAddress.city} (${savedAddress.pinCode})`,
+                          }))}
+                          placeholder="Select a saved address"
+                          disabled={savedAddresses.length === 0}
+                        />
+                      )}
+                    </div>
                     {savedAddressesError ? (
                       <p className="mt-2 text-xs font-semibold text-red-700" role="alert">
                         {savedAddressesError}{" "}
@@ -750,23 +962,33 @@ const Checkout = () => {
                       City *
                       <input className={inputClass} value={address.city} onChange={(event) => updateAddress("city", event.target.value)} placeholder="Enter your city" autoComplete="address-level2" required />
                     </label>
-                    <label className="block text-xs font-bold text-[var(--brand-text)]">
-                      State *
-                      <select className={inputClass} value={address.state} onChange={(event) => updateAddress("state", event.target.value)} autoComplete="address-level1" required>
-                        <option value="" disabled>Select your state</option>
-                        {STATES.map((state) => <option key={state} value={state}>{state}</option>)}
-                      </select>
-                    </label>
-                    <label className="block text-xs font-bold text-[var(--brand-text)]">
-                      Country *
-                      <select className={inputClass} value={address.country} onChange={(event) => updateAddress("country", event.target.value)} autoComplete="country-name" required>
-                        <option value="" disabled>Select your country</option>
-                        <option value="India">India</option>
-                        {address.country && address.country !== "India" && (
-                          <option value={address.country}>{address.country}</option>
-                        )}
-                      </select>
-                    </label>
+                    <div className="block text-xs font-bold text-[var(--brand-text)]">
+                      <label htmlFor="address-state">State *</label>
+                      <CheckoutDropdown
+                        id="address-state"
+                        value={address.state}
+                        onChange={(value) => updateAddress("state", value)}
+                        options={STATES.map((state) => ({ value: state, label: state }))}
+                        placeholder="Select your state"
+                        required
+                      />
+                    </div>
+                    <div className="block text-xs font-bold text-[var(--brand-text)]">
+                      <label htmlFor="address-country">Country *</label>
+                      <CheckoutDropdown
+                        id="address-country"
+                        value={address.country}
+                        onChange={(value) => updateAddress("country", value)}
+                        options={[
+                          { value: "India", label: "India" },
+                          ...(address.country && address.country !== "India"
+                            ? [{ value: address.country, label: address.country }]
+                            : []),
+                        ]}
+                        placeholder="Select your country"
+                        required
+                      />
+                    </div>
                     <label className="block text-xs font-bold text-[var(--brand-text)]">
                       PIN code *
                       <input className={inputClass} inputMode="numeric" pattern="[0-9]{6}" maxLength={6} value={address.pinCode} onChange={(event) => updateAddress("pinCode", event.target.value)} placeholder="Enter 6-digit PIN code" autoComplete="postal-code" required />
@@ -936,6 +1158,14 @@ const Checkout = () => {
                   </form>
                   <dl className="space-y-2.5 text-sm">
                     <div className="flex justify-between gap-4"><dt className="text-[var(--brand-muted)]">Subtotal</dt><dd className="font-semibold text-[var(--brand-text)]">{formatCurrency(subtotal)}</dd></div>
+                    <div className="flex justify-between gap-4">
+                      <dt className="text-[var(--brand-muted)]">Coupon</dt>
+                      <dd className="text-right font-semibold text-[var(--brand-text)]">
+                        {activeCoupon
+                          ? [activeCoupon.name, activeCoupon.code && `(${activeCoupon.code})`].filter(Boolean).join(" ")
+                          : "No coupon applied"}
+                      </dd>
+                    </div>
                     {activeCoupon && (
                       <div className="flex justify-between gap-4 text-green-700">
                         <dt>Coupon discount</dt>
@@ -943,31 +1173,80 @@ const Checkout = () => {
                       </div>
                     )}
                     <div className="flex justify-between gap-4">
-                      <dt className="text-[var(--brand-muted)]">
-                        {!pricingSettings ? "GST" : !pricingSettings.tax.enabled ? "GST (disabled)" : `GST (${taxRate}%${pricingSettings.tax.mode === "Tax Inclusive" ? ", included" : ""})`}
-                      </dt>
-                      <dd className="font-semibold text-[var(--brand-text)]">{taxAmount == null ? "—" : formatCurrency(taxAmount)}</dd>
+                      <dt className="text-[var(--brand-muted)]">Subtotal after coupon</dt>
+                      <dd className="font-semibold text-[var(--brand-text)]">{formatCurrency(discountedSubtotal)}</dd>
                     </div>
                     <div className="flex justify-between gap-4">
-                      <dt className="text-[var(--brand-muted)]">Delivery charges</dt>
+                      <dt className="text-[var(--brand-muted)]">
+                        {!pricingSettings
+                          ? "GST"
+                          : !pricingSettings.tax.enabled
+                            ? "GST (disabled)"
+                            : `GST (${taxRate}%, ${pricingSettings.tax.mode === "Tax Inclusive" ? "inclusive" : "exclusive"})`}
+                      </dt>
                       <dd className="font-semibold text-[var(--brand-text)]">
-                        {formatCurrency(deliveryCharge ?? 0)}
+                        {taxAmount == null
+                          ? (pricingSettingsLoading ? <SkeletonBlock className="h-4 w-16" /> : "—")
+                          : formatCurrency(taxAmount)}
+                      </dd>
+                    </div>
+                    {pricingSettings && taxAmount != null && (
+                      <p className="text-right text-xs leading-5 text-[var(--brand-muted)]" role="note">
+                        {!pricingSettings.tax.enabled
+                          ? "GST is disabled; no GST is added."
+                          : pricingSettings.tax.mode === "Tax Inclusive"
+                            ? `${formatCurrency(taxAmount)} GST is included in the after-coupon subtotal; it is not added again.`
+                            : `${formatCurrency(discountedSubtotal)} × ${taxRate}% = ${formatCurrency(taxAmount)} GST added.`}
+                      </p>
+                    )}
+                    <div className="flex justify-between gap-4">
+                      <dt className="text-[var(--brand-muted)]">Delivery total</dt>
+                      <dd className="font-semibold text-[var(--brand-text)]">
+                        {pricingSettingsLoading
+                          ? <SkeletonBlock className="h-4 w-20" />
+                          : formatCurrency(deliveryCharge ?? 0)}
                       </dd>
                     </div>
                     {deliveryCharge !== null && pricingSettings && (
-                      <p className="text-right text-xs leading-5 text-[var(--brand-muted)]" role="note">
-                        {`${formatCurrency(baseCharge || 0)} base + ${formatCurrency(distanceCharge || 0)} distance + ${formatCurrency(expressCharge || 0)} express = ${formatCurrency(deliveryCharge)} total`}
-                        {freeDelivery
-                          ? `. Free delivery: ${formatCurrency(discountedSubtotal)} subtotal after discounts meets the ${formatCurrency(pricingSettings.delivery.freeDeliveryMinimum)} minimum.`
-                          : deliveryCharge === 0 ? ". No delivery fees are configured." : "."}
-                      </p>
+                      <>
+                        <div className="space-y-1 pl-3 text-xs text-[var(--brand-muted)]">
+                          <div className="flex justify-between gap-4">
+                            <span>Base delivery</span><span>{formatCurrency(baseCharge || 0)}</span>
+                          </div>
+                          <div className="flex justify-between gap-4">
+                            <span>Distance charge{distanceKm != null ? ` (${distanceKm.toFixed(2)} km)` : ""}</span>
+                            <span>{formatCurrency(distanceCharge || 0)}</span>
+                          </div>
+                          <div className="flex justify-between gap-4">
+                            <span>Express delivery</span><span>{formatCurrency(expressCharge || 0)}</span>
+                          </div>
+                        </div>
+                        <p className="text-right text-xs leading-5 text-[var(--brand-muted)]" role="note">
+                          {freeDelivery
+                            ? `Free delivery: the after-coupon subtotal of ${formatCurrency(discountedSubtotal)} meets the ${formatCurrency(pricingSettings.delivery.freeDeliveryMinimum)} minimum.`
+                            : deliveryCharge === 0 ? "No delivery fees are configured." : "Delivery is added after tax."}
+                        </p>
+                      </>
                     )}
                     <div className="flex justify-between gap-4 border-t border-[var(--brand-border)] pt-3 text-base">
                       <dt className="font-extrabold text-[var(--brand-primary-dark)]">Order total</dt>
                       <dd className="font-black text-[var(--brand-primary-dark)]">
-                        {orderTotal == null ? (pricingSettingsLoading ? "Loading..." : formatCurrency(0)) : formatCurrency(orderTotal)}
+                        {orderTotal == null
+                          ? (pricingSettingsLoading
+                            ? <SkeletonBlock className="h-5 w-20" />
+                            : formatCurrency(0))
+                          : formatCurrency(orderTotal)}
                       </dd>
                     </div>
+                    {orderTotal != null && pricingSettings && deliveryCharge != null && (
+                      <p className="text-right text-xs leading-5 text-[var(--brand-muted)]" role="note">
+                        Order total = {formatCurrency(discountedSubtotal)}
+                        {pricingSettings.tax.mode === "Tax Inclusive"
+                          ? " (GST included)"
+                          : ` + ${formatCurrency(taxAmount || 0)} GST`}
+                        {` + ${formatCurrency(deliveryCharge)} delivery = ${formatCurrency(orderTotal)}`}
+                      </p>
+                    )}
                   </dl>
                   {pricingSettingsError ? (
                     <div className="mt-3 flex items-start justify-between gap-3 rounded-lg border border-red-200 bg-red-50 p-3 text-xs text-red-700">

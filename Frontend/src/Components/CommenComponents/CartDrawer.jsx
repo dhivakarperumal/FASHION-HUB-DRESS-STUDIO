@@ -4,6 +4,7 @@ import { FiMinus, FiPlus, FiShoppingCart, FiTrash2, FiX } from "react-icons/fi";
 import { toast } from "react-hot-toast";
 import { StoreContext } from "../../PrivateRouter/StoreContext";
 import { formatCurrency } from "../../utils/currency";
+import { SkeletonBlock } from "./Skeletons";
 
 const CartDrawer = ({ isOpen, onClose }) => {
   const { cart, loadingCart, removeFromCart, updateCartQuantity, clearCart } = useContext(StoreContext);
@@ -117,7 +118,18 @@ const CartDrawer = ({ isOpen, onClose }) => {
 
         <div className="flex-1 overflow-y-auto px-5 py-4">
           {loadingCart ? (
-            <p className="py-12 text-center text-sm text-[var(--brand-muted)]">Loading your cart...</p>
+            <div className="space-y-4" role="status" aria-label="Loading your cart">
+              {[0, 1, 2].map((item) => (
+                <div key={item} aria-hidden="true" className="flex gap-3 rounded-xl border border-[var(--brand-border)] bg-white p-3">
+                  <SkeletonBlock className="h-20 w-20 shrink-0 rounded-lg" />
+                  <div className="flex-1 space-y-3">
+                    <SkeletonBlock className="h-4 w-4/5" />
+                    <SkeletonBlock className="h-3 w-1/2" />
+                    <SkeletonBlock className="h-4 w-1/3" />
+                  </div>
+                </div>
+              ))}
+            </div>
           ) : cart.length === 0 ? (
             <div className="flex h-full flex-col items-center justify-center text-center">
               <FiShoppingCart className="mb-4 text-primary-light" size={48} />
@@ -151,7 +163,7 @@ const CartDrawer = ({ isOpen, onClose }) => {
                           type="button"
                           onClick={() => setItemToRemove(item)}
                           aria-label={`Remove ${item.name || "item"}`}
-                          className="shrink-0 rounded p-1 text-[var(--brand-muted)] transition hover:bg-[var(--brand-danger)] hover:text-[var(--brand-danger)]"
+                          className="shrink-0 rounded p-1 text-[var(--brand-muted)] transition hover:bg-[var(--brand-danger)] hover:text-[var(--brand-surface)]"
                         >
                           <FiTrash2 size={16} />
                         </button>

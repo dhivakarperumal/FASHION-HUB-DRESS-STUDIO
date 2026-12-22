@@ -21,6 +21,7 @@ import { toast, Toaster } from "react-hot-toast";
 import { useAuth } from "../../PrivateRouter/AuthContext";
 import useAdminCachedList from "../useAdminCachedList";
 import ManagementToolbar from "../Components/ManagementToolbar";
+import { AdminTableSkeleton, AdminCardGridSkeleton } from "../Components/AdminSkeletons";
 
 const resolveBackendImageUrl = (image) => {
     if (/^(https?:)?\/\//i.test(image) || image.startsWith("data:")) return image;
@@ -442,10 +443,9 @@ const Category = () => {
 
             <section className="overflow-hidden rounded-2xl border border-[var(--brand-border)]/80 bg-[var(--brand-surface)] shadow-[0_8px_24px_rgba(var(--brand-text-rgb),0.05)]">
                 {loading ? (
-                    <div className="flex flex-col items-center justify-center py-20">
-                        <div className="mb-4 h-8 w-8 animate-spin rounded-full border-4 border-[var(--brand-primary)]/20 border-t-[var(--brand-primary)]" />
-                        <p className="text-sm font-bold text-[var(--brand-muted)]">Loading categories...</p>
-                    </div>
+                    viewMode === "table"
+                        ? <AdminTableSkeleton columns={6} />
+                        : <AdminCardGridSkeleton count={6} columns="grid-cols-1 sm:grid-cols-2 xl:grid-cols-3" />
                 ) : currentCategories.length === 0 ? (
                     <div className="flex flex-col items-center justify-center px-6 py-16 text-center">
                         <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[var(--brand-surface)] text-[var(--brand-muted)]"><FiSearch size={22} /></span>

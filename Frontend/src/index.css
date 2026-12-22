@@ -99,6 +99,10 @@ body {
   font-size: var(--text-base);
 }
 
+.admin-root table tbody tr:hover {
+  background-color: rgba(var(--brand-primary-rgb), 0.05);
+}
+
 /* Luxury Gradient */
 .luxury-gradient {
   background: linear-gradient(
@@ -368,6 +372,13 @@ body {
 .hero-slide-enter .hero-ken-burns {
   will-change: transform;
   animation: heroKenBurns 8s ease-out both;
+}
+
+@media (max-width: 767px) {
+  .hero-slide-initial .hero-mobile-artwork,
+  .hero-slide-enter .hero-mobile-artwork {
+    animation: none;
+  }
 }
 
 .hero-slide-initial .hero-stagger-1,

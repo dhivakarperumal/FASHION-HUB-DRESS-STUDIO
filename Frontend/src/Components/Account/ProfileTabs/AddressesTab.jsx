@@ -3,6 +3,8 @@ import { AlertTriangle, MapPin, Pencil, Plus, Trash2, X } from "lucide-react";
 import { toast } from "react-hot-toast";
 import api from "../../../api";
 import { profileInputClass } from "./profileStyles";
+import CustomSelect from "../../CustomSelect.jsx";
+import { SkeletonBlock } from "../../CommenComponents/Skeletons";
 
 const EMPTY_DELIVERY_ADDRESS = {
   name: "",
@@ -154,9 +156,22 @@ const AddressesTab = ({ profile }) => {
         </div>
         <div className="mt-5 grid gap-4 md:grid-cols-2">
           {loading && (
-            <p className="rounded-xl border border-[#edcbb9] bg-white px-5 py-8 text-center text-sm text-[var(--brand-muted)] md:col-span-2" role="status">
-              Loading your saved addresses…
-            </p>
+            <div className="grid gap-4 md:col-span-2 md:grid-cols-2" role="status" aria-label="Loading saved addresses">
+              {[0, 1].map((item) => (
+                <article key={item} aria-hidden="true" className="rounded-2xl border border-[#edcbb9] bg-white p-5 shadow-sm">
+                  <div className="flex items-center gap-3">
+                    <SkeletonBlock className="h-9 w-9 rounded-full" />
+                    <SkeletonBlock className="h-4 w-2/5" />
+                  </div>
+                  <SkeletonBlock className="mt-4 h-4 w-full" />
+                  <SkeletonBlock className="mt-2 h-4 w-4/5" />
+                  <div className="mt-4 flex justify-between">
+                    <SkeletonBlock className="h-3 w-1/3" />
+                    <SkeletonBlock className="h-8 w-20 rounded-lg" />
+                  </div>
+                </article>
+              ))}
+            </div>
           )}
           {!loading && loadError && (
             <div className="rounded-xl border border-red-200 bg-white px-5 py-8 text-center md:col-span-2" role="alert">
@@ -249,18 +264,18 @@ const AddressesTab = ({ profile }) => {
               </label>
               <label className="block text-xs font-bold text-[var(--brand-text)]">
                 State *
-                <select className={profileInputClass} value={deliveryAddress.state} onChange={(event) => updateDeliveryAddress("state", event.target.value)} autoComplete="address-level1" required>
+                <CustomSelect className={profileInputClass} value={deliveryAddress.state} onChange={(event) => updateDeliveryAddress("state", event.target.value)} autoComplete="address-level1" required>
                   <option value="">Select State</option>
                   {["Andhra Pradesh", "Karnataka", "Kerala", "Maharashtra", "Tamil Nadu", "Telangana", "Other"].map((state) => (
                     <option key={state} value={state}>{state}</option>
                   ))}
-                </select>
+                </CustomSelect>
               </label>
               <label className="block text-xs font-bold text-[var(--brand-text)]">
                 Country *
-                <select className={profileInputClass} value={deliveryAddress.country} onChange={(event) => updateDeliveryAddress("country", event.target.value)} autoComplete="country-name" required>
+                <CustomSelect className={profileInputClass} value={deliveryAddress.country} onChange={(event) => updateDeliveryAddress("country", event.target.value)} autoComplete="country-name" required>
                   <option value="India">India</option>
-                </select>
+                </CustomSelect>
               </label>
               <label className="block text-xs font-bold text-[var(--brand-text)]">
                 PIN code *

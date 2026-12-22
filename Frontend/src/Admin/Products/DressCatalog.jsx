@@ -16,6 +16,7 @@ import api from "../../api";
 import { formatCurrency } from "../../utils/currency";
 import { getProductImageUrl } from "../../Components/Home/productDisplay";
 import ManagementToolbar from "../Components/ManagementToolbar";
+import { AdminTableSkeleton, AdminCardGridSkeleton } from "../Components/AdminSkeletons";
 
 const PAGE_SIZE = 50;
 
@@ -322,9 +323,9 @@ const DressCatalog = () => {
             )}
 
             {loading ? (
-                <div className="rounded-2xl border border-[var(--brand-border)]/80 bg-[var(--brand-surface)] p-12 text-center text-sm font-medium text-[var(--brand-muted)] shadow-sm">
-                    Loading dresses…
-                </div>
+                viewMode === "table"
+                    ? <AdminTableSkeleton columns={7} />
+                    : <AdminCardGridSkeleton count={8} columns="grid-cols-1 sm:grid-cols-2 xl:grid-cols-3" />
             ) : loadError && products.length === 0 ? (
                 <div className="rounded-2xl border border-[var(--brand-border)]/80 bg-[var(--brand-surface)] p-12 text-center text-sm text-[var(--brand-muted)] shadow-sm">
                     Catalog data is unavailable until the request succeeds.

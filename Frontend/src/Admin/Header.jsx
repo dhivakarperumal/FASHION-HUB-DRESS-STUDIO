@@ -19,6 +19,7 @@ import {
 
 import { useAuth } from "../PrivateRouter/AuthContext";
 import { formatCurrency } from "../utils/currency";
+import { AdminSkeletonBlock } from "./Components/AdminSkeletons";
 
 const backendUrl = (import.meta.env.VITE_BACKEND_URL || "http://localhost:5000").replace(/\/$/, "");
 
@@ -549,7 +550,17 @@ const Header = ({
                 {showSearchResults && (
                   <div className="absolute top-full left-0 right-0 mt-2 bg-[var(--brand-surface)] border border-[var(--brand-surface)] rounded-2xl shadow-2xl z-[200] overflow-hidden">
                     {searchLoading ? (
-                      <div className="px-4 py-3 text-xs text-[var(--brand-muted)] font-bold">Searching...</div>
+                      <div className="space-y-3 px-4 py-3" role="status" aria-label="Searching admin catalog">
+                        {[0, 1, 2].map((item) => (
+                          <div key={item} aria-hidden="true" className="flex items-center gap-3">
+                            <AdminSkeletonBlock className="h-9 w-9 shrink-0 rounded-xl" />
+                            <div className="flex-1 space-y-2">
+                              <AdminSkeletonBlock className="h-3 w-3/4" />
+                              <AdminSkeletonBlock className="h-3 w-1/3" />
+                            </div>
+                          </div>
+                        ))}
+                      </div>
                     ) : searchResults.length > 0 ? (
                       <div className="divide-y divide-[var(--brand-surface)] max-h-[320px] overflow-y-auto">
                         <div className="px-4 py-2 bg-[var(--brand-surface)]">

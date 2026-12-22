@@ -2,6 +2,7 @@ import React, { useState, useEffect, useCallback, useRef } from "react";
 import { createPortal } from "react-dom";
 import { useAdmin } from "../../PrivateRouter/AdminContext";
 import { useAuth } from "../../PrivateRouter/AuthContext";
+import CustomSelect from "../../Components/CustomSelect.jsx";
 import api from "../../api";
 import { formatCurrency } from "../../utils/currency";
 import { toast, Toaster } from "react-hot-toast";
@@ -22,6 +23,7 @@ import {
 } from "react-icons/fi";
 import AddStock from "./AddStock";
 import { normalizeStockVariants } from "./stockVariants";
+import { AdminTableSkeleton, AdminCardGridSkeleton } from "../Components/AdminSkeletons";
 
 const StockDetails = () => {
     const { stockCache, setStockCached } = useAdmin();
@@ -455,7 +457,7 @@ const StockDetails = () => {
                         />
                     </label>
                     <div className="flex flex-nowrap items-center gap-2">
-                        <select
+                        <CustomSelect
                             aria-label="Filter products by stock status"
                             value={statusFilter}
                             onChange={(event) => {
@@ -469,7 +471,7 @@ const StockDetails = () => {
                             <option>In Stock</option>
                             <option>Low Stock</option>
                             <option>Out of Stock</option>
-                        </select>
+                        </CustomSelect>
                         <button
                             type="button"
                             onClick={() => setIsAddStockOpen(true)}
@@ -506,10 +508,9 @@ const StockDetails = () => {
             <section className="overflow-hidden rounded-2xl border border-[var(--brand-border)]/80 bg-[var(--brand-surface)] shadow-[0_8px_24px_rgba(var(--brand-text-rgb),0.05)]">
                 <div className="overflow-x-auto">
                     {isLoading ? (
-                        <div className="flex flex-col items-center justify-center py-20">
-                            <div className="w-8 h-8 border-4 border-[var(--brand-primary)]/20 border-t-[var(--brand-primary)] rounded-full animate-spin mb-4"></div>
-                            <p className="text-[var(--brand-muted)] font-bold text-sm">Loading stock details...</p>
-                        </div>
+                        viewMode === "table"
+                            ? <AdminTableSkeleton rows={7} columns={7} />
+                            : <AdminCardGridSkeleton count={6} columns="grid-cols-1 sm:grid-cols-2 xl:grid-cols-3" />
                     ) : loadError ? (
                         <div role="alert" className="flex flex-col items-center gap-3 py-16 text-center">
                             <p className="text-sm font-bold text-[var(--brand-danger)]">{loadError}</p>

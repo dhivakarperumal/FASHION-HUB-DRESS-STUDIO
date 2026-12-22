@@ -6,6 +6,7 @@ import api from "../../api";
 import { getProductImageUrl } from "../../Components/Home/productDisplay";
 import { formatCurrency } from "../../utils/currency";
 import { getDiscountPercentage } from "../../utils/productPricing";
+import { AdminSkeletonBlock } from "../Components/AdminSkeletons";
 
 const PRODUCTS_PAGE_SIZE = 100;
 const PRODUCTS_PER_PAGE = 18;
@@ -353,14 +354,22 @@ const CustomerViewProducts = () => {
                         selectedCategories.includes(category),
                         () => toggleSelection(category, setSelectedCategories),
                         categoryCounts[category]
-                    )) : <p className="text-xs text-[var(--brand-muted)]">{loading ? "Loading categories..." : "No categories found."}</p>)}
+                    )) : loading ? (
+                        <div className="space-y-2 py-1" role="status" aria-label="Loading categories">
+                            {[0, 1, 2].map((item) => <AdminSkeletonBlock key={item} className="h-4 w-4/5" />)}
+                        </div>
+                    ) : <p className="text-xs text-[var(--brand-muted)]">No categories found.</p>)}
 
                     {filterSection("metal", "Metal", metals.length ? metals.map((metal) => checkboxOption(
                         metal,
                         selectedMetals.includes(metal),
                         () => toggleSelection(metal, setSelectedMetals),
                         metalCounts[metal]
-                    )) : <p className="text-xs text-[var(--brand-muted)]">{loading ? "Loading metals..." : "No metals found."}</p>)}
+                    )) : loading ? (
+                        <div className="space-y-2 py-1" role="status" aria-label="Loading metals">
+                            {[0, 1, 2].map((item) => <AdminSkeletonBlock key={item} className="h-4 w-4/5" />)}
+                        </div>
+                    ) : <p className="text-xs text-[var(--brand-muted)]">No metals found.</p>)}
 
                     {filterSection("offer", "Offer Percentage", OFFER_THRESHOLDS.map((threshold) => checkboxOption(
                         `${threshold}% and above`,
@@ -492,7 +501,7 @@ const CustomerViewProducts = () => {
                         <div>
                             <h2 className="text-base font-extrabold text-[var(--brand-text)]">Catalog products</h2>
                             <p className="mt-0.5 text-xs text-[var(--brand-muted)]" aria-live="polite">
-                                {loading ? "Loading products..." : `Found ${filteredProducts.length} ${filteredProducts.length === 1 ? "product" : "products"}`}
+                                {loading ? <AdminSkeletonBlock className="h-3 w-28" /> : `Found ${filteredProducts.length} ${filteredProducts.length === 1 ? "product" : "products"}`}
                             </p>
                         </div>
                         {hasActiveFilters && (

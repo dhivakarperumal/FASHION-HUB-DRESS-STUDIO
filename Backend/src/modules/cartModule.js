@@ -5,6 +5,8 @@ const CART_COLUMNS = [
   ["offer_price", "DECIMAL(12,2) NOT NULL DEFAULT 0"],
   ["offer_percentage", "DECIMAL(5,2) NOT NULL DEFAULT 0"],
   ["images", "LONGTEXT NULL"],
+  ["variant_color", "VARCHAR(100) NULL"],
+  ["variant_size", "VARCHAR(100) NULL"],
   ["category", "VARCHAR(150) NOT NULL DEFAULT ''"],
   ["ratings", "DECIMAL(3,2) NOT NULL DEFAULT 0"],
   ["size", "VARCHAR(100) NOT NULL DEFAULT 'Free Size'"],
@@ -59,6 +61,12 @@ export async function initializeCartModule() {
 
   await db.query(`
     UPDATE cart_items
+    SET variant_color = COALESCE(NULLIF(variant_color, ''), NULLIF(color, ''), 'Default'),
+        variant_size = COALESCE(NULLIF(variant_size, ''), NULLIF(size, ''), 'Free Size')
+  `);
+
+  await db.query(`
+    UPDATE cart_items
     SET size = COALESCE(NULLIF(variant_size, ''), 'Free Size'),
         color = COALESCE(NULLIF(variant_color, ''), 'Default'),
         images = CASE
@@ -70,5 +78,11 @@ export async function initializeCartModule() {
         created_by = COALESCE(created_by, user_id),
         updated_by = COALESCE(updated_by, user_id)
   `);
-  await db.query("ALTER TABLE cart_items MODIFY created_by CHAR(36) NOT NULL, MODIFY updated_by CHAR(36) NOT NULL");
+  await db.query(`
+    ALTER TABLE cart_items
+    MODIFY variant_color VARCHAR(100) NOT NULL DEFAULT 'Default',
+    MODIFY variant_size VARCHAR(100) NOT NULL DEFAULT 'Free Size',
+    MODIFY created_by CHAR(36) NOT NULL,
+    MODIFY updated_by CHAR(36) NOT NULL
+  `);
 }

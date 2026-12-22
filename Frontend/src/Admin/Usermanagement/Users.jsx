@@ -25,6 +25,7 @@ import { Link, useLocation } from "react-router-dom";
 import DateRangeFilter from "../Components/DateRangeFilter";
 import CustomSelect from "../../Components/CustomSelect";
 import useAdminCachedList from "../useAdminCachedList";
+import { AdminSkeletonBlock } from "../Components/AdminSkeletons";
 
 const PAGE_SIZE = 8;
 const superAdminStatTones = {
@@ -467,7 +468,17 @@ const Users = () => {
                                 </thead>
                                 <tbody className="divide-y divide-[var(--brand-surface)]">
                                     {loading ? (
-                                        <tr><td colSpan="7" className="px-4 py-12 text-center text-sm text-[var(--brand-muted)]">Loading customers...</td></tr>
+                                        Array.from({ length: 6 }, (_, row) => (
+                                            <tr key={`loading-${row}`} aria-hidden="true">
+                                                <td className="px-3 py-3"><AdminSkeletonBlock className="h-3 w-6" /></td>
+                                                <td className="px-3 py-3"><div className="flex items-center gap-2.5"><AdminSkeletonBlock className="h-9 w-9 rounded-full" /><AdminSkeletonBlock className="h-3 w-24" /></div></td>
+                                                <td className="px-3 py-3"><AdminSkeletonBlock className="h-3 w-32" /><AdminSkeletonBlock className="mt-2 h-3 w-20" /></td>
+                                                <td className="px-3 py-3"><AdminSkeletonBlock className="h-3 w-16" /></td>
+                                                <td className="px-3 py-3"><AdminSkeletonBlock className="h-6 w-16 rounded-full" /></td>
+                                                <td className="px-3 py-3"><AdminSkeletonBlock className="h-3 w-20" /></td>
+                                                <td className="px-3 py-3"><div className="flex justify-end gap-2"><AdminSkeletonBlock className="h-8 w-8 rounded-md" /><AdminSkeletonBlock className="h-8 w-8 rounded-md" /></div></td>
+                                            </tr>
+                                        ))
                                     ) : currentItems.length === 0 ? (
                                         <tr><td colSpan="7" className="px-4 py-12 text-center text-sm text-[var(--brand-muted)]">No customers match your search.</td></tr>
                                     ) : currentItems.map((user, index) => (
@@ -521,7 +532,16 @@ const Users = () => {
                         </div> : (
                             <div className="p-4">
                                 {loading ? (
-                                    <p className="py-12 text-center text-sm text-[var(--brand-muted)]">Loading customers...</p>
+                                    <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-1 2xl:grid-cols-2" role="status" aria-label="Loading customers">
+                                        {[0, 1, 2, 3].map((item) => (
+                                            <article key={item} aria-hidden="true" className="rounded-xl border border-[var(--brand-surface)] bg-[var(--brand-surface)] p-4">
+                                                <AdminSkeletonBlock className="h-4 w-2/3" />
+                                                <AdminSkeletonBlock className="mt-3 h-3 w-4/5" />
+                                                <AdminSkeletonBlock className="mt-2 h-3 w-1/2" />
+                                                <AdminSkeletonBlock className="mt-4 h-8 w-24 rounded-lg" />
+                                            </article>
+                                        ))}
+                                    </div>
                                 ) : currentItems.length === 0 ? (
                                     <p className="py-12 text-center text-sm text-[var(--brand-muted)]">No customers match your search.</p>
                                 ) : (
@@ -633,7 +653,7 @@ const Users = () => {
                             ))}
                             <label className="text-xs font-semibold text-[var(--brand-text)]">
                                 Role
-                                <select name="role" value={formData.role} onChange={(event) => setFormData((current) => ({ ...current, role: event.target.value }))} className="mt-1.5 w-full rounded-lg border border-[var(--brand-border)] bg-[var(--brand-surface)] px-3 py-2.5 text-sm font-normal outline-none focus:border-[var(--brand-primary)]">
+                                <CustomSelect name="role" value={formData.role} onChange={(event) => setFormData((current) => ({ ...current, role: event.target.value }))} className="mt-1.5 w-full rounded-lg border border-[var(--brand-border)] bg-[var(--brand-surface)] px-3 py-2.5 text-sm font-normal outline-none focus:border-[var(--brand-primary)]">
                                     {isSuperAdminUsersPage ? (
                                         <option value="admin">Admin</option>
                                     ) : (
@@ -644,7 +664,7 @@ const Users = () => {
                                             <option value="admin">Admin</option>
                                         </>
                                     )}
-                                </select>
+                                </CustomSelect>
                             </label>
                             {!isEditing && (
                                 <label className="text-xs font-semibold text-[var(--brand-text)]">

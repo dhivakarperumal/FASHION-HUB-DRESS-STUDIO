@@ -20,6 +20,8 @@ import {
 } from "lucide-react";
 import toast from "react-hot-toast";
 import api from "../../../api";
+import CustomSelect from "../../CustomSelect.jsx";
+import { SkeletonBlock } from "../../CommenComponents/Skeletons";
 import { formatCurrency } from "../../../utils/currency";
 import { formatBusinessDayDeliveryWindow } from "../../../utils/deliveryDate";
 import { resolveBackendImageUrl } from "../../Home/productDisplay";
@@ -333,6 +335,8 @@ const OrdersTab = ({
   const selectedItems = selectedOrder ? getOrderItems(selectedOrder) : [];
   const selectedCustomer = selectedOrder?.customers?.[0];
   const orderSubtotal = selectedOrder ? getOrderSubtotal(selectedOrder) : 0;
+  const orderDiscount = Number(selectedOrder?.discount_amount || 0);
+  const afterCouponSubtotal = Math.max(0, orderSubtotal - orderDiscount);
   const orderTax = Number(selectedOrder?.gst_amount || 0);
   const deliveryCharge = Number(selectedOrder?.delivery_charge || 0);
   const taxIncluded = selectedOrder?.tax_mode === "Tax Inclusive";
@@ -357,9 +361,19 @@ const OrdersTab = ({
       </div>
 
       {loading ? (
-        <div className="flex min-h-48 items-center justify-center gap-3 text-sm font-semibold text-[var(--brand-muted)]" role="status">
-          <span className="h-5 w-5 animate-spin rounded-full border-2 border-[var(--brand-primary)] border-t-transparent" />
-          Loading your orders…
+        <div className="grid gap-4 xl:grid-cols-2" role="status" aria-label="Loading orders">
+          {[0, 1, 2, 3].map((item) => (
+            <article key={item} aria-hidden="true" className="flex min-w-0 flex-col gap-4 rounded-2xl border border-[#f0dfd4] bg-white p-3.5 shadow-sm sm:flex-row sm:items-center sm:p-4">
+              <SkeletonBlock className="h-36 w-full shrink-0 rounded-xl sm:h-32 sm:w-28" />
+              <div className="min-w-0 flex-1 space-y-3">
+                <SkeletonBlock className="h-5 w-2/3" />
+                <SkeletonBlock className="h-3 w-1/2" />
+                <SkeletonBlock className="h-6 w-1/3 rounded-full" />
+                <SkeletonBlock className="h-4 w-4/5" />
+              </div>
+              <SkeletonBlock className="h-10 w-28 shrink-0 rounded-full" />
+            </article>
+          ))}
         </div>
       ) : error ? (
         <div className="rounded-2xl border border-red-200 bg-white px-6 py-10 text-center" role="alert">
@@ -726,18 +740,27 @@ const OrdersTab = ({
                       <dt className="text-[var(--brand-muted)]">Subtotal</dt>
                       <dd className="font-medium text-[var(--brand-text)]">{formatCurrency(orderSubtotal)}</dd>
                     </div>
-                    {Number(selectedOrder.discount_amount) > 0 && (
-                      <div className="flex justify-between gap-3">
-                        <dt className="text-[var(--brand-muted)]">Discount</dt>
-                        <dd className="font-medium text-green-700">−{formatCurrency(Number(selectedOrder.discount_amount))}</dd>
-                      </div>
-                    )}
                     <div className="flex justify-between gap-3">
                       <dt className="text-[var(--brand-muted)]">Coupon applied</dt>
                       <dd className="text-right font-medium text-[var(--brand-text)]">
-                        {selectedOrder.coupon_code || "None"}
+                        {selectedOrder.coupon_code ||
+                          (selectedOrder.coupon_id || selectedOrder.coupon_name
+                            ? "Applied"
+                            : Number(selectedOrder.discount_amount) > 0
+                              ? "Discount applied; coupon details unavailable"
+                              : "None")}
                         {selectedOrder.coupon_name && <span className="block text-[10px] text-[var(--brand-muted)]">{selectedOrder.coupon_name}</span>}
                       </dd>
+                    </div>
+                    {orderDiscount > 0 && (
+                      <div className="flex justify-between gap-3">
+                        <dt className="text-[var(--brand-muted)]">Coupon discount</dt>
+                        <dd className="font-medium text-green-700">−{formatCurrency(orderDiscount)}</dd>
+                      </div>
+                    )}
+                    <div className="flex justify-between gap-3">
+                      <dt className="text-[var(--brand-muted)]">Subtotal after coupon</dt>
+                      <dd className="font-medium text-[var(--brand-text)]">{formatCurrency(afterCouponSubtotal)}</dd>
                     </div>
                     <div className="flex justify-between gap-3">
                       <dt className="text-[var(--brand-muted)]">
@@ -745,6 +768,13 @@ const OrdersTab = ({
                       </dt>
                       <dd className="font-medium text-[var(--brand-text)]">{formatCurrency(orderTax)}</dd>
                     </div>
+                    <p className="text-right text-[10px] leading-4 text-[var(--brand-muted)]">
+                      {orderTax === 0
+                        ? "No GST was charged."
+                        : taxIncluded
+                          ? `${formatCurrency(orderTax)} GST is included in the after-coupon subtotal; it is not added again.`
+                          : `${formatCurrency(afterCouponSubtotal)} × ${Number(selectedOrder.gst_rate || 0)}% = ${formatCurrency(orderTax)} GST added.`}
+                    </p>
                     {hasDeliveryBreakdown ? (
                       <>
                         <div className="flex justify-between gap-3">
@@ -802,6 +832,13 @@ const OrdersTab = ({
                       <dt>Order Total</dt>
                       <dd>{formatCurrency(Number(selectedOrder.total_amount || 0))}</dd>
                     </div>
+                    <p className="text-right text-[10px] leading-4 text-[var(--brand-muted)]">
+                      Order total = {formatCurrency(afterCouponSubtotal)}
+                      {taxIncluded
+                        ? " (GST included)"
+                        : ` + ${formatCurrency(orderTax)} GST`}
+                      {` + ${formatCurrency(deliveryCharge)} delivery.`}
+                    </p>
                   </dl>
                 </section>
               </div>
@@ -856,7 +893,7 @@ const OrdersTab = ({
                   <label htmlFor="order-review-product" className="block text-xs font-bold text-[var(--brand-text)]">
                     Product
                   </label>
-                  <select
+                  <CustomSelect
                     id="order-review-product"
                     value={reviewProductIndex}
                     onChange={(event) => setReviewProductIndex(Number(event.target.value))}
@@ -867,7 +904,7 @@ const OrdersTab = ({
                         {item.product_name || "Ordered product"}
                       </option>
                     ))}
-                  </select>
+                  </CustomSelect>
                 </div>
               ) : (
                 <p className="text-sm font-semibold text-[var(--brand-primary-dark)]">

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { CalendarDays, RotateCcw } from "lucide-react";
 import { DATE_RANGE_OPTIONS, resolveDatePreset } from "./dateRange";
+import CustomSelect from "../../Components/CustomSelect.jsx";
 
 export default function DateRangeFilter({
   onApply,
@@ -45,9 +46,9 @@ export default function DateRangeFilter({
         <label className={`flex min-h-10 min-w-0 items-center gap-2 rounded-lg border border-[var(--brand-border)] bg-[var(--brand-surface)] px-3 text-sm font-semibold text-[var(--brand-text)] focus-within:border-[var(--brand-primary)] focus-within:ring-2 focus-within:ring-[var(--brand-primary)]/10 ${controlClassName}`}>
           <CalendarDays size={16} className="shrink-0 text-[var(--brand-primary)]" />
           <span className="sr-only">Filter records by date</span>
-          <select value={preset} onChange={(event) => selectPreset(event.target.value)} className="w-full bg-transparent py-2 text-[var(--brand-text)] outline-none [&_option]:text-[var(--brand-text)]">
+          <CustomSelect value={preset} onChange={(event) => selectPreset(event.target.value)} className="w-full bg-transparent py-2 text-[var(--brand-text)] outline-none [&_option]:text-[var(--brand-text)]">
             {DATE_RANGE_OPTIONS.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
-          </select>
+          </CustomSelect>
         </label>
         {showActiveRangeDetails && preset !== "all" && preset !== "custom" && (
           <span className="text-xs font-medium text-[var(--brand-muted)]">{resolveDatePreset(preset).startDate} – {resolveDatePreset(preset).endDate}</span>

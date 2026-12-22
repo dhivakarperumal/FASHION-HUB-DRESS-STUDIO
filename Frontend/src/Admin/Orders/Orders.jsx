@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import CustomSelect from "../../Components/CustomSelect.jsx";
 import {
   CalendarDays,
   Check,
@@ -31,6 +32,7 @@ import {
   statusClassName,
 } from "./orderStatusHelpers";
 import { CancellationModal, ShipmentModal } from "./OrderActionModals";
+import { AdminSkeletonBlock } from "../Components/AdminSkeletons";
 
 const ORDER_VIEWS = {
   new: {
@@ -70,6 +72,94 @@ const ORDER_VIEWS = {
     liveLabel: "Cancelled orders",
   },
 };
+
+function AdminOrderAmountBreakdown({ order }) {
+  const items = Array.isArray(order.items) ? order.items : [];
+  const itemSubtotal = items.reduce(
+    (sum, item) => sum + (Number(item.quantity) || 0) * (Number(item.price) || 0),
+    0,
+  );
+  const savedSubtotal = Number(order.sub_total);
+  const subtotal = order.sub_total != null && Number.isFinite(savedSubtotal)
+    ? savedSubtotal
+    : itemSubtotal;
+  const discount = Math.max(0, Number(order.discount_amount) || 0);
+  const afterCoupon = Math.max(0, subtotal - discount);
+  const gst = Math.max(0, Number(order.gst_amount) || 0);
+  const gstRate = Math.max(0, Number(order.gst_rate) || 0);
+  const taxInclusive = order.tax_mode === "Tax Inclusive";
+  const delivery = Math.max(0, Number(order.delivery_charge) || 0);
+  const total = Number(order.total_amount) || 0;
+  const couponDetails = [order.coupon_name, order.coupon_code && `(${order.coupon_code})`]
+    .filter(Boolean)
+    .join(" ");
+  const deliveryParts = [
+    ["Base delivery", order.delivery_base_charge],
+    ["Distance delivery", order.delivery_distance_charge],
+    ["Express delivery", order.delivery_express_charge],
+  ].filter(([, amount]) => amount != null);
+
+  return (
+    <details className="mt-1 text-left text-xs">
+      <summary className="cursor-pointer font-semibold text-[var(--brand-primary)] hover:underline">
+        View amount calculation
+      </summary>
+      <dl className="mt-2 min-w-56 space-y-1.5 rounded-lg border border-[var(--brand-border)] bg-[var(--brand-background)]/60 p-2.5 font-medium text-[var(--brand-muted)]">
+        <div className="flex justify-between gap-3">
+          <dt>1. Items subtotal</dt><dd className="text-right text-[var(--brand-text)]">{formatCurrency(subtotal)}</dd>
+        </div>
+        <div className="flex justify-between gap-3">
+          <dt>2. Coupon</dt>
+          <dd className="text-right text-[var(--brand-text)]">
+            {couponDetails || (discount > 0 ? "Details unavailable" : "None")}
+          </dd>
+        </div>
+        {discount > 0 && (
+          <div className="flex justify-between gap-3 text-emerald-700">
+            <dt>Coupon discount</dt><dd>−{formatCurrency(discount)}</dd>
+          </div>
+        )}
+        <div className="flex justify-between gap-3 border-t border-[var(--brand-border)] pt-1.5">
+          <dt>3. Subtotal after coupon</dt><dd className="text-right text-[var(--brand-text)]">{formatCurrency(afterCoupon)}</dd>
+        </div>
+        <div className="flex justify-between gap-3">
+          <dt>4. GST ({gstRate}%, {taxInclusive ? "inclusive" : "exclusive"})</dt>
+          <dd className="text-right text-[var(--brand-text)]">{formatCurrency(gst)}</dd>
+        </div>
+        <p className="text-right leading-4">
+          {gst === 0 && gstRate === 0
+            ? "No GST applied."
+            : taxInclusive
+              ? "GST is included in the after-coupon subtotal."
+              : `${formatCurrency(afterCoupon)} × ${gstRate}% is added.`}
+        </p>
+        {deliveryParts.map(([label, amount]) => (
+          <div key={label} className="flex justify-between gap-3">
+            <dt>{label}</dt><dd className="text-right text-[var(--brand-text)]">{formatCurrency(amount)}</dd>
+          </div>
+        ))}
+        <div className="flex justify-between gap-3">
+          <dt>5. Delivery total</dt><dd className="text-right text-[var(--brand-text)]">{formatCurrency(delivery)}</dd>
+        </div>
+        {delivery === 0 && (
+          <p className="text-right leading-4">
+            {Number(order.free_delivery) === 1
+              ? "Free delivery: the minimum was met at checkout."
+              : "No delivery charge was recorded."}
+          </p>
+        )}
+        <div className="flex justify-between gap-3 border-t border-[var(--brand-border)] pt-1.5 font-bold text-[var(--brand-primary-dark)]">
+          <dt>6. Order total</dt><dd className="text-right">{formatCurrency(total)}</dd>
+        </div>
+        <p className="text-right leading-4">
+          Total = {formatCurrency(afterCoupon)}
+          {taxInclusive ? " (GST included)" : ` + ${formatCurrency(gst)} GST`}
+          {` + ${formatCurrency(delivery)} delivery.`}
+        </p>
+      </dl>
+    </details>
+  );
+}
 
 const DEFAULT_FILTERS = {
   datePreset: "all",
@@ -1071,11 +1161,18 @@ const OrdersContent = ({ view = "all" }) => {
           </button>
         </div>
       ) : loading ? (
-        <div className="flex min-h-[280px] flex-col items-center justify-center gap-3 rounded-2xl border border-[var(--brand-border)]/80 bg-[var(--brand-surface)] p-12 shadow-sm">
-          <div className="h-10 w-10 animate-spin rounded-full border-4 border-[var(--brand-primary)]/20 border-t-[var(--brand-primary)]" />
-          <p className="text-xs font-extrabold uppercase tracking-widest text-[var(--brand-muted)]">
-            Loading {config.title.toLowerCase()}...
-          </p>
+        <div className="grid gap-4 rounded-2xl border border-[var(--brand-border)]/80 bg-[var(--brand-surface)] p-4 shadow-sm md:grid-cols-2" role="status" aria-label={`Loading ${config.title.toLowerCase()}`}>
+          {[0, 1, 2, 3].map((item) => (
+            <article key={item} aria-hidden="true" className="flex gap-4 rounded-xl border border-[var(--brand-border)]/70 p-4">
+              <AdminSkeletonBlock className="h-24 w-20 shrink-0 rounded-lg" />
+              <div className="flex-1 space-y-3">
+                <AdminSkeletonBlock className="h-4 w-2/3" />
+                <AdminSkeletonBlock className="h-3 w-1/2" />
+                <AdminSkeletonBlock className="h-6 w-1/3 rounded-full" />
+                <AdminSkeletonBlock className="h-3 w-4/5" />
+              </div>
+            </article>
+          ))}
         </div>
       ) : filteredOrders.length === 0 ? (
         <div className="flex min-h-[280px] flex-col items-center justify-center gap-3 rounded-2xl border border-dashed border-[var(--brand-border)] bg-[var(--brand-surface)] p-12 text-center shadow-sm">
@@ -1167,11 +1264,12 @@ const OrdersContent = ({ view = "all" }) => {
                         <span className="text-xs text-[var(--brand-muted)]">—</span>
                       )}
                     </td>
-                    <td className="whitespace-nowrap px-5 py-4 font-extrabold tabular-nums text-[var(--brand-primary-dark)]">
+                    <td className="px-5 py-4 font-extrabold tabular-nums text-[var(--brand-primary-dark)]">
                       {formatCurrency(Number(order.total_amount) || 0)}
+                      <AdminOrderAmountBreakdown order={order} />
                     </td>
                     <td className="px-5 py-4">
-                      <select
+                      <CustomSelect
                         value=""
                         onChange={(event) => handleStatusChange(order, event.target.value)}
                         disabled={updatingOrderId === order.id || getAvailableOrderStatuses(order.status).length === 0}
@@ -1184,7 +1282,7 @@ const OrdersContent = ({ view = "all" }) => {
                         {getAvailableOrderStatuses(order.status).map((status) => (
                           <option key={status} value={status}>{status}</option>
                         ))}
-                      </select>
+                      </CustomSelect>
                     </td>
                     <td className="px-5 py-4 text-right">
                       <div className="flex justify-end gap-2">
@@ -1231,7 +1329,7 @@ const OrdersContent = ({ view = "all" }) => {
                       S No. {index + 1}
                     </span>
                   </div>
-                  <select
+                  <CustomSelect
                     value=""
                     onChange={(event) => handleStatusChange(order, event.target.value)}
                     disabled={updatingOrderId === order.id || getAvailableOrderStatuses(order.status).length === 0}
@@ -1244,7 +1342,7 @@ const OrdersContent = ({ view = "all" }) => {
                     {getAvailableOrderStatuses(order.status).map((status) => (
                       <option key={status} value={status}>{status}</option>
                     ))}
-                  </select>
+                  </CustomSelect>
                 </div>
 
                 <div className="mt-4">
@@ -1295,6 +1393,7 @@ const OrdersContent = ({ view = "all" }) => {
                     </button>
                   </div>
                 </div>
+                <AdminOrderAmountBreakdown order={order} />
 
                 {(order.payment_method || order.payment_status) && (
                   <div className="mt-3 flex flex-wrap items-center gap-1.5">

@@ -198,14 +198,18 @@ export const StoreProvider = ({ children }) => {
         const selectedSize = size.trim();
         const availableStock = getVariantAvailableStock(product, selectedVariant, selectedSize);
         const variantColor = selectedVariant?.colorName || selectedVariant?.color || "Default";
-        const duplicateExists = userCart.some((item) =>
+        const duplicateItem = userCart.find((item) =>
             String(item.product_id) === String(productId)
             && String(item.color ?? item.variant_color ?? "Default") === String(variantColor)
             && String(item.size ?? item.variant_size ?? "Free Size") === String(selectedSize)
         );
-        if (duplicateExists) {
-            notify("error", `${product.name || "This product"} with this color and size is already in your cart`);
-            return false;
+        if (duplicateItem) {
+            const updated = await updateCartQuantity(
+                duplicateItem.id,
+                Number(duplicateItem.quantity || 0) + qty,
+            );
+            if (updated) notify("success", `${product.name || "Product"} quantity increased in your cart.`);
+            return Boolean(updated);
         }
         if (availableStock < 1) {
             notify("error", "This product is out of stock");

@@ -10,6 +10,7 @@ import { FaRupeeSign } from "react-icons/fa";
 import useGoldRates from "../../PrivateRouter/useGoldRates";
 import { formatCurrency } from "../../utils/currency";
 import { getProductImageUrl } from "../../Components/Home/productDisplay";
+import { AdminCardGridSkeleton } from "../Components/AdminSkeletons";
 import {
     FiPlus,
     FiSearch,
@@ -271,10 +272,7 @@ const AllProducts = () => {
             <Toaster position="top-right" />
 
             {loading ? (
-                <div className="flex flex-col items-center justify-center rounded-2xl border border-[var(--brand-border)] bg-[var(--brand-surface)] py-32 shadow-sm">
-                    <div className="mb-4 h-10 w-10 animate-spin rounded-full border-4 border-[var(--brand-primary)]/20 border-t-[var(--brand-primary)]"></div>
-                    <p className="text-[var(--brand-muted)] font-bold text-sm">Loading products...</p>
-                </div>
+                <AdminCardGridSkeleton count={8} columns="grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4" />
             ) : (
                 <>
                     <section className="relative isolate overflow-hidden rounded-[28px] bg-gradient-to-r from-[var(--brand-primary-dark)] via-[var(--brand-primary)] to-[var(--brand-primary)] px-6 py-7 text-[var(--brand-surface)] shadow-[0_20px_45px_rgba(var(--brand-primary-rgb), 0.18)] sm:px-9 sm:py-8">

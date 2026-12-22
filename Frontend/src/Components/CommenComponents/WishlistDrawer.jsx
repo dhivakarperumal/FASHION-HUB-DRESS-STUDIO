@@ -5,6 +5,7 @@ import { toast } from "react-hot-toast";
 import { StoreContext } from "../../PrivateRouter/StoreContext";
 import { formatCurrency } from "../../utils/currency";
 import { getDiscountPercentage } from "../../utils/productPricing";
+import { SkeletonBlock } from "./Skeletons";
 
 function resolveImageUrl(image) {
   if (!image || /^(https?:|data:|blob:)/i.test(image)) return image;
@@ -93,7 +94,18 @@ export default function WishlistDrawer({ isOpen, onClose }) {
 
         <div className="flex-1 overflow-y-auto p-4">
           {loadingWishlist ? (
-            <p className="py-12 text-center text-sm text-[var(--brand-muted)]">Loading your wishlist...</p>
+            <div className="space-y-4" role="status" aria-label="Loading your wishlist">
+              {[0, 1, 2].map((item) => (
+                <div key={item} aria-hidden="true" className="flex gap-3 rounded-xl border border-[var(--brand-border)] bg-white p-3">
+                  <SkeletonBlock className="h-20 w-20 shrink-0 rounded-lg" />
+                  <div className="flex-1 space-y-3">
+                    <SkeletonBlock className="h-4 w-4/5" />
+                    <SkeletonBlock className="h-3 w-1/2" />
+                    <SkeletonBlock className="h-4 w-1/3" />
+                  </div>
+                </div>
+              ))}
+            </div>
           ) : wishlist.length === 0 ? (
             <div className="flex h-full flex-col items-center justify-center text-center">
               <FiHeart className="mb-4 text-[var(--brand-primary)]/40" size={40} />

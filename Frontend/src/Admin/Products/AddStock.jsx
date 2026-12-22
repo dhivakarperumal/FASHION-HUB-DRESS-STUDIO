@@ -5,6 +5,7 @@ import { useNavigate } from "react-router-dom";
 import api from "../../api";
 import { toast, Toaster } from "react-hot-toast";
 import { normalizeStockVariants } from "./stockVariants";
+import { AdminSkeletonBlock } from "../Components/AdminSkeletons";
 
 const BACKEND_URL = import.meta.env.VITE_API_URL?.replace('/api', '') || 'http://localhost:5000';
 
@@ -186,7 +187,19 @@ const AddStock = ({ onClose }) => {
 
                         {!selectedProduct && (
                             <div className="max-h-[300px] overflow-y-auto space-y-2 pr-2">
-                                {loading && <p className="py-3 text-center text-xs font-semibold text-[var(--brand-muted)]">Loading products...</p>}
+                                {loading && (
+                                    <div className="space-y-2 py-2" role="status" aria-label="Loading products">
+                                        {[0, 1, 2].map((item) => (
+                                            <div key={item} className="flex items-center gap-3 rounded-xl bg-[var(--brand-surface)] p-3">
+                                                <AdminSkeletonBlock className="h-10 w-10 shrink-0 rounded-lg" />
+                                                <div className="flex-1 space-y-2">
+                                                    <AdminSkeletonBlock className="h-3 w-3/4" />
+                                                    <AdminSkeletonBlock className="h-3 w-1/3" />
+                                                </div>
+                                            </div>
+                                        ))}
+                                    </div>
+                                )}
                                 {filteredProducts.map(prod => (
                                     <button
                                         key={prod.id}

@@ -42,6 +42,17 @@ const navItems = [
 
 
   {
+    label: "Orders",
+    icon: ClipboardList,
+    children: [
+      { path: "/admin/orders/new", label: "New Orders", icon: Clock3 },
+      { path: "/admin/orders/all", label: "All Orders", icon: Files },
+      { path: "/admin/orders/delivered", label: "Delivered Orders", icon: CheckCircle2 },
+      { path: "/admin/orders/cancelled", label: "Cancelled Orders", icon: XCircle },
+    ],
+  },
+
+  {
     label: "Dresses",
     icon: Shirt,
     children: [
@@ -65,17 +76,6 @@ const navItems = [
       },
       { path: "/admin/products/category", label: "Categories", icon: Layers },
       
-    ],
-  },
-
-  {
-    label: "Orders",
-    icon: ClipboardList,
-    children: [
-      { path: "/admin/orders/new", label: "New Orders", icon: Clock3 },
-      { path: "/admin/orders/all", label: "All Orders", icon: Files },
-      { path: "/admin/orders/delivered", label: "Delivered Orders", icon: CheckCircle2 },
-      { path: "/admin/orders/cancelled", label: "Cancelled Orders", icon: XCircle },
     ],
   },
 

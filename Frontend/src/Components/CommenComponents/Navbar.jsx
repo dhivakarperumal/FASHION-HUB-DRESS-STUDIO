@@ -25,6 +25,7 @@ import { StoreContext } from "../../PrivateRouter/StoreContext";
 import { categoriesWithProducts, getCategorySubcategories } from "../../utils/categoryFilters";
 import api from "../../api";
 import { getProductImageUrl } from "../Home/productDisplay";
+import { SkeletonBlock } from "./Skeletons";
 
 const INFO_PAGES = [
   { label: "About Us", to: "/about" },
@@ -227,10 +228,10 @@ const Navbar = () => {
   }, []);
 
   const getDesktopNavItemClass = (isActive) =>
-    `relative flex items-center justify-center gap-1 whitespace-nowrap rounded-full px-3 py-2 text-[13px] font-semibold tracking-[0.01em] transition-all duration-200 xl:px-4 ${
+    `relative flex items-center justify-center gap-1 whitespace-nowrap rounded-full border-2 px-3 py-2 text-[13px] font-semibold tracking-[0.01em] transition-all duration-200 xl:px-4 ${
       isActive
-        ? "bg-gradient-to-r from-[#d29a2e] to-[#f5d17c] text-[#351027] shadow-[0_2px_10px_rgba(var(--brand-gold-rgb), 0.22)]"
-        : "text-[var(--brand-primary-dark)] hover:bg-[var(--brand-primary)]/10 hover:text-[var(--brand-primary)]"
+        ? "border-[var(--brand-gold)] bg-gradient-to-b from-[var(--brand-primary)] to-[var(--brand-primary-dark)] text-[var(--brand-surface)] shadow-[0_4px_12px_rgba(var(--brand-primary-rgb),0.2)]"
+        : "border-transparent text-[var(--brand-primary-dark)] hover:bg-[var(--brand-primary)]/10 hover:text-[var(--brand-primary)]"
     }`;
 
   const navLinkClass = ({ isActive }) => getDesktopNavItemClass(isActive);
@@ -924,10 +925,21 @@ const Navbar = () => {
                   id="navbar-product-search-results"
                   role="listbox"
                   aria-label="Product search results"
+                  aria-busy={searchProductsLoading}
                   className="ml-auto mt-2 w-full overflow-hidden rounded-xl border border-[var(--brand-gold-light)]/70 bg-white shadow-sm lg:w-[40%]"
                 >
                   {searchProductsLoading ? (
-                    <p className="px-4 py-3 text-sm text-[var(--brand-muted)]">Loading products...</p>
+                    <div className="space-y-3 px-3 py-3" aria-hidden="true">
+                      {[0, 1, 2].map((item) => (
+                        <div key={item} aria-hidden="true" className="flex items-center gap-3">
+                          <SkeletonBlock className="h-11 w-11 shrink-0 rounded-lg" />
+                          <div className="flex-1 space-y-2">
+                            <SkeletonBlock className="h-3 w-3/4" />
+                            <SkeletonBlock className="h-3 w-1/3" />
+                          </div>
+                        </div>
+                      ))}
+                    </div>
                   ) : searchProductsError ? (
                     <p role="alert" className="px-4 py-3 text-sm text-[var(--brand-danger)]">
                       {searchProductsError}
