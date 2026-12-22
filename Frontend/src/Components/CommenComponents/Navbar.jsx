@@ -496,21 +496,19 @@ const Navbar = () => {
                               key={categoryId}
                               onMouseEnter={() => setSelectedCategory(category)}
                               onFocus={() => setSelectedCategory(category)}
-                              className={`flex items-center rounded-xl pr-2 transition ${
+                              className={`group flex items-center rounded-xl border border-transparent pr-2 transition-all duration-200 ${
                                 selectedId === categoryId || isCategoryActive(category.name)
-                                  ? "bg-[var(--brand-surface)]"
-                                  : "hover:bg-[var(--brand-surface)]"
+                                  ? "border-[var(--brand-gold)]/35 bg-gradient-to-r from-[var(--brand-gold-light)]/15 to-[var(--brand-surface)]"
+                                  : "hover:border-[var(--brand-gold)]/45 hover:bg-gradient-to-r hover:from-[var(--brand-gold-light)]/20 hover:to-[var(--brand-primary)]/5 hover:shadow-[0_5px_14px_-10px_rgba(var(--brand-primary-rgb),0.45)]"
                               }`}
                             >
                               <button
                                 type="button"
                                 onClick={() => handleCategoryClick(category)}
                                 aria-current={isCategoryActive(category.name) ? "page" : undefined}
-                                className={`flex min-w-0 flex-1 items-center gap-3 px-2 py-2.5 text-left text-sm font-medium ${
-                                  isCategoryActive(category.name) ? "text-[var(--brand-gold-dark)]" : "text-[var(--brand-gold-dark)]"
-                                }`}
+                                className="flex min-w-0 flex-1 items-center gap-3 px-2 py-2.5 text-left text-sm font-medium text-[var(--brand-gold-dark)] transition-colors group-hover:text-[var(--brand-primary)]"
                               >
-                                <span className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-[var(--brand-surface)]">
+                                <span className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-[var(--brand-surface)] transition-transform duration-200 group-hover:scale-105">
                                   {image ? (
                                     <img src={image} alt="" className="h-8 w-8 object-contain" loading="lazy" />
                                   ) : (
@@ -523,7 +521,7 @@ const Navbar = () => {
                                 type="button"
                                 aria-label={`Show ${category.name} subcategories`}
                                 onClick={() => setSelectedCategory(category)}
-                                className="rounded-md p-2 text-[var(--brand-gold)] transition hover:text-[var(--brand-gold-dark)]"
+                                className="rounded-md p-2 text-[var(--brand-gold)] transition-all duration-200 group-hover:translate-x-0.5 group-hover:text-[var(--brand-primary)]"
                               >
                                 <ChevronRight size={16} />
                               </button>
@@ -543,7 +541,7 @@ const Navbar = () => {
                                 key={subcategory.value}
                                 type="button"
                                 onClick={() => handleCategoryClick(selectedCategory, subcategory.value)}
-                                className="block w-full rounded-xl px-3 py-2.5 text-left text-sm text-[var(--brand-gold-dark)] transition hover:bg-[var(--brand-surface)] hover:text-[var(--brand-gold-dark)]"
+                                className="relative block w-full overflow-hidden rounded-xl px-3 py-2.5 text-left text-sm text-[var(--brand-gold-dark)] transition-all duration-200 before:absolute before:left-0 before:top-1/2 before:h-0 before:w-1 before:-translate-y-1/2 before:rounded-full before:bg-[var(--brand-gold-light)] before:transition-all before:duration-200 hover:translate-x-1 hover:bg-gradient-to-r hover:from-[var(--brand-primary)] hover:to-[var(--brand-primary-dark)] hover:px-4 hover:text-[var(--brand-surface)] hover:shadow-[0_6px_16px_-10px_rgba(var(--brand-primary-rgb),0.55)] hover:before:h-7"
                               >
                                 {subcategory.label}
                               </button>
