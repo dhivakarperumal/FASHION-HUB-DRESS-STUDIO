@@ -76,7 +76,7 @@ const Hero = () => {
         <section
           aria-label="Featured collections"
           className={`relative overflow-hidden bg-[#fbf2e7] ${
-            hasMobileArtwork ? "aspect-[16/9]" : "h-[420px]"
+            hasMobileArtwork ? "aspect-[5/4]" : "h-[420px]"
           } md:aspect-auto md:h-[500px] xl:h-[min(80vh,700px)] xl:min-h-[560px]`}
         >
           {banners.map((banner, index) => {
@@ -127,13 +127,11 @@ const Hero = () => {
                       <span className="h-px w-9 bg-[#d4a017]" />
                     </p>
                     {banner.title && (
-                      <h1 className={`hero-stagger-2 font-serif ${
-                        hasMobileArtwork ? "text-3xl md:text-5xl" : "text-4xl sm:text-5xl"
-                      } font-bold leading-[0.98] tracking-[-0.04em] ${
+                      <h1 className={`hero-stagger-2 font-serif text-4xl font-bold leading-[0.98] tracking-[-0.04em] ${
                         hasMobileArtwork
                           ? "mx-0 text-white drop-shadow-[0_1px_3px_rgba(0,0,0,0.75)] md:mx-auto md:text-[#4a0f35]"
                           : "mx-auto text-[#4a0f35]"
-                      } xl:mx-0 xl:text-7xl`}>
+                      } md:text-5xl xl:mx-0 xl:text-7xl`}>
                         {banner.title}
                       </h1>
                     )}
@@ -144,16 +142,10 @@ const Hero = () => {
                     )}
                     <span className={`hero-stagger-4 ${
                       hasMobileArtwork ? "mx-0" : "mx-auto"
-                    } mt-4 inline-flex ${
-                      hasMobileArtwork
-                        ? "min-h-8 gap-1.5 px-3 py-1 md:min-h-9 md:gap-2 md:px-4 md:py-1.5"
-                        : "min-h-9 gap-2 px-4 py-1.5"
-                    } items-center rounded-full bg-gradient-to-r from-[#d29a2e] to-[#f5d17c] text-xs font-bold text-[#321a20] shadow-[0_8px_24px_rgba(171,112,26,0.28)] transition hover:-translate-y-0.5 hover:shadow-[0_12px_28px_rgba(171,112,26,0.34)] md:mx-auto xl:mx-0 xl:mt-6 xl:gap-3 xl:px-7 xl:py-3 xl:text-sm`}>
+                    } mt-4 inline-flex min-h-9 items-center gap-2 rounded-full bg-gradient-to-r from-[#d29a2e] to-[#f5d17c] px-4 py-1.5 text-xs font-bold text-[#321a20] shadow-[0_8px_24px_rgba(171,112,26,0.28)] transition hover:-translate-y-0.5 hover:shadow-[0_12px_28px_rgba(171,112,26,0.34)] md:mx-auto xl:mx-0 xl:mt-6 xl:gap-3 xl:px-7 xl:py-3 xl:text-sm`}>
                       Shop Now
-                      <span className={`flex ${
-                        hasMobileArtwork ? "h-5 w-5 md:h-6 md:w-6" : "h-6 w-6"
-                      } items-center justify-center rounded-full bg-[#4a0f35] text-white`}>
-                        <ArrowUpRight size={hasMobileArtwork ? 13 : 15} aria-hidden="true" />
+                      <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#4a0f35] text-white">
+                        <ArrowUpRight size={15} aria-hidden="true" />
                       </span>
                     </span>
 
