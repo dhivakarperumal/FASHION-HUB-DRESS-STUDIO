@@ -34,6 +34,11 @@ const INFO_PAGES = [
   { label: "Privacy Policy", to: "/privacy-policy" },
 ];
 
+const PAGE_MENU_ITEMS = INFO_PAGES.filter(({ to }) =>
+  ["/about", "/contactus", "/privacy-policy"].includes(to)
+);
+const DIRECT_INFO_PAGE = INFO_PAGES.find(({ to }) => to === "/offers");
+
 const Navbar = () => {
   const navigate = useNavigate();
   const location = useLocation();
@@ -555,19 +560,63 @@ const Navbar = () => {
                   )}
                 </div>
 
-                {INFO_PAGES.map((page) => (
+                {DIRECT_INFO_PAGE && (
                   <NavLink
-                    key={page.to}
-                    to={page.to}
+                    to={DIRECT_INFO_PAGE.to}
                     onClick={closeMenus}
                     className={(navState) => navLinkClass({
                       ...navState,
-                      isActive: isInfoPageActive(page),
+                      isActive: isInfoPageActive(DIRECT_INFO_PAGE),
                     })}
                   >
-                    {page.label}
+                    {DIRECT_INFO_PAGE.label}
                   </NavLink>
-                ))}
+                )}
+
+                {/* Pages dropdown */}
+                <div
+                  className="relative"
+                  onMouseEnter={() => setOpenDropdown("pages")}
+                  onMouseLeave={() => setOpenDropdown(null)}
+                >
+                  <button
+                    type="button"
+                    onClick={() => setOpenDropdown(openDropdown === "pages" ? null : "pages")}
+                    aria-expanded={openDropdown === "pages"}
+                    className={getDesktopNavItemClass(
+                      PAGE_MENU_ITEMS.some((page) => isInfoPageActive(page))
+                    )}
+                  >
+                    Pages
+                    <ChevronDown
+                      size={16}
+                      className={`transition-transform duration-300 ${
+                        openDropdown === "pages" ? "rotate-180" : ""
+                      }`}
+                    />
+                  </button>
+
+                  {openDropdown === "pages" && (
+                    <div className={`absolute left-0 top-full z-50 mt-1 min-w-[190px] rounded-2xl p-2 ${glassDropdownClass}`}>
+                      {PAGE_MENU_ITEMS.map((page) => (
+                        <NavLink
+                          key={page.to}
+                          to={page.to}
+                          onClick={closeMenus}
+                          className={({ isActive }) =>
+                            `block rounded-xl px-3 py-2.5 text-sm font-semibold transition ${
+                              isActive && isInfoPageActive(page)
+                                ? "bg-[var(--brand-primary)]/10 text-[var(--brand-primary)]"
+                                : "text-[var(--brand-primary-dark)] hover:bg-[var(--brand-gold)]/10 hover:text-[var(--brand-primary)]"
+                            }`
+                          }
+                        >
+                          {page.label}
+                        </NavLink>
+                      ))}
+                    </div>
+                  )}
+                </div>
 
               </div>
             </div>
