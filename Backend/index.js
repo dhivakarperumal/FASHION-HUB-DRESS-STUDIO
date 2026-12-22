@@ -40,9 +40,17 @@ dotenv.config({ path: path.join(path.dirname(fileURLToPath(import.meta.url)), ".
 
 const app = express();
 const port = Number(process.env.PORT) || 5000;
-const origins = process.env.CORS_ORIGINS
-  ? process.env.CORS_ORIGINS.split(",").map((origin) => origin.trim())
-  : ["http://localhost:5173"];
+const configuredOrigins = process.env.CORS_ORIGINS
+  ? process.env.CORS_ORIGINS.split(",").map((origin) => origin.trim()).filter(Boolean)
+  : [];
+const origins = [
+  ...new Set([
+    "http://localhost:5173",
+    "http://localhost:5174",
+    "https://qdress.qtechx.com",
+    ...configuredOrigins,
+  ]),
+];
 
 app.use(cors({ origin: origins.includes("*") ? "*" : origins }));
 app.use("/api/receipt-settings", express.json({ limit: "2mb" }));
