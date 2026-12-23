@@ -182,11 +182,15 @@ const Navbar = () => {
     selectedCategories.some((category) => category.toLowerCase() === name.toLowerCase());
   const hasCategoryFilter = selectedCategories.length > 0;
   const hasCollectionFilter = hasCategoryFilter;
+  const isProductDetailPage = /^\/product\/[^/]+/.test(location.pathname);
   const isShopPageActive =
-    location.pathname === "/explore"
-    && !hasCollectionFilter
-    && currentParams.get("offer") !== "true"
-    && currentParams.get("tab") !== "reviews";
+    isProductDetailPage
+    || (
+      location.pathname === "/explore"
+      && !hasCollectionFilter
+      && currentParams.get("offer") !== "true"
+      && currentParams.get("tab") !== "reviews"
+    );
   const isInfoPageActive = (page) => {
     const [pathname, query = ""] = page.to.split("?");
     if (location.pathname !== pathname) return false;
@@ -512,18 +516,18 @@ const Navbar = () => {
                   to="/explore"
                   className={(navState) => navLinkClass({
                     ...navState,
-                    isActive: navState.isActive && isShopPageActive,
+                    isActive: isShopPageActive,
                   })}
+                  aria-current={isShopPageActive ? "page" : undefined}
                 >
-                  {({ isActive }) => {
-                    const active = isActive && isShopPageActive;
-                    const NavShopIcon = active ? RiStore2Fill : RiStore2Line;
+                  {() => {
+                    const NavShopIcon = isShopPageActive ? RiStore2Fill : RiStore2Line;
                     return (
                       <>
                         <NavShopIcon
                           size={15.5}
                           aria-hidden="true"
-                          className={active ? "text-[#f7d889]" : "text-[#6e2155]/80"}
+                          className={isShopPageActive ? "text-[#f7d889]" : "text-[#6e2155]/80"}
                         />
                         <span>Shop</span>
                       </>
@@ -943,16 +947,17 @@ const Navbar = () => {
               <NavLink
                 to="/explore"
                 onClick={closeMenus}
-                className={({ isActive }) =>
+                aria-current={isShopPageActive ? "page" : undefined}
+                className={() =>
                   `flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-semibold transition ${
-                  isActive && isShopPageActive
+                  isShopPageActive
                       ? "bg-[var(--brand-surface)] text-primary ring-1 ring-[var(--brand-gold)]/45"
                       : "text-primary hover:bg-[var(--brand-surface)]"
                   }`
                 }
               >
-                {({ isActive }) => {
-                  const NavShopIcon = isActive && isShopPageActive ? RiStore2Fill : RiStore2Line;
+                {() => {
+                  const NavShopIcon = isShopPageActive ? RiStore2Fill : RiStore2Line;
                   return (
                     <>
                       <NavShopIcon size={17} aria-hidden="true" />
