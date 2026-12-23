@@ -649,7 +649,7 @@ const ProductCard = ({
 
                 {/* Price + MRP + % OFF row */}
                 <div className="mt-3 flex flex-wrap items-center gap-2.5 sm:gap-3">
-                  <span className="font-serif text-[28px] font-extrabold leading-none tracking-[-0.02em] text-[#4a0b33] sm:text-[32px]">
+                  <span className="font-sans text-[26px] font-extrabold leading-none tracking-[-0.025em] tabular-nums text-[#4a0b33] sm:text-[30px]">
                     {formatCurrency(offerPrice)}
                   </span>
                   {mrp > offerPrice && (
