@@ -170,7 +170,7 @@ const CategoryShowcase = () => {
           ref={categoriesTrackRef}
           aria-label={loading ? "Loading categories" : "All clothing categories"}
           aria-busy={loading}
-          className="flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-smooth pb-3 pt-3 sm:gap-4.5 xl:gap-5"
+          className="flex snap-x snap-mandatory gap-5 overflow-x-auto scroll-smooth pb-3 pt-3 sm:gap-6 xl:gap-7"
           role={loading ? "status" : "region"}
           onMouseEnter={() => setAutoScrollPaused(true)}
           onMouseLeave={() => setAutoScrollPaused(false)}
@@ -186,7 +186,7 @@ const CategoryShowcase = () => {
               <div
                 key={item}
                 aria-hidden="true"
-                className="flex flex-[0_0_132px] flex-col items-center sm:flex-[0_0_144px] lg:flex-[0_0_calc((100%-5.625rem)/6)] xl:flex-[0_0_calc((100%-10rem)/9)]"
+                className="flex flex-[0_0_132px] flex-col items-center sm:flex-[0_0_144px] lg:flex-[0_0_calc((100%-7.5rem)/6)] xl:flex-[0_0_calc((100%-14rem)/9)]"
               >
                 <div className="relative z-10 aspect-[1/1.05] w-full rounded-full bg-gradient-to-br from-[#f6d98e] via-[#c78f28] to-[#f1cd74] p-[3px] shadow-[0_8px_16px_-4px_rgba(74,15,53,0.22)]">
                   <HomeSkeleton className="h-full w-full rounded-full border-[2px] border-[#fff9f0]" />
@@ -215,7 +215,7 @@ const CategoryShowcase = () => {
                 data-category-loop-point={isDuplicate && categoryIndex === 0 ? "" : undefined}
                 aria-hidden={isDuplicate}
                 tabIndex={isDuplicate ? -1 : undefined}
-                className="group flex flex-[0_0_132px] snap-start flex-col items-center text-center transition-transform duration-300 hover:-translate-y-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-primary)] focus-visible:ring-offset-2 sm:flex-[0_0_144px] lg:flex-[0_0_calc((100%-5.625rem)/6)] xl:flex-[0_0_calc((100%-10rem)/9)]"
+                className="group flex flex-[0_0_132px] snap-start flex-col items-center text-center transition-transform duration-300 hover:-translate-y-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-primary)] focus-visible:ring-offset-2 sm:flex-[0_0_144px] lg:flex-[0_0_calc((100%-7.5rem)/6)] xl:flex-[0_0_calc((100%-14rem)/9)]"
               >
                 {/* Vertical stadium-capsule gold-rimmed photo */}
                 <span className="relative z-10 block aspect-[1/1.05] w-full rounded-full bg-gradient-to-br from-[#f8de96] via-[#c78d24] to-[#f2ce74] p-[3px] shadow-[0_7px_14px_-3px_rgba(74,15,53,0.32),0_2px_5px_rgba(120,76,12,0.22)] ring-1 ring-[#fff8eb]/90 transition-all duration-300 group-hover:from-[#fbe5a8] group-hover:via-[#d99e30] group-hover:to-[#f6d986]">
