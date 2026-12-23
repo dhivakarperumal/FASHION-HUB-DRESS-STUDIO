@@ -364,7 +364,7 @@ const CheckoutSkeleton = () => (
         ))}
       </div>
     </div>
-    <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_360px] xl:grid-cols-[360px_minmax(0,1fr)_360px]">
+    <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_320px] xl:grid-cols-[320px_minmax(0,1fr)_320px]">
       <section className="hidden rounded-[18px] border border-[#dfc18f]/70 bg-[#fffdf9] p-4 shadow-sm xl:block">
         <SkeletonBlock className="h-5 w-28" />
         <div className="mt-4 space-y-2">
@@ -1066,7 +1066,7 @@ const Checkout = () => {
             </nav>
 
             {/* Main 3-Column Layout */}
-            <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_360px] xl:grid-cols-[360px_minmax(0,1fr)_360px]">
+            <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_320px] xl:grid-cols-[320px_minmax(0,1fr)_320px]">
               {/* Desktop Checkout Steps */}
               <aside
                 ref={desktopStepperRef}
