@@ -442,40 +442,16 @@ const Navbar = () => {
   return (
     <>
     <header
-      className={`sticky top-0 z-50 w-full pt-0 transition-all duration-300 [&_a]:cursor-pointer [&_button]:cursor-pointer ${
-        isScrolled
-          ? "px-0"
-          : "px-2.5 sm:px-4 lg:px-[2.5%]"
-      } ${
-        isHomePage
-          ? "pointer-events-none pb-2 md:pb-0"
-          : isScrolled
-            ? "bg-white pb-0"
-            : "bg-[var(--brand-background)] pb-2"
+      className={`sticky top-0 z-50 w-full bg-white px-0 pb-0 pt-0 transition-all duration-300 [&_a]:cursor-pointer [&_button]:cursor-pointer ${
+        isHomePage ? "pointer-events-none" : ""
       }`}
     >
-      {/* Main navbar: liquid glass pill at top, solid full-width bar when scrolled */}
+      {/* Main navbar: full-width solid bar */}
       <nav
-        className={`pointer-events-auto relative mx-auto text-[#351329] transition-all duration-300 ${
-          isScrolled
-            ? "liquid-glass-nav--scrolled w-full max-w-none rounded-none"
-            : "liquid-glass-nav max-w-[1680px] rounded-full"
-        }`}
+        className="liquid-glass-nav--scrolled pointer-events-auto relative mx-auto w-full max-w-none rounded-none text-[#351329] transition-all duration-300"
       >
-        {/* Top curved specular sheen (only in glass mode) */}
-        {!isScrolled && (
-          <span
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-x-4 top-[1px] h-[44%] rounded-full bg-gradient-to-b from-white/55 via-white/15 to-transparent"
-          />
-        )}
-
         <div
-          className={`relative flex min-h-[56px] items-center justify-between gap-2 py-0 sm:min-h-[60px] xl:h-[64px] xl:gap-3 ${
-            isScrolled
-              ? "mx-auto w-full max-w-[1700px] px-3 sm:px-5 lg:px-[3%]"
-              : "px-4 sm:px-6 xl:px-7"
-          }`}
+          className="relative mx-auto flex min-h-[56px] w-full max-w-[1700px] items-center justify-between gap-2 px-3 py-0 sm:min-h-[60px] sm:px-5 lg:px-[3%] xl:h-[64px] xl:gap-3"
         >
 
             {/* Logo */}
