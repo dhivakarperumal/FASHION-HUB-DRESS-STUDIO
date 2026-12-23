@@ -354,7 +354,7 @@ const StepHeader = ({ icon: Icon, eyebrow, title, subtitle, action }) => (
 
 const CheckoutSkeleton = () => (
   <div role="status" aria-label="Loading checkout" aria-busy="true" className="space-y-5">
-    <div className="rounded-[20px] border-[1.5px] border-[#d9ae57]/70 bg-[#fffdf9] p-4 sm:p-5">
+    <div className="rounded-[20px] border-[1.5px] border-[#d9ae57]/70 bg-[#fffdf9] p-4 sm:p-5 xl:hidden">
       <div className="grid grid-cols-4 gap-3">
         {[0, 1, 2, 3].map((item) => (
           <div key={item} className="flex flex-col items-center gap-2">
@@ -364,7 +364,15 @@ const CheckoutSkeleton = () => (
         ))}
       </div>
     </div>
-    <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_420px]">
+    <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_420px] xl:grid-cols-[220px_minmax(0,1fr)_420px]">
+      <section className="hidden rounded-[18px] border border-[#dfc18f]/70 bg-[#fffdf9] p-4 shadow-sm xl:block">
+        <SkeletonBlock className="h-5 w-28" />
+        <div className="mt-4 space-y-2">
+          {[0, 1, 2, 3].map((item) => (
+            <SkeletonBlock key={item} className="h-16 w-full rounded-[14px]" />
+          ))}
+        </div>
+      </section>
       <section className="overflow-hidden rounded-[22px] border-[2px] border-[#d9ae57]/80 bg-[#fffdf9] shadow-sm">
         <SkeletonBlock className="h-20 w-full rounded-none" />
         <div className="p-5 sm:p-7">
@@ -395,6 +403,7 @@ const Checkout = () => {
   const location = useLocation();
   const navigate = useNavigate();
   const stepperRef = useRef(null);
+  const desktopStepperRef = useRef(null);
   const buyNowSelection = location.state?.buyNowItem;
   const buyNowCheckoutItem = makeBuyNowCheckoutItem(buyNowSelection);
   const isBuyNow = Boolean(buyNowCheckoutItem);
@@ -585,7 +594,9 @@ const Checkout = () => {
     : null;
 
   const scrollToStepper = () => {
-    stepperRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    const visibleStepper =
+      stepperRef.current?.offsetParent !== null ? stepperRef.current : desktopStepperRef.current;
+    visibleStepper?.scrollIntoView({ behavior: "smooth", block: "start" });
   };
 
   const validateAddressStep = () => {
@@ -988,7 +999,7 @@ const Checkout = () => {
             <nav
               ref={stepperRef}
               aria-label="Checkout progress"
-              className="scroll-mt-24 rounded-[22px] border-[2px] border-[#d9ae57] bg-gradient-to-r from-[#fffdf9] via-[#fdf3e4] to-[#fffaf2] px-4 py-4 shadow-[0_12px_30px_-14px_rgba(74,15,53,0.18),inset_0_1px_0_rgba(255,255,255,0.92)] sm:px-7 sm:py-5"
+              className="scroll-mt-24 rounded-[22px] border-[2px] border-[#d9ae57] bg-gradient-to-r from-[#fffdf9] via-[#fdf3e4] to-[#fffaf2] px-4 py-4 shadow-[0_12px_30px_-14px_rgba(74,15,53,0.18),inset_0_1px_0_rgba(255,255,255,0.92)] sm:px-7 sm:py-5 xl:hidden"
             >
               <ol className="relative flex items-start justify-between">
                 {/* Base connector track */}
@@ -1054,43 +1065,67 @@ const Checkout = () => {
               </ol>
             </nav>
 
-            {/* UI-only checkout assurances */}
-            <section
-              aria-label="Checkout assurances"
-              className="grid gap-3 rounded-[20px] border border-[#e2c991] bg-gradient-to-r from-[#fffdf8] via-[#fdf5e8] to-[#fffaf1] p-4 shadow-[0_10px_26px_-18px_rgba(74,15,53,0.22)] sm:grid-cols-3 sm:p-5"
-            >
-              <div className="flex items-center gap-3 rounded-[14px] border border-[#ead6b4] bg-white/70 px-4 py-3">
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[#dfb95f] bg-[#fff4d8] text-[#b87916]">
-                  <LockKeyhole size={17} aria-hidden="true" />
-                </span>
-                <div>
-                  <p className="text-[13px] font-bold text-[#4a0b33]">Secure checkout</p>
-                  <p className="mt-0.5 text-[11px] text-[#7b6167]">Your details stay protected</p>
+            {/* Main 3-Column Layout */}
+            <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_420px] xl:grid-cols-[220px_minmax(0,1fr)_420px]">
+              {/* Desktop Checkout Steps */}
+              <aside
+                ref={desktopStepperRef}
+                className="hidden overflow-hidden rounded-[18px] border border-[#dfc18f] bg-[#fffdf9] p-4 shadow-sm xl:sticky xl:top-28 xl:block"
+              >
+                <div className="mb-4 border-b border-[#ebd7b4] pb-3">
+                  <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#b87916]">Checkout</p>
+                  <h2 className="mt-1 font-serif text-lg font-bold text-[#4a0b33]">Your steps</h2>
                 </div>
-              </div>
-              <div className="flex items-center gap-3 rounded-[14px] border border-[#ead6b4] bg-white/70 px-4 py-3">
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[#dfb95f] bg-[#fff4d8] text-[#b87916]">
-                  <ShieldCheck size={17} aria-hidden="true" />
-                </span>
-                <div>
-                  <p className="text-[13px] font-bold text-[#4a0b33]">Trusted payment</p>
-                  <p className="mt-0.5 text-[11px] text-[#7b6167]">Safe and reliable payment options</p>
-                </div>
-              </div>
-              <div className="flex items-center gap-3 rounded-[14px] border border-[#ead6b4] bg-white/70 px-4 py-3">
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[#dfb95f] bg-[#fff4d8] text-[#b87916]">
-                  <Truck size={17} aria-hidden="true" />
-                </span>
-                <div>
-                  <p className="text-[13px] font-bold text-[#4a0b33]">Reliable delivery</p>
-                  <p className="mt-0.5 text-[11px] text-[#7b6167]">Carefully packed and delivered</p>
-                </div>
-              </div>
-            </section>
+                <ol className="space-y-2">
+                  {CHECKOUT_STEPS.map((step) => {
+                    const isActive = currentStep === step.id;
+                    const isCompleted = currentStep > step.id;
+                    const StepIcon = step.Icon;
+                    return (
+                      <li key={step.id}>
+                        <button
+                          type="button"
+                          onClick={() => goToStep(step.id)}
+                          aria-current={isActive ? "step" : undefined}
+                          className={`flex w-full items-center gap-3 rounded-[14px] border px-3 py-3 text-left transition ${
+                            isActive
+                              ? "border-[#d9ae57] bg-gradient-to-r from-[#6e144c] to-[#4a0b33] text-white shadow-[0_8px_18px_-10px_rgba(74,15,53,0.55)]"
+                              : isCompleted
+                                ? "border-[#dfc18f] bg-[#fff8e8] text-[#5a0d3d] hover:border-[#c99635]"
+                                : "border-transparent bg-[#fffaf3] text-[#80666c] hover:border-[#ead6b4] hover:bg-white"
+                          }`}
+                        >
+                          <span
+                            className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full border ${
+                              isActive
+                                ? "border-[#f0ce72] bg-white/12 text-[#f8d982]"
+                                : isCompleted
+                                  ? "border-[#d7a93f] bg-[#f9dfa2] text-[#5a0d3d]"
+                                  : "border-[#ead6b4] bg-white text-[#9a7d82]"
+                            }`}
+                          >
+                            {isCompleted ? (
+                              <Check size={16} strokeWidth={2.8} aria-hidden="true" />
+                            ) : (
+                              <StepIcon size={16} aria-hidden="true" />
+                            )}
+                          </span>
+                          <span className="min-w-0">
+                            <span className={`block text-[12.5px] font-bold ${isActive ? "text-white" : "text-[#4a0b33]"}`}>
+                              {step.title}
+                            </span>
+                            <span className={`mt-0.5 block text-[10.5px] ${isActive ? "text-[#f7dfac]" : "text-[#876d73]"}`}>
+                              {step.subtitle}
+                            </span>
+                          </span>
+                        </button>
+                      </li>
+                    );
+                  })}
+                </ol>
+              </aside>
 
-            {/* Main 2-Column Layout */}
-            <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_420px]">
-              {/* Left Active Step Card */}
+              {/* Center Active Step Card */}
               <section className="overflow-hidden rounded-[22px] border-[2px] border-[#d9ae57] bg-gradient-to-b from-[#fffdf9] via-[#fffaf2] to-[#f9eee0] shadow-[0_18px_42px_-14px_rgba(74,15,53,0.18),inset_0_1px_0_rgba(255,255,255,0.92)]">
                 {/* STEP 1: ADDRESS DETAILS */}
                 {currentStep === 1 && (
