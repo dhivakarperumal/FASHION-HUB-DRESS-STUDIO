@@ -239,6 +239,55 @@ body {
     inset 0 1px 2px rgba(255, 224, 240, 0.22);
 }
 
+/* Luxury Shop Filter Sidebar */
+.luxury-filter-panel {
+  background: linear-gradient(180deg, #fffdf9 0%, #fff9f2 52%, #fff5eb 100%);
+  border: 1.8px solid #d9ac4c;
+  box-shadow:
+    0 14px 34px -10px rgba(74, 15, 53, 0.16),
+    0 0 0 3px rgba(255, 249, 238, 0.9),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95);
+}
+
+.luxury-range-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 4px;
+  border-radius: 9999px;
+  outline: none;
+  cursor: pointer;
+}
+
+.luxury-range-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 9999px;
+  background: radial-gradient(circle at 35% 30%, #8e2466 0%, #5c103f 65%, #3d0628 100%);
+  border: 2px solid #fff8ef;
+  box-shadow:
+    0 2px 6px rgba(74, 15, 53, 0.38),
+    0 0 0 1px rgba(102, 20, 72, 0.35);
+  transition: transform 150ms ease;
+}
+
+.luxury-range-slider::-webkit-slider-thumb:hover {
+  transform: scale(1.12);
+}
+
+.luxury-range-slider::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border-radius: 9999px;
+  background: radial-gradient(circle at 35% 30%, #8e2466 0%, #5c103f 65%, #3d0628 100%);
+  border: 2px solid #fff8ef;
+  box-shadow:
+    0 2px 6px rgba(74, 15, 53, 0.38),
+    0 0 0 1px rgba(102, 20, 72, 0.35);
+  transition: transform 150ms ease;
+}
+
 /* Luxury Gradient */
 .luxury-gradient {
   background: linear-gradient(

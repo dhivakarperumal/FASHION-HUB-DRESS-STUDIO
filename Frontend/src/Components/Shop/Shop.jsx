@@ -1,13 +1,22 @@
 import React, { useContext, useEffect, useMemo, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import {
+  Check,
+  ChevronDown,
   ChevronLeft,
   ChevronRight,
-  Search,
-  X,
+  ChevronUp,
+  Filter,
+  IndianRupee,
   LayoutGrid,
   RefreshCw,
+  Search,
+  Shirt,
   SlidersHorizontal,
+  Star,
+  Tag,
+  UserRound,
+  X,
 } from "lucide-react";
 import api from "../../api";
 import PageContainer from "../CommenComponents/PageContainer";
@@ -76,18 +85,47 @@ function singularizeTerm(value) {
   return lower;
 }
 
-const FilterSection = ({ title, children }) => (
-  <section className="rounded-xl border border-[var(--brand-border)] bg-white px-3 py-2.5 shadow-sm xl:px-4 xl:py-3">
-    <h3 className="mb-1.5 text-sm font-bold text-[var(--brand-primary-dark)] xl:mb-2">{title}</h3>
-    <div className="space-y-0">{children}</div>
+const FilterSection = ({ title, icon: Icon, children, isLast = false }) => (
+  <section className={`py-3 ${isLast ? "" : "border-b border-[#ead8c2]"}`}>
+    <h3 className="mb-2 flex items-center gap-2 text-[13px] font-bold tracking-[0.005em] text-[#3a0a29]">
+      {Icon && <Icon size={14} strokeWidth={2.2} aria-hidden="true" className="shrink-0 text-[#5e1241]" />}
+      <span>{title}</span>
+    </h3>
+    <div className="space-y-0.5">{children}</div>
   </section>
 );
 
 const FilterCheckbox = ({ label, checked, count, onChange, disabled = false }) => (
-  <label className={`flex min-h-6 items-center gap-1.5 text-xs text-[var(--brand-text)] xl:min-h-7 xl:gap-2 ${disabled ? "cursor-not-allowed opacity-60" : "cursor-pointer"}`}>
-    <input type="checkbox" checked={checked} onChange={onChange} disabled={disabled} className="h-3.5 w-3.5 accent-[var(--brand-primary)]" />
-    <span className="flex-1">{label}</span>
-    {count != null && <span className="text-[var(--brand-muted)]">({count})</span>}
+  <label
+    className={`group flex min-h-6 items-center gap-2.5 rounded-lg px-1.5 py-0.5 text-[12px] transition ${
+      disabled
+        ? "cursor-not-allowed opacity-60"
+        : "cursor-pointer hover:bg-[#f6e8d8]/60"
+    }`}
+  >
+    <input
+      type="checkbox"
+      checked={checked}
+      onChange={onChange}
+      disabled={disabled}
+      className="peer sr-only"
+    />
+    <span
+      aria-hidden="true"
+      className={`flex h-3.5 w-3.5 shrink-0 items-center justify-center rounded-[4px] border transition ${
+        checked
+          ? "border-[#5e1241] bg-gradient-to-b from-[#7a1955] to-[#4e0b36] text-white shadow-[0_2px_4px_rgba(74,15,53,0.28)]"
+          : "border-[#ccb59d] bg-white/85 group-hover:border-[#8b386a]"
+      }`}
+    >
+      {checked && <Check size={10} strokeWidth={3} />}
+    </span>
+    <span className={`flex-1 truncate ${checked ? "font-semibold text-[#3f092b]" : "text-[#35202d]"}`}>
+      {label}
+    </span>
+    {count != null && (
+      <span className="shrink-0 text-[11px] font-medium text-[#755e59]">({count})</span>
+    )}
   </label>
 );
 
@@ -110,6 +148,7 @@ const Shop = ({ offersOnly = false }) => {
   const [filtersOpen, setFiltersOpen] = useState(() =>
     typeof window !== "undefined" && window.matchMedia("(min-width: 1024px)").matches,
   );
+  const [sidebarExpanded, setSidebarExpanded] = useState(true);
   const [pagination, setPagination] = useState({ page: 1, key: "" });
 
   const searchQuery = searchParams.get("search") || "";
@@ -216,6 +255,9 @@ const Shop = ({ offersOnly = false }) => {
     [products]
   );
   const selectedPriceLimit = priceLimit ?? maxProductPrice;
+  const pricePercent = maxProductPrice > 0
+    ? Math.min(100, Math.max(0, (selectedPriceLimit / maxProductPrice) * 100))
+    : 100;
 
   const sizes = useMemo(
     () => Array.from(new Set(products.flatMap((product) => product.availableSizes || []))),
@@ -378,6 +420,16 @@ const Shop = ({ offersOnly = false }) => {
     setRetryKey((current) => current + 1);
   };
 
+  const handleApplyFilters = () => {
+    if (typeof window !== "undefined" && !window.matchMedia("(min-width: 1024px)").matches) {
+      setFiltersOpen(false);
+    }
+    const gridElement = document.getElementById("shop-products-section");
+    if (gridElement) {
+      gridElement.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  };
+
   const hasActiveFilters = Boolean(
     searchQuery || categoryParam || subcategoryParam || (offerOnly && !offersOnly)
     || genderParam || sortBy !== (offersOnly ? "discount" : "featured")
@@ -386,33 +438,33 @@ const Shop = ({ offersOnly = false }) => {
   const pageTitle = offersOnly ? "Offers" : "Shop";
 
   return (
-    <main className="min-h-[70vh] bg-[var(--brand-background)]">
+    <main className="min-h-[70vh] bg-gradient-to-b from-[#fffaf5] via-[#fdf5ec] to-[#fffaf4]">
       <PageHeader title={pageTitle} breadcrumbTitle={pageTitle} />
-      <PageContainer className="py-5 sm:py-6">
+      <PageContainer className="py-5 sm:py-7">
         <div className="mb-5">
-          <div className="flex items-center gap-3">
-            <div className="hidden text-xs font-semibold text-[var(--brand-primary-dark)] sm:block" aria-live="polite">
+          <div className="flex flex-wrap items-center gap-2.5 sm:flex-nowrap sm:gap-3">
+            <div className="hidden text-[12.5px] font-semibold text-[#3f142e] sm:block" aria-live="polite">
               {loading
                 ? <SkeletonBlock className="h-3 w-28" />
-                : !error && `Showing ${firstVisibleProduct}-${lastVisibleProduct} of ${filteredProducts.length} products`}
+                : !error && `Showing ${firstVisibleProduct}–${lastVisibleProduct} of ${filteredProducts.length} products`}
             </div>
-            <label className="relative min-w-0 flex-1 sm:max-w-[280px] sm:ml-auto">
-              <Search size={16} aria-hidden="true" className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--brand-muted)]" />
+            <label className="relative min-w-0 flex-1 sm:ml-auto sm:max-w-[270px]">
+              <Search size={15} aria-hidden="true" className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[#7c5d64]" />
               <input
                 type="search"
                 value={searchQuery}
                 onChange={(event) => updateParam("search", event.target.value)}
                 placeholder="Search products..."
-                className="h-9 w-full rounded-lg border border-[var(--brand-border)] bg-white py-1.5 pl-10 pr-3 text-sm outline-none focus:border-[var(--brand-gold)] xl:h-10 xl:py-2 xl:pr-4"
+                className="h-9 w-full rounded-full border border-[#dfc592] bg-white/95 py-1.5 pl-9 pr-3 text-[13px] text-[#351329] shadow-[0_3px_10px_rgba(74,15,53,0.06)] outline-none transition placeholder:text-[#8b7670] focus:border-[#c28e29] focus:ring-2 focus:ring-[#e8c675]/30 xl:h-10"
               />
             </label>
             <div className="hidden items-center gap-2 sm:flex">
-              <span className="text-xs font-semibold text-[var(--brand-primary-dark)]">Sort by:</span>
+              <span className="text-[12.5px] font-semibold text-[#3f142e]">Sort by:</span>
               <CustomSelect
                 aria-label="Sort products"
                 value={sortBy}
                 onChange={(event) => setSortBy(event.target.value)}
-                className="h-9 rounded-lg border border-[var(--brand-border)] bg-white px-2.5 text-xs font-semibold outline-none xl:h-10 xl:px-3"
+                className="h-9 rounded-full border border-[#dfc592] bg-white/95 px-3 text-[12.5px] font-semibold text-[#351329] shadow-[0_3px_10px_rgba(74,15,53,0.06)] outline-none xl:h-10 xl:px-3.5"
               >
                 <option value="featured">Most Popular</option>
                 <option value="rating">Top Rated</option>
@@ -426,155 +478,244 @@ const Shop = ({ offersOnly = false }) => {
               onClick={() => setFiltersOpen((open) => !open)}
               aria-expanded={filtersOpen}
               aria-controls="shop-filters"
-              className="inline-flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-lg border border-[var(--brand-border)] bg-white px-2.5 text-xs font-semibold text-[var(--brand-primary-dark)] transition hover:border-[var(--brand-primary)] hover:bg-[var(--brand-surface)] sm:gap-2 sm:px-3 xl:h-10"
+              className="inline-flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-full border border-[#dfc592] bg-white/95 px-3 text-[12.5px] font-semibold text-[#3f142e] shadow-[0_3px_10px_rgba(74,15,53,0.06)] transition hover:border-[#c28e29] hover:bg-[#fff6eb] sm:gap-2 sm:px-3.5 xl:h-10"
             >
-              <SlidersHorizontal size={15} aria-hidden="true" />
+              <SlidersHorizontal size={14} aria-hidden="true" className="text-[#5e1241]" />
               {filtersOpen ? "Hide filters" : "Show filters"}
             </button>
           </div>
         </div>
 
-        <div className={`grid items-start gap-5 ${filtersOpen ? "lg:grid-cols-[260px_minmax(0,1fr)]" : "lg:grid-cols-1"}`}>
-          <aside id="shop-filters" className={`${filtersOpen ? "block" : "hidden"} space-y-2 lg:sticky lg:top-24`}>
-            <section className="overflow-hidden rounded-xl border border-[var(--brand-border)] bg-white shadow-sm">
-              <h2 className="flex items-center gap-2 bg-gradient-to-r from-[var(--brand-primary)] to-[var(--brand-primary-dark)] px-3 py-2.5 text-sm font-bold text-white xl:px-4 xl:py-3">
-                <LayoutGrid size={16} /> Categories
-              </h2>
-              <div className="space-y-0 p-2.5 xl:p-3">
-                {loading ? [0, 1, 2, 3, 4].map((item) => (
-                  <SkeletonBlock key={item} className="my-1.5 h-5 w-full" />
-                )) : categories.map((category) => {
-                  const isSelected = activeCategoryPill === category;
-                  const count = category === "All" ? products.length : products.filter((product) => singularizeTerm(product.category) === singularizeTerm(category)).length;
-                  return (
-                    <button
-                      key={category}
-                      type="button"
-                      onClick={() => handleCategorySelect(category)}
-                      className={`flex min-h-6 w-full items-center gap-2 rounded-lg px-2 py-0.5 text-left text-xs font-semibold transition xl:min-h-7 xl:gap-2.5 xl:px-2.5 xl:py-1 ${
-                        isSelected ? "bg-[var(--brand-primary)] text-white" : "text-[var(--brand-text)] hover:bg-[var(--brand-primary)]/5"
-                      }`}
-                    >
-                      <span className={`h-3.5 w-3.5 rounded-sm border ${isSelected ? "border-white bg-white/15" : "border-[var(--brand-border)]"}`} />
-                      <span className="flex-1">{category}</span>
-                      <span className={isSelected ? "text-white/80" : "text-[var(--brand-muted)]"}>({count})</span>
-                    </button>
-                  );
-                })}
-              </div>
-            </section>
-
-            {categoryParam && (
-              <FilterSection title={`${selectedCategoryData?.name || categoryParam} subcategories`}>
-                {subcategoryOptions.length ? subcategoryOptions.map((subcategory) => {
-                  const selectedValue = normalizeCategoryName(subcategoryParam);
-                  const isSelected = selectedValue === normalizeCategoryName(subcategory.value) ||
-                    selectedValue === normalizeCategoryName(subcategory.label);
-                  const count = products.filter((product) =>
-                    normalizeCategoryName(product.category) === normalizeCategoryName(categoryParam) &&
-                    [subcategory.value, subcategory.label].some((value) =>
-                      normalizeCategoryName(value) === normalizeCategoryName(product.subcategory))).length;
-                  return (
-                    <FilterCheckbox
-                      key={subcategory.value}
-                      label={subcategory.label}
-                      checked={isSelected}
-                      count={count}
-                      onChange={() => updateParam("subcategory", isSelected ? "" : subcategory.value)}
-                    />
-                  );
-                }) : categoriesLoading ? (
-                  <SkeletonBlock className="h-4 w-3/4" />
-                ) : categoriesError ? (
-                  <p className="text-xs text-[var(--brand-danger)]" role="alert">{categoriesError}</p>
-                ) : (
-                  <p className="text-xs text-[var(--brand-muted)]">No subcategories available.</p>
-                )}
-              </FilterSection>
-            )}
-
-            <FilterSection title="Price Range">
-              <input
-                type="range"
-                min="0"
-                max={maxProductPrice}
-                step="500"
-                value={selectedPriceLimit}
-                onChange={(event) => setPriceLimit(Number(event.target.value))}
-                className="w-full accent-[var(--brand-primary)]"
-              />
-              <p className="mt-2 text-xs font-bold text-[var(--brand-primary-dark)]">
-                ₹0 - ₹{selectedPriceLimit.toLocaleString("en-IN")}
-              </p>
-            </FilterSection>
-
-            <FilterSection title="Gender">
-              {genders.map((gender) => {
-                const normalizedGender = gender.toLowerCase();
-                return (
-                  <FilterCheckbox
-                    key={normalizedGender}
-                    label={gender}
-                    checked={selectedGenderFilters.includes(normalizedGender)}
-                    count={products.filter((product) => matchesGenderFilter(product.gender, normalizedGender)).length}
-                    onChange={() => toggleGenderFilter(gender)}
-                  />
-                );
-              })}
-            </FilterSection>
-
-            <FilterSection title="Size">
-              {sizes.length ? sizes.map((size) => (
-                <FilterCheckbox
-                  key={size}
-                  label={size}
-                  checked={sizeFilters.some((selected) => normalizeSize(selected) === normalizeSize(size))}
-                  count={products.filter((product) =>
-                    (product.availableSizes || []).some((productSize) => normalizeSize(productSize) === normalizeSize(size))).length}
-                  onChange={() => setSizeFilters((current) => current.includes(size) ? current.filter((item) => item !== size) : [...current, size])}
-                />
-              )) : loading ? (
-                <div className="space-y-2">
-                  {[0, 1, 2].map((item) => <SkeletonBlock key={item} className="h-4 w-4/5" />)}
-                </div>
-              ) : <p className="text-xs text-[var(--brand-muted)]">No sizes available.</p>}
-            </FilterSection>
-
-            <FilterSection title="Rating">
-              {[0, 4, 3, 2, 1].map((rating) => (
-                <label key={rating} className="flex min-h-6 cursor-pointer items-center gap-1.5 text-xs text-[var(--brand-text)] xl:min-h-7 xl:gap-2">
-                  <input
-                    type="radio"
-                    name="shop-rating-filter"
-                    checked={ratingFilter === rating}
-                    onChange={() => setRatingFilter(rating)}
-                    className="h-3.5 w-3.5 accent-[var(--brand-primary)]"
-                  />
-                  <span className="flex-1">{rating === 0 ? "All ratings" : `${rating} stars & up`}</span>
-                  {rating > 0 && (
-                    <span className="text-[var(--brand-muted)]">
-                      ({products.filter((product) => product.rating >= rating).length})
-                    </span>
-                  )}
-                </label>
-              ))}
-            </FilterSection>
-
-            <FilterSection title="Offers">
-              <FilterCheckbox
-                label="Discounted products"
-                checked={offerOnly}
-                count={products.filter(isProductOnOffer).length}
-                onChange={(event) => updateParam("offer", event.target.checked ? "true" : "")}
-                disabled={offersOnly}
-              />
-            </FilterSection>
-
-            {hasActiveFilters && (
-              <button type="button" onClick={clearFilters} className="flex min-h-9 w-full items-center justify-center gap-2 rounded-lg border border-[var(--brand-primary)] px-3 py-1.5 text-xs font-bold text-[var(--brand-primary)] xl:min-h-10 xl:py-2">
-                <X size={14} /> Clear Filters
+        <div id="shop-products-section" className={`grid scroll-mt-24 items-start gap-5 xl:gap-6 ${filtersOpen ? "lg:grid-cols-[262px_minmax(0,1fr)]" : "lg:grid-cols-1"}`}>
+          <aside id="shop-filters" className={`${filtersOpen ? "block" : "hidden"} lg:sticky lg:top-24`}>
+            <div className="luxury-filter-panel overflow-hidden rounded-[20px]">
+              {/* Glossy royal plum collapsible header */}
+              <button
+                type="button"
+                onClick={() => setSidebarExpanded((open) => !open)}
+                aria-expanded={sidebarExpanded}
+                aria-controls="shop-filters-body"
+                className="flex w-full items-center justify-between gap-2 border-b-[1.5px] border-[#d9ac4c]/80 bg-gradient-to-r from-[#6c164d] via-[#540d3b] to-[#3f072c] px-4 py-3 text-left text-white shadow-[inset_0_1px_1px_rgba(255,230,246,0.22)] transition hover:brightness-105"
+              >
+                <span className="flex items-center gap-2 font-serif text-[15px] font-bold tracking-[0.01em]">
+                  <SlidersHorizontal size={15} strokeWidth={2.2} aria-hidden="true" className="text-[#f5d580]" />
+                  <span>Filter Products</span>
+                </span>
+                {sidebarExpanded
+                  ? <ChevronUp size={16} strokeWidth={2.2} aria-hidden="true" className="text-[#f5d580]" />
+                  : <ChevronDown size={16} strokeWidth={2.2} aria-hidden="true" className="text-[#f5d580]" />}
               </button>
-            )}
+
+              {sidebarExpanded && (
+                <div id="shop-filters-body" className="px-3.5 pb-3.5 pt-0.5">
+                  {/* Categories */}
+                  <FilterSection title="Categories" icon={LayoutGrid}>
+                    <div className="space-y-1">
+                      {loading ? [0, 1, 2, 3, 4].map((item) => (
+                        <SkeletonBlock key={item} className="my-1.5 h-6 w-full rounded-full" />
+                      )) : categories.map((category) => {
+                        const isSelected = activeCategoryPill === category;
+                        const count = category === "All"
+                          ? products.length
+                          : products.filter((product) => singularizeTerm(product.category) === singularizeTerm(category)).length;
+                        return (
+                          <button
+                            key={category}
+                            type="button"
+                            onClick={() => handleCategorySelect(category)}
+                            className={`flex min-h-7 w-full items-center gap-2.5 rounded-full px-2.5 py-1 text-left text-[12px] transition-all ${
+                              isSelected
+                                ? "bg-gradient-to-r from-[#6c164d] via-[#540c3a] to-[#3c0629] font-semibold text-white shadow-[0_4px_10px_-2px_rgba(74,15,53,0.38),inset_0_1px_1px_rgba(255,224,244,0.28)]"
+                                : "font-medium text-[#35202d] hover:bg-[#f6e8d8]/70"
+                            }`}
+                          >
+                            {isSelected ? (
+                              <span
+                                aria-hidden="true"
+                                className="flex h-3.5 w-3.5 shrink-0 items-center justify-center rounded-full border-[1.5px] border-white"
+                              >
+                                <span className="h-1.5 w-1.5 rounded-full bg-white" />
+                              </span>
+                            ) : (
+                              <span
+                                aria-hidden="true"
+                                className="h-3.5 w-3.5 shrink-0 rounded-[4px] border border-[#ccb59d] bg-white/85"
+                              />
+                            )}
+                            <span className="flex-1 truncate">{category}</span>
+                            <span className={`shrink-0 text-[11px] ${isSelected ? "text-white/90" : "text-[#755e59]"}`}>
+                              ({count})
+                            </span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </FilterSection>
+
+                  {/* Subcategories (when a category is active) */}
+                  {categoryParam && (
+                    <FilterSection title={`${selectedCategoryData?.name || categoryParam} Subcategories`} icon={LayoutGrid}>
+                      {subcategoryOptions.length ? subcategoryOptions.map((subcategory) => {
+                        const selectedValue = normalizeCategoryName(subcategoryParam);
+                        const isSelected = selectedValue === normalizeCategoryName(subcategory.value) ||
+                          selectedValue === normalizeCategoryName(subcategory.label);
+                        const count = products.filter((product) =>
+                          normalizeCategoryName(product.category) === normalizeCategoryName(categoryParam) &&
+                          [subcategory.value, subcategory.label].some((value) =>
+                            normalizeCategoryName(value) === normalizeCategoryName(product.subcategory))).length;
+                        return (
+                          <FilterCheckbox
+                            key={subcategory.value}
+                            label={subcategory.label}
+                            checked={isSelected}
+                            count={count}
+                            onChange={() => updateParam("subcategory", isSelected ? "" : subcategory.value)}
+                          />
+                        );
+                      }) : categoriesLoading ? (
+                        <SkeletonBlock className="h-4 w-3/4" />
+                      ) : categoriesError ? (
+                        <p className="text-xs text-[var(--brand-danger)]" role="alert">{categoriesError}</p>
+                      ) : (
+                        <p className="text-xs text-[#755e59]">No subcategories available.</p>
+                      )}
+                    </FilterSection>
+                  )}
+
+                  {/* Price Range */}
+                  <FilterSection title="Price Range" icon={IndianRupee}>
+                    <div className="relative flex items-center py-2">
+                      <span
+                        aria-hidden="true"
+                        className="pointer-events-none absolute left-0 h-2.5 w-2.5 rounded-full bg-[#5c103f] shadow-[0_1px_3px_rgba(74,15,53,0.35)]"
+                      />
+                      <input
+                        type="range"
+                        min="0"
+                        max={maxProductPrice}
+                        step="500"
+                        value={selectedPriceLimit}
+                        aria-label="Maximum price"
+                        onChange={(event) => setPriceLimit(Number(event.target.value))}
+                        style={{
+                          background: `linear-gradient(to right, #5e1241 0%, #5e1241 ${pricePercent}%, #e5d5c3 ${pricePercent}%, #e5d5c3 100%)`,
+                        }}
+                        className="luxury-range-slider relative z-10 w-full"
+                      />
+                    </div>
+                    <p className="mt-0.5 text-center text-[12px] font-bold text-[#3f0a2c]">
+                      ₹0 – ₹{selectedPriceLimit.toLocaleString("en-IN")}
+                    </p>
+                  </FilterSection>
+
+                  {/* Gender */}
+                  <FilterSection title="Gender" icon={UserRound}>
+                    {genders.map((gender) => {
+                      const normalizedGender = gender.toLowerCase();
+                      return (
+                        <FilterCheckbox
+                          key={normalizedGender}
+                          label={gender}
+                          checked={selectedGenderFilters.includes(normalizedGender)}
+                          count={products.filter((product) => matchesGenderFilter(product.gender, normalizedGender)).length}
+                          onChange={() => toggleGenderFilter(gender)}
+                        />
+                      );
+                    })}
+                  </FilterSection>
+
+                  {/* Size */}
+                  <FilterSection title="Size" icon={Shirt}>
+                    {sizes.length ? sizes.map((size) => (
+                      <FilterCheckbox
+                        key={size}
+                        label={size}
+                        checked={sizeFilters.some((selected) => normalizeSize(selected) === normalizeSize(size))}
+                        count={products.filter((product) =>
+                          (product.availableSizes || []).some((productSize) => normalizeSize(productSize) === normalizeSize(size))).length}
+                        onChange={() => setSizeFilters((current) => current.includes(size) ? current.filter((item) => item !== size) : [...current, size])}
+                      />
+                    )) : loading ? (
+                      <div className="space-y-2">
+                        {[0, 1, 2].map((item) => <SkeletonBlock key={item} className="h-4 w-4/5" />)}
+                      </div>
+                    ) : <p className="text-xs text-[#755e59]">No sizes available.</p>}
+                  </FilterSection>
+
+                  {/* Rating */}
+                  <FilterSection title="Rating" icon={Star}>
+                    {[0, 4, 3, 2, 1].map((rating) => {
+                      const isSelected = ratingFilter === rating;
+                      const count = rating === 0
+                        ? products.length
+                        : products.filter((product) => product.rating >= rating).length;
+                      return (
+                        <label
+                          key={rating}
+                          className="group flex min-h-6 cursor-pointer items-center gap-2.5 rounded-lg px-1.5 py-0.5 text-[12px] transition hover:bg-[#f6e8d8]/60"
+                        >
+                          <input
+                            type="radio"
+                            name="shop-rating-filter"
+                            checked={isSelected}
+                            onChange={() => setRatingFilter(rating)}
+                            className="sr-only"
+                          />
+                          <span
+                            aria-hidden="true"
+                            className={`flex h-3.5 w-3.5 shrink-0 items-center justify-center rounded-full border transition ${
+                              isSelected
+                                ? "border-[#5e1241] bg-white"
+                                : "border-[#b9a08d] bg-white/85 group-hover:border-[#8b386a]"
+                            }`}
+                          >
+                            {isSelected && <span className="h-2 w-2 rounded-full bg-[#5e1241]" />}
+                          </span>
+                          <span className={`flex-1 ${isSelected ? "font-semibold text-[#3f092b]" : "text-[#35202d]"}`}>
+                            {rating === 0 ? "All ratings" : `${rating} stars & up`}
+                          </span>
+                          <span className="shrink-0 text-[11px] font-medium text-[#755e59]">({count})</span>
+                        </label>
+                      );
+                    })}
+                  </FilterSection>
+
+                  {/* Offers */}
+                  <FilterSection title="Offers" icon={Tag} isLast>
+                    <FilterCheckbox
+                      label="Discounted products"
+                      checked={offerOnly}
+                      count={products.filter(isProductOnOffer).length}
+                      onChange={(event) => updateParam("offer", event.target.checked ? "true" : "")}
+                      disabled={offersOnly}
+                    />
+                  </FilterSection>
+
+                  {/* Action Buttons */}
+                  <div className="mt-3 space-y-2 border-t border-[#ead8c2] pt-3">
+                    <button
+                      type="button"
+                      onClick={handleApplyFilters}
+                      className="flex min-h-9 w-full items-center justify-center gap-2 rounded-full border border-[#d9ac4c]/65 bg-gradient-to-b from-[#6e174e] via-[#530c3a] to-[#3c0629] px-4 py-2 text-[12.5px] font-bold tracking-[0.01em] text-white shadow-[0_6px_14px_-4px_rgba(74,15,53,0.42),inset_0_1px_1px_rgba(255,224,244,0.28)] transition hover:-translate-y-0.5 hover:brightness-110"
+                    >
+                      <Filter size={13.5} strokeWidth={2.2} aria-hidden="true" />
+                      Apply Filters
+                    </button>
+
+                    {hasActiveFilters && (
+                      <button
+                        type="button"
+                        onClick={clearFilters}
+                        className="flex min-h-8 w-full items-center justify-center gap-1.5 rounded-full border border-[#d9ac4c]/80 bg-white/80 px-3 py-1.5 text-[11.5px] font-bold text-[#5e1241] transition hover:bg-[#fff3e2]"
+                      >
+                        <X size={13} aria-hidden="true" />
+                        Clear Filters
+                      </button>
+                    )}
+                  </div>
+                </div>
+              )}
+            </div>
           </aside>
 
           {loading ? (
