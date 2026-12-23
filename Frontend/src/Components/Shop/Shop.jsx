@@ -1,11 +1,10 @@
-import React, { useContext, useEffect, useMemo, useState } from "react";
+import React, { useContext, useEffect, useId, useMemo, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import {
   Check,
   ChevronDown,
   ChevronLeft,
   ChevronRight,
-  ChevronUp,
   Filter,
   IndianRupee,
   LayoutGrid,
@@ -85,15 +84,38 @@ function singularizeTerm(value) {
   return lower;
 }
 
-const FilterSection = ({ title, icon: Icon, children, isLast = false }) => (
-  <section className={`py-3 ${isLast ? "" : "border-b border-[#ead8c2]"}`}>
-    <h3 className="mb-2 flex items-center gap-2 text-[13px] font-bold tracking-[0.005em] text-[#3a0a29]">
-      {Icon && <Icon size={14} strokeWidth={2.2} aria-hidden="true" className="shrink-0 text-[#5e1241]" />}
-      <span>{title}</span>
-    </h3>
-    <div className="space-y-0.5">{children}</div>
-  </section>
-);
+const FilterSection = ({ title, icon: Icon, children, isLast = false, defaultOpen = true }) => {
+  const [isOpen, setIsOpen] = useState(defaultOpen);
+  const contentId = useId();
+
+  return (
+    <section className={`py-3 ${isLast ? "" : "border-b border-[#ead8c2]"}`}>
+      <button
+        type="button"
+        onClick={() => setIsOpen((open) => !open)}
+        aria-expanded={isOpen}
+        aria-controls={contentId}
+        className={`flex w-full items-center justify-between gap-2 text-left text-[13px] font-bold tracking-[0.005em] text-[#3a0a29] transition hover:text-[#6c164d] ${isOpen ? "mb-2" : ""}`}
+      >
+        <span className="flex min-w-0 items-center gap-2">
+          {Icon && <Icon size={14} strokeWidth={2.2} aria-hidden="true" className="shrink-0 text-[#5e1241]" />}
+          <span className="truncate">{title}</span>
+        </span>
+        <ChevronDown
+          size={15}
+          strokeWidth={2.2}
+          aria-hidden="true"
+          className={`shrink-0 text-[#7d5a63] transition-transform duration-200 ${isOpen ? "rotate-180" : ""}`}
+        />
+      </button>
+      {isOpen && (
+        <div id={contentId} className="space-y-0.5">
+          {children}
+        </div>
+      )}
+    </section>
+  );
+};
 
 const FilterCheckbox = ({ label, checked, count, onChange, disabled = false }) => (
   <label
@@ -148,7 +170,6 @@ const Shop = ({ offersOnly = false }) => {
   const [filtersOpen, setFiltersOpen] = useState(() =>
     typeof window !== "undefined" && window.matchMedia("(min-width: 1024px)").matches,
   );
-  const [sidebarExpanded, setSidebarExpanded] = useState(true);
   const [pagination, setPagination] = useState({ page: 1, key: "" });
 
   const searchQuery = searchParams.get("search") || "";
@@ -489,25 +510,13 @@ const Shop = ({ offersOnly = false }) => {
         <div id="shop-products-section" className={`grid scroll-mt-24 items-start gap-5 xl:gap-6 ${filtersOpen ? "lg:grid-cols-[262px_minmax(0,1fr)]" : "lg:grid-cols-1"}`}>
           <aside id="shop-filters" className={`${filtersOpen ? "block" : "hidden"} lg:sticky lg:top-24`}>
             <div className="luxury-filter-panel overflow-hidden rounded-[20px]">
-              {/* Glossy royal plum collapsible header */}
-              <button
-                type="button"
-                onClick={() => setSidebarExpanded((open) => !open)}
-                aria-expanded={sidebarExpanded}
-                aria-controls="shop-filters-body"
-                className="flex w-full items-center justify-between gap-2 border-b-[1.5px] border-[#d9ac4c]/80 bg-gradient-to-r from-[#6c164d] via-[#540d3b] to-[#3f072c] px-4 py-3 text-left text-white shadow-[inset_0_1px_1px_rgba(255,230,246,0.22)] transition hover:brightness-105"
-              >
-                <span className="flex items-center gap-2 font-serif text-[15px] font-bold tracking-[0.01em]">
-                  <SlidersHorizontal size={15} strokeWidth={2.2} aria-hidden="true" className="text-[#f5d580]" />
-                  <span>Filter Products</span>
-                </span>
-                {sidebarExpanded
-                  ? <ChevronUp size={16} strokeWidth={2.2} aria-hidden="true" className="text-[#f5d580]" />
-                  : <ChevronDown size={16} strokeWidth={2.2} aria-hidden="true" className="text-[#f5d580]" />}
-              </button>
+              {/* Static glossy royal plum header */}
+              <h2 className="flex w-full items-center gap-2 border-b-[1.5px] border-[#d9ac4c]/80 bg-gradient-to-r from-[#6c164d] via-[#540d3b] to-[#3f072c] px-4 py-3 font-serif text-[15px] font-bold tracking-[0.01em] text-white shadow-[inset_0_1px_1px_rgba(255,230,246,0.22)]">
+                <SlidersHorizontal size={15} strokeWidth={2.2} aria-hidden="true" className="text-[#f5d580]" />
+                <span>Filter Products</span>
+              </h2>
 
-              {sidebarExpanded && (
-                <div id="shop-filters-body" className="px-3.5 pb-3.5 pt-0.5">
+              <div id="shop-filters-body" className="px-3.5 pb-3.5 pt-0.5">
                   {/* Categories */}
                   <FilterSection title="Categories" icon={LayoutGrid}>
                     <div className="space-y-1">
@@ -713,8 +722,7 @@ const Shop = ({ offersOnly = false }) => {
                       </button>
                     )}
                   </div>
-                </div>
-              )}
+              </div>
             </div>
           </aside>
 
