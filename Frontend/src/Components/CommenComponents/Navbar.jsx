@@ -235,22 +235,22 @@ const Navbar = () => {
   }, []);
 
   const getDesktopNavItemClass = (isActive) =>
-    `relative flex items-center justify-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 py-1.5 text-[12.5px] font-semibold tracking-[0.005em] transition-all duration-200 2xl:px-3.5 2xl:py-2 2xl:text-[13.5px] ${
+    `relative flex items-center justify-center gap-1.5 whitespace-nowrap rounded-full px-3.5 py-2 text-[12.5px] font-semibold tracking-[0.005em] transition-all duration-200 2xl:px-4 2xl:text-[13.5px] ${
       isActive
-        ? "border-[#8f3269]/45 bg-gradient-to-b from-[#6e2155] via-[#5c1946] to-[#460e32] text-white shadow-[0_6px_18px_rgba(74,15,53,0.34),inset_0_1px_1px_rgba(255,255,255,0.22)]"
-        : "border-transparent text-[#351329] hover:bg-white/60 hover:text-[#6a1f50]"
+        ? "liquid-glass-active-pill text-white"
+        : "border border-transparent text-[#351329] hover:bg-white/45 hover:text-[#6a1f50]"
     }`;
 
   const navLinkClass = ({ isActive }) => getDesktopNavItemClass(isActive);
 
   const iconCircleClass =
-    "flex h-9 w-9 items-center justify-center rounded-full border border-white/85 bg-white/70 text-[#3c162e] shadow-[0_4px_14px_rgba(74,15,53,0.09),inset_0_1px_0_rgba(255,255,255,1)] backdrop-blur-md transition-all duration-200 group-hover:-translate-y-0.5 group-hover:border-[#e6c373]/75 group-hover:bg-white group-hover:text-[#6a1f50] group-hover:shadow-[0_8px_18px_rgba(74,15,53,0.14)]";
+    "liquid-glass-orb flex h-10 w-10 items-center justify-center rounded-full text-[#4a1638] transition-all duration-200 group-hover:-translate-y-0.5 group-hover:text-[#6a1f50]";
 
   const iconButtonClass =
-    "relative flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-white/85 bg-white/75 text-[#3c162e] shadow-[0_3px_10px_rgba(74,15,53,0.09),inset_0_1px_0_rgba(255,255,255,1)] backdrop-blur-md transition-all duration-200 hover:-translate-y-0.5 hover:border-[#e6c373]/75 hover:bg-white hover:text-[#6a1f50]";
+    "liquid-glass-orb relative flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[#4a1638] transition-all duration-200 hover:-translate-y-0.5 hover:text-[#6a1f50]";
 
   const glassDropdownClass =
-    "border border-white/85 bg-[#fffaf6]/95 backdrop-blur-xl shadow-[0_20px_48px_-12px_rgba(74,15,53,0.22)]";
+    "border border-white/85 bg-[#fffaf6]/92 backdrop-blur-xl shadow-[0_20px_48px_-12px_rgba(74,15,53,0.22)]";
 
   const closeMenus = () => {
     setOpenDropdown(null);
@@ -424,31 +424,35 @@ const Navbar = () => {
     <header
       className={`sticky top-0 z-50 w-full px-2.5 pt-0 transition-all duration-300 sm:px-4 lg:px-[2.5%] [&_a]:cursor-pointer [&_button]:cursor-pointer ${
         isHomePage
-          ? "pointer-events-none pb-2 md:-mb-[62px] md:pb-0 xl:-mb-[66px]"
+          ? "pointer-events-none pb-2 md:-mb-[63px] md:pb-0 xl:-mb-[67px]"
           : "bg-[var(--brand-background)]/85 pb-2 backdrop-blur-sm"
       }`}
     >
-      {/* Main floating frosted glass pill navbar */}
+      {/* Main floating liquid glass pill navbar */}
       <nav
-        className={`pointer-events-auto relative mx-auto max-w-[1680px] rounded-full border text-[#351329] transition-all duration-300 ${
-          isScrolled
-            ? "border-white/95 bg-[#fff9f5]/92 shadow-[0_16px_42px_rgba(74,15,53,0.16),inset_0_1px_1px_rgba(255,255,255,0.95)] backdrop-blur-2xl"
-            : "border-white/80 bg-gradient-to-r from-[#fff8f3]/80 via-[#fffaf7]/68 to-[#fff5ee]/76 shadow-[0_12px_36px_rgba(74,15,53,0.10),inset_0_1px_1px_rgba(255,255,255,0.92)] backdrop-blur-xl"
+        className={`liquid-glass-nav pointer-events-auto relative mx-auto max-w-[1680px] rounded-full text-[#351329] transition-all duration-300 ${
+          isScrolled ? "liquid-glass-nav--scrolled" : ""
         }`}
       >
-        <div className="relative flex min-h-[56px] items-center justify-between gap-2 px-2.5 py-1.5 sm:min-h-[60px] sm:px-3 xl:h-[64px] xl:gap-3 xl:px-3 xl:py-0">
+        {/* Top curved specular sheen */}
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-4 top-[1px] h-[44%] rounded-full bg-gradient-to-b from-white/55 via-white/15 to-transparent"
+        />
 
-            {/* Logo */}
+        <div className="relative flex min-h-[56px] items-center justify-between gap-2 pl-0 pr-2.5 py-0 sm:min-h-[60px] sm:pr-3 xl:h-[64px] xl:gap-3 xl:pr-3">
+
+            {/* Logo glass capsule */}
             <Link
               to="/"
               onClick={closeMenus}
-              className="flex shrink-0 items-center rounded-full border border-white/90 bg-gradient-to-b from-white/95 to-[#fcf2ec]/85 px-3 py-1 shadow-[0_4px_14px_rgba(74,15,53,0.08),inset_0_1px_0_rgba(255,255,255,1)] transition-transform duration-200 hover:scale-[1.02] sm:px-4"
+              className="liquid-glass-logo flex self-stretch shrink-0 items-center rounded-l-full rounded-r-[32px] px-4 py-1 transition-transform duration-200 hover:scale-[1.01] sm:px-6 xl:px-7"
               aria-label="Fashion Hub & Dress Studio home"
             >
               <img
                 src="/Images/logo.png"
                 alt="Fashion Hub & Dress Studio"
-                className="h-9 w-[76px] object-contain sm:h-10 sm:w-[96px] xl:h-[44px] xl:w-[112px]"
+                className="h-9 w-[78px] object-contain sm:h-10 sm:w-[98px] xl:h-[46px] xl:w-[116px]"
               />
             </Link>
 
