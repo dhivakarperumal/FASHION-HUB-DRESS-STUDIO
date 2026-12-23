@@ -139,7 +139,7 @@ const CategoryShowcase = () => {
       <div className="pointer-events-none absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r from-[#4a0f35] via-[#e2b653] to-[#4a0f35]" />
 
       <PageContainer className="relative z-10">
-        <div className="relative mb-2 sm:mb-3">
+        <div className="relative mb-4 sm:mb-6">
           <ShowcaseHeading
             title="Shop by Category"
             subtitle="Find the perfect look for every style and occasion."
@@ -170,7 +170,7 @@ const CategoryShowcase = () => {
           ref={categoriesTrackRef}
           aria-label={loading ? "Loading categories" : "All clothing categories"}
           aria-busy={loading}
-          className="flex snap-x snap-mandatory gap-3 overflow-x-auto scroll-smooth pb-3 pt-2 sm:gap-3.5 xl:gap-3.5"
+          className="flex snap-x snap-mandatory gap-3 overflow-x-auto scroll-smooth pb-3 pt-3 sm:gap-3.5 xl:gap-3.5"
           role={loading ? "status" : "region"}
           onMouseEnter={() => setAutoScrollPaused(true)}
           onMouseLeave={() => setAutoScrollPaused(false)}
