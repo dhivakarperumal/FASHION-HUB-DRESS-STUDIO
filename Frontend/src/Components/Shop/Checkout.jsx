@@ -1054,6 +1054,40 @@ const Checkout = () => {
               </ol>
             </nav>
 
+            {/* UI-only checkout assurances */}
+            <section
+              aria-label="Checkout assurances"
+              className="grid gap-3 rounded-[20px] border border-[#e2c991] bg-gradient-to-r from-[#fffdf8] via-[#fdf5e8] to-[#fffaf1] p-4 shadow-[0_10px_26px_-18px_rgba(74,15,53,0.22)] sm:grid-cols-3 sm:p-5"
+            >
+              <div className="flex items-center gap-3 rounded-[14px] border border-[#ead6b4] bg-white/70 px-4 py-3">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[#dfb95f] bg-[#fff4d8] text-[#b87916]">
+                  <LockKeyhole size={17} aria-hidden="true" />
+                </span>
+                <div>
+                  <p className="text-[13px] font-bold text-[#4a0b33]">Secure checkout</p>
+                  <p className="mt-0.5 text-[11px] text-[#7b6167]">Your details stay protected</p>
+                </div>
+              </div>
+              <div className="flex items-center gap-3 rounded-[14px] border border-[#ead6b4] bg-white/70 px-4 py-3">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[#dfb95f] bg-[#fff4d8] text-[#b87916]">
+                  <ShieldCheck size={17} aria-hidden="true" />
+                </span>
+                <div>
+                  <p className="text-[13px] font-bold text-[#4a0b33]">Trusted payment</p>
+                  <p className="mt-0.5 text-[11px] text-[#7b6167]">Safe and reliable payment options</p>
+                </div>
+              </div>
+              <div className="flex items-center gap-3 rounded-[14px] border border-[#ead6b4] bg-white/70 px-4 py-3">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[#dfb95f] bg-[#fff4d8] text-[#b87916]">
+                  <Truck size={17} aria-hidden="true" />
+                </span>
+                <div>
+                  <p className="text-[13px] font-bold text-[#4a0b33]">Reliable delivery</p>
+                  <p className="mt-0.5 text-[11px] text-[#7b6167]">Carefully packed and delivered</p>
+                </div>
+              </div>
+            </section>
+
             {/* Main 2-Column Layout */}
             <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_420px]">
               {/* Left Active Step Card */}
