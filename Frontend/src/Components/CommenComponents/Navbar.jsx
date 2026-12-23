@@ -3,8 +3,9 @@ import { useContext, useEffect, useMemo, useRef, useState } from "react";
 import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
 import {
   Heart,
+  Home,
   Search,
-  ShoppingCart,
+  ShoppingBag,
   UserRound,
   ChevronDown,
   ChevronRight,
@@ -33,11 +34,6 @@ const INFO_PAGES = [
   { label: "Contact Us", to: "/contactus" },
   { label: "Privacy Policy", to: "/privacy-policy" },
 ];
-
-const PAGE_MENU_ITEMS = INFO_PAGES.filter(({ to }) =>
-  ["/about", "/contactus", "/privacy-policy"].includes(to)
-);
-const DIRECT_INFO_PAGE = INFO_PAGES.find(({ to }) => to === "/offers");
 
 const Navbar = () => {
   const navigate = useNavigate();
@@ -151,6 +147,7 @@ const Navbar = () => {
     return () => document.removeEventListener("keydown", handleKeyDown);
   }, [logoutConfirmOpen]);
 
+  const isHomePage = location.pathname === "/";
   const userRole = String(user?.role || "").trim().toLowerCase();
   const isAdmin = userRole === "admin";
   const isSuperAdmin = userRole === "superadmin";
@@ -233,22 +230,22 @@ const Navbar = () => {
   }, []);
 
   const getDesktopNavItemClass = (isActive) =>
-    `relative flex items-center justify-center gap-1 whitespace-nowrap rounded-full border-2 px-3 py-2 text-[13px] font-semibold tracking-[0.01em] transition-all duration-200 xl:px-4 ${
+    `relative flex items-center justify-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 py-1.5 text-[12.5px] font-semibold tracking-[0.005em] transition-all duration-200 2xl:px-3.5 2xl:py-2 2xl:text-[13.5px] ${
       isActive
-        ? "border-[var(--brand-gold)] bg-gradient-to-b from-[var(--brand-primary)] to-[var(--brand-primary-dark)] text-[var(--brand-surface)] shadow-[0_4px_12px_rgba(var(--brand-primary-rgb),0.2)]"
-        : "border-transparent text-[var(--brand-primary-dark)] hover:bg-[var(--brand-primary)]/10 hover:text-[var(--brand-primary)]"
+        ? "border-[#8f3269]/45 bg-gradient-to-b from-[#6e2155] via-[#5c1946] to-[#460e32] text-white shadow-[0_6px_18px_rgba(74,15,53,0.34),inset_0_1px_1px_rgba(255,255,255,0.22)]"
+        : "border-transparent text-[#351329] hover:bg-white/60 hover:text-[#6a1f50]"
     }`;
 
   const navLinkClass = ({ isActive }) => getDesktopNavItemClass(isActive);
 
   const iconCircleClass =
-    "flex h-9 w-9 items-center justify-center rounded-full border border-[var(--brand-gold-light)]/55 bg-[var(--brand-primary)]/5 text-[var(--brand-primary-dark)] shadow-[0_2px_10px_rgba(53,16,39,0.08)] backdrop-blur-md transition-all duration-200 group-hover:-translate-y-0.5 group-hover:border-[var(--brand-gold)] group-hover:bg-[var(--brand-primary)]/10 group-hover:text-[var(--brand-primary)]";
+    "flex h-9 w-9 items-center justify-center rounded-full border border-white/85 bg-white/70 text-[#3c162e] shadow-[0_4px_14px_rgba(74,15,53,0.09),inset_0_1px_0_rgba(255,255,255,1)] backdrop-blur-md transition-all duration-200 group-hover:-translate-y-0.5 group-hover:border-[#e6c373]/75 group-hover:bg-white group-hover:text-[#6a1f50] group-hover:shadow-[0_8px_18px_rgba(74,15,53,0.14)]";
 
   const iconButtonClass =
-    "relative flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-[var(--brand-gold-light)]/55 bg-[var(--brand-primary)]/5 text-[var(--brand-primary-dark)] shadow-[0_2px_10px_rgba(53,16,39,0.08)] backdrop-blur-md transition-all duration-200 hover:-translate-y-0.5 hover:border-[var(--brand-gold)] hover:bg-[var(--brand-primary)]/10 hover:text-[var(--brand-primary)] sm:h-8 sm:w-8";
+    "relative flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-white/85 bg-white/75 text-[#3c162e] shadow-[0_3px_10px_rgba(74,15,53,0.09),inset_0_1px_0_rgba(255,255,255,1)] backdrop-blur-md transition-all duration-200 hover:-translate-y-0.5 hover:border-[#e6c373]/75 hover:bg-white hover:text-[#6a1f50]";
 
   const glassDropdownClass =
-    "border border-[var(--brand-gold-light)]/90 bg-[var(--brand-surface)]/95 backdrop-blur-xl shadow-[0_18px_42px_-12px_rgba(var(--brand-primary-rgb), 0.2)]";
+    "border border-white/85 bg-[#fffaf6]/95 backdrop-blur-xl shadow-[0_20px_48px_-12px_rgba(74,15,53,0.22)]";
 
   const closeMenus = () => {
     setOpenDropdown(null);
@@ -419,38 +416,48 @@ const Navbar = () => {
 
   return (
     <>
-    <header className="sticky top-0 z-50 w-full [&_a]:cursor-pointer [&_button]:cursor-pointer">
-      {/* Main navbar */}
+    <header
+      className={`sticky top-0 z-50 w-full px-2.5 pt-2 transition-all duration-300 sm:px-4 md:pt-3 lg:px-[2.5%] [&_a]:cursor-pointer [&_button]:cursor-pointer ${
+        isHomePage
+          ? "pointer-events-none pb-2 md:-mb-[74px] md:pb-0 xl:-mb-[78px]"
+          : "bg-[var(--brand-background)]/85 pb-2 backdrop-blur-sm"
+      }`}
+    >
+      {/* Main floating frosted glass pill navbar */}
       <nav
-        className={`relative border-b text-[var(--brand-primary-dark)] transition-all duration-300 ${
+        className={`pointer-events-auto relative mx-auto max-w-[1680px] rounded-full border text-[#351329] transition-all duration-300 ${
           isScrolled
-            ? "border-[var(--brand-gold)]/55 bg-white/95 shadow-[0_12px_32px_-12px_rgba(53,16,39,0.18)] backdrop-blur-xl"
-            : "border-[var(--brand-gold-light)]/45 bg-white shadow-[0_8px_24px_rgba(53,16,39,0.12)]"
+            ? "border-white/95 bg-[#fff9f5]/92 shadow-[0_16px_42px_rgba(74,15,53,0.16),inset_0_1px_1px_rgba(255,255,255,0.95)] backdrop-blur-2xl"
+            : "border-white/80 bg-gradient-to-r from-[#fff8f3]/80 via-[#fffaf7]/68 to-[#fff5ee]/76 shadow-[0_12px_36px_rgba(74,15,53,0.10),inset_0_1px_1px_rgba(255,255,255,0.92)] backdrop-blur-xl"
         }`}
       >
-        <PageContainer>
-          <div className="relative flex min-h-[68px] flex-wrap items-center justify-between gap-1 py-1.5 xl:grid xl:min-h-[78px] xl:grid-cols-[minmax(200px,1fr)_minmax(640px,1.5fr)_minmax(200px,1fr)] xl:grid-rows-[78px] xl:gap-x-3 xl:py-0">
+        <div className="relative flex min-h-[56px] items-center justify-between gap-2 px-2.5 py-1.5 sm:min-h-[60px] sm:px-3 xl:h-[64px] xl:gap-3 xl:px-3 xl:py-0">
 
             {/* Logo */}
             <Link
               to="/"
               onClick={closeMenus}
-              className="flex shrink-0 items-center rounded-md bg-[#fffaf2] px-2 py-1 transition-transform duration-200 hover:scale-[1.02] xl:col-start-1 xl:row-start-1 xl:justify-self-start"
+              className="flex shrink-0 items-center rounded-full border border-white/90 bg-gradient-to-b from-white/95 to-[#fcf2ec]/85 px-3 py-1 shadow-[0_4px_14px_rgba(74,15,53,0.08),inset_0_1px_0_rgba(255,255,255,1)] transition-transform duration-200 hover:scale-[1.02] sm:px-4"
               aria-label="Fashion Hub & Dress Studio home"
             >
               <img
                 src="/Images/logo.png"
                 alt="Fashion Hub & Dress Studio"
-                className="h-12 w-[84px] object-contain sm:h-14 sm:w-28 xl:h-[60px] xl:w-36"
+                className="h-9 w-[76px] object-contain sm:h-10 sm:w-[96px] xl:h-[44px] xl:w-[112px]"
               />
             </Link>
 
             {/* Desktop navigation */}
-            <div className="hidden min-w-0 items-center justify-center xl:col-start-2 xl:row-start-1 xl:flex">
-              <div className="flex items-center gap-0.5">
+            <div className="hidden min-w-0 flex-1 items-center justify-center xl:flex">
+              <div className="flex items-center gap-0.5 2xl:gap-1.5">
 
                 <NavLink to="/" end className={navLinkClass}>
-                  Home
+                  {({ isActive }) => (
+                    <>
+                      {isActive && <Home size={14} strokeWidth={2} aria-hidden="true" />}
+                      <span>Home</span>
+                    </>
+                  )}
                 </NavLink>
 
                 <NavLink
@@ -481,7 +488,7 @@ const Navbar = () => {
                   >
                     Categories
                     <ChevronDown
-                      size={16}
+                      size={14}
                       className={`transition-transform duration-300 ${
                         openDropdown === "categories" ? "rotate-180" : ""
                       }`}
@@ -489,7 +496,8 @@ const Navbar = () => {
                   </button>
 
                   {openDropdown === "categories" && (
-                    <div className={`absolute left-0 top-full z-50 flex min-w-[300px] rounded-2xl p-2 pt-2.5 ${glassDropdownClass}`}>
+                    <div className="absolute left-0 top-full z-50 pt-3">
+                      <div className={`flex min-w-[300px] rounded-2xl p-2 ${glassDropdownClass}`}>
                       <div className="max-h-[min(70vh,520px)] w-[275px] overflow-y-auto">
                         {categories.map((category) => {
                           const categoryId = category.id || category.catId;
@@ -536,7 +544,7 @@ const Navbar = () => {
                       </div>
 
                       {selectedCategory && (
-                        <div className="ml-2 w-[230px] border-l border-[var(--brand-surface)] py-1 pl-2">
+                        <div className="ml-2 w-[230px] border-l border-[var(--brand-border)] py-1 pl-2">
                           <p className="px-3 py-2 text-xs font-bold uppercase tracking-wider text-[var(--brand-gold)]">
                             {selectedCategory.name}
                           </p>
@@ -556,73 +564,30 @@ const Navbar = () => {
                           )}
                         </div>
                       )}
+                      </div>
                     </div>
                   )}
                 </div>
 
-                {DIRECT_INFO_PAGE && (
+                {INFO_PAGES.map((page) => (
                   <NavLink
-                    to={DIRECT_INFO_PAGE.to}
+                    key={page.to}
+                    to={page.to}
                     onClick={closeMenus}
                     className={(navState) => navLinkClass({
                       ...navState,
-                      isActive: isInfoPageActive(DIRECT_INFO_PAGE),
+                      isActive: isInfoPageActive(page),
                     })}
                   >
-                    {DIRECT_INFO_PAGE.label}
+                    {page.label}
                   </NavLink>
-                )}
-
-                {/* Pages dropdown */}
-                <div
-                  className="relative"
-                  onMouseEnter={() => setOpenDropdown("pages")}
-                  onMouseLeave={() => setOpenDropdown(null)}
-                >
-                  <button
-                    type="button"
-                    onClick={() => setOpenDropdown(openDropdown === "pages" ? null : "pages")}
-                    aria-expanded={openDropdown === "pages"}
-                    className={getDesktopNavItemClass(
-                      PAGE_MENU_ITEMS.some((page) => isInfoPageActive(page))
-                    )}
-                  >
-                    Pages
-                    <ChevronDown
-                      size={16}
-                      className={`transition-transform duration-300 ${
-                        openDropdown === "pages" ? "rotate-180" : ""
-                      }`}
-                    />
-                  </button>
-
-                  {openDropdown === "pages" && (
-                    <div className={`absolute left-0 top-full z-50 mt-1 min-w-[190px] rounded-2xl p-2 ${glassDropdownClass}`}>
-                      {PAGE_MENU_ITEMS.map((page) => (
-                        <NavLink
-                          key={page.to}
-                          to={page.to}
-                          onClick={closeMenus}
-                          className={({ isActive }) =>
-                            `block rounded-xl px-3 py-2.5 text-sm font-semibold transition ${
-                              isActive && isInfoPageActive(page)
-                                ? "bg-[var(--brand-primary)]/10 text-[var(--brand-primary)]"
-                                : "text-[var(--brand-primary-dark)] hover:bg-[var(--brand-gold)]/10 hover:text-[var(--brand-primary)]"
-                            }`
-                          }
-                        >
-                          {page.label}
-                        </NavLink>
-                      ))}
-                    </div>
-                  )}
-                </div>
+                ))}
 
               </div>
             </div>
 
             {/* Desktop actions */}
-            <div className="hidden items-center justify-end gap-3 xl:col-start-3 xl:row-start-1 xl:flex xl:gap-2">
+            <div className="hidden shrink-0 items-center justify-end gap-1.5 xl:flex 2xl:gap-2">
 
               {/* Product search */}
               <button
@@ -631,10 +596,10 @@ const Navbar = () => {
                 onClick={toggleSearch}
                 aria-label="Search products"
                 aria-expanded={searchOpen}
-                className="group flex min-w-[46px] flex-col items-center gap-0.5 text-[var(--brand-primary-dark)] transition hover:text-[var(--brand-primary)]"
+                className="group flex flex-col items-center"
               >
                 <span className={iconCircleClass}>
-                  <Search size={14} />
+                  <Search size={15} strokeWidth={1.9} />
                 </span>
                 <span className="sr-only">Search products</span>
               </button>
@@ -644,13 +609,13 @@ const Navbar = () => {
                 type="button"
                 onClick={handleOrdersClick}
                 aria-label={orderCount > 0 ? `My orders, ${orderCount} orders` : "My orders"}
-                className="group relative flex min-w-[46px] flex-col items-center gap-0.5 text-[var(--brand-primary-dark)] transition hover:text-[var(--brand-primary)]"
+                className="group relative flex flex-col items-center"
               >
                 <span className={iconCircleClass}>
-                  <ClipboardList size={14} />
+                  <ClipboardList size={15} strokeWidth={1.9} />
                 </span>
                 {orderCount > 0 && (
-                  <span aria-hidden="true" className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-[var(--brand-gold)] px-1 text-[9px] font-bold text-[#351027] ring-2 ring-white">
+                  <span aria-hidden="true" className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#f4c553] px-1 text-[9px] font-bold text-[#351027] shadow-sm ring-2 ring-white/95">
                     {orderCount > 99 ? "99+" : orderCount}
                   </span>
                 )}
@@ -661,14 +626,14 @@ const Navbar = () => {
               <button
                 type="button"
                 onClick={() => setCartOpen(true)}
-                className="group relative flex min-w-[46px] flex-col items-center gap-0.5 text-[var(--brand-primary-dark)] transition hover:text-[var(--brand-primary)]"
+                className="group relative flex flex-col items-center"
                 aria-label={`Shopping cart, ${cartCount} items`}
               >
                 <span className={iconCircleClass}>
-                  <ShoppingCart size={14} />
+                  <ShoppingBag size={15} strokeWidth={1.9} />
                 </span>
                 {cartCount > 0 && (
-                  <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-[var(--brand-gold)] px-1 text-[9px] font-bold text-[#351027] ring-2 ring-white">
+                  <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#f4c553] px-1 text-[9px] font-bold text-[#351027] shadow-sm ring-2 ring-white/95">
                     {cartCount}
                   </span>
                 )}
@@ -679,14 +644,14 @@ const Navbar = () => {
               <button
                 type="button"
                 onClick={() => setWishlistOpen(true)}
-                className="group relative flex min-w-[46px] flex-col items-center gap-0.5 text-[var(--brand-primary-dark)] transition hover:text-[var(--brand-primary)]"
+                className="group relative flex flex-col items-center"
                 aria-label={`Wishlist, ${wishlistCount} items`}
               >
                 <span className={iconCircleClass}>
-                  <Heart size={14} />
+                  <Heart size={15} strokeWidth={1.9} />
                 </span>
                 {wishlistCount > 0 && (
-                  <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-[var(--brand-gold)] px-1 text-[9px] font-bold text-[#351027] ring-2 ring-white">
+                  <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#f4c553] px-1 text-[9px] font-bold text-[#351027] shadow-sm ring-2 ring-white/95">
                     {wishlistCount}
                   </span>
                 )}
@@ -706,15 +671,15 @@ const Navbar = () => {
                     setAccountOpen(!accountOpen);
                   }}
                   aria-expanded={accountOpen}
-                  className="group flex min-w-[46px] flex-col items-center gap-0.5 text-[var(--brand-primary-dark)] transition hover:text-[var(--brand-primary)]"
+                  className="group flex flex-col items-center"
                 >
                   <span className={iconCircleClass}>
                     {user ? (
-                      <span className="text-sm font-bold uppercase">
+                      <span className="text-[13px] font-bold uppercase text-[#3c162e]">
                         {profileName.trim().charAt(0) || "U"}
                       </span>
                     ) : (
-                      <UserRound size={19} />
+                      <UserRound size={16} strokeWidth={1.9} />
                     )}
                   </span>
                   <span className="sr-only">
@@ -737,7 +702,7 @@ const Navbar = () => {
               >
                 <ClipboardList size={14} />
                 {orderCount > 0 && (
-                  <span aria-hidden="true" className="absolute -right-0.5 -top-0.5 flex h-3.5 min-w-3.5 items-center justify-center rounded-full bg-[var(--brand-gold)] px-1 text-[8px] font-bold text-[#351027] ring-2 ring-white">
+                  <span aria-hidden="true" className="absolute -right-0.5 -top-0.5 flex h-3.5 min-w-3.5 items-center justify-center rounded-full bg-[#f4c553] px-1 text-[8px] font-bold text-[#351027] ring-2 ring-white">
                     {orderCount > 99 ? "99+" : orderCount}
                   </span>
                 )}
@@ -752,9 +717,9 @@ const Navbar = () => {
                 aria-label={`Shopping cart, ${cartCount} items`}
                 className={iconButtonClass}
               >
-                <ShoppingCart size={16} />
+                <ShoppingBag size={14} />
                 {cartCount > 0 && (
-                  <span className="absolute -right-0.5 -top-0.5 flex h-3.5 min-w-3.5 items-center justify-center rounded-full bg-[var(--brand-gold)] px-1 text-[8px] font-bold text-[#351027] ring-2 ring-white">
+                  <span className="absolute -right-0.5 -top-0.5 flex h-3.5 min-w-3.5 items-center justify-center rounded-full bg-[#f4c553] px-1 text-[8px] font-bold text-[#351027] ring-2 ring-white">
                     {cartCount}
                   </span>
                 )}
@@ -769,9 +734,9 @@ const Navbar = () => {
                 aria-label={`Wishlist, ${wishlistCount} items`}
                 className={iconButtonClass}
               >
-                <Heart size={16} />
+                <Heart size={14} />
                 {wishlistCount > 0 && (
-                  <span className="absolute -right-0.5 -top-0.5 flex h-3.5 min-w-3.5 items-center justify-center rounded-full bg-[var(--brand-gold)] px-1 text-[8px] font-bold text-[#351027] ring-2 ring-white">
+                  <span className="absolute -right-0.5 -top-0.5 flex h-3.5 min-w-3.5 items-center justify-center rounded-full bg-[#f4c553] px-1 text-[8px] font-bold text-[#351027] ring-2 ring-white">
                     {wishlistCount}
                   </span>
                 )}
@@ -815,11 +780,11 @@ const Navbar = () => {
                 {mobileMenuOpen ? <X size={14} /> : <Menu size={14} />}
               </button>
             </div>
-          </div>
+        </div>
 
-          {/* Mobile menu */}
-          {mobileMenuOpen && (
-            <div className={`relative z-20 mb-3 mt-1 rounded-2xl px-2.5 pb-4 pt-2.5 xl:hidden ${glassDropdownClass}`}>
+        {/* Mobile menu */}
+        {mobileMenuOpen && (
+          <div className={`absolute inset-x-0 top-full z-40 mt-2 rounded-3xl px-2.5 pb-4 pt-2.5 xl:hidden ${glassDropdownClass}`}>
 
               <NavLink
                 to="/"
@@ -921,12 +886,11 @@ const Navbar = () => {
 
             </div>
           )}
-        </PageContainer>
 
         {searchOpen && (
           <div
             data-navbar-search
-            className="absolute inset-x-0 top-full z-40"
+            className="absolute inset-x-0 top-full z-40 mt-2"
           >
             <PageContainer className="pb-3 pt-0 sm:pb-4">
               <form
@@ -1043,8 +1007,6 @@ const Navbar = () => {
           </div>
         )}
 
-        {/* Accent bottom hairline */}
-        <div className="pointer-events-none absolute bottom-0 left-0 right-0 h-[1.5px] bg-gradient-to-r from-transparent via-[var(--brand-gold)]/70 to-transparent" />
       </nav>
     </header>
     <CartDrawer isOpen={cartOpen} onClose={() => setCartOpen(false)} />

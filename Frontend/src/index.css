@@ -10,6 +10,8 @@
 
 
 @theme {
+  --font-serif: "Playfair Display", Georgia, Cambria, "Times New Roman", serif;
+  --font-sans: "Plus Jakarta Sans", "Segoe UI", Arial, sans-serif;
   --color-primary: var(--brand-primary);
   --color-primary-light: var(--brand-primary-light);
   --color-primary-dark: var(--brand-primary-dark);
@@ -95,7 +97,7 @@
 body {
   background: var(--brand-background);
   color: var(--brand-text);
-  font-family: Arial, sans-serif;
+  font-family: var(--font-sans);
   font-size: var(--text-base);
 }
 
