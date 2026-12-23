@@ -143,98 +143,34 @@ const CartDrawer = ({ isOpen, onClose }) => {
         aria-label="Shopping cart"
         className={`absolute inset-y-0 right-0 flex h-full w-full max-w-[420px] flex-col overflow-hidden border-[2px] border-[#d9ae57] bg-gradient-to-b from-[#fffaf3] via-[#fff7ec] to-[#fcf0de] shadow-[0_24px_60px_-12px_rgba(44,6,30,0.48),inset_0_0_0_1.5px_rgba(255,255,255,0.75)] transition-transform duration-300 ease-out sm:inset-y-2.5 sm:right-2.5 sm:h-auto sm:rounded-[26px] ${isOpen ? "translate-x-0" : "translate-x-[calc(100%+1rem)]"}`}
       >
-        {/* Top Royal Plum & Gold Silk Wave Header */}
-        <header className="relative shrink-0 overflow-hidden px-5 pb-6 pt-4">
-          <svg
-            viewBox="0 0 420 112"
-            preserveAspectRatio="none"
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0 h-full w-full"
-          >
-            <defs>
-              <linearGradient id={`cart-top-plum-${uid}`} x1="0%" y1="0%" x2="100%" y2="80%">
-                <stop offset="0%" stopColor="#46062e" />
-                <stop offset="48%" stopColor="#72124f" />
-                <stop offset="100%" stopColor="#560a3a" />
-              </linearGradient>
-              <linearGradient id={`cart-top-silk-${uid}`} x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stopColor="#fff3d2" stopOpacity="0.92" />
-                <stop offset="55%" stopColor="#f1cf88" stopOpacity="0.58" />
-                <stop offset="100%" stopColor="#e8ba58" stopOpacity="0.18" />
-              </linearGradient>
-              <linearGradient id={`cart-top-gold-${uid}`} x1="0%" y1="0%" x2="100%" y2="0%">
-                <stop offset="0%" stopColor="#d99f2c" />
-                <stop offset="38%" stopColor="#f8df90" />
-                <stop offset="72%" stopColor="#cf9323" />
-                <stop offset="100%" stopColor="#f3cf72" />
-              </linearGradient>
-            </defs>
-
-            {/* Soft champagne secondary wave behind plum ribbon */}
-            <path
-              d="M0 0 H420 V56 C355 56 305 18 228 62 C164 98 86 108 0 88 Z"
-              fill={`url(#cart-top-silk-${uid})`}
-            />
-            <path
-              d="M210 0 C272 28 326 68 420 56 V0 Z"
-              fill="#f7e3bb"
-              fillOpacity="0.45"
-            />
-            {/* Main royal plum silk wave */}
-            <path
-              d="M0 0 H298 C252 38 190 78 112 96 C66 106 28 100 0 88 Z"
-              fill={`url(#cart-top-plum-${uid})`}
-            />
-            {/* Glossy sheen ribbon */}
-            <path
-              d="M0 0 H206 C172 34 128 64 58 76 C34 80 14 76 0 70 Z"
-              fill="#a83276"
-              fillOpacity="0.28"
-            />
-            {/* Gold metallic trim curve */}
-            <path
-              d="M0 88 C32 101 72 105 118 94 C198 76 254 34 310 0"
-              fill="none"
-              stroke={`url(#cart-top-gold-${uid})`}
-              strokeWidth="2.8"
-            />
-            <path
-              d="M170 68 C242 22 308 30 420 56"
-              fill="none"
-              stroke={`url(#cart-top-gold-${uid})`}
-              strokeWidth="1.9"
-              strokeOpacity="0.88"
-            />
-          </svg>
-
-          <div className="relative z-10 flex items-start justify-between gap-3">
-            <div className="flex items-center gap-3 pt-0.5">
-              <span className="flex h-9 w-9 shrink-0 items-center justify-center text-[#f7dca0] drop-shadow-[0_2px_4px_rgba(24,2,16,0.35)]">
-                <CartBagIcon className="h-8 w-8" />
-              </span>
-              <div>
-                <h2 className="font-serif text-[23px] font-bold leading-tight tracking-[0.01em] text-[#fffaf2] drop-shadow-[0_1px_2px_rgba(32,2,20,0.4)]">
-                  Your Cart
-                </h2>
-                <p className="mt-0.5 text-[12.5px] font-medium text-[#f5dfb2]">
-                  {totalItems} {totalItems === 1 ? "item" : "items"}
-                </p>
-              </div>
+        {/* Straight Royal Plum & Gold Header */}
+        <header className="flex shrink-0 items-center justify-between gap-3 border-b-[2px] border-[#d9ae57] bg-gradient-to-r from-[#46062e] via-[#6e144c] to-[#4b0832] px-5 py-3.5 shadow-[0_6px_16px_-10px_rgba(44,6,30,0.45)]">
+          <div className="flex items-center gap-3">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center text-[#f7dca0] drop-shadow-[0_2px_4px_rgba(24,2,16,0.35)]">
+              <CartBagIcon className="h-7 w-7" />
+            </span>
+            <div>
+              <h2 className="font-serif text-[21px] font-bold leading-tight tracking-[0.01em] text-[#fffaf2]">
+                Your Cart
+              </h2>
+              <p className="mt-0.5 text-[12px] font-medium text-[#f5dfb2]">
+                {totalItems} {totalItems === 1 ? "item" : "items"}
+              </p>
             </div>
-
-            <button
-              type="button"
-              onClick={onClose}
-              aria-label="Close cart"
-              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border-[2px] border-[#e7be62] bg-gradient-to-b from-[#7a1453] via-[#5d0c3f] to-[#41062b] text-white shadow-[0_4px_12px_rgba(62,8,40,0.34),inset_0_1px_2px_rgba(255,232,245,0.28)] transition hover:scale-105 hover:brightness-110"
-            >
-              <X size={18} strokeWidth={2.6} aria-hidden="true" />
-            </button>
           </div>
+
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Close cart"
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border-[1.5px] border-[#e7c572] bg-[#fffaf0] text-[#450a2f] shadow-[0_3px_10px_rgba(24,2,16,0.3)] transition hover:scale-105 hover:bg-white"
+          >
+            <X size={18} strokeWidth={2.5} aria-hidden="true" />
+          </button>
         </header>
 
         {/* Scrollable Cart Items */}
-        <div className="relative z-10 flex-1 overflow-y-auto px-4 pb-2 pt-1 [scrollbar-width:thin] [scrollbar-color:#d9ae57_transparent] sm:px-5">
+        <div className="relative z-10 flex-1 overflow-y-auto px-4 pb-2 pt-3 [scrollbar-width:thin] [scrollbar-color:#d9ae57_transparent] sm:px-5">
           {loadingCart ? (
             <div className="space-y-3.5 py-1" role="status" aria-label="Loading your cart">
               {[0, 1, 2].map((item) => (
