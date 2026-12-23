@@ -129,7 +129,7 @@ const CategoryShowcase = () => {
   return (
     <section
       aria-busy={loading}
-      className="relative overflow-hidden border-y border-[#e3c37d]/70 bg-gradient-to-b from-[#fffaf5] via-[#fdf3ea] to-[#fff9f4] py-8 sm:py-11"
+      className="relative overflow-hidden border-y border-[#e3c37d]/70 bg-gradient-to-b from-[#fffaf5] via-[#fdf3ea] to-[#fff9f4] py-6 sm:py-8"
     >
       {/* Subtle silky diagonal sheen */}
       <div
@@ -139,35 +139,38 @@ const CategoryShowcase = () => {
       <div className="pointer-events-none absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r from-[#4a0f35] via-[#e2b653] to-[#4a0f35]" />
 
       <PageContainer className="relative z-10">
-        <ShowcaseHeading
-          title="Shop by Category"
-          subtitle="Find the perfect look for every style and occasion."
-        />
+        <div className="relative mb-2 sm:mb-3">
+          <ShowcaseHeading
+            title="Shop by Category"
+            subtitle="Find the perfect look for every style and occasion."
+            className="mb-1 text-center sm:mb-0"
+          />
 
-        <div className="mb-3 flex justify-end gap-2">
-          <button
-            type="button"
-            aria-label="Previous category"
-            onClick={() => scrollCategories(-1)}
-            className="flex h-8 w-8 items-center justify-center rounded-full border border-[#e0b85c] bg-white/95 text-[#4a0f35] shadow-sm transition hover:bg-[#5e1241] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-primary)]"
-          >
-            <ChevronLeft size={16} aria-hidden="true" />
-          </button>
-          <button
-            type="button"
-            aria-label="Next category"
-            onClick={() => scrollCategories(1)}
-            className="flex h-8 w-8 items-center justify-center rounded-full border border-[#e0b85c] bg-white/95 text-[#4a0f35] shadow-sm transition hover:bg-[#5e1241] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-primary)]"
-          >
-            <ChevronRight size={16} aria-hidden="true" />
-          </button>
+          <div className="mt-2 flex justify-end gap-2 sm:absolute sm:bottom-0 sm:right-0 sm:mt-0">
+            <button
+              type="button"
+              aria-label="Previous category"
+              onClick={() => scrollCategories(-1)}
+              className="flex h-8 w-8 items-center justify-center rounded-full border border-[#e0b85c] bg-white/95 text-[#4a0f35] shadow-sm transition hover:bg-[#5e1241] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-primary)]"
+            >
+              <ChevronLeft size={16} aria-hidden="true" />
+            </button>
+            <button
+              type="button"
+              aria-label="Next category"
+              onClick={() => scrollCategories(1)}
+              className="flex h-8 w-8 items-center justify-center rounded-full border border-[#e0b85c] bg-white/95 text-[#4a0f35] shadow-sm transition hover:bg-[#5e1241] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-primary)]"
+            >
+              <ChevronRight size={16} aria-hidden="true" />
+            </button>
+          </div>
         </div>
 
         <div
           ref={categoriesTrackRef}
           aria-label={loading ? "Loading categories" : "All clothing categories"}
           aria-busy={loading}
-          className="flex snap-x snap-mandatory gap-3 overflow-x-auto scroll-smooth pb-5 pt-3 sm:gap-3.5 xl:gap-3.5"
+          className="flex snap-x snap-mandatory gap-3 overflow-x-auto scroll-smooth pb-3 pt-2 sm:gap-3.5 xl:gap-3.5"
           role={loading ? "status" : "region"}
           onMouseEnter={() => setAutoScrollPaused(true)}
           onMouseLeave={() => setAutoScrollPaused(false)}
