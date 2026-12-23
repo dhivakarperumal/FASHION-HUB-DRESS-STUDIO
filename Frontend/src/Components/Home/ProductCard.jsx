@@ -1,5 +1,22 @@
 import React, { useEffect, useId, useState } from "react";
-import { Check, Eye, Heart, MessageSquareText, Minus, Plus, ShoppingCart, X, Zap } from "lucide-react";
+import {
+  Box,
+  Check,
+  ChevronLeft,
+  ChevronRight,
+  Eye,
+  Heart,
+  Minus,
+  Palette,
+  Plus,
+  Ruler,
+  Shirt,
+  ShoppingBag,
+  ShoppingCart,
+  Star,
+  X,
+  Zap,
+} from "lucide-react";
 import { createPortal } from "react-dom";
 import { Link } from "react-router-dom";
 import { toast } from "react-hot-toast";
@@ -437,7 +454,7 @@ const ProductCard = ({
       </div>
 
       {quickViewOpen && createPortal(
-        <div className="fixed inset-0 z-[80] flex items-center justify-center bg-[var(--brand-primary-dark)]/45 p-2 backdrop-blur-[2px] sm:p-4">
+        <div className="fixed inset-0 z-[80] flex items-center justify-center bg-[#2a061c]/55 p-2.5 backdrop-blur-[4px] sm:p-5">
           <button
             type="button"
             aria-label="Close quick view"
@@ -450,158 +467,311 @@ const ProductCard = ({
             role="dialog"
             aria-modal="true"
             aria-labelledby={`quick-view-title-${product.id}`}
-            className="relative z-10 flex max-h-[calc(100dvh-1rem)] w-full max-w-6xl flex-col overflow-hidden rounded-2xl border border-[var(--brand-primary)]/15 bg-white shadow-2xl sm:max-h-[90vh]"
+            className="relative z-10 flex max-h-[calc(100dvh-1.25rem)] w-full max-w-[960px] flex-col overflow-hidden rounded-[22px] border-[2px] border-[#d9ae57] bg-gradient-to-br from-[#fffdf8] via-[#fff8f0] to-[#fff3e6] shadow-[0_28px_72px_-12px_rgba(44,6,30,0.52),0_0_0_1px_rgba(255,244,210,0.65)_inset] sm:max-h-[92vh]"
           >
-            <header className="flex shrink-0 items-start justify-between gap-3 border-b border-[var(--brand-primary)]/10 px-4 py-3 sm:gap-4 sm:px-6 sm:py-4">
-              <div className="min-w-0">
-                <p className="text-[10px] font-black uppercase tracking-[0.18em] text-[var(--brand-primary)]">Quick view</p>
-                <h2 id={`quick-view-title-${product.id}`} className="mt-1 break-words font-serif text-lg font-bold leading-tight text-[var(--brand-primary-dark)] sm:text-xl">
+            {/* Royal plum header bar with subtle gold silk swoop */}
+            <header className="relative flex shrink-0 items-center justify-between gap-3 overflow-hidden border-b-[2px] border-[#d9ae57] bg-gradient-to-r from-[#4b0933] via-[#6e164c] to-[#4b0933] px-4 py-3 text-white sm:px-6 sm:py-3.5">
+              {/* Decorative golden swoop arc on right */}
+              <svg
+                viewBox="0 0 420 80"
+                preserveAspectRatio="none"
+                aria-hidden="true"
+                className="pointer-events-none absolute right-0 top-0 h-full w-[58%] opacity-90"
+              >
+                <defs>
+                  <linearGradient id={`qv-swoop-fill-${product.id}`} x1="0%" y1="0%" x2="100%" y2="0%">
+                    <stop offset="0%" stopColor="rgba(255,215,155,0)" />
+                    <stop offset="55%" stopColor="rgba(248,214,162,0.28)" />
+                    <stop offset="100%" stopColor="rgba(255,232,190,0.12)" />
+                  </linearGradient>
+                  <linearGradient id={`qv-swoop-line-${product.id}`} x1="0%" y1="100%" x2="100%" y2="0%">
+                    <stop offset="0%" stopColor="rgba(232,182,80,0)" />
+                    <stop offset="45%" stopColor="#f3cd72" />
+                    <stop offset="100%" stopColor="#d99c2e" />
+                  </linearGradient>
+                </defs>
+                <path
+                  d="M40 80 Q210 68 355 0 L420 0 L420 80 Z"
+                  fill={`url(#qv-swoop-fill-${product.id})`}
+                />
+                <path
+                  d="M40 80 Q210 68 355 0"
+                  fill="none"
+                  stroke={`url(#qv-swoop-line-${product.id})`}
+                  strokeWidth="2.5"
+                />
+              </svg>
+
+              <div className="relative z-10 flex min-w-0 flex-1 items-center gap-2.5 sm:gap-3.5">
+                <span className="flex shrink-0 items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.14em] text-[#f5d889] sm:text-[12.5px]">
+                  <ShoppingBag size={16} strokeWidth={2} aria-hidden="true" className="text-[#f5d889]" />
+                  <span>Quick View</span>
+                </span>
+                <span aria-hidden="true" className="hidden h-5 w-px shrink-0 bg-[#f5d889]/45 sm:block" />
+                <h2
+                  id={`quick-view-title-${product.id}`}
+                  className="min-w-0 truncate font-serif text-[17px] font-bold leading-tight tracking-[0.005em] text-white sm:text-[21px]"
+                  title={product.name}
+                >
                   {product.name}
                 </h2>
               </div>
+
               <button
                 type="button"
                 aria-label="Close quick view"
                 disabled={submitting}
                 onClick={() => setQuickViewOpen(false)}
-                className="rounded-full p-2 text-[var(--brand-muted)] transition hover:bg-[var(--brand-primary)]/10 hover:text-[var(--brand-primary)] disabled:opacity-50"
+                className="relative z-10 flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[#e7c572] bg-[#fffaf0] text-[#450a2f] shadow-[0_3px_10px_rgba(24,2,16,0.3)] transition hover:scale-105 hover:bg-white disabled:opacity-50 sm:h-9 sm:w-9"
               >
-                <X size={20} />
+                <X size={16} strokeWidth={2.5} aria-hidden="true" />
               </button>
             </header>
 
-            <div className="min-h-0 flex-1 grid gap-4 overflow-y-auto p-4 sm:p-5 md:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] md:grid-rows-[minmax(0,1fr)] md:gap-6 md:overflow-hidden md:p-7">
-              <div className="flex flex-col gap-2 md:h-full md:min-h-0">
-                <div className="relative h-52 w-full shrink-0 overflow-hidden rounded-xl bg-[var(--brand-background)] sm:h-60 md:aspect-auto md:h-auto md:min-h-0 md:flex-1">
+            {/* Body */}
+            <div className="grid min-h-0 flex-1 gap-4 overflow-y-auto p-4 sm:gap-6 sm:p-6 md:grid-cols-[minmax(0,0.88fr)_minmax(0,1.12fr)] md:items-start">
+              {/* Left column: main gallery + thumbnails */}
+              <div className="flex flex-col gap-3">
+                <div className="relative aspect-[4/4.35] w-full overflow-hidden rounded-[18px] border-[1.8px] border-[#dfb55d] bg-[#f7ece0] shadow-[0_10px_24px_-10px_rgba(74,15,53,0.18)] sm:aspect-[4/4.5]">
                   <img
                     src={quickViewImage}
                     alt={`${product.name} image ${selectedQuickImage + 1}`}
-                    className="h-full w-full object-contain"
+                    className="h-full w-full object-cover object-top"
                   />
+
+                  {/* Top-right wishlist button */}
+                  <button
+                    type="button"
+                    onClick={() => onToggleWishlist?.(product)}
+                    aria-label={
+                      isWishlisted
+                        ? `Remove ${product.name} from wishlist`
+                        : `Add ${product.name} to wishlist`
+                    }
+                    className={`absolute right-3 top-3 z-10 flex h-9 w-9 items-center justify-center rounded-full border-[1.5px] border-[#e2b85b] shadow-[0_5px_14px_-3px_rgba(74,15,53,0.28)] backdrop-blur-sm transition hover:scale-105 ${
+                      isWishlisted
+                        ? "bg-[#5e1140] text-white"
+                        : "bg-white/90 text-[#580f3c] hover:bg-white"
+                    }`}
+                  >
+                    <Heart size={16} strokeWidth={2.1} fill={isWishlisted ? "currentColor" : "none"} />
+                  </button>
+
+                  {/* Left / right image arrows */}
                   {quickViewImages.length > 1 && (
-                    <span className="absolute bottom-2 right-2 rounded-full bg-white/90 px-2 py-1 text-[10px] font-bold text-[var(--brand-primary-dark)]">
-                      {selectedQuickImage + 1} / {quickViewImages.length}
-                    </span>
-                  )}
-                </div>
-                <div className="flex min-h-14 shrink-0 gap-2 overflow-x-auto pb-1" aria-label="Product images">
-                  {quickViewImages.map((image, index) => (
-                    <button
-                      key={`${image}-${index}`}
-                      type="button"
-                      onClick={() => setSelectedQuickImage(index)}
-                      aria-label={`Show product image ${index + 1}`}
-                      aria-pressed={selectedQuickImage === index}
-                      className={`h-14 w-12 shrink-0 overflow-hidden rounded-lg border-2 bg-[var(--brand-background)] ${
-                        selectedQuickImage === index
-                          ? "border-[var(--brand-primary)]"
-                          : "border-[var(--brand-border)]"
-                      }`}
-                    >
-                      <img src={image} alt="" className="h-full w-full object-contain" />
-                    </button>
-                  ))}
-                </div>
-              </div>
-              <div className="md:min-h-0 md:overflow-y-auto md:pr-2">
-                {product.category && (
-                  <p className="text-xs font-bold uppercase tracking-wide text-[var(--brand-muted)]">{product.category}</p>
-                )}
-                <div className="mt-2 flex flex-wrap items-center gap-2">
-                  <span className="text-sm font-bold text-[var(--brand-gold)]">★</span>
-                  <span className="text-xs font-semibold text-[var(--brand-muted)]">{rating > 0 ? rating : "New"}</span>
-                  <span className="text-[var(--brand-muted)]">·</span>
-                  <span className={`text-xs font-bold ${inStock ? "text-emerald-700" : "text-[var(--brand-danger)]"}`}>
-                    {inStock ? "In Stock" : "Out of Stock"}
-                  </span>
-                </div>
-                <div className="mt-3 flex flex-wrap items-baseline gap-2">
-                  <span className="text-2xl font-black text-[var(--brand-primary)]">{formatCurrency(offerPrice)}</span>
-                  {mrp > offerPrice && (
-                    <span className="text-sm text-[var(--brand-muted)] line-through">{formatCurrency(mrp)}</span>
-                  )}
-                  {discount > 0 && (
-                    <span className="rounded-full bg-[var(--brand-primary)]/10 px-2.5 py-1 text-[10px] font-black text-[var(--brand-primary)]">{discount}% OFF</span>
+                    <>
+                      <button
+                        type="button"
+                        aria-label="Previous image"
+                        onClick={() =>
+                          setSelectedQuickImage(
+                            (current) => (current - 1 + quickViewImages.length) % quickViewImages.length,
+                          )
+                        }
+                        className="absolute left-2.5 top-1/2 z-10 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full border border-[#e3c37d]/80 bg-[#fffaf2]/88 text-[#450a2f] shadow-[0_4px_12px_rgba(52,8,34,0.2)] backdrop-blur-sm transition hover:scale-105 hover:bg-white sm:h-9 sm:w-9"
+                      >
+                        <ChevronLeft size={17} strokeWidth={2.3} aria-hidden="true" />
+                      </button>
+                      <button
+                        type="button"
+                        aria-label="Next image"
+                        onClick={() =>
+                          setSelectedQuickImage((current) => (current + 1) % quickViewImages.length)
+                        }
+                        className="absolute right-2.5 top-1/2 z-10 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full border border-[#e3c37d]/80 bg-[#fffaf2]/88 text-[#450a2f] shadow-[0_4px_12px_rgba(52,8,34,0.2)] backdrop-blur-sm transition hover:scale-105 hover:bg-white sm:h-9 sm:w-9"
+                      >
+                        <ChevronRight size={17} strokeWidth={2.3} aria-hidden="true" />
+                      </button>
+
+                      {/* Image counter pill */}
+                      <span className="absolute bottom-2.5 right-2.5 z-10 rounded-full border border-[#d9ae57]/55 bg-[#3c0728]/80 px-2.5 py-0.5 text-[11px] font-bold tracking-[0.04em] text-[#fff8ee] backdrop-blur-sm">
+                        {selectedQuickImage + 1} / {quickViewImages.length}
+                      </span>
+                    </>
                   )}
                 </div>
 
+                {/* Thumbnails row */}
+                {quickViewImages.length > 1 && (
+                  <div className="flex gap-2.5 overflow-x-auto pb-1" aria-label="Product images">
+                    {quickViewImages.map((image, index) => {
+                      const active = selectedQuickImage === index;
+                      return (
+                        <button
+                          key={`${image}-${index}`}
+                          type="button"
+                          onClick={() => setSelectedQuickImage(index)}
+                          aria-label={`Show product image ${index + 1}`}
+                          aria-pressed={active}
+                          className={`h-[62px] w-[62px] shrink-0 overflow-hidden rounded-xl border-2 bg-[#f7ece0] p-[2px] transition ${
+                            active
+                              ? "border-[#5e1241] shadow-[0_4px_10px_-2px_rgba(74,15,53,0.3)]"
+                              : "border-[#dfc082] hover:border-[#b98322]"
+                          }`}
+                        >
+                          <img
+                            src={image}
+                            alt=""
+                            className="h-full w-full rounded-[8px] object-cover object-top"
+                          />
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+
+              {/* Right column: product info & options */}
+              <div className="flex flex-col">
+                {/* Category pill */}
+                {product.category && (
+                  <div className="mb-2.5">
+                    <span className="inline-flex items-center gap-1.5 rounded-full border border-[#e3ba5a] bg-gradient-to-r from-[#fef2c7] via-[#fae39a] to-[#f8db84] px-3 py-1 text-[11px] font-bold uppercase tracking-[0.06em] text-[#470a30] shadow-[0_2px_6px_rgba(180,124,24,0.16)]">
+                      <Shirt size={13} strokeWidth={2.1} aria-hidden="true" className="text-[#5d1140]" />
+                      {product.category}
+                    </span>
+                  </div>
+                )}
+
+                {/* Rating & Stock status row */}
+                <div className="flex flex-wrap items-center gap-2.5">
+                  <span className="inline-flex items-center gap-1 text-[13px] font-bold text-[#3f0a2c]">
+                    <Star
+                      size={15}
+                      aria-hidden="true"
+                      className="fill-[#f0b429] text-[#df9e1b]"
+                    />
+                    {rating > 0 ? rating.toFixed(1) : "New"}
+                  </span>
+                  <span aria-hidden="true" className="h-4 w-px bg-[#d9c4ad]" />
+                  <span
+                    className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11.5px] font-semibold ${
+                      inStock
+                        ? "bg-emerald-100/90 text-emerald-800"
+                        : "bg-[#f8dcd8] text-[#9b2c2c]"
+                    }`}
+                  >
+                    <span
+                      aria-hidden="true"
+                      className={`h-1.5 w-1.5 rounded-full ${
+                        inStock ? "bg-emerald-600" : "bg-[#b91c1c]"
+                      }`}
+                    />
+                    {inStock ? "In Stock" : "Out of Stock"}
+                  </span>
+                </div>
+
+                {/* Price + MRP + % OFF row */}
+                <div className="mt-3 flex flex-wrap items-center gap-2.5 sm:gap-3">
+                  <span className="font-serif text-[28px] font-extrabold leading-none tracking-[-0.02em] text-[#4a0b33] sm:text-[32px]">
+                    {formatCurrency(offerPrice)}
+                  </span>
+                  {mrp > offerPrice && (
+                    <span className="text-[15px] font-medium text-[#8a7c77] line-through sm:text-[16px]">
+                      {formatCurrency(mrp)}
+                    </span>
+                  )}
+                  {discount > 0 && (
+                    <span className="rounded-full border border-[#e2b653] bg-gradient-to-b from-[#7a1653] to-[#43072d] px-3 py-1 text-[11px] font-bold uppercase tracking-[0.04em] text-white shadow-[0_3px_10px_-2px_rgba(74,15,53,0.38)]">
+                      {discount}% OFF
+                    </span>
+                  )}
+                </div>
+
+                {/* Description */}
                 {description && (
-                  <p className="mt-4 line-clamp-4 text-sm leading-6 text-[var(--brand-muted)]">
+                  <p className="mt-3 line-clamp-4 text-[13px] leading-[1.6] text-[#453139] sm:text-[13.5px]">
                     {description}
                   </p>
                 )}
-                <fieldset className="mt-5">
-                  <legend className="mb-2 text-sm font-bold text-[var(--brand-text)]">
-                    Choose color
-                  </legend>
-                  <div className="flex flex-wrap gap-2">
+
+                <div className="my-3.5">
+                  <FiligreeDivider />
+                </div>
+
+                {/* Choose Color */}
+                <div className="flex flex-wrap items-center gap-3">
+                  <span className="flex min-w-[116px] items-center gap-2 text-[13px] font-bold text-[#3a0a29]">
+                    <Palette size={16} strokeWidth={1.9} aria-hidden="true" className="text-[#5e1241]" />
+                    Choose Color
+                  </span>
+                  <div className="flex flex-wrap gap-2.5">
                     {colorVariants.map((variant, index) => {
                       const colorName = variant.colorName || variant.color || `Color ${index + 1}`;
                       const variantImage = getImageSources(variant.images)[0];
+                      const isSelected = selectedVariant === variant;
                       return (
                         <button
                           key={`${colorName}-${index}`}
                           type="button"
                           aria-label={`Choose ${colorName}`}
                           title={colorName}
-                          aria-pressed={selectedVariant === variant}
+                          aria-pressed={isSelected}
                           onClick={() => {
                             setSelectedVariantIndex(index);
                             setSelectedSize("");
                             setSelectedQuickImage(0);
                             setSelectedQuantity(1);
                           }}
-                          className={`inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border p-1 transition ${
-                            selectedVariant === variant
-                              ? "border-[var(--brand-primary)] bg-[var(--brand-primary)]/5 text-[var(--brand-primary-dark)] ring-2 ring-[var(--brand-primary)]/10"
-                              : "border-[var(--brand-border)] text-[var(--brand-text)] hover:border-[var(--brand-primary)]"
+                          className={`relative h-[56px] w-[52px] shrink-0 overflow-visible rounded-xl border-2 bg-[#f7ece0] p-[2px] transition ${
+                            isSelected
+                              ? "border-[#5e1241] shadow-[0_4px_12px_-3px_rgba(74,15,53,0.3)]"
+                              : "border-[#dfc082] hover:border-[#b98322]"
                           }`}
                         >
                           {variantImage ? (
                             <img
                               src={variantImage}
                               alt=""
-                              className="h-full w-full rounded-lg border border-black/10 object-contain"
+                              className="h-full w-full rounded-[8px] object-cover object-top"
                             />
                           ) : (
                             <span
-                              className="h-8 w-8 rounded-full border border-black/10"
+                              className="block h-full w-full rounded-[8px] border border-black/10"
                               style={{ backgroundColor: variant.colorHex || variant.color_hex || variant.color || "var(--brand-primary)" }}
                             />
+                          )}
+                          {isSelected && (
+                            <span
+                              aria-hidden="true"
+                              className="absolute -bottom-1.5 -right-1.5 flex h-5 w-5 items-center justify-center rounded-full border-2 border-[#fffaf2] bg-[#5e1241] text-white shadow-sm"
+                            >
+                              <Check size={10} strokeWidth={3.2} />
+                            </span>
                           )}
                         </button>
                       );
                     })}
                   </div>
-                </fieldset>
+                </div>
 
-                <fieldset className="mt-4">
-                  <legend className="mb-2 text-sm font-bold text-[var(--brand-text)]">
-                    Choose size:{" "}
-                    <span className="font-medium text-[var(--brand-muted)]">
-                      {activeSize || "Choose a size"}
-                    </span>
-                  </legend>
+                {/* Choose Size */}
+                <div className="mt-4 flex flex-wrap items-center gap-3">
+                  <span className="flex min-w-[116px] items-center gap-2 text-[13px] font-bold text-[#3a0a29]">
+                    <Ruler size={16} strokeWidth={1.9} aria-hidden="true" className="text-[#5e1241]" />
+                    Choose Size
+                  </span>
                   {selectedVariant ? (
                     <div className="flex flex-wrap gap-2">
                       {sizeOptions.map((size) => {
                         const sizeStock = getVariantAvailableStock(product, selectedVariant, size);
+                        const isSelected = activeSize === size;
                         return (
                           <button
                             key={size}
                             type="button"
                             disabled={sizeStock < 1}
-                            aria-pressed={activeSize === size}
+                            aria-pressed={isSelected}
                             title={sizeStock > 0 ? `${sizeStock} in stock` : "Out of stock"}
                             onClick={() => {
                               setSelectedSize(size);
                               setSelectedQuantity(1);
                             }}
-                            className={`min-h-9 min-w-9 rounded-lg border px-2 text-xs font-bold transition sm:min-w-10 xl:min-h-10 xl:min-w-12 xl:px-3 ${
-                              activeSize === size
-                                ? "border-[var(--brand-primary)] bg-[var(--brand-primary)] text-white"
-                                : "border-[var(--brand-border)] text-[var(--brand-text)] hover:border-[var(--brand-primary)]"
-                            } disabled:cursor-not-allowed disabled:opacity-40`}
+                            className={`min-h-[34px] min-w-[48px] rounded-full border px-3.5 text-[12px] font-bold transition ${
+                              isSelected
+                                ? "border-[#d9ae57] bg-gradient-to-b from-[#7a1653] to-[#43072d] text-white shadow-[0_3px_10px_-2px_rgba(74,15,53,0.35)]"
+                                : "border-[#dfc28b] bg-[#fffdf8] text-[#3f0a2c] hover:border-[#b98322] hover:bg-[#fdf2e2]"
+                            } disabled:cursor-not-allowed disabled:opacity-45`}
                           >
                             {size}
                           </button>
@@ -609,29 +779,30 @@ const ProductCard = ({
                       })}
                     </div>
                   ) : (
-                    <p className="text-xs text-[var(--brand-muted)]">Choose a color first to see available sizes.</p>
+                    <p className="text-xs text-[#755e59]">Choose a color first to see available sizes.</p>
                   )}
-                  {selectedVariant && (
-                    <p className={`mt-3 flex items-center gap-1.5 text-xs font-semibold ${inStock ? "text-emerald-700" : "text-[var(--brand-danger)]"}`}>
-                      {inStock ? <Check size={14} aria-hidden="true" /> : <MessageSquareText size={14} aria-hidden="true" />}
-                      {inStock ? `${selectedStock} available` : "Out of stock"}
-                    </p>
-                  )}
-                </fieldset>
+                </div>
 
-                <div className="mt-4 flex items-center gap-3">
-                  <span className="text-sm font-bold text-[var(--brand-text)]">Quantity</span>
-                  <div className="flex items-center overflow-hidden rounded-lg border border-[var(--brand-border)]">
+                {/* Quantity */}
+                <div className="mt-4 flex flex-wrap items-center gap-3">
+                  <span className="flex min-w-[116px] items-center gap-2 text-[13px] font-bold text-[#3a0a29]">
+                    <Box size={16} strokeWidth={1.9} aria-hidden="true" className="text-[#5e1241]" />
+                    Quantity
+                  </span>
+                  <div className="inline-flex h-[34px] items-center rounded-full border border-[#dfc28b] bg-[#fffdf8] px-1">
                     <button
                       type="button"
                       onClick={() => setSelectedQuantity(Math.max(1, safeSelectedQuantity - 1))}
                       disabled={safeSelectedQuantity <= 1}
                       aria-label="Decrease quantity"
-                      className="p-2 text-[var(--brand-text)] transition hover:bg-[var(--brand-surface)] disabled:cursor-not-allowed disabled:opacity-40"
+                      className="flex h-7 w-7 items-center justify-center rounded-full text-[#450a2f] transition hover:bg-[#f6e8d6] disabled:cursor-not-allowed disabled:opacity-40"
                     >
-                      <Minus size={14} aria-hidden="true" />
+                      <Minus size={13} strokeWidth={2.4} aria-hidden="true" />
                     </button>
-                    <span className="min-w-9 text-center text-sm font-semibold text-[var(--brand-text)]" aria-live="polite">
+                    <span
+                      className="min-w-[32px] text-center text-[13px] font-bold text-[#3a0a29]"
+                      aria-live="polite"
+                    >
                       {safeSelectedQuantity}
                     </span>
                     <button
@@ -639,26 +810,52 @@ const ProductCard = ({
                       onClick={() => setSelectedQuantity(Math.min(selectedStock, safeSelectedQuantity + 1))}
                       disabled={!inStock || safeSelectedQuantity >= selectedStock}
                       aria-label={`Increase quantity up to ${selectedStock} available`}
-                      className="p-2 text-[var(--brand-text)] transition hover:bg-[var(--brand-surface)] disabled:cursor-not-allowed disabled:opacity-40"
+                      className="flex h-7 w-7 items-center justify-center rounded-full text-[#450a2f] transition hover:bg-[#f6e8d6] disabled:cursor-not-allowed disabled:opacity-40"
                     >
-                      <Plus size={14} aria-hidden="true" />
+                      <Plus size={13} strokeWidth={2.4} aria-hidden="true" />
                     </button>
                   </div>
-                  <span className="text-xs text-[var(--brand-muted)]">Max {selectedStock}</span>
+                  <span className="text-[12px] font-medium text-[#755e59]">
+                    <span className="mr-2 text-[#d4bea5]">|</span>
+                    Max {selectedStock}
+                  </span>
                 </div>
 
+                {/* Action buttons */}
+                <div className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2">
+                  <button
+                    type="button"
+                    onClick={() => handleQuickViewSubmit("add")}
+                    disabled={submitting || !inStock}
+                    className="luxury-card-btn inline-flex min-h-[46px] items-center justify-center gap-2 rounded-full px-5 text-[14px] font-bold tracking-[0.01em] text-white transition hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-55 disabled:hover:translate-y-0"
+                  >
+                    <ShoppingCart size={17} strokeWidth={2.1} aria-hidden="true" />
+                    {submitting && submittingAction === "add" ? "Adding..." : "Add to Cart"}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleQuickViewSubmit("buy")}
+                    disabled={submitting || !inStock}
+                    className="luxury-card-btn-gold inline-flex min-h-[46px] items-center justify-center gap-2 rounded-full px-5 text-[14px] font-bold tracking-[0.01em] text-[#3d0728] transition hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-55 disabled:hover:translate-y-0"
+                  >
+                    <Zap size={16} fill="currentColor" aria-hidden="true" />
+                    {submitting && submittingAction === "buy" ? "Preparing..." : "Buy Now"}
+                  </button>
+                </div>
+
+                {/* Additional product details */}
                 {additionalDetails.length > 0 && (
-                  <div className="mt-5 rounded-xl border border-[var(--brand-border)] bg-[var(--brand-background)]/60 p-3">
-                    <h3 className="text-xs font-extrabold uppercase tracking-wide text-[var(--brand-primary-dark)]">
+                  <div className="mt-5 rounded-2xl border border-[#e3c894]/80 bg-[#fffaf2]/80 p-3.5">
+                    <h3 className="text-[11px] font-extrabold uppercase tracking-[0.08em] text-[#5e1241]">
                       Product details
                     </h3>
                     <dl className="mt-2 grid grid-cols-2 gap-x-3 gap-y-2">
                       {additionalDetails.map(([label, value]) => (
                         <div key={label} className="min-w-0">
-                          <dt className="truncate text-[10px] font-semibold text-[var(--brand-muted)]">
+                          <dt className="truncate text-[10px] font-semibold text-[#7d6861]">
                             {label.replace(/([A-Z])/g, " $1").trim()}
                           </dt>
-                          <dd className="truncate text-xs font-bold text-[var(--brand-text)]">
+                          <dd className="truncate text-xs font-bold text-[#3a0a29]">
                             {String(value)}
                           </dd>
                         </div>
@@ -668,26 +865,6 @@ const ProductCard = ({
                 )}
               </div>
             </div>
-            <footer className="grid shrink-0 grid-cols-2 gap-2 border-t border-[var(--brand-primary)]/10 bg-white px-4 py-3 sm:px-5 md:flex md:justify-end md:px-6 md:py-4">
-              <button
-                type="button"
-                onClick={() => handleQuickViewSubmit("add")}
-                disabled={submitting || !inStock}
-                className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl bg-[var(--brand-primary)] px-2 text-xs font-bold text-white transition hover:bg-[var(--brand-primary-dark)] disabled:cursor-not-allowed disabled:opacity-60 sm:gap-2 sm:text-sm md:min-w-36 md:px-4"
-              >
-                <ShoppingCart size={15} aria-hidden="true" />
-                {submitting && submittingAction === "add" ? "Adding..." : "Add to Cart"}
-              </button>
-              <button
-                type="button"
-                onClick={() => handleQuickViewSubmit("buy")}
-                disabled={submitting || !inStock}
-                className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl bg-[var(--brand-gold)] px-2 text-xs font-bold text-[var(--brand-primary-dark)] transition hover:bg-[var(--brand-gold-light)] disabled:cursor-not-allowed disabled:opacity-60 sm:gap-2 sm:text-sm md:min-w-36 md:px-4"
-              >
-                <Zap size={15} fill="currentColor" aria-hidden="true" />
-                {submitting && submittingAction === "buy" ? "Preparing checkout..." : "Buy Now"}
-              </button>
-            </footer>
           </section>
         </div>,
         document.body,

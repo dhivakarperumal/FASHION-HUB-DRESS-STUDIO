@@ -221,6 +221,24 @@ body {
     0 -2px 6px rgba(180, 124, 24, 0.22) inset;
 }
 
+.luxury-card-btn-gold {
+  background: linear-gradient(180deg, #fae297 0%, #f0c451 54%, #dfa129 100%);
+  border: 1.5px solid #c98f1e;
+  box-shadow:
+    0 6px 16px -4px rgba(176, 118, 18, 0.42),
+    inset 0 2px 3px rgba(255, 250, 224, 0.72),
+    inset 0 -3px 7px rgba(154, 96, 10, 0.28);
+}
+
+.luxury-card-btn-gold:hover:not(:disabled) {
+  background: linear-gradient(180deg, #fce9a8 0%, #f4cd63 54%, #e5aa34 100%);
+  border-color: #b87e14;
+  box-shadow:
+    0 8px 20px -4px rgba(176, 118, 18, 0.5),
+    inset 0 2px 3px rgba(255, 252, 232, 0.85),
+    inset 0 -3px 7px rgba(154, 96, 10, 0.32);
+}
+
 .luxury-card-medallion {
   background: radial-gradient(circle at 30% 25%, #8d1f61 0%, #560b39 58%, #340421 100%);
   border: 2px solid #f4cf72;
