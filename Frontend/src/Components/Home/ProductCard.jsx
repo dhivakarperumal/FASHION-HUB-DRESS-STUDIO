@@ -413,13 +413,13 @@ const ProductCard = ({
             type="button"
             onClick={openQuickView}
             tabIndex={isDuplicate ? -1 : undefined}
-            className="luxury-card-btn-light relative flex h-[40px] flex-1 items-center justify-center gap-2 overflow-hidden rounded-full px-3 text-[12.5px] font-bold tracking-[0.01em] text-[#4a0e34] transition-all duration-200 hover:-translate-y-0.5 hover:text-[#681448]"
+            className="luxury-card-btn relative flex h-[40px] flex-1 items-center justify-center gap-2 overflow-hidden rounded-full px-3 text-[12.5px] font-bold tracking-[0.01em] text-white transition-all duration-200 hover:-translate-y-0.5"
           >
             <span
               aria-hidden="true"
-              className="pointer-events-none absolute left-4 top-0.5 h-1 w-8 rounded-full bg-gradient-to-r from-transparent via-white/90 to-transparent blur-[1px]"
+              className="pointer-events-none absolute left-4 top-0.5 h-1 w-8 rounded-full bg-gradient-to-r from-transparent via-[#fff0b8]/75 to-transparent blur-[1px]"
             />
-            <ShoppingCart size={15} strokeWidth={2.2} aria-hidden="true" />
+            <ShoppingCart size={15} strokeWidth={2.1} aria-hidden="true" />
             <span className="whitespace-nowrap">Add to Cart</span>
           </button>
 
@@ -429,9 +429,9 @@ const ProductCard = ({
             tabIndex={isDuplicate ? -1 : undefined}
             aria-label={`Quick view ${product.name}`}
             title="Quick view"
-            className="luxury-card-btn flex h-[40px] w-[40px] shrink-0 items-center justify-center rounded-full text-white transition-all duration-200 hover:-translate-y-0.5"
+            className="luxury-card-btn-light flex h-[40px] w-[40px] shrink-0 items-center justify-center rounded-full text-[#4a0e34] transition-all duration-200 hover:-translate-y-0.5 hover:text-[#681448]"
           >
-            <Eye size={17} strokeWidth={2} aria-hidden="true" />
+            <Eye size={17} strokeWidth={2.1} aria-hidden="true" />
           </button>
         </div>
       </div>
