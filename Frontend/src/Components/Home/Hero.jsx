@@ -338,7 +338,7 @@ const Hero = () => {
         <section
           aria-label="Loading featured collection"
           role="status"
-          className="relative h-[480px] overflow-hidden bg-[#f9efe8] sm:h-[580px] md:h-[680px] xl:h-[min(94vh,840px)] xl:min-h-[700px]"
+          className="relative h-[455px] overflow-hidden bg-[#f9efe8] sm:h-[550px] md:h-[620px] xl:h-[min(89vh,770px)] xl:min-h-[640px]"
         >
           <HomeSkeleton className="absolute inset-0 rounded-none bg-gradient-to-br from-[#f3e6dc] via-[#fbf3ec] to-[#f1dfcf]" />
           <PageContainer className="relative flex h-full items-end justify-center pb-10 sm:pb-12 md:items-center md:justify-start md:pb-10 md:pt-[78px] xl:pt-[84px]">
@@ -366,8 +366,8 @@ const Hero = () => {
           className={`relative select-none touch-pan-y overflow-hidden bg-[#fbf2e7] ${
             banners.length > 1 ? "cursor-grab active:cursor-grabbing" : ""
           } ${
-            hasMobileArtwork ? "aspect-[16/9]" : "h-[480px]"
-          } md:aspect-auto md:h-[680px] xl:h-[min(94vh,840px)] xl:min-h-[700px]`}
+            hasMobileArtwork ? "aspect-[16/9]" : "h-[455px]"
+          } md:aspect-auto md:h-[620px] xl:h-[min(89vh,770px)] xl:min-h-[640px]`}
         >
           {banners.map((banner, index) => {
             const isActive = index === activeIndex;
@@ -503,7 +503,7 @@ const Hero = () => {
       ) : (
         <section
           aria-label="Featured collection"
-          className="relative flex min-h-[480px] items-center overflow-hidden bg-gradient-to-br from-[#fdf4ee] via-[#f8ebe0] to-[#f1dfd0] text-[#450e31] md:min-h-[680px] xl:min-h-[700px]"
+          className="relative flex min-h-[455px] items-center overflow-hidden bg-gradient-to-br from-[#fdf4ee] via-[#f8ebe0] to-[#f1dfd0] text-[#450e31] md:min-h-[620px] xl:min-h-[640px]"
         >
           <PageContainer className="py-10 md:pb-10 md:pt-[84px]">
             <div className="mx-auto max-w-[540px] text-center md:mx-0 md:text-left">

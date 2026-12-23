@@ -3,7 +3,6 @@ import { useContext, useEffect, useMemo, useRef, useState } from "react";
 import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
 import {
   Heart,
-  Home,
   Search,
   ShoppingBag,
   UserRound,
@@ -18,6 +17,21 @@ import {
   PackageSearch,
   ShieldCheck,
 } from "lucide-react";
+import {
+  RiDiscountPercentFill,
+  RiDiscountPercentLine,
+  RiHomeHeartFill,
+  RiHomeHeartLine,
+  RiLayoutGridFill,
+  RiLayoutGridLine,
+  RiPagesFill,
+  RiPagesLine,
+  RiPhoneLine,
+  RiShieldCheckLine,
+  RiSparkling2Line,
+  RiStore2Fill,
+  RiStore2Line,
+} from "react-icons/ri";
 import PageContainer from "./PageContainer";
 import CartDrawer from "./CartDrawer";
 import WishlistDrawer from "./WishlistDrawer";
@@ -29,10 +43,10 @@ import { getProductImageUrl } from "../Home/productDisplay";
 import { SkeletonBlock } from "./Skeletons";
 
 const INFO_PAGES = [
-  { label: "About Us", to: "/about" },
-  { label: "Offers", to: "/offers" },
-  { label: "Contact Us", to: "/contactus" },
-  { label: "Privacy Policy", to: "/privacy-policy" },
+  { label: "About Us", to: "/about", Icon: RiSparkling2Line },
+  { label: "Offers", to: "/offers", Icon: RiDiscountPercentLine, ActiveIcon: RiDiscountPercentFill },
+  { label: "Contact Us", to: "/contactus", Icon: RiPhoneLine },
+  { label: "Privacy Policy", to: "/privacy-policy", Icon: RiShieldCheckLine },
 ];
 
 const PAGE_MENU_ITEMS = INFO_PAGES.filter(({ to }) =>
@@ -243,11 +257,13 @@ const Navbar = () => {
 
   const navLinkClass = ({ isActive }) => getDesktopNavItemClass(isActive);
 
-  const iconCircleClass =
-    "liquid-glass-orb flex h-10 w-10 items-center justify-center rounded-full text-[#4a1638] transition-all duration-200 group-hover:-translate-y-0.5 group-hover:text-[#6a1f50]";
+  const iconCircleClass = isScrolled
+    ? "flex h-10 w-10 items-center justify-center rounded-full border border-[var(--brand-border)] bg-[#fcf7f2] text-[#4a1638] transition-all duration-200 group-hover:-translate-y-0.5 group-hover:border-[var(--brand-gold)]/70 group-hover:bg-[#f6ebdf] group-hover:text-[#6a1f50]"
+    : "liquid-glass-orb flex h-10 w-10 items-center justify-center rounded-full text-[#4a1638] transition-all duration-200 group-hover:-translate-y-0.5 group-hover:text-[#6a1f50]";
 
-  const iconButtonClass =
-    "liquid-glass-orb relative flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[#4a1638] transition-all duration-200 hover:-translate-y-0.5 hover:text-[#6a1f50]";
+  const iconButtonClass = isScrolled
+    ? "relative flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[var(--brand-border)] bg-[#fcf7f2] text-[#4a1638] transition-all duration-200 hover:-translate-y-0.5 hover:border-[var(--brand-gold)]/70 hover:bg-[#f6ebdf] hover:text-[#6a1f50]"
+    : "liquid-glass-orb relative flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[#4a1638] transition-all duration-200 hover:-translate-y-0.5 hover:text-[#6a1f50]";
 
   const glassDropdownClass =
     "border border-white/85 bg-[#fffaf6]/92 backdrop-blur-xl shadow-[0_20px_48px_-12px_rgba(74,15,53,0.22)]";
@@ -422,31 +438,51 @@ const Navbar = () => {
   return (
     <>
     <header
-      className={`sticky top-0 z-50 w-full px-2.5 pt-0 transition-all duration-300 sm:px-4 lg:px-[2.5%] [&_a]:cursor-pointer [&_button]:cursor-pointer ${
+      className={`sticky top-0 z-50 w-full pt-0 transition-all duration-300 [&_a]:cursor-pointer [&_button]:cursor-pointer ${
+        isScrolled
+          ? "px-0"
+          : "px-2.5 sm:px-4 lg:px-[2.5%]"
+      } ${
         isHomePage
           ? "pointer-events-none pb-2 md:-mb-[63px] md:pb-0 xl:-mb-[67px]"
-          : "bg-[var(--brand-background)]/85 pb-2 backdrop-blur-sm"
+          : isScrolled
+            ? "bg-white pb-0"
+            : "bg-[var(--brand-background)] pb-2"
       }`}
     >
-      {/* Main floating liquid glass pill navbar */}
+      {/* Main navbar: liquid glass pill at top, solid full-width bar when scrolled */}
       <nav
-        className={`liquid-glass-nav pointer-events-auto relative mx-auto max-w-[1680px] rounded-full text-[#351329] transition-all duration-300 ${
-          isScrolled ? "liquid-glass-nav--scrolled" : ""
+        className={`pointer-events-auto relative mx-auto text-[#351329] transition-all duration-300 ${
+          isScrolled
+            ? "liquid-glass-nav--scrolled w-full max-w-none rounded-none"
+            : "liquid-glass-nav max-w-[1680px] rounded-full"
         }`}
       >
-        {/* Top curved specular sheen */}
-        <span
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-x-4 top-[1px] h-[44%] rounded-full bg-gradient-to-b from-white/55 via-white/15 to-transparent"
-        />
+        {/* Top curved specular sheen (only in glass mode) */}
+        {!isScrolled && (
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-4 top-[1px] h-[44%] rounded-full bg-gradient-to-b from-white/55 via-white/15 to-transparent"
+          />
+        )}
 
-        <div className="relative flex min-h-[56px] items-center justify-between gap-2 pl-0 pr-2.5 py-0 sm:min-h-[60px] sm:pr-3 xl:h-[64px] xl:gap-3 xl:pr-3">
+        <div
+          className={`relative flex min-h-[56px] items-center justify-between gap-2 py-0 sm:min-h-[60px] xl:h-[64px] xl:gap-3 ${
+            isScrolled
+              ? "mx-auto w-full max-w-[1700px] px-3 sm:px-5 lg:px-[3%]"
+              : "pl-0 pr-2.5 sm:pr-3 xl:pr-3"
+          }`}
+        >
 
-            {/* Logo glass capsule */}
+            {/* Logo */}
             <Link
               to="/"
               onClick={closeMenus}
-              className="liquid-glass-logo flex self-stretch shrink-0 items-center rounded-l-full rounded-r-[32px] px-4 py-1 transition-transform duration-200 hover:scale-[1.01] sm:px-6 xl:px-7"
+              className={`flex shrink-0 items-center transition-transform duration-200 hover:scale-[1.01] ${
+                isScrolled
+                  ? "py-1.5 pr-2"
+                  : "liquid-glass-logo self-stretch rounded-l-full rounded-r-[32px] px-4 py-1 sm:px-6 xl:px-7"
+              }`}
               aria-label="Fashion Hub & Dress Studio home"
             >
               <img
@@ -461,12 +497,19 @@ const Navbar = () => {
               <div className="flex items-center gap-0.5 2xl:gap-1.5">
 
                 <NavLink to="/" end className={navLinkClass}>
-                  {({ isActive }) => (
-                    <>
-                      {isActive && <Home size={14} strokeWidth={2} aria-hidden="true" />}
-                      <span>Home</span>
-                    </>
-                  )}
+                  {({ isActive }) => {
+                    const NavHomeIcon = isActive ? RiHomeHeartFill : RiHomeHeartLine;
+                    return (
+                      <>
+                        <NavHomeIcon
+                          size={16}
+                          aria-hidden="true"
+                          className={isActive ? "text-[#f7d889]" : "text-[#6e2155]/80"}
+                        />
+                        <span>Home</span>
+                      </>
+                    );
+                  }}
                 </NavLink>
 
                 <NavLink
@@ -476,7 +519,20 @@ const Navbar = () => {
                     isActive: navState.isActive && isShopPageActive,
                   })}
                 >
-                  Shop
+                  {({ isActive }) => {
+                    const active = isActive && isShopPageActive;
+                    const NavShopIcon = active ? RiStore2Fill : RiStore2Line;
+                    return (
+                      <>
+                        <NavShopIcon
+                          size={15.5}
+                          aria-hidden="true"
+                          className={active ? "text-[#f7d889]" : "text-[#6e2155]/80"}
+                        />
+                        <span>Shop</span>
+                      </>
+                    );
+                  }}
                 </NavLink>
 
                 {/* Category dropdown */}
@@ -495,7 +551,12 @@ const Navbar = () => {
                     aria-expanded={openDropdown === "categories"}
                     className={getDesktopNavItemClass(openDropdown === "categories" || hasCategoryFilter)}
                   >
-                    Categories
+                    {openDropdown === "categories" || hasCategoryFilter ? (
+                      <RiLayoutGridFill size={15.5} aria-hidden="true" className="text-[#f7d889]" />
+                    ) : (
+                      <RiLayoutGridLine size={15.5} aria-hidden="true" className="text-[#6e2155]/80" />
+                    )}
+                    <span>Categories</span>
                     <ChevronDown
                       size={14}
                       className={`transition-transform duration-300 ${
@@ -587,7 +648,20 @@ const Navbar = () => {
                       isActive: isInfoPageActive(DIRECT_INFO_PAGE),
                     })}
                   >
-                    {DIRECT_INFO_PAGE.label}
+                    {() => {
+                      const active = isInfoPageActive(DIRECT_INFO_PAGE);
+                      const NavOffersIcon = active ? RiDiscountPercentFill : RiDiscountPercentLine;
+                      return (
+                        <>
+                          <NavOffersIcon
+                            size={16}
+                            aria-hidden="true"
+                            className={active ? "text-[#f7d889]" : "text-[#6e2155]/80"}
+                          />
+                          <span>{DIRECT_INFO_PAGE.label}</span>
+                        </>
+                      );
+                    }}
                   </NavLink>
                 )}
 
@@ -605,7 +679,12 @@ const Navbar = () => {
                       openDropdown === "pages" || PAGE_MENU_ITEMS.some((page) => isInfoPageActive(page))
                     )}
                   >
-                    Pages
+                    {openDropdown === "pages" || PAGE_MENU_ITEMS.some((page) => isInfoPageActive(page)) ? (
+                      <RiPagesFill size={15.5} aria-hidden="true" className="text-[#f7d889]" />
+                    ) : (
+                      <RiPagesLine size={15.5} aria-hidden="true" className="text-[#6e2155]/80" />
+                    )}
+                    <span>Pages</span>
                     <ChevronDown
                       size={14}
                       className={`transition-transform duration-300 ${
@@ -616,21 +695,22 @@ const Navbar = () => {
 
                   {openDropdown === "pages" && (
                     <div className="absolute left-0 top-full z-50 pt-3">
-                      <div className={`min-w-[195px] rounded-2xl p-2 ${glassDropdownClass}`}>
-                        {PAGE_MENU_ITEMS.map((page) => (
+                      <div className={`min-w-[205px] rounded-2xl p-2 ${glassDropdownClass}`}>
+                        {PAGE_MENU_ITEMS.map(({ label, to, Icon: PageIcon }) => (
                           <NavLink
-                            key={page.to}
-                            to={page.to}
+                            key={to}
+                            to={to}
                             onClick={closeMenus}
                             className={({ isActive }) =>
-                              `block rounded-xl px-3.5 py-2.5 text-sm font-semibold transition ${
-                                isActive && isInfoPageActive(page)
+                              `flex items-center gap-2.5 rounded-xl px-3.5 py-2.5 text-sm font-semibold transition ${
+                                isActive && isInfoPageActive({ to })
                                   ? "bg-[#6e2155]/10 text-[#6e2155]"
                                   : "text-[#351329] hover:bg-[#f4c553]/15 hover:text-[#6e2155]"
                               }`
                             }
                           >
-                            {page.label}
+                            <PageIcon size={16} aria-hidden="true" className="shrink-0 text-[#6e2155]/80" />
+                            <span>{label}</span>
                           </NavLink>
                         ))}
                       </div>
@@ -846,28 +926,44 @@ const Navbar = () => {
                 end
                 onClick={closeMenus}
                 className={({ isActive }) =>
-                  `block rounded-xl px-4 py-3 text-sm font-semibold transition ${
+                  `flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-semibold transition ${
                     isActive
                       ? "bg-[var(--brand-surface)] text-primary ring-1 ring-[var(--brand-gold)]/45"
                       : "text-primary hover:bg-[var(--brand-surface)]"
                   }`
                 }
               >
-                Home
+                {({ isActive }) => {
+                  const NavHomeIcon = isActive ? RiHomeHeartFill : RiHomeHeartLine;
+                  return (
+                    <>
+                      <NavHomeIcon size={17} aria-hidden="true" />
+                      <span>Home</span>
+                    </>
+                  );
+                }}
               </NavLink>
 
               <NavLink
                 to="/explore"
                 onClick={closeMenus}
                 className={({ isActive }) =>
-                  `block rounded-xl px-4 py-3 text-sm font-semibold transition ${
+                  `flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-semibold transition ${
                   isActive && isShopPageActive
                       ? "bg-[var(--brand-surface)] text-primary ring-1 ring-[var(--brand-gold)]/45"
                       : "text-primary hover:bg-[var(--brand-surface)]"
                   }`
                 }
               >
-                Shop
+                {({ isActive }) => {
+                  const NavShopIcon = isActive && isShopPageActive ? RiStore2Fill : RiStore2Line;
+                  return (
+                    <>
+                      <NavShopIcon size={17} aria-hidden="true" />
+                      <span>Shop</span>
+                    </>
+                  );
+                }}
               </NavLink>
 
               <button
@@ -895,7 +991,14 @@ const Navbar = () => {
                   hasCategoryFilter ? "bg-[var(--brand-surface)] text-primary ring-1 ring-[var(--brand-gold)]/45" : "text-primary"
                 }`}
               >
-                Categories
+                <span className="flex items-center gap-3">
+                  {hasCategoryFilter ? (
+                    <RiLayoutGridFill size={17} aria-hidden="true" />
+                  ) : (
+                    <RiLayoutGridLine size={17} aria-hidden="true" />
+                  )}
+                  <span>Categories</span>
+                </span>
                 <ChevronDown
                   size={17}
                   className={`transition ${
@@ -922,22 +1025,34 @@ const Navbar = () => {
                 </div>
               )}
 
-              {INFO_PAGES.map((page) => (
-                <NavLink
-                  key={page.to}
-                  to={page.to}
-                  onClick={closeMenus}
-                  className={({ isActive }) =>
-                    `block rounded-xl px-4 py-3 text-sm font-semibold transition ${
-                      isActive && isInfoPageActive(page)
-                        ? "bg-[var(--brand-surface)] text-primary ring-1 ring-[var(--brand-gold)]/45"
-                        : "text-primary hover:bg-[var(--brand-surface)]"
-                    }`
-                  }
-                >
-                  {page.label}
-                </NavLink>
-              ))}
+              {INFO_PAGES.map((page) => {
+                const PageIcon = page.Icon;
+                const ActivePageIcon = page.ActiveIcon || page.Icon;
+                return (
+                  <NavLink
+                    key={page.to}
+                    to={page.to}
+                    onClick={closeMenus}
+                    className={({ isActive }) =>
+                      `flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-semibold transition ${
+                        isActive && isInfoPageActive(page)
+                          ? "bg-[var(--brand-surface)] text-primary ring-1 ring-[var(--brand-gold)]/45"
+                          : "text-primary hover:bg-[var(--brand-surface)]"
+                      }`
+                    }
+                  >
+                    {({ isActive }) => {
+                      const RenderedIcon = isActive && isInfoPageActive(page) ? ActivePageIcon : PageIcon;
+                      return (
+                        <>
+                          <RenderedIcon size={17} aria-hidden="true" />
+                          <span>{page.label}</span>
+                        </>
+                      );
+                    }}
+                  </NavLink>
+                );
+              })}
 
             </div>
           )}
