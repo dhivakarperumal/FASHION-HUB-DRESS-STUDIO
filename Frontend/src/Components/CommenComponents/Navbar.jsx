@@ -448,7 +448,7 @@ const Navbar = () => {
           : "px-2.5 sm:px-4 lg:px-[2.5%]"
       } ${
         isHomePage
-          ? "pointer-events-none pb-2 md:-mb-[63px] md:pb-0 xl:-mb-[67px]"
+          ? "pointer-events-none pb-2 md:pb-0"
           : isScrolled
             ? "bg-white pb-0"
             : "bg-[var(--brand-background)] pb-2"
