@@ -167,7 +167,7 @@ const CategoryShowcase = () => {
           ref={categoriesTrackRef}
           aria-label={loading ? "Loading categories" : "All clothing categories"}
           aria-busy={loading}
-          className="flex snap-x snap-mandatory gap-3.5 overflow-x-auto scroll-smooth pb-5 pt-3 sm:gap-4 xl:gap-4"
+          className="flex snap-x snap-mandatory gap-3 overflow-x-auto scroll-smooth pb-5 pt-3 sm:gap-3.5 xl:gap-3.5"
           role={loading ? "status" : "region"}
           onMouseEnter={() => setAutoScrollPaused(true)}
           onMouseLeave={() => setAutoScrollPaused(false)}
@@ -179,20 +179,20 @@ const CategoryShowcase = () => {
           }}
         >
           {loading
-            ? [0, 1, 2, 3, 4, 5, 6, 7].map((item) => (
+            ? [0, 1, 2, 3, 4, 5, 6, 7, 8].map((item) => (
               <div
                 key={item}
                 aria-hidden="true"
-                className="flex flex-[0_0_150px] flex-col items-center sm:flex-[0_0_164px] lg:flex-[0_0_calc((100%-5rem)/6)] xl:flex-[0_0_calc((100%-7rem)/8)]"
+                className="flex flex-[0_0_132px] flex-col items-center sm:flex-[0_0_144px] lg:flex-[0_0_calc((100%-4.375rem)/6)] xl:flex-[0_0_calc((100%-7rem)/9)]"
               >
-                <div className="relative z-10 aspect-[10/11] w-full rounded-full bg-gradient-to-br from-[#f6d98e] via-[#c78f28] to-[#f1cd74] p-[3px] shadow-[0_8px_16px_-4px_rgba(74,15,53,0.22)]">
+                <div className="relative z-10 aspect-[1/1.05] w-full rounded-full bg-gradient-to-br from-[#f6d98e] via-[#c78f28] to-[#f1cd74] p-[3px] shadow-[0_8px_16px_-4px_rgba(74,15,53,0.22)]">
                   <HomeSkeleton className="h-full w-full rounded-full border-[2px] border-[#fff9f0]" />
                 </div>
-                <div className="relative -mt-[36%] flex w-[94%] flex-col items-center px-2 pb-3.5 pt-[40%]">
+                <div className="relative -mt-[36%] flex w-[94%] flex-col items-center px-1.5 pb-3 pt-[40%]">
                   <CategoryTabShape uid={`skeleton-${item}`} />
                   <div className="relative z-10 flex w-full flex-col items-center gap-1.5">
-                    <HomeSkeleton className="h-3.5 w-4/5" />
-                    <HomeSkeleton className="h-7 w-7 rounded-full" />
+                    <HomeSkeleton className="h-3 w-4/5" />
+                    <HomeSkeleton className="h-6.5 w-6.5 rounded-full sm:h-7 sm:w-7" />
                   </div>
                 </div>
               </div>
@@ -212,10 +212,10 @@ const CategoryShowcase = () => {
                 data-category-loop-point={isDuplicate && categoryIndex === 0 ? "" : undefined}
                 aria-hidden={isDuplicate}
                 tabIndex={isDuplicate ? -1 : undefined}
-                className="group flex flex-[0_0_150px] snap-start flex-col items-center text-center transition-transform duration-300 hover:-translate-y-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-primary)] focus-visible:ring-offset-2 sm:flex-[0_0_164px] lg:flex-[0_0_calc((100%-5rem)/6)] xl:flex-[0_0_calc((100%-7rem)/8)]"
+                className="group flex flex-[0_0_132px] snap-start flex-col items-center text-center transition-transform duration-300 hover:-translate-y-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-primary)] focus-visible:ring-offset-2 sm:flex-[0_0_144px] lg:flex-[0_0_calc((100%-4.375rem)/6)] xl:flex-[0_0_calc((100%-7rem)/9)]"
               >
                 {/* Vertical stadium-capsule gold-rimmed photo */}
-                <span className="relative z-10 block aspect-[10/11] w-full rounded-full bg-gradient-to-br from-[#f8de96] via-[#c78d24] to-[#f2ce74] p-[3px] shadow-[0_7px_14px_-3px_rgba(74,15,53,0.32),0_2px_5px_rgba(120,76,12,0.22)] ring-1 ring-[#fff8eb]/90 transition-all duration-300 group-hover:from-[#fbe5a8] group-hover:via-[#d99e30] group-hover:to-[#f6d986]">
+                <span className="relative z-10 block aspect-[1/1.05] w-full rounded-full bg-gradient-to-br from-[#f8de96] via-[#c78d24] to-[#f2ce74] p-[3px] shadow-[0_7px_14px_-3px_rgba(74,15,53,0.32),0_2px_5px_rgba(120,76,12,0.22)] ring-1 ring-[#fff8eb]/90 transition-all duration-300 group-hover:from-[#fbe5a8] group-hover:via-[#d99e30] group-hover:to-[#f6d986]">
                   <span className="block h-full w-full overflow-hidden rounded-full border-[1.5px] border-[#fffaf2] bg-[#f8efe6]">
                     <img
                       src={image}
@@ -230,21 +230,21 @@ const CategoryShowcase = () => {
                 </span>
 
                 {/* Compact straight-sided cream tab tucked snugly beneath the frame */}
-                <span className="relative -mt-[36%] flex w-[94%] flex-col items-center px-2 pb-3.5 pt-[40%] sm:pb-4">
+                <span className="relative -mt-[36%] flex w-[94%] flex-col items-center px-1.5 pb-3 pt-[40%]">
                   <CategoryTabShape uid={`cat-${index}-${category.id}`} />
 
                   {/* Category title */}
-                  <span className="relative z-10 flex w-full items-center justify-center px-0.5 font-serif text-[12.5px] font-bold leading-[1.15] tracking-[-0.015em] text-[#1a0913] transition-colors group-hover:text-[#6b1048] sm:text-[13.5px]">
+                  <span className="relative z-10 flex w-full items-center justify-center px-0.5 font-serif text-[11.5px] font-bold leading-[1.15] tracking-[-0.015em] text-[#1a0913] transition-colors group-hover:text-[#6b1048] sm:text-[12px] 2xl:text-[13px]">
                     <span className="line-clamp-2">{category.name}</span>
                   </span>
 
                   {/* Glossy royal plum arrow button */}
                   <span
                     aria-hidden="true"
-                    className="relative z-10 mt-1.5 flex h-7 w-7 items-center justify-center rounded-full border border-[#a14681]/45 bg-gradient-to-b from-[#82115d] via-[#5c0841] to-[#3a0328] text-white shadow-[0_4px_9px_-2px_rgba(74,15,53,0.45),inset_0_1px_2px_rgba(255,215,244,0.4),inset_0_-2px_4px_rgba(24,1,16,0.5)] transition-all duration-300 group-hover:scale-105 group-hover:from-[#96176b] group-hover:to-[#470531] sm:h-[29px] sm:w-[29px]"
+                    className="relative z-10 mt-1.5 flex h-6.5 w-6.5 items-center justify-center rounded-full border border-[#a14681]/45 bg-gradient-to-b from-[#82115d] via-[#5c0841] to-[#3a0328] text-white shadow-[0_4px_9px_-2px_rgba(74,15,53,0.45),inset_0_1px_2px_rgba(255,215,244,0.4),inset_0_-2px_4px_rgba(24,1,16,0.5)] transition-all duration-300 group-hover:scale-105 group-hover:from-[#96176b] group-hover:to-[#470531] sm:h-7 sm:w-7"
                   >
                     <ArrowRight
-                      size={13.5}
+                      size={12.5}
                       strokeWidth={2.5}
                       className="transition-transform duration-300 group-hover:translate-x-0.5"
                     />
