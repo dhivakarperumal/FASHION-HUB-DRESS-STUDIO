@@ -426,16 +426,15 @@ const ProductCard = ({
             <span className="whitespace-nowrap">Add to Cart</span>
           </button>
 
-          <button
-            type="button"
-            onClick={openQuickView}
+          <Link
+            to={`/product/${product.id}`}
             tabIndex={isDuplicate ? -1 : undefined}
-            aria-label={`Quick view ${product.name}`}
-            title="Quick view"
+            aria-label={`View ${product.name} details`}
+            title="Product details"
             className="luxury-card-btn-light flex h-[40px] w-[40px] shrink-0 items-center justify-center rounded-full text-[#4a0e34] transition-all duration-200 hover:-translate-y-0.5 hover:text-[#681448]"
           >
             <Eye size={17} strokeWidth={2.1} aria-hidden="true" />
-          </button>
+          </Link>
         </div>
       </div>
 
