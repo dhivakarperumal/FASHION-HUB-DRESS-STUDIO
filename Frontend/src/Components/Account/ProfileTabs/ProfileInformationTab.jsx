@@ -5,6 +5,7 @@ import { AuthContext } from "../../../PrivateRouter/AuthContext";
 import api from "../../../api";
 import { resolveBackendImageUrl } from "../../Home/productDisplay";
 import { profileInputClass } from "./profileStyles";
+import { FiligreeDivider } from "./ProfileThemeElements";
 
 const ProfileInformationTab = ({ profile, setProfile }) => {
   const { user, login } = useContext(AuthContext);
@@ -70,49 +71,99 @@ const ProfileInformationTab = ({ profile, setProfile }) => {
 
   return (
     <form onSubmit={saveProfile} className="p-5 sm:p-7">
-      <div className="grid gap-6 lg:grid-cols-[170px_minmax(0,1fr)]">
-        <div className="flex flex-col items-center gap-3">
-          <div className="flex h-40 w-40 items-center justify-center overflow-hidden rounded-2xl border border-[#e8cbbd] bg-[#f9eee5] text-4xl font-bold text-[var(--brand-primary)]">
-            {profile.profile_image
-              ? <img src={resolveBackendImageUrl(profile.profile_image)} alt={`${displayName}'s profile`} className="h-full w-full object-cover" />
-              : initials}
+      <div className="grid gap-6 lg:grid-cols-[190px_minmax(0,1fr)]">
+        <div className="flex flex-col items-center gap-3.5 rounded-[18px] border-[1.5px] border-[#d9ae57]/75 bg-gradient-to-b from-[#fffdf9]/85 to-[#f8ebda]/70 p-4 backdrop-blur-md shadow-[inset_0_1px_0_rgba(255,255,255,0.95)]">
+          <div className="flex h-36 w-36 items-center justify-center overflow-hidden rounded-2xl border-[2px] border-[#dfb55d] bg-gradient-to-br from-[#fcefd7] via-[#f6e1bc] to-[#e9c888] p-1 text-4xl font-bold text-[#4a0b33] shadow-[0_8px_20px_-8px_rgba(74,15,53,0.28)]">
+            {profile.profile_image ? (
+              <img
+                src={resolveBackendImageUrl(profile.profile_image)}
+                alt={`${displayName}'s profile`}
+                className="h-full w-full rounded-[12px] object-cover"
+              />
+            ) : (
+              <span className="flex h-full w-full items-center justify-center rounded-[12px] bg-[#fffaf2]/70 font-serif">
+                {initials}
+              </span>
+            )}
           </div>
           <input ref={photoInput} type="file" accept="image/png,image/jpeg,image/webp" className="sr-only" onChange={uploadPhoto} />
-          <button type="button" disabled={uploadingPhoto} onClick={() => photoInput.current?.click()} className="inline-flex min-h-10 items-center gap-2 rounded-full border border-[#e8cbbd] bg-[#fff4ea] px-4 text-xs font-bold text-[var(--brand-primary-dark)] transition hover:bg-[#f8e5d7] disabled:opacity-60">
-            <Camera size={15} /> {uploadingPhoto ? "Uploading…" : "Change Photo"}
+          <button
+            type="button"
+            disabled={uploadingPhoto}
+            onClick={() => photoInput.current?.click()}
+            className="luxury-card-btn-light inline-flex min-h-10 items-center gap-2 rounded-full px-4 text-xs font-bold text-[#4a0b33] transition hover:-translate-y-0.5 disabled:opacity-60"
+          >
+            <Camera size={15} className="text-[#6e164c]" />
+            {uploadingPhoto ? "Uploading…" : "Change Photo"}
           </button>
+          <p className="text-center text-[10.5px] font-medium text-[#755e59]">
+            JPG, PNG, or WEBP · Max 2 MB
+          </p>
         </div>
+
         <div className="grid content-start gap-x-6 gap-y-5 sm:grid-cols-2">
-          <label className="block text-sm font-bold text-[var(--brand-primary-dark)]">
-            Full Name <span className="text-red-600">*</span>
-            <input className={`${profileInputClass} pl-4`} value={profile.name || ""} onChange={(event) => updateField("name", event.target.value)} autoComplete="name" required minLength={2} />
+          <label className="block text-[13px] font-bold text-[#3a0a29]">
+            Full Name <span className="text-[#b91c1c]">*</span>
+            <input
+              className={`${profileInputClass} pl-4`}
+              value={profile.name || ""}
+              onChange={(event) => updateField("name", event.target.value)}
+              autoComplete="name"
+              required
+              minLength={2}
+            />
           </label>
-          <label className="block text-sm font-bold text-[var(--brand-primary-dark)]">
-            Email Address <span className="text-red-600">*</span>
+          <label className="block text-[13px] font-bold text-[#3a0a29]">
+            Email Address <span className="text-[#b91c1c]">*</span>
             <span className="relative block">
-              <Mail size={17} className="absolute left-4 top-[27px] text-[var(--brand-primary-dark)]" aria-hidden="true" />
-              <input className={`${profileInputClass} pl-11`} type="email" value={profile.email || ""} onChange={(event) => updateField("email", event.target.value)} autoComplete="email" required />
+              <Mail size={16} className="absolute left-4 top-[27px] text-[#6e164c]" aria-hidden="true" />
+              <input
+                className={`${profileInputClass} pl-11`}
+                type="email"
+                value={profile.email || ""}
+                onChange={(event) => updateField("email", event.target.value)}
+                autoComplete="email"
+                required
+              />
             </span>
           </label>
-          <label className="block text-sm font-bold text-[var(--brand-primary-dark)]">
+          <label className="block text-[13px] font-bold text-[#3a0a29]">
             Phone Number
             <span className="relative block">
-              <Phone size={17} className="absolute left-4 top-[27px] text-[var(--brand-primary-dark)]" aria-hidden="true" />
-              <input className={`${profileInputClass} pl-11`} type="tel" value={profile.phone || ""} onChange={(event) => updateField("phone", event.target.value)} autoComplete="tel" />
+              <Phone size={16} className="absolute left-4 top-[27px] text-[#6e164c]" aria-hidden="true" />
+              <input
+                className={`${profileInputClass} pl-11`}
+                type="tel"
+                value={profile.phone || ""}
+                onChange={(event) => updateField("phone", event.target.value)}
+                autoComplete="tel"
+              />
             </span>
           </label>
-          <label className="block text-sm font-bold text-[var(--brand-primary-dark)]">
+          <label className="block text-[13px] font-bold text-[#3a0a29]">
             Username
             <span className="relative block">
-              <UserRound size={17} className="absolute left-4 top-[27px] text-[var(--brand-primary-dark)]" aria-hidden="true" />
-              <input className={`${profileInputClass} bg-[#faf2ec] pl-11 text-[var(--brand-muted)]`} value={profile.username || ""} readOnly />
+              <UserRound size={16} className="absolute left-4 top-[27px] text-[#8a6d65]" aria-hidden="true" />
+              <input
+                className={`${profileInputClass} bg-[#f7ede0]/80 pl-11 text-[#755e59]`}
+                value={profile.username || ""}
+                readOnly
+              />
             </span>
           </label>
         </div>
       </div>
-      <div className="mt-6 flex justify-end border-t border-[#f0dfd4] pt-5">
-        <button type="submit" disabled={saving} className="inline-flex min-h-12 items-center gap-2 rounded-xl bg-gradient-to-r from-[var(--brand-primary-dark)] to-[var(--brand-primary)] px-6 text-sm font-bold text-white shadow-md transition hover:shadow-lg disabled:opacity-60">
-          <Check size={17} /> {saving ? "Saving…" : "Save Changes"}
+
+      <FiligreeDivider className="my-6" />
+
+      <div className="flex justify-end">
+        <button
+          type="submit"
+          disabled={saving}
+          className="luxury-card-btn inline-flex min-h-[46px] items-center gap-2 rounded-full px-7 text-[13.5px] font-bold tracking-[0.01em] text-white transition hover:-translate-y-0.5 disabled:opacity-60 disabled:hover:translate-y-0"
+        >
+          <Check size={17} className="text-[#f7da8a]" />
+          {saving ? "Saving…" : "Save Changes"}
         </button>
       </div>
     </form>

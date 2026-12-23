@@ -1,7 +1,9 @@
 import { useState } from "react";
-import { Search } from "lucide-react";
+import { PackageSearch, Search } from "lucide-react";
 import api from "../../../api";
 import { SkeletonBlock } from "../../CommenComponents/Skeletons";
+import { profileGlassCardClass, profileInputClass } from "./profileStyles";
+import { FiligreeDivider } from "./ProfileThemeElements";
 
 const TrackOrderTab = ({ onOrderFound, compact = false }) => {
   const [orderReference, setOrderReference] = useState("");
@@ -46,24 +48,35 @@ const TrackOrderTab = ({ onOrderFound, compact = false }) => {
   return (
     <div className={compact ? "p-4 sm:p-5" : "p-5 sm:p-7"}>
       {!compact && (
-        <div className="mb-5 border-b border-[#f0dfd4] pb-5">
-          <p className="text-[11px] font-extrabold uppercase tracking-[0.16em] text-[var(--brand-primary)]">
-            Order tracking
-          </p>
-          <h3 className="mt-1 font-serif text-2xl font-bold text-[var(--brand-primary-dark)]">
-            Find your order
-          </h3>
-          <p className="mt-2 text-sm leading-6 text-[var(--brand-muted)]">
-            Enter an order ID or order number to open its details and latest status.
-          </p>
-        </div>
+        <>
+          <div className="flex flex-wrap items-center gap-3.5">
+            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-[#e3ba5a] bg-gradient-to-b from-[#6e164c] to-[#460830] text-[#f7da8a] shadow-[0_4px_12px_rgba(74,15,53,0.22)]">
+              <PackageSearch size={20} aria-hidden="true" />
+            </span>
+            <div>
+              <p className="inline-flex items-center rounded-full border border-[#e3ba5a]/80 bg-gradient-to-r from-[#fef2c7] via-[#fae39a] to-[#f8db84] px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-[0.12em] text-[#470a30]">
+                Order tracking
+              </p>
+              <h3 className="mt-1 font-serif text-2xl font-bold text-[#4a0b33]">
+                Find your order
+              </h3>
+              <p className="mt-0.5 text-[13px] leading-6 text-[#6f4f58]">
+                Enter an order ID or order number to open its details and latest status.
+              </p>
+            </div>
+          </div>
+          <FiligreeDivider className="my-5" />
+        </>
       )}
 
-      <form onSubmit={trackOrder} className={compact ? "" : "max-w-2xl"}>
-        <label htmlFor="track-order-reference" className="text-sm font-bold text-[var(--brand-primary-dark)]">
+      <form
+        onSubmit={trackOrder}
+        className={compact ? "" : `${profileGlassCardClass} max-w-2xl p-5 sm:p-6`}
+      >
+        <label htmlFor="track-order-reference" className="text-[13px] font-bold text-[#3a0a29]">
           Order ID or order number
         </label>
-        <div className="mt-2 flex flex-col gap-3 sm:flex-row">
+        <div className="mt-1 flex flex-col gap-3 sm:flex-row sm:items-end">
           <input
             id="track-order-reference"
             type="text"
@@ -74,20 +87,27 @@ const TrackOrderTab = ({ onOrderFound, compact = false }) => {
             }}
             placeholder="e.g. 123 or FH-OR-0001"
             autoComplete="off"
-            className="min-h-12 flex-1 rounded-xl border border-[#e8cbbd] bg-white px-4 text-sm text-[var(--brand-text)] outline-none transition focus:border-[var(--brand-primary)] focus:ring-4 focus:ring-[var(--brand-primary)]/10"
+            className={`${profileInputClass} mt-1 flex-1`}
           />
           <button
             type="submit"
             disabled={loading}
-            className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-[var(--brand-primary)] px-6 text-sm font-bold text-white transition hover:bg-[var(--brand-primary-dark)] disabled:cursor-wait disabled:opacity-60"
+            className="luxury-card-btn-gold inline-flex min-h-12 items-center justify-center gap-2 rounded-full px-6 text-[13.5px] font-bold text-[#3d0728] transition hover:-translate-y-0.5 disabled:cursor-wait disabled:opacity-60 disabled:hover:translate-y-0"
           >
             <Search size={17} aria-hidden="true" />
             {loading ? "Searching..." : "Track Order"}
           </button>
         </div>
-        {error && <p className="mt-3 text-sm font-medium text-[var(--brand-danger)]" role="alert">{error}</p>}
+        {error && (
+          <p
+            className="mt-3 rounded-xl border border-[#dc2626]/25 bg-rose-50/85 px-3.5 py-2 text-[13px] font-semibold text-[#9b2c2c]"
+            role="alert"
+          >
+            {error}
+          </p>
+        )}
         {loading && (
-          <div className="mt-5 rounded-xl border border-[#edcbb9] bg-white p-4" role="status" aria-label="Searching for your order">
+          <div className={`${profileGlassCardClass} mt-5 p-4`} role="status" aria-label="Searching for your order">
             <SkeletonBlock className="h-4 w-1/3" />
             <SkeletonBlock className="mt-3 h-3 w-2/3" />
             <SkeletonBlock className="mt-3 h-3 w-1/2" />
