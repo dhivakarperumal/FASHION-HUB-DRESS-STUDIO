@@ -470,7 +470,7 @@ const Navbar = () => {
           className={`relative flex min-h-[56px] items-center justify-between gap-2 py-0 sm:min-h-[60px] xl:h-[64px] xl:gap-3 ${
             isScrolled
               ? "mx-auto w-full max-w-[1700px] px-3 sm:px-5 lg:px-[3%]"
-              : "pl-0 pr-2.5 sm:pr-3 xl:pr-3"
+              : "px-4 sm:px-6 xl:px-7"
           }`}
         >
 
@@ -478,11 +478,7 @@ const Navbar = () => {
             <Link
               to="/"
               onClick={closeMenus}
-              className={`flex shrink-0 items-center transition-transform duration-200 hover:scale-[1.01] ${
-                isScrolled
-                  ? "py-1 pr-2"
-                  : "liquid-glass-logo self-stretch rounded-l-full rounded-r-[32px] px-4 py-1 sm:px-5 xl:px-6"
-              }`}
+              className="flex shrink-0 items-center py-1 transition-transform duration-200 hover:scale-[1.02]"
               aria-label="Fashion Hub & Dress Studio home"
             >
               <img
