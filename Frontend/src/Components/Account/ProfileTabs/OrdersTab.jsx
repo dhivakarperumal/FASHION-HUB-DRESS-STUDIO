@@ -32,7 +32,6 @@ import {
   profileModalCloseBtnClass,
   profileModalShellClass,
   profileRoyalHeaderClass,
-  profileSubHeaderClass,
 } from "./profileStyles";
 import { FiligreeDivider, RoyalHeaderBadge, RoyalHeaderSwoop } from "./ProfileThemeElements";
 
@@ -55,6 +54,24 @@ const RATING_LABELS = {
 };
 
 const TRACKING_STEPS = ["Order Placed", "Confirmed", "Processing", "Packed", "Shipped", "Delivered"];
+
+const ORDER_DETAILS_HEADER_BASE_CLASS =
+  "flex items-center gap-2.5 border-b px-4 py-2.5";
+
+const ORDER_DETAILS_HEADER_CLASSES = {
+  tracking: `${ORDER_DETAILS_HEADER_BASE_CLASS} border-[#e8cc78] bg-gradient-to-r from-[#fff8d8] via-[#fffdf4] to-[#fef2c7]`,
+  customer: `${ORDER_DETAILS_HEADER_BASE_CLASS} border-[#e7bdc5] bg-gradient-to-r from-[#fff1f3] via-[#fffafa] to-[#fce8ec]`,
+  delivery: `${ORDER_DETAILS_HEADER_BASE_CLASS} border-[#bdd8e8] bg-gradient-to-r from-[#eef8ff] via-[#fbfdff] to-[#e5f3fb]`,
+  items: `${ORDER_DETAILS_HEADER_BASE_CLASS} border-[#b9dccb] bg-gradient-to-r from-[#edf9f3] via-[#fbfffd] to-[#e3f4eb]`,
+  shipment: `${ORDER_DETAILS_HEADER_BASE_CLASS} border-[#b8dce0] bg-gradient-to-r from-[#edfafa] via-[#fbffff] to-[#e3f4f5]`,
+  payment: `${ORDER_DETAILS_HEADER_BASE_CLASS} border-[#e7c8b2] bg-gradient-to-r from-[#fff4e9] via-[#fffafa] to-[#fcebdc]`,
+};
+
+const ORDER_DETAILS_HEADER_ICON_CLASS =
+  "flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-[#d9ae57]/70 bg-white/80 text-[#6e164c]";
+
+const ORDER_DETAILS_HEADER_TITLE_CLASS =
+  "font-serif text-[15.5px] font-bold text-[#4a0b33]";
 
 function getDisplayStatus(status) {
   switch (String(status || "").trim().toLowerCase()) {
@@ -636,14 +653,14 @@ const OrdersTab = ({
               )}
 
               <section className={profileGlassCardClass}>
-                <div className={`${profileSubHeaderClass} justify-between`}>
+                <div className={`${ORDER_DETAILS_HEADER_CLASSES.tracking} justify-between`}>
                   <div className="flex items-center gap-2.5">
-                    <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-[#f3d17a]/70 bg-[#fffaf0]/12 text-[#f7da8a]">
+                    <span className={ORDER_DETAILS_HEADER_ICON_CLASS}>
                       <Truck size={13} strokeWidth={2.2} aria-hidden="true" />
                     </span>
-                    <h3 className="font-serif text-[15.5px] font-bold text-[#fff9f0]">Order Tracking</h3>
+                    <h3 className={ORDER_DETAILS_HEADER_TITLE_CLASS}>Order Tracking</h3>
                   </div>
-                  <span className="rounded-full border border-[#f3d17a]/65 bg-[#fffaf0]/12 px-3 py-0.5 text-[10.5px] font-bold text-[#f7da8a]">
+                  <span className="rounded-full border border-[#d9ae57]/65 bg-white/75 px-3 py-0.5 text-[10.5px] font-bold text-[#6e164c]">
                     Current: {selectedOrderStatusLabel}
                   </span>
                 </div>
@@ -692,11 +709,11 @@ const OrdersTab = ({
 
               <div className="grid gap-4 sm:grid-cols-2">
                 <section className={profileGlassCardClass}>
-                  <div className={profileSubHeaderClass}>
-                    <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-[#f3d17a]/70 bg-[#fffaf0]/12 text-[#f7da8a]">
+                  <div className={ORDER_DETAILS_HEADER_CLASSES.customer}>
+                    <span className={ORDER_DETAILS_HEADER_ICON_CLASS}>
                       <UserRound size={13} strokeWidth={2.2} aria-hidden="true" />
                     </span>
-                    <h3 className="font-serif text-[15.5px] font-bold text-[#fff9f0]">Customer Details</h3>
+                    <h3 className={ORDER_DETAILS_HEADER_TITLE_CLASS}>Customer Details</h3>
                   </div>
                   <dl className="space-y-2 p-4 text-[12.5px]">
                     <div className="flex items-start justify-between gap-3 border-b border-[#e2c9a6]/70 pb-2">
@@ -715,11 +732,11 @@ const OrdersTab = ({
                 </section>
 
                 <section className={profileGlassCardClass}>
-                  <div className={profileSubHeaderClass}>
-                    <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-[#f3d17a]/70 bg-[#fffaf0]/12 text-[#f7da8a]">
+                  <div className={ORDER_DETAILS_HEADER_CLASSES.delivery}>
+                    <span className={ORDER_DETAILS_HEADER_ICON_CLASS}>
                       <MapPin size={13} strokeWidth={2.2} aria-hidden="true" />
                     </span>
-                    <h3 className="font-serif text-[15.5px] font-bold text-[#fff9f0]">Delivery Address</h3>
+                    <h3 className={ORDER_DETAILS_HEADER_TITLE_CLASS}>Delivery Address</h3>
                   </div>
                   <div className="p-4">
                     {selectedCustomer ? (
@@ -736,11 +753,11 @@ const OrdersTab = ({
               </div>
 
               <section className={profileGlassCardClass}>
-                <div className={profileSubHeaderClass}>
-                  <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-[#f3d17a]/70 bg-[#fffaf0]/12 text-[#f7da8a]">
+                <div className={ORDER_DETAILS_HEADER_CLASSES.items}>
+                  <span className={ORDER_DETAILS_HEADER_ICON_CLASS}>
                     <ShoppingBag size={13} strokeWidth={2.2} aria-hidden="true" />
                   </span>
-                  <h3 className="font-serif text-[15.5px] font-bold text-[#fff9f0]">
+                  <h3 className={ORDER_DETAILS_HEADER_TITLE_CLASS}>
                     Items ({getItemCount(selectedOrder)})
                   </h3>
                 </div>
@@ -787,11 +804,11 @@ const OrdersTab = ({
 
               <div className="grid gap-4 sm:grid-cols-2">
                 <section className={profileGlassCardClass}>
-                  <div className={profileSubHeaderClass}>
-                    <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-[#f3d17a]/70 bg-[#fffaf0]/12 text-[#f7da8a]">
+                  <div className={ORDER_DETAILS_HEADER_CLASSES.shipment}>
+                    <span className={ORDER_DETAILS_HEADER_ICON_CLASS}>
                       <Truck size={13} strokeWidth={2.2} aria-hidden="true" />
                     </span>
-                    <h3 className="font-serif text-[15.5px] font-bold text-[#fff9f0]">Shipment Details</h3>
+                    <h3 className={ORDER_DETAILS_HEADER_TITLE_CLASS}>Shipment Details</h3>
                   </div>
                   <div className="p-4">
                     <p className="text-[12.5px] font-semibold text-[#6e164c]">
@@ -819,11 +836,11 @@ const OrdersTab = ({
                 </section>
 
                 <section className={profileGlassCardClass}>
-                  <div className={profileSubHeaderClass}>
-                    <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-[#f3d17a]/70 bg-[#fffaf0]/12 text-[#f7da8a]">
+                  <div className={ORDER_DETAILS_HEADER_CLASSES.payment}>
+                    <span className={ORDER_DETAILS_HEADER_ICON_CLASS}>
                       <CreditCard size={13} strokeWidth={2.2} aria-hidden="true" />
                     </span>
-                    <h3 className="font-serif text-[15.5px] font-bold text-[#fff9f0]">Payment Summary</h3>
+                    <h3 className={ORDER_DETAILS_HEADER_TITLE_CLASS}>Payment Summary</h3>
                   </div>
                   <dl className="space-y-1.5 p-4 text-[12.5px] tabular-nums">
                     <div className="flex justify-between gap-3">
