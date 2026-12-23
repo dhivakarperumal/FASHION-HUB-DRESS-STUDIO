@@ -196,6 +196,8 @@ const ProductDetail = () => {
   const [reviewRating, setReviewRating] = useState(5);
   const [reviewComment, setReviewComment] = useState("");
   const [submittingReview, setSubmittingReview] = useState(false);
+  const [hasSubmittedReview, setHasSubmittedReview] = useState(false);
+  const [reviewEligibilityLoading, setReviewEligibilityLoading] = useState(true);
 
   useEffect(() => {
     if (!showReviewForm) return undefined;
@@ -272,6 +274,35 @@ const ProductDetail = () => {
     void loadReviews();
     return () => controller.abort();
   }, [id, reviewsRetryKey]);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    if (!user) {
+      setHasSubmittedReview(false);
+      setReviewEligibilityLoading(false);
+      return () => controller.abort();
+    }
+
+    const loadReviewEligibility = async () => {
+      setReviewEligibilityLoading(true);
+      try {
+        const response = await api.get("/reviews/eligibility", {
+          params: { product_id: id },
+          signal: controller.signal,
+        });
+        setHasSubmittedReview(Boolean(response.data?.has_review));
+      } catch (requestError) {
+        if (controller.signal.aborted) return;
+        console.error("Could not check review eligibility:", requestError);
+        toast.error(requestError.response?.data?.message || "Could not check review eligibility.");
+      } finally {
+        if (!controller.signal.aborted) setReviewEligibilityLoading(false);
+      }
+    };
+
+    void loadReviewEligibility();
+    return () => controller.abort();
+  }, [id, user]);
 
   const variants = useMemo(() => {
     if (!product) return [];
@@ -478,6 +509,7 @@ const ProductDetail = () => {
       if (response.data?.status === "Published") {
         setReviews((current) => [response.data, ...current]);
       }
+      setHasSubmittedReview(true);
       setReviewComment("");
       setShowReviewForm(false);
       toast.success(
@@ -1168,10 +1200,19 @@ const ProductDetail = () => {
                   <button
                     type="button"
                     onClick={() => setShowReviewForm(true)}
+                    disabled={reviewEligibilityLoading || hasSubmittedReview}
                     className="luxury-card-btn inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-[12.5px] font-bold text-white transition hover:-translate-y-0.5"
                   >
-                    <MessageSquarePlus size={15} aria-hidden="true" />
-                    Write a Review
+                    {hasSubmittedReview ? (
+                      <BadgeCheck size={15} aria-hidden="true" />
+                    ) : (
+                      <MessageSquarePlus size={15} aria-hidden="true" />
+                    )}
+                    {reviewEligibilityLoading
+                      ? "Checking..."
+                      : hasSubmittedReview
+                        ? "Reviewed Already"
+                        : "Write a Review"}
                   </button>
                 </div>
 
@@ -1224,10 +1265,19 @@ const ProductDetail = () => {
                     <button
                       type="button"
                       onClick={() => setShowReviewForm(true)}
+                      disabled={reviewEligibilityLoading || hasSubmittedReview}
                       className="luxury-card-btn-gold mt-4 inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-[12.5px] font-bold text-[#3d0728] transition hover:-translate-y-0.5"
                     >
-                      <Star size={14} className="fill-current" aria-hidden="true" />
-                      Write the First Review
+                      {hasSubmittedReview ? (
+                        <BadgeCheck size={14} aria-hidden="true" />
+                      ) : (
+                        <Star size={14} className="fill-current" aria-hidden="true" />
+                      )}
+                      {reviewEligibilityLoading
+                        ? "Checking..."
+                        : hasSubmittedReview
+                          ? "Reviewed Already"
+                          : "Write the First Review"}
                     </button>
                   </div>
                 ) : (

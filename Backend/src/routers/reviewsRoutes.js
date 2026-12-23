@@ -9,6 +9,7 @@ import {
   deleteReview,
   getAdminReviews,
   getPublicReviews,
+  getReviewEligibility,
   replyToReview,
   updateReviewStatus,
   uploadReviewImage,
@@ -52,6 +53,7 @@ function handleUploadError(error, _request, response, next) {
 }
 
 reviewsRouter.get("/", getPublicReviews);
+reviewsRouter.get("/eligibility", getReviewEligibility);
 reviewsRouter.post("/", createReview);
 reviewsRouter.post("/upload", upload.single("image"), handleUploadError, uploadReviewImage);
 

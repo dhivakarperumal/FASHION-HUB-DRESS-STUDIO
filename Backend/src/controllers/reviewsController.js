@@ -54,6 +54,32 @@ export async function getPublicReviews(request, response) {
   }
 }
 
+export async function getReviewEligibility(request, response) {
+  const productId = Number(request.query?.product_id);
+  const user = getOptionalUser(request);
+
+  if (!Number.isSafeInteger(productId) || productId <= 0) {
+    return response.status(400).json({ message: "Product id is invalid." });
+  }
+  if (!user?.userId) {
+    return response.status(401).json({ message: "Please log in to check review eligibility." });
+  }
+
+  try {
+    const [[existingReview]] = await db.execute(
+      "SELECT id FROM reviews WHERE user_id = ? AND product_id = ? LIMIT 1",
+      [user.userId, productId],
+    );
+    return response.json({
+      has_review: Boolean(existingReview),
+      can_review: !existingReview,
+    });
+  } catch (error) {
+    console.error("Could not check review eligibility:", error);
+    return response.status(500).json({ message: "Could not check review eligibility." });
+  }
+}
+
 export async function getAdminReviews(request, response) {
   const rawStatus = cleanText(request.query?.status, 32);
   const rawRating = Number(request.query?.rating);

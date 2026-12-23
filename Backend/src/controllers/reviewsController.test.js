@@ -58,7 +58,7 @@ mock.module("../config/db.js", {
   namedExports: { db: mockDb },
 });
 
-const { createReview } = await import("./reviewsController.js");
+const { createReview, getReviewEligibility } = await import("./reviewsController.js");
 
 function createResponse() {
   return {
@@ -79,6 +79,7 @@ function createRequest(body, user = { userId: "customer-1", role: "customer" }) 
   const token = user ? jwt.sign(user, JWT_SECRET) : "";
   return {
     body,
+    query: body,
     get(header) {
       return header === "authorization" && token ? `Bearer ${token}` : undefined;
     },
@@ -191,6 +192,22 @@ test("requires authentication for direct product reviews", async () => {
 
   assert.equal(response.statusCode, 401);
   assert.equal(insertCalls.length, 0);
+});
+
+test("reports whether the authenticated user already reviewed a product", async () => {
+  resetReviewState();
+  existingUserProductReview = true;
+  const response = createResponse();
+
+  await getReviewEligibility(createRequest({
+    product_id: 6,
+  }), response);
+
+  assert.equal(response.statusCode, 200);
+  assert.deepEqual(response.body, {
+    has_review: true,
+    can_review: false,
+  });
 });
 
 test("handles simultaneous duplicate order reviews and keeps public product reviews working", async () => {
