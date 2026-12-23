@@ -1,5 +1,5 @@
 import { useContext, useEffect, useId, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import {
   ChevronLeft,
   ChevronRight,
@@ -223,6 +223,11 @@ const CartDrawer = ({ isOpen, onClose }) => {
               )}
 
               {cart.map((item) => {
+                const rawProductId = item.product_id ?? item.productId;
+                const productPath =
+                  Number.isSafeInteger(Number(rawProductId)) && Number(rawProductId) > 0
+                    ? `/product/${Number(rawProductId)}`
+                    : null;
                 const itemPrice = Number(item.offer_price ?? item.price ?? 0);
                 const itemSubtotal = itemPrice * Number(item.quantity || 0);
                 const maxQuantity = Number(item.available_stock ?? 999);
@@ -231,19 +236,43 @@ const CartDrawer = ({ isOpen, onClose }) => {
                     key={item.id}
                     className="flex gap-3.5 rounded-[16px] border border-[#dfc18f] bg-gradient-to-br from-[#fffdf9] via-[#fffaf3] to-[#fbf2e4] p-3 shadow-[0_6px_18px_-10px_rgba(74,15,53,0.14),inset_0_1px_0_rgba(255,255,255,0.92)] transition hover:border-[#d1a44a]"
                   >
-                    <div className="h-[104px] w-[92px] shrink-0 overflow-hidden rounded-[12px] border-[1.5px] border-[#d9ae57] bg-[#fffaf3] shadow-[0_4px_10px_-6px_rgba(74,15,53,0.22)]">
-                      <img
-                        src={item.image || "https://ui-avatars.com/api/?name=Product&background=f3f4f6&color=240046"}
-                        alt={item.name || "Product"}
-                        className="h-full w-full object-cover object-top"
-                      />
-                    </div>
+                    {productPath ? (
+                      <Link
+                        to={productPath}
+                        onClick={onClose}
+                        className="h-[104px] w-[92px] shrink-0 overflow-hidden rounded-[12px] border-[1.5px] border-[#d9ae57] bg-[#fffaf3] shadow-[0_4px_10px_-6px_rgba(74,15,53,0.22)] transition hover:border-[#b97d19]"
+                      >
+                        <img
+                          src={item.image || "https://ui-avatars.com/api/?name=Product&background=f3f4f6&color=240046"}
+                          alt={item.name || "Product"}
+                          className="h-full w-full object-cover object-top transition duration-300 hover:scale-105"
+                        />
+                      </Link>
+                    ) : (
+                      <div className="h-[104px] w-[92px] shrink-0 overflow-hidden rounded-[12px] border-[1.5px] border-[#d9ae57] bg-[#fffaf3] shadow-[0_4px_10px_-6px_rgba(74,15,53,0.22)]">
+                        <img
+                          src={item.image || "https://ui-avatars.com/api/?name=Product&background=f3f4f6&color=240046"}
+                          alt={item.name || "Product"}
+                          className="h-full w-full object-cover object-top"
+                        />
+                      </div>
+                    )}
 
                     <div className="flex min-w-0 flex-1 flex-col justify-between">
                       <div>
                         <div className="flex items-start justify-between gap-2">
-                          <h3 className="line-clamp-2 text-[13.5px] font-bold leading-[1.3] text-[#460830]">
-                            {item.name}
+                          <h3 className="min-w-0 line-clamp-2 text-[13.5px] font-bold leading-[1.3] text-[#460830]">
+                            {productPath ? (
+                              <Link
+                                to={productPath}
+                                onClick={onClose}
+                                className="transition hover:text-[#7c1957]"
+                              >
+                                {item.name}
+                              </Link>
+                            ) : (
+                              item.name
+                            )}
                           </h3>
                           <button
                             type="button"
