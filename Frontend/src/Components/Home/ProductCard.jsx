@@ -1,5 +1,5 @@
-import React, { useEffect, useState } from "react";
-import { Check, Heart, MessageSquareText, Minus, Plus, ShoppingCart, X, Zap } from "lucide-react";
+import React, { useEffect, useId, useState } from "react";
+import { Check, Eye, Heart, MessageSquareText, Minus, Plus, ShoppingCart, X, Zap } from "lucide-react";
 import { createPortal } from "react-dom";
 import { Link } from "react-router-dom";
 import { toast } from "react-hot-toast";
@@ -68,6 +68,75 @@ function getSizes(variant, product) {
   return [...new Set((sizes.length ? sizes : ["Free Size"]).map(String))];
 }
 
+function formatReviewCount(count) {
+  const num = Number(count);
+  if (!Number.isFinite(num) || num <= 0) return null;
+  if (num >= 1000) {
+    const formatted = (num / 1000).toFixed(num >= 10000 ? 0 : 1).replace(/\.0$/, "");
+    return `(${formatted}k)`;
+  }
+  return `(${Math.round(num)})`;
+}
+
+const FiligreeDivider = () => (
+  <div aria-hidden="true" className="mx-auto my-2 flex w-full max-w-[82%] items-center justify-center gap-2">
+    <span className="h-px flex-1 bg-gradient-to-r from-transparent via-[#d9a946]/70 to-[#c89020]" />
+    <svg width="24" height="10" viewBox="0 0 28 12" fill="none" className="shrink-0 text-[#c99021]">
+      <path
+        d="M14 1L17.2 6L14 11L10.8 6L14 1Z"
+        stroke="currentColor"
+        strokeWidth="1.1"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M10.5 6C7.8 3.2 4.6 3.5 2.5 6C4.6 8.5 7.8 8.8 10.5 6Z"
+        stroke="currentColor"
+        strokeWidth="1.05"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M17.5 6C20.2 3.2 23.4 3.5 25.5 6C23.4 8.5 20.2 8.8 17.5 6Z"
+        stroke="currentColor"
+        strokeWidth="1.05"
+        strokeLinejoin="round"
+      />
+      <circle cx="14" cy="6" r="1.2" fill="currentColor" />
+    </svg>
+    <span className="h-px flex-1 bg-gradient-to-l from-transparent via-[#d9a946]/70 to-[#c89020]" />
+  </div>
+);
+
+const StarRating = ({ rating }) => {
+  const uid = useId();
+  const clamped = Math.max(0, Math.min(5, Number(rating) || 0));
+
+  return (
+    <div className="flex items-center gap-[2px]" aria-hidden="true">
+      {[1, 2, 3, 4, 5].map((star) => {
+        const fillRatio = Math.max(0, Math.min(1, clamped - (star - 1)));
+        const gradId = `${uid}-star-${star}`;
+        return (
+          <svg key={star} viewBox="0 0 20 20" className="h-[13.5px] w-[13.5px]">
+            <defs>
+              <linearGradient id={gradId} x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset={`${fillRatio * 100}%`} stopColor="#ebb02d" />
+                <stop offset={`${fillRatio * 100}%`} stopColor="transparent" />
+              </linearGradient>
+            </defs>
+            <path
+              d="m10 1.7 2.47 5.01 5.53.8-4 3.9.94 5.51L10 14.34l-4.94 2.58.94-5.51-4-3.9 5.53-.8L10 1.7Z"
+              fill={fillRatio >= 1 ? "#ebb02d" : fillRatio > 0 ? `url(#${gradId})` : "transparent"}
+              stroke={fillRatio > 0 ? "#df9e1b" : "#d9a946"}
+              strokeWidth="1.2"
+              strokeLinejoin="round"
+            />
+          </svg>
+        );
+      })}
+    </div>
+  );
+};
+
 const ProductCard = ({
   product,
   isWishlisted = false,
@@ -128,6 +197,14 @@ const ProductCard = ({
   const discount =
     mrp > offerPrice && mrp > 0 ? Math.round(((mrp - offerPrice) / mrp) * 100) : 0;
   const rating = Number(product.rating || 0);
+  const reviewCountLabel = formatReviewCount(
+    product.reviewCount
+      ?? product.review_count
+      ?? product.reviews_count
+      ?? product.rating_count
+      ?? product.total_reviews,
+  );
+  const waveGradId = useId();
 
   useEffect(() => {
     if (!quickViewOpen) return undefined;
@@ -186,26 +263,70 @@ const ProductCard = ({
   };
 
   return (
-    <article className="group overflow-hidden rounded-[18px] border border-[var(--brand-border)] bg-[var(--brand-surface)] shadow-[0_8px_22px_rgba(74,15,53,0.07)] transition duration-300 hover:border-[var(--brand-gold)] hover:shadow-[0_14px_30px_rgba(74,15,53,0.13)]">
-      <div className="relative aspect-square overflow-hidden bg-[var(--brand-background)]">
-        <Link
-          to={`/product/${product.id}`}
-          aria-label={`View ${product.name} details`}
-          tabIndex={isDuplicate ? -1 : undefined}
-          className="block h-full w-full"
-        >
-          <img
-            src={product.image}
-            alt={product.name}
-            loading="lazy"
-            className="h-full w-full object-contain transition-transform duration-500 group-hover:scale-105"
+    <article className="group flex h-full flex-col overflow-hidden rounded-[22px] border border-[#e3c37d]/80 bg-gradient-to-b from-[#fffdf9] via-[#fffaf5] to-[#fff8f0] shadow-[0_12px_28px_-10px_rgba(74,15,53,0.15)] transition-all duration-300 hover:-translate-y-1 hover:border-[#d4a02d] hover:shadow-[0_20px_38px_-10px_rgba(74,15,53,0.22)]">
+      {/* Top image area with curved gold wave transition */}
+      <div className="relative">
+        <div className="relative aspect-[1/1.02] overflow-hidden bg-[#efe4da]">
+          <Link
+            to={`/product/${product.id}`}
+            aria-label={`View ${product.name} details`}
+            tabIndex={isDuplicate ? -1 : undefined}
+            className="block h-full w-full"
+          >
+            <img
+              src={product.image}
+              alt={product.name}
+              loading="lazy"
+              className="h-full w-full object-cover object-top transition-transform duration-500 group-hover:scale-105"
+            />
+          </Link>
+
+          {/* Subtle warm top edge vignette for badge legibility */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-0 top-0 h-16 bg-gradient-to-b from-[#3d172e]/14 to-transparent"
           />
-        </Link>
+
+          {/* Bottom concave wave mask + gleaming gold arc */}
+          <svg
+            viewBox="0 0 400 54"
+            preserveAspectRatio="none"
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-0 -bottom-[1px] z-10 h-9 w-full sm:h-10"
+          >
+            <defs>
+              <linearGradient id={waveGradId} x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stopColor="#c99124" />
+                <stop offset="28%" stopColor="#f5d57d" />
+                <stop offset="52%" stopColor="#fff2bf" />
+                <stop offset="76%" stopColor="#e5b344" />
+                <stop offset="100%" stopColor="#c28518" />
+              </linearGradient>
+            </defs>
+            <path
+              d="M0 10 Q200 56 400 10 L400 55 L0 55 Z"
+              fill="#fffdf9"
+            />
+            <path
+              d="M0 10 Q200 56 400 10"
+              fill="none"
+              stroke={`url(#${waveGradId})`}
+              strokeWidth="4.2"
+              strokeLinecap="round"
+            />
+          </svg>
+        </div>
+
+        {/* Top-left curved plum & gold category ribbon */}
         {product.category && (
-          <span className="absolute left-2.5 top-2.5 rounded-full bg-[var(--brand-primary-dark)] px-2.5 py-1 text-[9px] font-bold uppercase tracking-wide text-white shadow-md">
-            {product.category}
-          </span>
+          <div className="luxury-card-ribbon pointer-events-none absolute left-0 top-3.5 z-20 max-w-[72%] rounded-r-full py-1 pl-3 pr-4">
+            <span className="block truncate text-[9px] font-bold uppercase tracking-[0.07em] text-[#fff8ee]">
+              {product.category}
+            </span>
+          </div>
         )}
+
+        {/* Top-right gold-rimmed wishlist orb */}
         <button
           type="button"
           onClick={() => onToggleWishlist?.(product)}
@@ -215,87 +336,102 @@ const ProductCard = ({
               ? `Remove ${product.name} from wishlist`
               : `Add ${product.name} to wishlist`
           }
-          className={`absolute right-2.5 top-2.5 flex h-8 w-8 items-center justify-center rounded-full shadow-md backdrop-blur transition ${
+          className={`absolute right-2.5 top-2.5 z-20 flex h-9 w-9 items-center justify-center rounded-full border-[1.8px] border-[#e2b85b] shadow-[0_6px_14px_-3px_rgba(74,15,53,0.22)] transition-all duration-200 hover:scale-105 ${
             isWishlisted
-              ? "bg-[var(--brand-primary)] text-white"
-              : "bg-white/90 text-[var(--brand-primary-dark)] hover:bg-white"
+              ? "bg-[#5e1140] text-white"
+              : "bg-white/95 text-[#580f3c] hover:bg-white hover:border-[#f0ca6b]"
           }`}
         >
-          <Heart size={15} fill={isWishlisted ? "currentColor" : "none"} />
+          <Heart size={16} strokeWidth={2} fill={isWishlisted ? "currentColor" : "none"} />
         </button>
+
+        {/* Overlapping plum & gold discount medallion */}
+        {discount > 0 && (
+          <div
+            aria-label={`${discount}% off`}
+            className="luxury-card-medallion pointer-events-none absolute bottom-0.5 left-3 z-20 flex h-[52px] w-[52px] flex-col items-center justify-center rounded-full text-center text-white"
+          >
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute left-2 top-1 h-1.5 w-1.5 rounded-full bg-[#fff3c2] blur-[1px]"
+            />
+            <span className="text-[14px] font-extrabold leading-none tracking-[-0.02em]">
+              {discount}%
+            </span>
+            <span className="mt-0.5 text-[8.5px] font-bold uppercase tracking-[0.06em] text-[#fce7a6]">
+              OFF
+            </span>
+          </div>
+        )}
       </div>
 
-      <div className="p-3">
+      {/* Card body */}
+      <div className="flex flex-1 flex-col px-3 pb-3.5 pt-1 text-center">
         <h3
-          className="truncate text-sm font-bold leading-5 text-[var(--brand-text)]"
+          className="line-clamp-1 font-serif text-[16.5px] font-bold leading-snug tracking-[-0.01em] text-[#460a30]"
           title={product.name}
         >
           <Link
             to={`/product/${product.id}`}
             tabIndex={isDuplicate ? -1 : undefined}
-            className="transition hover:text-[var(--brand-primary)]"
+            className="transition hover:text-[#7a1f5c]"
           >
             {product.name}
           </Link>
         </h3>
 
-        {discount > 0 && (
-          <span className="mt-1 inline-flex rounded-full bg-[var(--brand-gold-light)]/35 px-2 py-0.5 text-[9px] font-black uppercase tracking-wide text-[var(--brand-primary-dark)]">
-            {discount}% OFF
-          </span>
-        )}
+        <FiligreeDivider />
 
-        <div className="mt-1.5 flex items-center gap-1.5">
-          <div className="flex items-center">
-            {[1, 2, 3, 4, 5].map((star) => (
-              <svg
-                key={star}
-                viewBox="0 0 20 20"
-                aria-hidden="true"
-                className={`h-3.5 w-3.5 ${
-                  star <= Math.round(rating)
-                    ? "fill-[var(--brand-gold)] text-[var(--brand-gold)]"
-                    : "fill-[var(--brand-border)] text-[var(--brand-border)]"
-                }`}
-              >
-                <path d="m10 1.7 2.47 5.01 5.53.8-4 3.9.94 5.51L10 14.34l-4.94 2.58.94-5.51-4-3.9 5.53-.8L10 1.7Z" />
-              </svg>
-            ))}
-          </div>
-          <span className="text-[11px] font-bold text-[var(--brand-muted)]">
-            {rating > 0 ? rating : "New"}
+        {/* Warm blush rating pill */}
+        <div className="mx-auto inline-flex items-center gap-1.5 rounded-full bg-[#f9ece0] px-3 py-1">
+          <StarRating rating={rating} />
+          <span className="text-[11.5px] font-bold text-[#4a0e34]">
+            {rating > 0 ? rating.toFixed(1) : "New"}
           </span>
+          {reviewCountLabel && (
+            <span className="text-[11px] font-medium text-[#6f5d57]">
+              {reviewCountLabel}
+            </span>
+          )}
         </div>
 
-        <div className="mt-2.5 flex items-end gap-2 border-t border-[var(--brand-border)] pt-2">
-          <span className="text-lg font-black text-[var(--brand-primary-dark)]">
+        {/* Price */}
+        <div className="mt-2.5 flex items-baseline justify-center gap-2">
+          <span className="text-[20px] font-extrabold tracking-[-0.025em] text-[#460a30]">
             {formatCurrency(offerPrice)}
           </span>
           {mrp > offerPrice && (
-            <span className="mb-0.5 text-xs text-[var(--brand-muted)] line-through">
+            <span className="text-[12.5px] font-medium text-[#8a7c77] line-through">
               {formatCurrency(mrp)}
             </span>
           )}
         </div>
 
-        <div className="mt-2.5 grid grid-cols-2 gap-2">
+        {/* Bottom glossy plum & gold action buttons */}
+        <div className="mt-auto flex items-center gap-2 pt-3">
           <button
             type="button"
             onClick={openQuickView}
             tabIndex={isDuplicate ? -1 : undefined}
-            className="flex min-h-9 items-center justify-center gap-1 rounded-lg border border-[var(--brand-primary)] bg-[var(--brand-primary)] px-1.5 text-[11px] font-bold text-white transition hover:border-[var(--brand-primary-dark)] hover:bg-[var(--brand-primary-dark)]"
+            className="luxury-card-btn relative flex h-[40px] flex-1 items-center justify-center gap-2 overflow-hidden rounded-full px-3 text-[12.5px] font-bold tracking-[0.01em] text-white transition-all duration-200 hover:-translate-y-0.5"
           >
-            <ShoppingCart size={14} />
-            Add to Cart
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute left-4 top-0.5 h-1 w-8 rounded-full bg-gradient-to-r from-transparent via-[#fff0b8]/75 to-transparent blur-[1px]"
+            />
+            <ShoppingCart size={15} strokeWidth={2.1} aria-hidden="true" />
+            <span className="whitespace-nowrap">Add to Cart</span>
           </button>
+
           <button
             type="button"
             onClick={openQuickView}
             tabIndex={isDuplicate ? -1 : undefined}
-            className="flex min-h-9 items-center justify-center gap-1 rounded-lg bg-[var(--brand-gold)] px-1.5 text-[11px] font-bold text-[var(--brand-primary-dark)] transition hover:bg-[var(--brand-gold-light)]"
+            aria-label={`Quick view ${product.name}`}
+            title="Quick view"
+            className="luxury-card-btn flex h-[40px] w-[40px] shrink-0 items-center justify-center rounded-full text-white transition-all duration-200 hover:-translate-y-0.5"
           >
-            <Zap size={14} fill="currentColor" />
-            Buy Now
+            <Eye size={17} strokeWidth={2} aria-hidden="true" />
           </button>
         </div>
       </div>
