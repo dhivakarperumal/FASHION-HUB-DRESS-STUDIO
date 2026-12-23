@@ -364,7 +364,7 @@ const CheckoutSkeleton = () => (
         ))}
       </div>
     </div>
-    <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_340px]">
+    <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_420px]">
       <section className="overflow-hidden rounded-[22px] border-[2px] border-[#d9ae57]/80 bg-[#fffdf9] shadow-sm">
         <SkeletonBlock className="h-20 w-full rounded-none" />
         <div className="p-5 sm:p-7">
@@ -1055,7 +1055,7 @@ const Checkout = () => {
             </nav>
 
             {/* Main 2-Column Layout */}
-            <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_340px]">
+            <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_420px]">
               {/* Left Active Step Card */}
               <section className="overflow-hidden rounded-[22px] border-[2px] border-[#d9ae57] bg-gradient-to-b from-[#fffdf9] via-[#fffaf2] to-[#f9eee0] shadow-[0_18px_42px_-14px_rgba(74,15,53,0.18),inset_0_1px_0_rgba(255,255,255,0.92)]">
                 {/* STEP 1: ADDRESS DETAILS */}
