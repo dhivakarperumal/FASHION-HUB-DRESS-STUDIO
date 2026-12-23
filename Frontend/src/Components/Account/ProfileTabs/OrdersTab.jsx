@@ -73,6 +73,65 @@ const ORDER_DETAILS_HEADER_ICON_CLASS =
 const ORDER_DETAILS_HEADER_TITLE_CLASS =
   "font-serif text-[15.5px] font-bold text-[#4a0b33]";
 
+function OrderTrackingSection({ statusLabel, trackingStep }) {
+  return (
+    <section className={profileGlassCardClass}>
+      <div className={`${ORDER_DETAILS_HEADER_CLASSES.tracking} justify-between`}>
+        <div className="flex items-center gap-2.5">
+          <span className={ORDER_DETAILS_HEADER_ICON_CLASS}>
+            <Truck size={13} strokeWidth={2.2} aria-hidden="true" />
+          </span>
+          <h3 className={ORDER_DETAILS_HEADER_TITLE_CLASS}>Order Tracking</h3>
+        </div>
+        <span className="rounded-full border border-[#d9ae57]/65 bg-white/75 px-3 py-0.5 text-[10.5px] font-bold text-[#6e164c]">
+          Current: {statusLabel}
+        </span>
+      </div>
+      <div className="p-4 sm:p-5">
+        {statusLabel === "Cancelled" ? (
+          <div className="flex items-center gap-3 rounded-xl border border-rose-200 bg-rose-50/90 px-4 py-3 text-sm font-semibold text-rose-700">
+            <CircleX size={20} aria-hidden="true" />
+            This order has been cancelled.
+          </div>
+        ) : (
+          <div className="relative grid grid-cols-2 gap-x-3 gap-y-3 sm:grid-cols-6 sm:gap-x-0 sm:gap-y-0">
+            <div className="absolute left-[10%] right-[10%] top-3.5 hidden h-[2px] rounded-full bg-[#e5cfa9] sm:block" />
+            <div
+              className="absolute left-[10%] top-3.5 hidden h-[2px] rounded-full bg-gradient-to-r from-[#5e1241] via-[#c99021] to-[#6e164c] sm:block"
+              style={{
+                width: `${((trackingStep - 1) / (TRACKING_STEPS.length - 1)) * 80}%`,
+              }}
+            />
+            {TRACKING_STEPS.map((step, index) => {
+              const complete = index < trackingStep;
+              const current = index === trackingStep - 1;
+              return (
+                <div key={step} className="relative z-[1] flex min-w-0 items-center gap-2 sm:flex-col sm:gap-0 sm:text-center">
+                  <span
+                    className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full border-[1.5px] text-[11px] font-bold transition ${
+                      complete || current
+                        ? "border-[#e3ba5a] bg-gradient-to-b from-[#7a1653] to-[#43072d] text-[#f7da8a] shadow-[0_3px_10px_-2px_rgba(74,15,53,0.4)]"
+                        : "border-[#dfc082] bg-[#fffdf8] text-[#8a6d65]"
+                    }`}
+                  >
+                    {index + 1}
+                  </span>
+                  <span className="flex min-w-0 flex-col sm:items-center">
+                    <span className={`text-[11px] font-bold leading-4 sm:mt-2 sm:px-0.5 ${current ? "text-[#4a0b33]" : "text-[#755e59]"}`}>
+                      {step}
+                    </span>
+                    {current && <span className="mt-0.5 text-[9.5px] font-extrabold uppercase tracking-[0.06em] text-[#c99021]">Current</span>}
+                  </span>
+                </div>
+              );
+            })}
+          </div>
+        )}
+      </div>
+    </section>
+  );
+}
+
 function getDisplayStatus(status) {
   switch (String(status || "").trim().toLowerCase()) {
     case "pending":
@@ -614,6 +673,11 @@ const OrdersTab = ({
             </header>
 
             <div className="space-y-4 overflow-y-auto p-4 sm:p-6">
+              <OrderTrackingSection
+                statusLabel={selectedOrderStatusLabel}
+                trackingStep={selectedTrackingStep}
+              />
+
               <section className={`${profileGlassCardClass} grid gap-3 p-4 sm:grid-cols-2`}>
                 <div className="flex items-center gap-3">
                   <span className="flex h-10 w-10 items-center justify-center rounded-full border border-[#e3ba5a] bg-gradient-to-b from-[#fef2c7] to-[#f7dc8d] text-[#4a0b33] shadow-sm">
@@ -651,61 +715,6 @@ const OrdersTab = ({
                   </div>
                 </section>
               )}
-
-              <section className={profileGlassCardClass}>
-                <div className={`${ORDER_DETAILS_HEADER_CLASSES.tracking} justify-between`}>
-                  <div className="flex items-center gap-2.5">
-                    <span className={ORDER_DETAILS_HEADER_ICON_CLASS}>
-                      <Truck size={13} strokeWidth={2.2} aria-hidden="true" />
-                    </span>
-                    <h3 className={ORDER_DETAILS_HEADER_TITLE_CLASS}>Order Tracking</h3>
-                  </div>
-                  <span className="rounded-full border border-[#d9ae57]/65 bg-white/75 px-3 py-0.5 text-[10.5px] font-bold text-[#6e164c]">
-                    Current: {selectedOrderStatusLabel}
-                  </span>
-                </div>
-                <div className="p-4 sm:p-5">
-                  {selectedOrderStatusLabel === "Cancelled" ? (
-                    <div className="flex items-center gap-3 rounded-xl border border-rose-200 bg-rose-50/90 px-4 py-3 text-sm font-semibold text-rose-700">
-                      <CircleX size={20} aria-hidden="true" />
-                      This order has been cancelled.
-                    </div>
-                  ) : (
-                    <div className="relative grid grid-cols-2 gap-x-3 gap-y-3 sm:grid-cols-6 sm:gap-x-0 sm:gap-y-0">
-                      <div className="absolute left-[10%] right-[10%] top-3.5 hidden h-[2px] rounded-full bg-[#e5cfa9] sm:block" />
-                      <div
-                        className="absolute left-[10%] top-3.5 hidden h-[2px] rounded-full bg-gradient-to-r from-[#5e1241] via-[#c99021] to-[#6e164c] sm:block"
-                        style={{
-                          width: `${((selectedTrackingStep - 1) / (TRACKING_STEPS.length - 1)) * 80}%`,
-                        }}
-                      />
-                      {TRACKING_STEPS.map((step, index) => {
-                        const complete = index < selectedTrackingStep;
-                        const current = index === selectedTrackingStep - 1;
-                        return (
-                          <div key={step} className="relative z-[1] flex min-w-0 items-center gap-2 sm:flex-col sm:gap-0 sm:text-center">
-                            <span
-                              className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full border-[1.5px] text-[11px] font-bold transition ${
-                                complete || current
-                                  ? "border-[#e3ba5a] bg-gradient-to-b from-[#7a1653] to-[#43072d] text-[#f7da8a] shadow-[0_3px_10px_-2px_rgba(74,15,53,0.4)]"
-                                  : "border-[#dfc082] bg-[#fffdf8] text-[#8a6d65]"
-                              }`}
-                            >
-                              {index + 1}
-                            </span>
-                            <span className="flex min-w-0 flex-col sm:items-center">
-                              <span className={`text-[11px] font-bold leading-4 sm:mt-2 sm:px-0.5 ${current ? "text-[#4a0b33]" : "text-[#755e59]"}`}>
-                                {step}
-                              </span>
-                              {current && <span className="mt-0.5 text-[9.5px] font-extrabold uppercase tracking-[0.06em] text-[#c99021]">Current</span>}
-                            </span>
-                          </div>
-                        );
-                      })}
-                    </div>
-                  )}
-                </div>
-              </section>
 
               <div className="grid gap-4 sm:grid-cols-2">
                 <section className={profileGlassCardClass}>
