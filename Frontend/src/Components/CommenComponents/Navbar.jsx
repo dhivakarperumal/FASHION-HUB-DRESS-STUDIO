@@ -4,7 +4,7 @@ import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
 import {
   Heart,
   Search,
-  ShoppingBag,
+  ShoppingCart,
   UserRound,
   ChevronDown,
   ChevronRight,
@@ -739,7 +739,7 @@ const Navbar = () => {
                 aria-label={`Shopping cart, ${cartCount} items`}
               >
                 <span className={iconCircleClass}>
-                  <ShoppingBag size={15} strokeWidth={1.9} />
+                  <ShoppingCart size={15} strokeWidth={1.9} />
                 </span>
                 {cartCount > 0 && (
                   <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#f4c553] px-1 text-[9px] font-bold text-[#351027] shadow-sm ring-2 ring-white/95">
@@ -826,7 +826,7 @@ const Navbar = () => {
                 aria-label={`Shopping cart, ${cartCount} items`}
                 className={iconButtonClass}
               >
-                <ShoppingBag size={14} />
+                <ShoppingCart size={14} strokeWidth={1.9} />
                 {cartCount > 0 && (
                   <span className="absolute -right-0.5 -top-0.5 flex h-3.5 min-w-3.5 items-center justify-center rounded-full bg-[#f4c553] px-1 text-[8px] font-bold text-[#351027] ring-2 ring-white">
                     {cartCount}
