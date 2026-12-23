@@ -343,14 +343,14 @@ const Hero = () => {
           <HomeSkeleton className="absolute inset-0 rounded-none bg-gradient-to-br from-[#f3e6dc] via-[#fbf3ec] to-[#f1dfcf]" />
           <PageContainer className="relative flex h-full items-end justify-center pb-10 sm:pb-12 md:items-center md:justify-start md:pb-10 md:pt-[78px] xl:pt-[84px]">
             <div className="w-full max-w-[540px]">
-              <div className="flex flex-col items-center gap-4 rounded-[28px] border border-white/60 bg-white/40 p-8 backdrop-blur-md md:items-start">
+              <div className="flex flex-col items-center gap-4 md:items-start">
                 <HomeSkeleton className="hidden h-5 w-48 md:block" />
                 <HomeSkeleton className="h-10 w-4/5 sm:h-12 md:h-14 md:w-[90%]" />
                 <HomeSkeleton className="h-10 w-3/5 sm:h-12 md:h-14 md:w-[70%]" />
                 <HomeSkeleton className="hidden h-4 w-4/5 md:block" />
                 <HomeSkeleton className="mt-2 h-11 w-40 rounded-full" />
               </div>
-              <HomeSkeleton className="mt-5 hidden h-16 w-[430px] max-w-full rounded-full md:block" />
+              <HomeSkeleton className="mt-8 hidden h-12 w-[430px] max-w-full rounded-xl md:block" />
             </div>
           </PageContainer>
         </section>
@@ -423,8 +423,7 @@ const Hero = () => {
                   } md:absolute md:inset-0 md:flex md:items-center md:justify-start md:pb-10 md:pt-[80px] md:text-left xl:pt-[84px]`}
                 >
                   <div className={`w-full max-w-[540px] ${hasMobileArtwork ? "w-[54%] md:w-full" : ""}`}>
-                    {/* Desktop frosted glass left-side card */}
-                    <div className="md:rounded-[28px] md:border md:border-white/75 md:bg-gradient-to-br md:from-[#fffaf5]/62 md:via-[#fdf4ec]/48 md:to-[#fff8f3]/30 md:px-8 md:py-7 md:shadow-[0_22px_54px_rgba(74,15,53,0.08),inset_0_1px_1px_rgba(255,255,255,0.9)] md:backdrop-blur-[10px] lg:px-10 lg:py-8">
+                    <div>
                       <p className="hero-stagger-1 mb-3 hidden items-center gap-3 font-serif text-[17px] italic font-medium tracking-[0.01em] text-[#5e2349] md:flex lg:text-[19px]">
                         <span
                           aria-hidden="true"
@@ -461,7 +460,7 @@ const Hero = () => {
                     </div>
 
                     {/* Trust features row */}
-                    <div className="mt-6 hidden md:block">
+                    <div className="mt-8 hidden md:block">
                       <HeroFeaturesRow />
                     </div>
                   </div>
@@ -508,7 +507,7 @@ const Hero = () => {
         >
           <PageContainer className="py-10 md:pb-10 md:pt-[84px]">
             <div className="mx-auto max-w-[540px] text-center md:mx-0 md:text-left">
-              <div className="md:rounded-[28px] md:border md:border-white/75 md:bg-gradient-to-br md:from-[#fffaf5]/68 md:via-[#fdf4ec]/52 md:to-[#fff8f3]/36 md:px-10 md:py-8 md:shadow-[0_22px_54px_rgba(74,15,53,0.08),inset_0_1px_1px_rgba(255,255,255,0.9)] md:backdrop-blur-[10px]">
+              <div>
                 <p className="mb-3 hidden items-center gap-3 font-serif text-[18px] italic font-medium text-[#5e2349] md:flex">
                   <span
                     aria-hidden="true"
@@ -532,7 +531,7 @@ const Hero = () => {
                   <ShopNowButton compact />
                 </Link>
               </div>
-              <div className="mt-6 hidden md:block">
+              <div className="mt-8 hidden md:block">
                 <HeroFeaturesRow />
               </div>
             </div>
