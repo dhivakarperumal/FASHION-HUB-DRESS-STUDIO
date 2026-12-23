@@ -164,7 +164,7 @@ const Hero = () => {
           className="relative h-[430px] overflow-hidden bg-[#f9efe8] sm:h-[520px] md:h-[580px] xl:h-[min(86vh,730px)] xl:min-h-[610px]"
         >
           <HomeSkeleton className="absolute inset-0 rounded-none bg-gradient-to-br from-[#f3e6dc] via-[#fbf3ec] to-[#f1dfcf]" />
-          <PageContainer className="relative flex h-full items-end justify-center pb-10 sm:pb-12 md:items-center md:justify-start md:pb-10 md:pt-[90px] xl:pt-[98px]">
+          <PageContainer className="relative flex h-full items-end justify-center pb-10 sm:pb-12 md:items-center md:justify-start md:pb-10 md:pt-[78px] xl:pt-[84px]">
             <div className="w-full max-w-[540px]">
               <div className="flex flex-col items-center gap-4 rounded-[28px] border border-white/60 bg-white/40 p-8 backdrop-blur-md md:items-start">
                 <HomeSkeleton className="hidden h-5 w-48 md:block" />
@@ -243,7 +243,7 @@ const Hero = () => {
                     hasMobileArtwork
                       ? "absolute inset-0 justify-start py-3 text-left"
                       : "relative flex-1 justify-center py-5 text-center sm:py-6"
-                  } md:absolute md:inset-0 md:flex md:items-center md:justify-start md:pb-12 md:pt-[92px] md:text-left xl:pt-[98px]`}
+                  } md:absolute md:inset-0 md:flex md:items-center md:justify-start md:pb-10 md:pt-[80px] md:text-left xl:pt-[84px]`}
                 >
                   <div className={`w-full max-w-[540px] ${hasMobileArtwork ? "w-[54%] md:w-full" : ""}`}>
                     {/* Desktop frosted glass left-side card */}
@@ -329,7 +329,7 @@ const Hero = () => {
           aria-label="Featured collection"
           className="relative flex min-h-[430px] items-center overflow-hidden bg-gradient-to-br from-[#fdf4ee] via-[#f8ebe0] to-[#f1dfd0] text-[#450e31] md:min-h-[580px] xl:min-h-[620px]"
         >
-          <PageContainer className="py-10 md:pb-12 md:pt-[98px]">
+          <PageContainer className="py-10 md:pb-10 md:pt-[84px]">
             <div className="mx-auto max-w-[540px] text-center md:mx-0 md:text-left">
               <div className="md:rounded-[28px] md:border md:border-white/75 md:bg-gradient-to-br md:from-[#fffaf5]/68 md:via-[#fdf4ec]/52 md:to-[#fff8f3]/36 md:px-10 md:py-8 md:shadow-[0_22px_54px_rgba(74,15,53,0.08),inset_0_1px_1px_rgba(255,255,255,0.9)] md:backdrop-blur-[10px]">
                 <p className="mb-3 hidden items-center gap-3 font-serif text-[18px] italic font-medium text-[#5e2349] md:flex">
