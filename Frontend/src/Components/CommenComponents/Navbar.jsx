@@ -261,13 +261,11 @@ const Navbar = () => {
 
   const navLinkClass = ({ isActive }) => getDesktopNavItemClass(isActive);
 
-  const iconCircleClass = isScrolled
-    ? "flex h-10 w-10 items-center justify-center rounded-full border border-[#eadfd8] bg-[#fffaf7] text-[#4a1638] transition-all duration-200 group-hover:-translate-y-0.5 group-hover:border-[#dfb85b]/55 group-hover:bg-[#fdf5ee] group-hover:text-[#6a1f50]"
-    : "liquid-glass-orb flex h-10 w-10 items-center justify-center rounded-full text-[#4a1638] transition-all duration-200 group-hover:-translate-y-0.5 group-hover:text-[#6a1f50]";
+  const iconCircleClass =
+    "flex h-10 w-10 items-center justify-center rounded-full border border-[#eadfd8] bg-[#fffaf7] text-[#4a1638] transition-all duration-200 group-hover:-translate-y-0.5 group-hover:border-[#dfb85b]/55 group-hover:bg-[#fdf5ee] group-hover:text-[#6a1f50]";
 
-  const iconButtonClass = isScrolled
-    ? "relative flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[#eadfd8] bg-[#fffaf7] text-[#4a1638] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#dfb85b]/55 hover:bg-[#fdf5ee] hover:text-[#6a1f50]"
-    : "liquid-glass-orb relative flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[#4a1638] transition-all duration-200 hover:-translate-y-0.5 hover:text-[#6a1f50]";
+  const iconButtonClass =
+    "relative flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[#eadfd8] bg-[#fffaf7] text-[#4a1638] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#dfb85b]/55 hover:bg-[#fdf5ee] hover:text-[#6a1f50]";
 
   const glassDropdownClass =
     "border border-white/85 bg-[#fffaf6]/92 backdrop-blur-xl shadow-[0_20px_48px_-12px_rgba(74,15,53,0.22)]";
