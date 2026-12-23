@@ -485,20 +485,11 @@ const Navbar = () => {
               }`}
               aria-label="Fashion Hub & Dress Studio home"
             >
-              {/* Frame crops logo.png's transparent canvas padding so the artwork fills the navbar cleanly */}
-              <span className="relative block h-[42px] w-[64px] shrink-0 overflow-hidden sm:h-[46px] sm:w-[70px] xl:h-[52px] xl:w-[79px]">
-                <img
-                  src="/Images/logo.png"
-                  alt="Fashion Hub & Dress Studio"
-                  className="pointer-events-none absolute max-w-none select-none"
-                  style={{
-                    width: "187.5%",
-                    height: "141.7%",
-                    left: "-46.1%",
-                    top: "-19.2%",
-                  }}
-                />
-              </span>
+              <img
+                src="/Images/logo.png"
+                alt="Fashion Hub & Dress Studio"
+                className="h-[44px] w-auto object-contain sm:h-[48px] xl:h-[54px]"
+              />
             </Link>
 
             {/* Desktop navigation */}
