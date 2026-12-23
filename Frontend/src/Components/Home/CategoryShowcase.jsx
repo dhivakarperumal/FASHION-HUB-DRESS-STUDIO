@@ -16,7 +16,7 @@ const CategoryTabShape = ({ uid }) => {
   const strokeId = `${uid}-tab-stroke`;
   return (
     <svg
-      viewBox="0 0 160 130"
+      viewBox="0 0 160 148"
       preserveAspectRatio="none"
       aria-hidden="true"
       className="pointer-events-none absolute inset-0 h-full w-full overflow-visible drop-shadow-[0_7px_12px_rgba(92,38,62,0.16)]"
@@ -35,9 +35,9 @@ const CategoryTabShape = ({ uid }) => {
           <stop offset="100%" stopColor="#b87b1a" />
         </linearGradient>
       </defs>
-      {/* Wide, compact cream tab with soft rounded cushion bottom & delicate center crest */}
+      {/* Cream arched tab with smooth matching oval bottom & subtle center crest */}
       <path
-        d="M2.5 0 H157.5 V92 C157.5 113 134 123.5 96 126 C86 126.8 83 128 80 128 C77 128 74 126.8 64 126 C26 123.5 2.5 113 2.5 92 Z"
+        d="M2.5 0 H157.5 V98 C157.5 128 128 143 92 145.5 C85 146 82.5 147 80 147 C77.5 147 75 146 68 145.5 C32 143 2.5 128 2.5 98 Z"
         fill={`url(#${fillId})`}
         stroke={`url(#${strokeId})`}
         strokeWidth="2.8"
@@ -46,7 +46,7 @@ const CategoryTabShape = ({ uid }) => {
       />
       {/* Subtle inner ivory bevel rim */}
       <path
-        d="M5.5 0 H154.5 V91.5 C154.5 110.5 132 120.5 95.5 123 C85.8 123.8 83 124.8 80 124.8 C77 124.8 74.2 123.8 64.5 123 C28 120.5 5.5 110.5 5.5 91.5 Z"
+        d="M5.5 0 H154.5 V97.5 C154.5 125.5 126.5 140 91.5 142.5 C84.8 143 82.2 144 80 144 C77.8 144 75.2 143 68.5 142.5 C33.5 140 5.5 125.5 5.5 97.5 Z"
         fill="none"
         stroke="rgba(255,255,255,0.88)"
         strokeWidth="1.2"
@@ -195,10 +195,10 @@ const CategoryShowcase = () => {
                 aria-hidden="true"
                 className="flex flex-[0_0_150px] flex-col items-center sm:flex-[0_0_164px] lg:flex-[0_0_calc((100%-5rem)/6)] xl:flex-[0_0_calc((100%-7rem)/8)]"
               >
-                <div className="relative z-10 aspect-square w-full rounded-full bg-gradient-to-br from-[#f6d98e] via-[#c78f28] to-[#f1cd74] p-[3px] shadow-[0_8px_16px_-4px_rgba(74,15,53,0.22)]">
-                  <HomeSkeleton className="h-full w-full rounded-full border-[2px] border-[#fff9f0]" />
+                <div className="relative z-10 aspect-[5/6] w-full rounded-[50%] bg-gradient-to-br from-[#f6d98e] via-[#c78f28] to-[#f1cd74] p-[3px] shadow-[0_8px_16px_-4px_rgba(74,15,53,0.22)]">
+                  <HomeSkeleton className="h-full w-full rounded-[50%] border-[2px] border-[#fff9f0]" />
                 </div>
-                <div className="relative -mt-[32%] flex w-[92%] flex-col items-center px-2 pb-3 pt-[35.5%]">
+                <div className="relative -mt-[42%] flex w-[94%] flex-col items-center px-2 pb-3.5 pt-[46%]">
                   <CategoryTabShape uid={`skeleton-${item}`} />
                   <div className="relative z-10 flex w-full flex-col items-center gap-1.5">
                     <HomeSkeleton className="h-3.5 w-4/5" />
@@ -224,9 +224,9 @@ const CategoryShowcase = () => {
                 tabIndex={isDuplicate ? -1 : undefined}
                 className="group flex flex-[0_0_150px] snap-start flex-col items-center text-center transition-transform duration-300 hover:-translate-y-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-primary)] focus-visible:ring-offset-2 sm:flex-[0_0_164px] lg:flex-[0_0_calc((100%-5rem)/6)] xl:flex-[0_0_calc((100%-7rem)/8)]"
               >
-                {/* Overlapping large gold-rimmed circular photo */}
-                <span className="relative z-10 block aspect-square w-full rounded-full bg-gradient-to-br from-[#f8de96] via-[#c78d24] to-[#f2ce74] p-[3px] shadow-[0_7px_14px_-3px_rgba(74,15,53,0.32),0_2px_5px_rgba(120,76,12,0.22)] ring-1 ring-[#fff8eb]/90 transition-all duration-300 group-hover:from-[#fbe5a8] group-hover:via-[#d99e30] group-hover:to-[#f6d986]">
-                  <span className="block h-full w-full overflow-hidden rounded-full border-[1.5px] border-[#fffaf2] bg-[#f8efe6]">
+                {/* Overlapping vertical oval gold-rimmed photo */}
+                <span className="relative z-10 block aspect-[5/6] w-full rounded-[50%] bg-gradient-to-br from-[#f8de96] via-[#c78d24] to-[#f2ce74] p-[3px] shadow-[0_7px_14px_-3px_rgba(74,15,53,0.32),0_2px_5px_rgba(120,76,12,0.22)] ring-1 ring-[#fff8eb]/90 transition-all duration-300 group-hover:from-[#fbe5a8] group-hover:via-[#d99e30] group-hover:to-[#f6d986]">
+                  <span className="block h-full w-full overflow-hidden rounded-[50%] border-[1.5px] border-[#fffaf2] bg-[#f8efe6]">
                     <img
                       src={image}
                       alt={category.name}
@@ -239,8 +239,8 @@ const CategoryShowcase = () => {
                   </span>
                 </span>
 
-                {/* Compact wider cream tab tucked snugly beneath the circle */}
-                <span className="relative -mt-[32%] flex w-[92%] flex-col items-center px-2 pb-3 pt-[35.5%] sm:pb-3.5">
+                {/* Compact wider cream tab tucked snugly beneath the oval */}
+                <span className="relative -mt-[42%] flex w-[94%] flex-col items-center px-2 pb-3.5 pt-[46%] sm:pb-4">
                   <CategoryTabShape uid={`cat-${index}-${category.id}`} />
 
                   {/* Category title */}
