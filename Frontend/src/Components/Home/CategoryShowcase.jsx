@@ -4,6 +4,7 @@ import { Link } from "react-router-dom";
 import api from "../../api";
 import PageContainer from "../CommenComponents/PageContainer";
 import HomeSkeleton from "./HomeSkeleton";
+import ShowcaseHeading from "./ShowcaseHeading";
 import { resolveBackendImageUrl } from "./productDisplay";
 
 const getCategoryLink = (category) => {
@@ -138,21 +139,10 @@ const CategoryShowcase = () => {
       <div className="pointer-events-none absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r from-[#4a0f35] via-[#e2b653] to-[#4a0f35]" />
 
       <PageContainer className="relative z-10">
-        {/* Heading */}
-        <header className="mb-4 text-center sm:mb-5">
-          <div className="relative flex justify-center">
-            <span
-              aria-hidden="true"
-              className="absolute left-0 right-0 top-1/2 h-px bg-gradient-to-r from-transparent via-[#d4a02d] to-transparent"
-            />
-            <h2 className="relative rounded-full border-2 border-[#e2b653] bg-gradient-to-b from-[#7a1f5c] to-[#4a0f35] px-7 py-1.5 font-serif text-xl font-bold text-white shadow-[0_6px_16px_rgba(74,15,53,0.22)] sm:px-9 sm:text-2xl">
-              Shop by Category
-            </h2>
-          </div>
-          <p className="mt-2.5 font-serif text-[14.5px] font-medium italic tracking-[0.01em] text-[#450e31] sm:text-[16.5px]">
-            Find the perfect look for every style and occasion.
-          </p>
-        </header>
+        <ShowcaseHeading
+          title="Shop by Category"
+          subtitle="Find the perfect look for every style and occasion."
+        />
 
         <div className="mb-3 flex justify-end gap-2">
           <button
@@ -195,7 +185,7 @@ const CategoryShowcase = () => {
                 aria-hidden="true"
                 className="flex flex-[0_0_150px] flex-col items-center sm:flex-[0_0_164px] lg:flex-[0_0_calc((100%-5rem)/6)] xl:flex-[0_0_calc((100%-7rem)/8)]"
               >
-                <div className="relative z-10 aspect-[5/6] w-full rounded-full bg-gradient-to-br from-[#f6d98e] via-[#c78f28] to-[#f1cd74] p-[3px] shadow-[0_8px_16px_-4px_rgba(74,15,53,0.22)]">
+                <div className="relative z-10 aspect-[10/11] w-full rounded-full bg-gradient-to-br from-[#f6d98e] via-[#c78f28] to-[#f1cd74] p-[3px] shadow-[0_8px_16px_-4px_rgba(74,15,53,0.22)]">
                   <HomeSkeleton className="h-full w-full rounded-full border-[2px] border-[#fff9f0]" />
                 </div>
                 <div className="relative -mt-[36%] flex w-[94%] flex-col items-center px-2 pb-3.5 pt-[40%]">
@@ -225,7 +215,7 @@ const CategoryShowcase = () => {
                 className="group flex flex-[0_0_150px] snap-start flex-col items-center text-center transition-transform duration-300 hover:-translate-y-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-primary)] focus-visible:ring-offset-2 sm:flex-[0_0_164px] lg:flex-[0_0_calc((100%-5rem)/6)] xl:flex-[0_0_calc((100%-7rem)/8)]"
               >
                 {/* Vertical stadium-capsule gold-rimmed photo */}
-                <span className="relative z-10 block aspect-[5/6] w-full rounded-full bg-gradient-to-br from-[#f8de96] via-[#c78d24] to-[#f2ce74] p-[3px] shadow-[0_7px_14px_-3px_rgba(74,15,53,0.32),0_2px_5px_rgba(120,76,12,0.22)] ring-1 ring-[#fff8eb]/90 transition-all duration-300 group-hover:from-[#fbe5a8] group-hover:via-[#d99e30] group-hover:to-[#f6d986]">
+                <span className="relative z-10 block aspect-[10/11] w-full rounded-full bg-gradient-to-br from-[#f8de96] via-[#c78d24] to-[#f2ce74] p-[3px] shadow-[0_7px_14px_-3px_rgba(74,15,53,0.32),0_2px_5px_rgba(120,76,12,0.22)] ring-1 ring-[#fff8eb]/90 transition-all duration-300 group-hover:from-[#fbe5a8] group-hover:via-[#d99e30] group-hover:to-[#f6d986]">
                   <span className="block h-full w-full overflow-hidden rounded-full border-[1.5px] border-[#fffaf2] bg-[#f8efe6]">
                     <img
                       src={image}
