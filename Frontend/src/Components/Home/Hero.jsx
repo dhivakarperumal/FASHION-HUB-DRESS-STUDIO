@@ -338,7 +338,7 @@ const Hero = () => {
         <section
           aria-label="Loading featured collection"
           role="status"
-          className="relative h-[455px] overflow-hidden bg-[#f9efe8] sm:h-[550px] md:h-[520px] xl:h-[min(68vh,620px)] xl:min-h-[520px]"
+          className="relative h-[390px] overflow-hidden bg-[#f9efe8] sm:h-[450px] md:h-[430px] xl:h-[min(56vh,520px)] xl:min-h-[440px]"
         >
           <HomeSkeleton className="absolute inset-0 rounded-none bg-gradient-to-br from-[#f3e6dc] via-[#fbf3ec] to-[#f1dfcf]" />
           <PageContainer className="relative flex h-full items-end justify-center pb-10 sm:pb-12 md:items-center md:justify-start md:pb-10 md:pt-[78px] xl:pt-[84px]">
@@ -366,8 +366,8 @@ const Hero = () => {
           className={`relative select-none touch-pan-y overflow-hidden bg-[#fbf2e7] ${
             banners.length > 1 ? "cursor-grab active:cursor-grabbing" : ""
           } ${
-            hasMobileArtwork ? "aspect-[16/9]" : "h-[455px]"
-          } md:aspect-auto md:h-[520px] xl:h-[min(68vh,620px)] xl:min-h-[520px]`}
+            hasMobileArtwork ? "aspect-[16/9]" : "h-[390px]"
+          } md:aspect-auto md:h-[430px] xl:h-[min(56vh,520px)] xl:min-h-[440px]`}
         >
           {banners.map((banner, index) => {
             const isActive = index === activeIndex;
@@ -448,11 +448,7 @@ const Hero = () => {
                         </h1>
                       )}
 
-                      {banner.description && (
-                        <p className="hero-stagger-3 mt-4 hidden max-w-[440px] text-[14.5px] leading-[1.65] text-[#4d3c46] md:block lg:text-[15.5px]">
-                          {banner.description}
-                        </p>
-                      )}
+                     
 
                       <div className="hero-stagger-4 mt-4 md:mt-6">
                         <ShopNowButton compact />
@@ -503,7 +499,7 @@ const Hero = () => {
       ) : (
         <section
           aria-label="Featured collection"
-          className="relative flex min-h-[455px] items-center overflow-hidden bg-gradient-to-br from-[#fdf4ee] via-[#f8ebe0] to-[#f1dfd0] text-[#450e31] md:min-h-[520px]"
+          className="relative flex min-h-[390px] items-center overflow-hidden bg-gradient-to-br from-[#fdf4ee] via-[#f8ebe0] to-[#f1dfd0] text-[#450e31] sm:min-h-[450px] md:min-h-[430px]"
         >
           <PageContainer className="py-10 md:pb-10 md:pt-[84px]">
             <div className="mx-auto max-w-[540px] text-center md:mx-0 md:text-left">
