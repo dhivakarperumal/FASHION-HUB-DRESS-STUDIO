@@ -471,7 +471,7 @@ const ProductDetail = () => {
         breadcrumbTitle={productName}
       />
       <PageContainer className="py-5 sm:py-8">
-        <section className="grid items-start gap-6 lg:grid-cols-[minmax(0,0.98fr)_minmax(390px,1.02fr)] lg:gap-7">
+        <section className="grid items-stretch gap-6 lg:grid-cols-[minmax(0,0.98fr)_minmax(390px,1.02fr)] lg:gap-7">
           {/* Left: Vertical thumbnail rail + framed main portrait photo */}
           <div className={`grid min-w-0 gap-3.5 ${galleryImages.length > 1 ? "sm:grid-cols-[80px_minmax(0,1fr)]" : ""}`}>
             {galleryImages.length > 1 && (
@@ -624,10 +624,11 @@ const ProductDetail = () => {
             </div>
           </div>
 
-          {/* Right: Luxury royal plum header card */}
-          <div className="min-w-0 overflow-hidden rounded-[22px] border-[2px] border-[#d9ae57] bg-gradient-to-br from-[#fffdf8] via-[#fff8f0] to-[#fff3e6] shadow-[0_18px_44px_-12px_rgba(74,15,53,0.18),0_0_0_1px_rgba(255,244,210,0.65)_inset]">
-            {/* Plum title header with golden swoop accent */}
-            <header className="relative overflow-hidden border-b-[2px] border-[#d9ae57] bg-gradient-to-r from-[#4b0933] via-[#6e164c] to-[#4b0933] px-5 py-3.5 text-white sm:px-6">
+          {/* Right: Luxury royal plum header card matched to left image height with internal scroll */}
+          <div className="relative min-w-0 lg:h-full">
+            <div className="flex min-w-0 flex-col overflow-hidden rounded-[22px] border-[2px] border-[#d9ae57] bg-gradient-to-br from-[#fffdf8] via-[#fff8f0] to-[#fff3e6] shadow-[0_18px_44px_-12px_rgba(74,15,53,0.18),0_0_0_1px_rgba(255,244,210,0.65)_inset] lg:absolute lg:inset-0">
+              {/* Plum title header with golden swoop accent */}
+              <header className="relative shrink-0 overflow-hidden border-b-[2px] border-[#d9ae57] bg-gradient-to-r from-[#4b0933] via-[#6e164c] to-[#4b0933] px-5 py-3.5 text-white sm:px-6">
               <svg
                 viewBox="0 0 420 80"
                 preserveAspectRatio="none"
@@ -654,7 +655,7 @@ const ProductDetail = () => {
               </h1>
             </header>
 
-            <div className="flex flex-col p-5 sm:p-6">
+            <div className="flex min-h-0 flex-1 flex-col p-5 sm:p-6 lg:overflow-y-auto">
               {/* Category & attribute pills */}
               <div className="flex flex-wrap items-center gap-2">
                 {product.category && (
@@ -920,6 +921,7 @@ const ProductDetail = () => {
                   </div>
                 ))}
               </div>
+            </div>
             </div>
           </div>
         </section>
