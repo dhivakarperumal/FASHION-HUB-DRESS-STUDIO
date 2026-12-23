@@ -473,6 +473,7 @@ const ProductDetail = () => {
         product_name: productName,
         rating: reviewRating,
         comment: reviewComment.trim(),
+        status: "Pending",
       });
       if (response.data?.status === "Published") {
         setReviews((current) => [response.data, ...current]);
