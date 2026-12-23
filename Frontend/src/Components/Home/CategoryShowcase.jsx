@@ -29,11 +29,11 @@ const CategoryTabShape = ({ uid }) => {
           <stop offset="100%" stopColor="#fae7d2" />
         </linearGradient>
         <linearGradient id={strokeId} x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stopColor="#d9a544" />
-          <stop offset="28%" stopColor="#f5d88a" />
-          <stop offset="52%" stopColor="#bf8422" />
-          <stop offset="78%" stopColor="#f1d07e" />
-          <stop offset="100%" stopColor="#b87b1a" />
+          <stop offset="0%" stopColor="#e0ba6c" />
+          <stop offset="28%" stopColor="#f4dea4" />
+          <stop offset="52%" stopColor="#cfa048" />
+          <stop offset="78%" stopColor="#f0d598" />
+          <stop offset="100%" stopColor="#c7963c" />
         </linearGradient>
       </defs>
       {/* Straight-sided cream tab with rounded stadium-arch bottom */}
@@ -41,7 +41,7 @@ const CategoryTabShape = ({ uid }) => {
         d="M2.5 0 H157.5 V78 C157.5 111 128 130.5 87 132.2 C83 132.5 81.2 132.8 80 132.8 C78.8 132.8 77 132.5 73 132.2 C32 130.5 2.5 111 2.5 78 Z"
         fill={`url(#${fillId})`}
         stroke={`url(#${strokeId})`}
-        strokeWidth="2.8"
+        strokeWidth="1.7"
         strokeLinejoin="round"
         vectorEffect="non-scaling-stroke"
       />
