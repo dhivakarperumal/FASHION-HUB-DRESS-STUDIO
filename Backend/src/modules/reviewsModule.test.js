@@ -37,6 +37,12 @@ test("adds order review storage and uniqueness to an existing reviews table", as
   assert.match(queries[0], /order_id BIGINT UNSIGNED NULL/);
   assert.ok(queries.some((sql) => sql.includes("ALTER TABLE reviews ADD COLUMN order_id")));
   assert.ok(queries.some((sql) => sql.includes("ADD UNIQUE INDEX reviews_order_unique")));
+  assert.ok(queries.some((sql) =>
+    sql.includes("ADD UNIQUE INDEX reviews_user_product_unique (user_id, product_id)")
+  ));
+  assert.ok(queries.some((sql) =>
+    sql.includes("DELETE newer") && sql.includes("earlier.id < newer.id")
+  ));
   assert.equal(updates.length, 0);
 });
 

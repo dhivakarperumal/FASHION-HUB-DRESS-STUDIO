@@ -8,6 +8,7 @@ process.env.JWT_SECRET = JWT_SECRET;
 let orderStatus = "Delivered";
 let orderFound = true;
 let existingReview = false;
+let existingUserProductReview = false;
 let orderItemFound = true;
 let insertError = null;
 const insertCalls = [];
@@ -19,6 +20,9 @@ const mockDb = {
     }
     if (sql.includes("SELECT id FROM reviews WHERE order_id = ?")) {
       return [existingReview ? [{ id: 3 }] : [], []];
+    }
+    if (sql.includes("SELECT id FROM reviews WHERE user_id = ? AND product_id = ?")) {
+      return [existingUserProductReview ? [{ id: 4 }] : [], []];
     }
     if (sql.includes("FROM order_items WHERE order_id = ? AND product_id = ?")) {
       return [orderItemFound ? [{ product_name: "Purchased dress" }] : [], []];
@@ -96,6 +100,7 @@ function resetReviewState() {
   orderStatus = "Delivered";
   orderFound = true;
   existingReview = false;
+  existingUserProductReview = false;
   orderItemFound = true;
   insertError = null;
   insertCalls.length = 0;
@@ -124,6 +129,23 @@ test("rejects a second review for the same order", async () => {
 
   assert.equal(response.statusCode, 409);
   assert.match(response.body.message, /already been submitted/i);
+  assert.equal(insertCalls.length, 0);
+});
+
+test("rejects a second review by the same user for the same product", async () => {
+  resetReviewState();
+  existingUserProductReview = true;
+  const response = createResponse();
+
+  await createReview(createRequest({
+    user_name: "Product reviewer",
+    product_id: 6,
+    rating: 4,
+    comment: "A duplicate product review",
+  }), response);
+
+  assert.equal(response.statusCode, 409);
+  assert.match(response.body.message, /already submitted/i);
   assert.equal(insertCalls.length, 0);
 });
 
@@ -156,6 +178,21 @@ test("requires authentication and a product from the delivered order", async () 
   assert.equal(insertCalls.length, 0);
 });
 
+test("requires authentication for direct product reviews", async () => {
+  resetReviewState();
+  const response = createResponse();
+
+  await createReview(createRequest({
+    user_name: "Guest reviewer",
+    product_id: 6,
+    rating: 5,
+    comment: "A guest product review",
+  }, null), response);
+
+  assert.equal(response.statusCode, 401);
+  assert.equal(insertCalls.length, 0);
+});
+
 test("handles simultaneous duplicate order reviews and keeps public product reviews working", async () => {
   resetReviewState();
   insertError = Object.assign(new Error("Duplicate order review"), { code: "ER_DUP_ENTRY" });
@@ -170,7 +207,7 @@ test("handles simultaneous duplicate order reviews and keeps public product revi
     product_id: 6,
     rating: 4,
     comment: "A public product review",
-  }, null), publicReviewResponse);
+  }), publicReviewResponse);
   assert.equal(publicReviewResponse.statusCode, 201);
   assert.equal(insertCalls[0][1], null);
 });

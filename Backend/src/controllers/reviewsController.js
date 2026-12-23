@@ -142,8 +142,8 @@ export async function createReview(request, response) {
   if (hasOrderId && orderId == null) {
     return response.status(400).json({ message: "Order id is invalid." });
   }
-  if (orderId != null && !user?.userId) {
-    return response.status(401).json({ message: "Please log in to review an order." });
+  if (productId && !user?.userId) {
+    return response.status(401).json({ message: "Please log in to submit a product review." });
   }
   if (orderId != null && !productId) {
     return response.status(400).json({ message: "Choose a product from this order." });
@@ -157,6 +157,18 @@ export async function createReview(request, response) {
 
   try {
     let productName = cleanText(body.product_name, 255) || "Fashion Hub Dress Studio";
+    if (productId && user?.userId) {
+      const [[existingUserReview]] = await db.execute(
+        "SELECT id FROM reviews WHERE user_id = ? AND product_id = ? LIMIT 1",
+        [user.userId, productId],
+      );
+      if (existingUserReview) {
+        return response.status(409).json({
+          message: "You have already submitted a review for this product.",
+        });
+      }
+    }
+
     if (orderId != null) {
       const [[order]] = await db.execute(
         "SELECT order_status FROM orders WHERE id = ? AND user_id = ? LIMIT 1",
@@ -205,8 +217,12 @@ export async function createReview(request, response) {
     );
     return response.status(201).json(formatReview(created));
   } catch (error) {
-    if (orderId != null && error.code === "ER_DUP_ENTRY") {
-      return response.status(409).json({ message: "A review has already been submitted for this order." });
+    if (error.code === "ER_DUP_ENTRY") {
+      return response.status(409).json({
+        message: orderId != null
+          ? "A review has already been submitted for this order."
+          : "You have already submitted a review for this product.",
+      });
     }
     console.error("Could not create review:", error);
     return response.status(500).json({ message: "Could not save this review." });

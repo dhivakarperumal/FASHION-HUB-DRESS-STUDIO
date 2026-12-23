@@ -22,7 +22,8 @@ export async function initializeReviewsModule() {
       INDEX reviews_product_idx (product_id),
       INDEX reviews_status_idx (status),
       INDEX reviews_rating_idx (rating),
-      UNIQUE KEY reviews_order_unique (order_id)
+      UNIQUE KEY reviews_order_unique (order_id),
+      UNIQUE KEY reviews_user_product_unique (user_id, product_id)
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
   `);
 
@@ -44,6 +45,21 @@ export async function initializeReviewsModule() {
   const indexNames = new Set(indexes.map((index) => index.index_name));
   if (!indexNames.has("reviews_order_unique")) {
     await db.query("ALTER TABLE reviews ADD UNIQUE INDEX reviews_order_unique (order_id)");
+  }
+  if (!indexNames.has("reviews_user_product_unique")) {
+    await db.query(`
+      DELETE newer
+      FROM reviews newer
+      JOIN reviews earlier
+        ON earlier.user_id = newer.user_id
+       AND earlier.product_id = newer.product_id
+       AND earlier.id < newer.id
+      WHERE newer.user_id IS NOT NULL
+        AND newer.product_id IS NOT NULL
+    `);
+    await db.query(
+      "ALTER TABLE reviews ADD UNIQUE INDEX reviews_user_product_unique (user_id, product_id)",
+    );
   }
 
   const [legacyReviews] = await db.execute(
