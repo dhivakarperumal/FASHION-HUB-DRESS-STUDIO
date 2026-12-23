@@ -195,20 +195,6 @@ const ProductCard = ({
     || descriptionData.about
     || (typeof product.description === "string" ? product.description : "");
   const description = typeof descriptionValue === "string" ? descriptionValue.trim() : "";
-  const productDetails = descriptionData.product_details
-    && typeof descriptionData.product_details === "object"
-    ? Object.entries(descriptionData.product_details)
-    : [];
-  const sizeFitDetails = descriptionData.size_fit
-    && typeof descriptionData.size_fit === "object"
-    ? Object.entries(descriptionData.size_fit)
-    : [];
-  const additionalDetails = [
-    ...productDetails,
-    ...sizeFitDetails,
-  ]
-    .filter(([, value]) => ["string", "number", "boolean"].includes(typeof value) && String(value).trim())
-    .slice(0, 6);
   const mrp = Number(product.mrp || 0);
   const offerPrice = Number(product.offerPrice || mrp || 0);
   const discount =
@@ -842,27 +828,6 @@ const ProductCard = ({
                     {submitting && submittingAction === "buy" ? "Preparing..." : "Buy Now"}
                   </button>
                 </div>
-
-                {/* Additional product details */}
-                {additionalDetails.length > 0 && (
-                  <div className="mt-5 rounded-2xl border border-[#e3c894]/80 bg-[#fffaf2]/80 p-3.5">
-                    <h3 className="text-[11px] font-extrabold uppercase tracking-[0.08em] text-[#5e1241]">
-                      Product details
-                    </h3>
-                    <dl className="mt-2 grid grid-cols-2 gap-x-3 gap-y-2">
-                      {additionalDetails.map(([label, value]) => (
-                        <div key={label} className="min-w-0">
-                          <dt className="truncate text-[10px] font-semibold text-[#7d6861]">
-                            {label.replace(/([A-Z])/g, " $1").trim()}
-                          </dt>
-                          <dd className="truncate text-xs font-bold text-[#3a0a29]">
-                            {String(value)}
-                          </dd>
-                        </div>
-                      ))}
-                    </dl>
-                  </div>
-                )}
               </div>
             </div>
           </section>
