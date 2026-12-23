@@ -11,6 +11,51 @@ const getCategoryLink = (category) => {
   return `/explore?${params.toString()}`;
 };
 
+const CategoryTabShape = ({ uid }) => {
+  const fillId = `${uid}-tab-fill`;
+  const strokeId = `${uid}-tab-stroke`;
+  return (
+    <svg
+      viewBox="0 0 160 144"
+      preserveAspectRatio="none"
+      aria-hidden="true"
+      className="pointer-events-none absolute inset-0 h-full w-full overflow-visible drop-shadow-[0_8px_14px_rgba(92,38,62,0.16)]"
+    >
+      <defs>
+        <linearGradient id={fillId} x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stopColor="#fffaf3" />
+          <stop offset="55%" stopColor="#fff4e7" />
+          <stop offset="100%" stopColor="#f8e8d4" />
+        </linearGradient>
+        <linearGradient id={strokeId} x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stopColor="#d9aa4e" />
+          <stop offset="30%" stopColor="#f3d689" />
+          <stop offset="55%" stopColor="#c48a28" />
+          <stop offset="80%" stopColor="#f0cf7d" />
+          <stop offset="100%" stopColor="#b87e1e" />
+        </linearGradient>
+      </defs>
+      {/* Cream arched tab with graceful rounded shield crest bottom */}
+      <path
+        d="M2.5 0 H157.5 V94 C157.5 117 132 132 95 136 C86 137.2 82 138.2 80 138.2 C78 138.2 74 137.2 65 136 C28 132 2.5 117 2.5 94 Z"
+        fill={`url(#${fillId})`}
+        stroke={`url(#${strokeId})`}
+        strokeWidth="2.6"
+        strokeLinejoin="round"
+        vectorEffect="non-scaling-stroke"
+      />
+      {/* Subtle inner ivory highlight rim */}
+      <path
+        d="M5.5 0 H154.5 V93.5 C154.5 114.5 130.5 129 94.5 133 C85.8 134 82 135 80 135 C78 135 74.2 134 65.5 133 C29.5 129 5.5 114.5 5.5 93.5 Z"
+        fill="none"
+        stroke="rgba(255,255,255,0.85)"
+        strokeWidth="1.2"
+        vectorEffect="non-scaling-stroke"
+      />
+    </svg>
+  );
+};
+
 const CategoryShowcase = () => {
   const categoriesTrackRef = useRef(null);
   const [categories, setCategories] = useState([]);
@@ -132,7 +177,7 @@ const CategoryShowcase = () => {
           ref={categoriesTrackRef}
           aria-label={loading ? "Loading categories" : "All clothing categories"}
           aria-busy={loading}
-          className="flex snap-x snap-mandatory gap-3.5 overflow-x-auto scroll-smooth pb-4 pt-2 sm:gap-4 xl:gap-5"
+          className="flex snap-x snap-mandatory gap-3.5 overflow-x-auto scroll-smooth pb-5 pt-3 sm:gap-4 xl:gap-4"
           role={loading ? "status" : "region"}
           onMouseEnter={() => setAutoScrollPaused(true)}
           onMouseLeave={() => setAutoScrollPaused(false)}
@@ -148,12 +193,17 @@ const CategoryShowcase = () => {
               <div
                 key={item}
                 aria-hidden="true"
-                className="flex-[0_0_136px] rounded-full border border-[#e4c887]/70 bg-gradient-to-b from-white via-[#fffcf8] to-[#f7ede2] p-1.5 pb-3.5 shadow-[0_10px_22px_-10px_rgba(74,15,53,0.12)] sm:flex-[0_0_150px] lg:flex-[0_0_calc((100%-5rem)/6)] xl:flex-[0_0_calc((100%-8.75rem)/8)]"
+                className="flex flex-[0_0_150px] flex-col items-center sm:flex-[0_0_164px] lg:flex-[0_0_calc((100%-5rem)/6)] xl:flex-[0_0_calc((100%-7rem)/8)]"
               >
-                <HomeSkeleton className="aspect-square w-full rounded-full" />
-                <div className="mt-3 flex flex-col items-center gap-2.5 px-2">
-                  <HomeSkeleton className="h-3.5 w-4/5" />
-                  <HomeSkeleton className="h-7 w-7 rounded-full" />
+                <div className="relative z-10 aspect-square w-full rounded-full border-[3px] border-[#e2bd6d]/70 bg-white p-[3px] shadow-[0_8px_18px_-6px_rgba(74,15,53,0.16)]">
+                  <HomeSkeleton className="h-full w-full rounded-full" />
+                </div>
+                <div className="relative -mt-[28%] flex w-[84%] flex-col items-center px-2 pb-5 pt-[33%]">
+                  <CategoryTabShape uid={`skeleton-${item}`} />
+                  <div className="relative z-10 flex w-full flex-col items-center gap-2.5">
+                    <HomeSkeleton className="h-3.5 w-4/5" />
+                    <HomeSkeleton className="h-7 w-7 rounded-full" />
+                  </div>
                 </div>
               </div>
             ))
@@ -172,36 +222,43 @@ const CategoryShowcase = () => {
                 data-category-loop-point={isDuplicate && categoryIndex === 0 ? "" : undefined}
                 aria-hidden={isDuplicate}
                 tabIndex={isDuplicate ? -1 : undefined}
-                className="group flex flex-[0_0_136px] snap-start flex-col items-center rounded-full border border-[#e5c989]/85 bg-gradient-to-b from-[#ffffff] via-[#fffcf8] to-[#f8eee3] p-1.5 pb-3.5 text-center shadow-[0_12px_26px_-10px_rgba(74,15,53,0.16),inset_0_1px_0_rgba(255,255,255,0.95)] transition-all duration-300 hover:-translate-y-1.5 hover:border-[#d4a02d] hover:shadow-[0_18px_34px_-10px_rgba(74,15,53,0.24)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-primary)] focus-visible:ring-offset-2 sm:flex-[0_0_150px] lg:flex-[0_0_calc((100%-5rem)/6)] xl:flex-[0_0_calc((100%-8.75rem)/8)]"
+                className="group flex flex-[0_0_150px] snap-start flex-col items-center text-center transition-transform duration-300 hover:-translate-y-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-primary)] focus-visible:ring-offset-2 sm:flex-[0_0_164px] lg:flex-[0_0_calc((100%-5rem)/6)] xl:flex-[0_0_calc((100%-7rem)/8)]"
               >
-                {/* Circular gold-rimmed photo */}
-                <span className="relative block aspect-square w-full overflow-hidden rounded-full border-[2.5px] border-[#d9a43c] bg-[#f8efe6] shadow-[0_6px_14px_-4px_rgba(120,76,12,0.22),inset_0_0_0_1px_rgba(255,244,210,0.65)] transition-colors duration-300 group-hover:border-[#b97d14]">
-                  <img
-                    src={image}
-                    alt={category.name}
-                    loading="lazy"
-                    onError={(event) => {
-                      event.currentTarget.src = "/Images/logo.png";
-                    }}
-                    className="h-full w-full object-cover object-top transition-transform duration-500 group-hover:scale-108"
-                  />
+                {/* Overlapping large gold-rimmed circular photo */}
+                <span className="relative z-10 block aspect-square w-full rounded-full bg-gradient-to-br from-[#f6d98e] via-[#c78f28] to-[#f1cd74] p-[3px] shadow-[0_8px_16px_-4px_rgba(74,15,53,0.28),0_2px_6px_rgba(120,76,12,0.22)] transition-all duration-300 group-hover:from-[#fae29d] group-hover:via-[#d9a134] group-hover:to-[#f6d784]">
+                  <span className="block h-full w-full overflow-hidden rounded-full border-[2px] border-[#fff9f0] bg-[#f8efe6]">
+                    <img
+                      src={image}
+                      alt={category.name}
+                      loading="lazy"
+                      onError={(event) => {
+                        event.currentTarget.src = "/Images/logo.png";
+                      }}
+                      className="h-full w-full object-cover object-top transition-transform duration-500 group-hover:scale-108"
+                    />
+                  </span>
                 </span>
 
-                {/* Category title */}
-                <span className="mt-2.5 flex min-h-[2.1rem] w-full items-center justify-center px-2 font-serif text-[12.5px] font-bold leading-tight text-[#2b1020] transition-colors group-hover:text-[#6e154c] sm:text-[13.5px]">
-                  <span className="line-clamp-2">{category.name}</span>
-                </span>
+                {/* Narrower cream arched tab tucked beneath the circle */}
+                <span className="relative -mt-[28%] flex w-[84%] flex-col items-center px-2 pb-4.5 pt-[33%] sm:pb-5">
+                  <CategoryTabShape uid={`cat-${index}-${category.id}`} />
 
-                {/* Circular plum arrow badge */}
-                <span
-                  aria-hidden="true"
-                  className="mt-2 flex h-7 w-7 items-center justify-center rounded-full border border-[#e2b85b]/55 bg-gradient-to-b from-[#7f1958] via-[#5e0d3f] to-[#3f0629] text-white shadow-[0_5px_12px_-3px_rgba(74,15,53,0.42),inset_0_1px_2px_rgba(255,224,240,0.28)] transition-all duration-300 group-hover:scale-105 group-hover:border-[#f4cf72] sm:h-8 sm:w-8"
-                >
-                  <ArrowRight
-                    size={13.5}
-                    strokeWidth={2.4}
-                    className="transition-transform duration-300 group-hover:translate-x-0.5"
-                  />
+                  {/* Category title */}
+                  <span className="relative z-10 flex min-h-[2.2rem] w-full items-center justify-center px-1 font-serif text-[12.5px] font-bold leading-[1.18] tracking-[-0.015em] text-[#1c0b15] transition-colors group-hover:text-[#6b1048] sm:text-[13.5px]">
+                    <span className="line-clamp-2">{category.name}</span>
+                  </span>
+
+                  {/* Glossy royal plum arrow button */}
+                  <span
+                    aria-hidden="true"
+                    className="relative z-10 mt-2 flex h-7 w-7 items-center justify-center rounded-full border border-[#a14681]/45 bg-gradient-to-b from-[#82115d] via-[#5c0841] to-[#3a0328] text-white shadow-[0_4px_10px_-2px_rgba(74,15,53,0.45),inset_0_1px_2px_rgba(255,215,244,0.38),inset_0_-2px_4px_rgba(24,1,16,0.5)] transition-all duration-300 group-hover:scale-105 group-hover:from-[#96176b] group-hover:to-[#470531] sm:h-7.5 sm:w-7.5"
+                  >
+                    <ArrowRight
+                      size={13.5}
+                      strokeWidth={2.5}
+                      className="transition-transform duration-300 group-hover:translate-x-0.5"
+                    />
+                  </span>
                 </span>
               </Link>
             );
