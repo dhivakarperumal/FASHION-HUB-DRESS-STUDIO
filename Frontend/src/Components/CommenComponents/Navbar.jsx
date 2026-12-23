@@ -480,16 +480,25 @@ const Navbar = () => {
               onClick={closeMenus}
               className={`flex shrink-0 items-center transition-transform duration-200 hover:scale-[1.01] ${
                 isScrolled
-                  ? "py-1.5 pr-2"
-                  : "liquid-glass-logo self-stretch rounded-l-full rounded-r-[32px] px-4 py-1 sm:px-6 xl:px-7"
+                  ? "py-1 pr-2"
+                  : "liquid-glass-logo self-stretch rounded-l-full rounded-r-[32px] px-4 py-1 sm:px-5 xl:px-6"
               }`}
               aria-label="Fashion Hub & Dress Studio home"
             >
-              <img
-                src="/Images/logo.png"
-                alt="Fashion Hub & Dress Studio"
-                className="h-9 w-[78px] object-contain sm:h-10 sm:w-[98px] xl:h-[46px] xl:w-[116px]"
-              />
+              {/* Frame crops logo.png's transparent canvas padding so the artwork fills the navbar cleanly */}
+              <span className="relative block h-[42px] w-[64px] shrink-0 overflow-hidden sm:h-[46px] sm:w-[70px] xl:h-[52px] xl:w-[79px]">
+                <img
+                  src="/Images/logo.png"
+                  alt="Fashion Hub & Dress Studio"
+                  className="pointer-events-none absolute max-w-none select-none"
+                  style={{
+                    width: "187.5%",
+                    height: "141.7%",
+                    left: "-46.1%",
+                    top: "-19.2%",
+                  }}
+                />
+              </span>
             </Link>
 
             {/* Desktop navigation */}
