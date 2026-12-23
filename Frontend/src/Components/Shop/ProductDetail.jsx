@@ -1,4 +1,5 @@
 import { useContext, useEffect, useId, useMemo, useState } from "react";
+import { createPortal } from "react-dom";
 import { useNavigate, useParams } from "react-router-dom";
 import {
   ArrowLeft,
@@ -9,10 +10,12 @@ import {
   ChevronUp,
   Crown,
   Heart,
+  MessageSquarePlus,
   Minus,
   PackageCheck,
   Palette,
   Plus,
+  Quote,
   RefreshCw,
   Ruler,
   ShieldCheck,
@@ -20,6 +23,7 @@ import {
   ShoppingCart,
   Star,
   Truck,
+  X,
   Zap,
 } from "lucide-react";
 import toast from "react-hot-toast";
@@ -88,21 +92,38 @@ const FiligreeDivider = () => (
   </div>
 );
 
+const RATING_LABELS = {
+  1: "Poor",
+  2: "Fair",
+  3: "Good",
+  4: "Very Good",
+  5: "Excellent",
+};
+
 const DetailGroup = ({ title, icon: Icon, fields }) => {
   const visibleFields = fields.filter(([, value]) => printable(value));
   if (visibleFields.length === 0) return null;
 
   return (
-    <section className="rounded-[16px] border border-[#e3c894]/85 bg-[#fffdf9]/95 p-5 shadow-[0_6px_18px_-10px_rgba(74,15,53,0.1)]">
-      <h3 className="mb-3 flex items-center gap-2 font-serif text-[16px] font-bold text-[#4a0b33]">
-        {Icon && <Icon size={16} strokeWidth={2} aria-hidden="true" className="shrink-0 text-[#5e1241]" />}
-        <span>{title}</span>
-      </h3>
-      <dl className="space-y-2.5">
+    <section className="overflow-hidden rounded-[18px] border-[1.5px] border-[#d9ae57]/85 bg-gradient-to-b from-[#fffdf9] via-[#fffaf3] to-[#f9eee0] shadow-[0_10px_24px_-12px_rgba(74,15,53,0.18),inset_0_1px_0_rgba(255,255,255,0.95)]">
+      <div className="flex items-center gap-2.5 border-b border-[#d9ae57]/60 bg-gradient-to-r from-[#530d3b] via-[#6e164c] to-[#460830] px-4 py-2.5 text-white">
+        {Icon && (
+          <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-[#f3d17a]/70 bg-[#fffaf0]/12 text-[#f7da8a]">
+            <Icon size={13} strokeWidth={2.2} aria-hidden="true" />
+          </span>
+        )}
+        <h3 className="font-serif text-[15.5px] font-bold tracking-[0.01em] text-[#fff9f0]">
+          {title}
+        </h3>
+      </div>
+      <dl className="p-4 space-y-2.5">
         {visibleFields.map(([label, value]) => (
-          <div key={label} className="flex items-start justify-between gap-4 border-b border-[#ead8c2]/80 pb-2 last:border-0 last:pb-0">
-            <dt className="text-[12.5px] font-medium text-[#755e59]">{label}</dt>
-            <dd className="text-right text-[12.5px] font-bold text-[#2f1023]">{printable(value)}</dd>
+          <div
+            key={label}
+            className="flex items-start justify-between gap-4 border-b border-[#e2c9a6]/80 pb-2 last:border-0 last:pb-0"
+          >
+            <dt className="text-[12.5px] font-medium text-[#6f4f58]">{label}</dt>
+            <dd className="text-right text-[12.5px] font-bold text-[#3f0a2c]">{printable(value)}</dd>
           </div>
         ))}
       </dl>
@@ -175,6 +196,17 @@ const ProductDetail = () => {
   const [reviewRating, setReviewRating] = useState(5);
   const [reviewComment, setReviewComment] = useState("");
   const [submittingReview, setSubmittingReview] = useState(false);
+
+  useEffect(() => {
+    if (!showReviewForm) return undefined;
+    const handleKeyDown = (event) => {
+      if (event.key === "Escape" && !submittingReview) {
+        setShowReviewForm(false);
+      }
+    };
+    document.addEventListener("keydown", handleKeyDown);
+    return () => document.removeEventListener("keydown", handleKeyDown);
+  }, [showReviewForm, submittingReview]);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -929,10 +961,10 @@ const ProductDetail = () => {
         {/* Bottom tabbed details panel */}
         <section
           id="product-info-tabs"
-          className="mt-8 scroll-mt-24 overflow-hidden rounded-[20px] border-[1.8px] border-[#d9ae57]/85 bg-gradient-to-b from-[#fffdf9] to-[#fff6ec] shadow-[0_14px_34px_-12px_rgba(74,15,53,0.12)]"
+          className="mt-8 scroll-mt-24 overflow-hidden rounded-[22px] border-[2px] border-[#d9ae57] bg-gradient-to-br from-[#fffdf8] via-[#fdf3e7] to-[#f8ead8] shadow-[0_18px_42px_-12px_rgba(74,15,53,0.18),inset_0_1px_0_rgba(255,255,255,0.9)]"
         >
           <div
-            className="flex items-end gap-1 overflow-x-auto border-b border-[#e5cfa9] bg-[#fffaf2]/70 px-2 pt-2 [scrollbar-width:none] sm:px-4 [&::-webkit-scrollbar]:hidden"
+            className="flex items-end gap-1.5 overflow-x-auto border-b border-[#e5cfa9] bg-gradient-to-r from-[#fffaf2] via-[#fdf3e6] to-[#fffaf2] px-3 pt-2.5 [scrollbar-width:none] sm:px-5 [&::-webkit-scrollbar]:hidden"
             role="tablist"
             aria-label="Product information"
           >
@@ -947,10 +979,10 @@ const ProductDetail = () => {
                   aria-selected={isActive}
                   aria-controls="product-tab-panel"
                   onClick={() => setActiveTab(section.id)}
-                  className={`min-h-[38px] shrink-0 rounded-t-xl px-4 py-2 text-[12.5px] font-bold transition sm:px-5 ${
+                  className={`min-h-[40px] shrink-0 rounded-t-[14px] px-4 py-2 text-[12.5px] font-bold tracking-[0.01em] transition sm:px-6 ${
                     isActive
-                      ? "border border-b-0 border-[#d9ae57]/70 bg-gradient-to-b from-[#7a1653] to-[#4a0b33] text-white shadow-[0_-2px_10px_rgba(74,15,53,0.16)]"
-                      : "text-[#4a0b33] hover:bg-[#f7ebda]"
+                      ? "border-[1.5px] border-b-0 border-[#d9ae57]/85 bg-gradient-to-b from-[#7a1653] via-[#5c0d3e] to-[#460830] text-[#fff9f0] shadow-[0_-3px_12px_rgba(74,15,53,0.18)]"
+                      : "border border-b-0 border-transparent text-[#4a0b33] hover:bg-[#f6e8d4] hover:text-[#6e164c]"
                   }`}
                 >
                   {section.label}
@@ -961,27 +993,33 @@ const ProductDetail = () => {
 
           <div id="product-tab-panel" role="tabpanel" aria-labelledby={`product-tab-${activeTab}`} className="p-4 sm:p-6">
             {activeTab === "details" && (
-              <div className="grid gap-4 md:grid-cols-[1.15fr_1fr_1fr] sm:gap-5">
-                <section className="rounded-[16px] border border-[#e3c894]/85 bg-[#fffdf9]/95 p-5 shadow-[0_6px_18px_-10px_rgba(74,15,53,0.1)]">
-                  <h2 className="flex items-center gap-2 font-serif text-[16px] font-bold text-[#4a0b33]">
-                    <Star size={16} strokeWidth={2} aria-hidden="true" className="shrink-0 text-[#5e1241]" />
-                    <span>About this style</span>
-                  </h2>
-                  <p className="mt-3 whitespace-pre-line text-[13px] leading-[1.65] text-[#453139]">
-                    {printable(aboutValue) || "A thoughtfully selected style from Fashion Hub Dress Studio."}
-                  </p>
-                  {product.highlights && (
-                    <ul className="mt-4 flex flex-wrap gap-2">
-                      {parseArray(product.highlights).map((highlight, index) => (
-                        <li
-                          key={`${highlight}-${index}`}
-                          className="rounded-full border border-[#e3c894]/80 bg-[#fff6e9] px-3 py-1 text-[11px] font-semibold text-[#5e1241]"
-                        >
-                          {printable(highlight)}
-                        </li>
-                      ))}
-                    </ul>
-                  )}
+              <div className="grid gap-4 sm:gap-5 md:grid-cols-[1.15fr_1fr_1fr]">
+                <section className="overflow-hidden rounded-[18px] border-[1.5px] border-[#d9ae57]/85 bg-gradient-to-b from-[#fffdf9] via-[#fffaf3] to-[#f9eee0] shadow-[0_10px_24px_-12px_rgba(74,15,53,0.18),inset_0_1px_0_rgba(255,255,255,0.95)]">
+                  <div className="flex items-center gap-2.5 border-b border-[#d9ae57]/60 bg-gradient-to-r from-[#530d3b] via-[#6e164c] to-[#460830] px-4 py-2.5 text-white">
+                    <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-[#f3d17a]/70 bg-[#fffaf0]/12 text-[#f7da8a]">
+                      <Star size={13} strokeWidth={2.2} aria-hidden="true" />
+                    </span>
+                    <h2 className="font-serif text-[15.5px] font-bold tracking-[0.01em] text-[#fff9f0]">
+                      About this style
+                    </h2>
+                  </div>
+                  <div className="p-4 sm:p-5">
+                    <p className="whitespace-pre-line text-[13px] leading-[1.68] text-[#3d2532]">
+                      {printable(aboutValue) || "A thoughtfully selected style from Fashion Hub Dress Studio."}
+                    </p>
+                    {product.highlights && (
+                      <ul className="mt-4 flex flex-wrap gap-2">
+                        {parseArray(product.highlights).map((highlight, index) => (
+                          <li
+                            key={`${highlight}-${index}`}
+                            className="rounded-full border border-[#d9ae57]/75 bg-gradient-to-r from-[#fff6e4] to-[#fae8c2] px-3 py-1 text-[11px] font-bold text-[#4e0b36]"
+                          >
+                            {printable(highlight)}
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                  </div>
                 </section>
 
                 <DetailGroup
@@ -1027,22 +1065,30 @@ const ProductDetail = () => {
                     ["Length", product.gown_length || product.top_length || product.length],
                   ]}
                 />
-                <div className="rounded-[16px] border border-[#e3c894]/85 bg-[#fffdf9]/95 p-5 shadow-[0_6px_18px_-10px_rgba(74,15,53,0.1)]">
-                  <h3 className="font-serif text-[16px] font-bold text-[#4a0b33]">Find your fit</h3>
-                  <p className="mt-2 text-[13px] leading-6 text-[#68534e]">
-                    Choose your preferred size above. Available sizes and stock update with your selected color.
-                  </p>
-                  {product.size_guide_chart && (
-                    <a
-                      href={resolveBackendImageUrl(product.size_guide_chart)}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="luxury-card-btn mt-4 inline-flex rounded-full px-5 py-2 text-xs font-bold text-white"
-                    >
-                      Open size chart
-                    </a>
-                  )}
-                </div>
+                <section className="overflow-hidden rounded-[18px] border-[1.5px] border-[#d9ae57]/85 bg-gradient-to-b from-[#fffdf9] via-[#fffaf3] to-[#f9eee0] shadow-[0_10px_24px_-12px_rgba(74,15,53,0.18),inset_0_1px_0_rgba(255,255,255,0.95)]">
+                  <div className="flex items-center gap-2.5 border-b border-[#d9ae57]/60 bg-gradient-to-r from-[#530d3b] via-[#6e164c] to-[#460830] px-4 py-2.5 text-white">
+                    <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-[#f3d17a]/70 bg-[#fffaf0]/12 text-[#f7da8a]">
+                      <BadgeCheck size={13} strokeWidth={2.2} aria-hidden="true" />
+                    </span>
+                    <h3 className="font-serif text-[15.5px] font-bold tracking-[0.01em] text-[#fff9f0]">Find your fit</h3>
+                  </div>
+                  <div className="p-4 sm:p-5">
+                    <p className="text-[13px] leading-6 text-[#5d424b]">
+                      Choose your preferred size above. Available sizes and stock update automatically with your selected color.
+                    </p>
+                    {product.size_guide_chart && (
+                      <a
+                        href={resolveBackendImageUrl(product.size_guide_chart)}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="luxury-card-btn mt-4 inline-flex items-center gap-2 rounded-full px-5 py-2 text-xs font-bold text-white transition hover:-translate-y-0.5"
+                      >
+                        <Ruler size={14} aria-hidden="true" />
+                        Open size chart
+                      </a>
+                    )}
+                  </div>
+                </section>
               </div>
             )}
 
@@ -1057,23 +1103,30 @@ const ProductDetail = () => {
                     ["Material", product.material || product.fabric],
                   ]}
                 />
-                <div className="rounded-[16px] border border-[#e3c894]/85 bg-[#fffdf9]/95 p-5 shadow-[0_6px_18px_-10px_rgba(74,15,53,0.1)]">
-                  <h3 className="font-serif text-[16px] font-bold text-[#4a0b33]">Keep it beautiful</h3>
-                  {parseArray(product.washInstructions).length > 0 ? (
-                    <ul className="mt-3 space-y-2 text-[13px] text-[#453139]">
-                      {parseArray(product.washInstructions).map((instruction, index) => (
-                        <li key={`${instruction}-${index}`} className="flex gap-2">
-                          <Check size={15} className="mt-0.5 shrink-0 text-[#c99021]" aria-hidden="true" />
-                          {printable(instruction)}
-                        </li>
-                      ))}
-                    </ul>
-                  ) : (
-                    <p className="mt-2 text-[13px] leading-6 text-[#68534e]">
-                      Follow the garment care label to help preserve its color and finish.
-                    </p>
-                  )}
-                </div>
+                <section className="overflow-hidden rounded-[18px] border-[1.5px] border-[#d9ae57]/85 bg-gradient-to-b from-[#fffdf9] via-[#fffaf3] to-[#f9eee0] shadow-[0_10px_24px_-12px_rgba(74,15,53,0.18),inset_0_1px_0_rgba(255,255,255,0.95)]">
+                  <div className="flex items-center gap-2.5 border-b border-[#d9ae57]/60 bg-gradient-to-r from-[#530d3b] via-[#6e164c] to-[#460830] px-4 py-2.5 text-white">
+                    <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-[#f3d17a]/70 bg-[#fffaf0]/12 text-[#f7da8a]">
+                      <Crown size={13} strokeWidth={2.2} aria-hidden="true" />
+                    </span>
+                    <h3 className="font-serif text-[15.5px] font-bold tracking-[0.01em] text-[#fff9f0]">Keep it beautiful</h3>
+                  </div>
+                  <div className="p-4 sm:p-5">
+                    {parseArray(product.washInstructions).length > 0 ? (
+                      <ul className="space-y-2.5 text-[13px] text-[#3d2532]">
+                        {parseArray(product.washInstructions).map((instruction, index) => (
+                          <li key={`${instruction}-${index}`} className="flex gap-2">
+                            <Check size={15} className="mt-0.5 shrink-0 text-[#c99021]" aria-hidden="true" />
+                            <span>{printable(instruction)}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    ) : (
+                      <p className="text-[13px] leading-6 text-[#5d424b]">
+                        Follow the garment care label to help preserve its color, embroidery, and lustrous finish.
+                      </p>
+                    )}
+                  </div>
+                </section>
               </div>
             )}
 
@@ -1087,87 +1140,62 @@ const ProductDetail = () => {
 
             {activeTab === "reviews" && (
               <div>
-                <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-                  <div>
-                    <h2 className="font-serif text-xl font-bold text-[#4a0b33]">Customer reviews</h2>
-                    <p className="mt-1 text-xs text-[#755e59]">Reviews shown here are published by our team.</p>
+                <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-[18px] border-[1.5px] border-[#d9ae57]/80 bg-gradient-to-r from-[#fffdf9] via-[#fdf3e4] to-[#fffaf2] px-4 py-3.5 shadow-[0_8px_22px_-12px_rgba(74,15,53,0.16)] sm:px-5">
+                  <div className="flex items-center gap-3.5">
+                    <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border-[1.5px] border-[#e8c366] bg-gradient-to-b from-[#6e164c] to-[#460830] text-[#f7da8a] shadow-[0_4px_12px_rgba(74,15,53,0.22)]">
+                      <Star size={19} className="fill-current" aria-hidden="true" />
+                    </span>
+                    <div>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <h2 className="font-serif text-[19px] font-bold leading-tight text-[#4a0b33]">
+                          Customer reviews
+                        </h2>
+                        {productReviews.length > 0 && (
+                          <span className="inline-flex items-center gap-1 rounded-full border border-[#e3c37f] bg-[#fff5e0] px-2.5 py-0.5 text-[11.5px] font-bold tabular-nums text-[#530d3b]">
+                            <Star size={11} className="fill-[#e6aa28] text-[#e6aa28]" aria-hidden="true" />
+                            {rating.toFixed(1)}
+                          </span>
+                        )}
+                      </div>
+                      <p className="mt-0.5 text-[12px] text-[#6f545c]">
+                        {productReviews.length > 0
+                          ? `${reviewLabel} · Verified customer feedback`
+                          : "Reviews shown here are verified and published by our team."}
+                      </p>
+                    </div>
                   </div>
                   <button
                     type="button"
-                    onClick={() => setShowReviewForm((current) => !current)}
-                    className="luxury-card-btn rounded-full px-5 py-2 text-xs font-bold text-white"
+                    onClick={() => setShowReviewForm(true)}
+                    className="luxury-card-btn inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-[12.5px] font-bold text-white transition hover:-translate-y-0.5"
                   >
-                    {showReviewForm ? "Close form" : "Write a review"}
+                    <MessageSquarePlus size={15} aria-hidden="true" />
+                    Write a Review
                   </button>
                 </div>
 
-                {showReviewForm && (
-                  <form onSubmit={handleReviewSubmit} className="mb-6 rounded-2xl border border-[#e3c894]/85 bg-[#fffdf9] p-4 sm:p-5">
-                    <label className="block text-xs font-bold text-[#3a0a29]" htmlFor="reviewer-name">Your name</label>
-                    <input
-                      id="reviewer-name"
-                      value={reviewName}
-                      onChange={(event) => setReviewName(event.target.value)}
-                      maxLength={150}
-                      required
-                      className="mt-1.5 min-h-10 w-full rounded-xl border border-[#dfc28b] bg-white px-3 text-sm outline-none focus:border-[#5e1241]"
-                    />
-                    <div className="mt-4">
-                      <p className="text-xs font-bold text-[#3a0a29]">Your rating</p>
-                      <div className="mt-1 flex gap-1" role="radiogroup" aria-label="Choose a rating">
-                        {[1, 2, 3, 4, 5].map((star) => (
-                          <button
-                            key={star}
-                            type="button"
-                            onClick={() => setReviewRating(star)}
-                            role="radio"
-                            aria-checked={reviewRating === star}
-                            aria-label={`${star} star${star === 1 ? "" : "s"}`}
-                            className="p-1 text-[#e8ad2b]"
-                          >
-                            <Star size={20} className={star <= reviewRating ? "fill-current" : ""} />
-                          </button>
-                        ))}
-                      </div>
-                    </div>
-                    <label className="mt-4 block text-xs font-bold text-[#3a0a29]" htmlFor="review-comment">Your review</label>
-                    <textarea
-                      id="review-comment"
-                      value={reviewComment}
-                      onChange={(event) => setReviewComment(event.target.value)}
-                      maxLength={2000}
-                      rows={4}
-                      required
-                      className="mt-1.5 w-full resize-y rounded-xl border border-[#dfc28b] bg-white p-3 text-sm outline-none focus:border-[#5e1241]"
-                    />
-                    <button
-                      type="submit"
-                      disabled={submittingReview}
-                      className="luxury-card-btn mt-3 rounded-full px-5 py-2.5 text-xs font-bold text-white disabled:opacity-50"
-                    >
-                      {submittingReview ? "Submitting…" : "Submit review"}
-                    </button>
-                  </form>
-                )}
-
                 {productReviewsLoading ? (
-                  <div className="grid gap-4 py-4 md:grid-cols-2" role="status" aria-label="Loading reviews">
+                  <div className="grid gap-4 py-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4" role="status" aria-label="Loading reviews">
                     {[0, 1, 2, 3].map((item) => (
-                      <article key={item} aria-hidden="true" className="rounded-2xl border border-[#e3c894]/70 bg-white p-4">
-                        <div className="flex items-center gap-3">
-                          <SkeletonBlock className="h-10 w-10 rounded-full" />
-                          <div className="flex-1 space-y-2">
-                            <SkeletonBlock className="h-3 w-1/2" />
-                            <SkeletonBlock className="h-3 w-1/3" />
+                      <article key={item} aria-hidden="true" className="overflow-hidden rounded-[18px] border border-[#e3c894]/70 bg-[#fffdf9]">
+                        <div className="flex items-center gap-2.5 bg-[#f4e4cb]/70 px-4 py-3">
+                          <SkeletonBlock className="h-8 w-8 rounded-full" />
+                          <div className="flex-1 space-y-1.5">
+                            <SkeletonBlock className="h-3 w-2/3" />
+                            <SkeletonBlock className="h-2.5 w-1/3" />
                           </div>
                         </div>
-                        <SkeletonBlock className="mt-4 h-3 w-full" />
-                        <SkeletonBlock className="mt-2 h-3 w-4/5" />
+                        <div className="p-4">
+                          <SkeletonBlock className="h-5 w-24 rounded-full" />
+                          <SkeletonBlock className="mt-3 h-3 w-full" />
+                          <SkeletonBlock className="mt-2 h-3 w-4/5" />
+                          <SkeletonBlock className="mt-4 h-3 w-1/2" />
+                        </div>
                       </article>
                     ))}
                   </div>
                 ) : reviewsError ? (
-                  <div className="rounded-xl border border-[var(--brand-danger)]/25 bg-white p-4" role="alert">
+                  <div className="rounded-[18px] border border-[var(--brand-danger)]/25 bg-[#fffdf9] p-5 text-center" role="alert">
                     <p className="text-sm text-[var(--brand-danger)]">{reviewsError}</p>
                     <button
                       type="button"
@@ -1175,55 +1203,311 @@ const ProductDetail = () => {
                         setReviewsLoading(true);
                         setReviewsRetryKey((current) => current + 1);
                       }}
-                      className="mt-3 inline-flex items-center gap-2 text-xs font-bold text-[#5e1241]"
+                      className="luxury-card-btn-light mt-3 inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-bold text-[#4a0b33]"
                     >
                       <RefreshCw size={14} aria-hidden="true" />
                       Try again
                     </button>
                   </div>
                 ) : productReviews.length === 0 ? (
-                  <p className="rounded-2xl border border-[#e3c894]/60 bg-[#fffdf9] p-6 text-center text-sm text-[#755e59]">
-                    No published reviews for this style yet. Be the first to share your experience.
-                  </p>
+                  <div className="rounded-[18px] border-[1.5px] border-dashed border-[#d9ae57] bg-gradient-to-b from-[#fffdf9] to-[#faefe0] px-6 py-10 text-center">
+                    <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full border border-[#e2b85b] bg-gradient-to-b from-[#6e164c] to-[#460830] text-[#f7da8a] shadow-md">
+                      <MessageSquarePlus size={20} aria-hidden="true" />
+                    </span>
+                    <p className="mt-3 font-serif text-[17px] font-bold text-[#4a0b33]">
+                      No published reviews yet
+                    </p>
+                    <p className="mx-auto mt-1 max-w-md text-[13px] text-[#6f545c]">
+                      Be the first to share how this style looks and feels.
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => setShowReviewForm(true)}
+                      className="luxury-card-btn-gold mt-4 inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-[12.5px] font-bold text-[#3d0728] transition hover:-translate-y-0.5"
+                    >
+                      <Star size={14} className="fill-current" aria-hidden="true" />
+                      Write the First Review
+                    </button>
+                  </div>
                 ) : (
-                  <div className="grid gap-4 md:grid-cols-2">
-                    {productReviews.map((review) => (
-                      <article key={review.id} className="rounded-2xl border border-[#e3c894]/80 bg-[#fffdf9] p-4 shadow-[0_6px_16px_-10px_rgba(74,15,53,0.08)]">
-                        <div className="flex items-center justify-between gap-3">
-                          <span className="font-bold text-[#4a0b33]">{review.user_name || "Customer"}</span>
-                          <span className="flex text-[#e8ad2b]" aria-label={`${review.rating} out of 5 stars`}>
-                            {[1, 2, 3, 4, 5].map((star) => (
-                              <Star key={star} size={13} className={star <= Number(review.rating) ? "fill-current" : "opacity-30"} aria-hidden="true" />
-                            ))}
-                          </span>
-                        </div>
-                        <p className="mt-3 whitespace-pre-line text-[13px] leading-6 text-[#453139]">{review.comment}</p>
-                        {review.review_image && (
-                          <img
-                            src={resolveBackendImageUrl(review.review_image)}
-                            alt={`${review.user_name || "Customer"}'s review`}
-                            loading="lazy"
-                            className="mt-3 max-h-56 w-full rounded-xl object-cover"
-                          />
-                        )}
-                        {review.admin_reply && (
-                          <p className="mt-3 rounded-xl bg-[#fff6e9] p-3 text-xs leading-5 text-[#68534e]">
-                            <span className="font-bold text-[#5e1241]">Fashion Hub: </span>
-                            {review.admin_reply}
-                          </p>
-                        )}
-                        <p className="mt-3 flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wide text-[#7d6861]">
-                          <BadgeCheck size={13} className="text-[#d4a02d]" aria-hidden="true" />
-                          Published customer review
-                        </p>
-                      </article>
-                    ))}
+                  <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+                    {productReviews.map((review) => {
+                      const numericRating = Math.max(0, Math.min(5, Number(review.rating) || 0));
+                      const formattedDate = review.created_at
+                        ? new Date(review.created_at).toLocaleDateString("en-IN", {
+                            day: "numeric",
+                            month: "short",
+                            year: "numeric",
+                          })
+                        : "";
+
+                      return (
+                        <article
+                          key={review.id}
+                          className="group flex h-full flex-col overflow-hidden rounded-[18px] border-[1.5px] border-[#d9ae57]/85 bg-gradient-to-b from-[#fffdf9] via-[#fffaf2] to-[#f8ebd9] shadow-[0_10px_24px_-12px_rgba(74,15,53,0.16),inset_0_1px_0_rgba(255,255,255,0.95)] transition duration-200 hover:-translate-y-0.5 hover:border-[#c99635] hover:shadow-[0_14px_28px_-12px_rgba(74,15,53,0.22)]"
+                        >
+                          <div className="flex items-center justify-between gap-2.5 border-b border-[#d9ae57]/60 bg-gradient-to-r from-[#530d3b] via-[#6e164c] to-[#460830] px-3.5 py-2.5 text-white">
+                            <div className="flex min-w-0 items-center gap-2.5">
+                              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[#fff3cb]/80 bg-gradient-to-b from-[#fce6a4] via-[#e2b34c] to-[#c48d24] text-[12px] font-extrabold uppercase text-[#460830] shadow-[0_2px_6px_rgba(20,2,14,0.3)]">
+                                {(review.user_name || "C").charAt(0)}
+                              </span>
+                              <div className="min-w-0">
+                                <p className="truncate font-serif text-[13.5px] font-bold leading-snug text-[#fff9f0]">
+                                  {review.user_name || "Customer"}
+                                </p>
+                                {formattedDate && (
+                                  <p className="truncate text-[10px] font-medium text-[#f2d6a2]/90">
+                                    {formattedDate}
+                                  </p>
+                                )}
+                              </div>
+                            </div>
+                            <Quote
+                              size={16}
+                              aria-hidden="true"
+                              className="shrink-0 text-[#f3d17a]/55 transition group-hover:text-[#f7dc92]/80"
+                            />
+                          </div>
+
+                          <div className="flex flex-1 flex-col p-3.5">
+                            <div className="flex items-center justify-between gap-2">
+                              <span
+                                className="inline-flex items-center gap-1 rounded-full border border-[#e6cb93] bg-[#fff4dc] px-2.5 py-1 shadow-[inset_0_1px_0_rgba(255,255,255,0.85)]"
+                                aria-label={`${numericRating} out of 5 stars`}
+                              >
+                                {[1, 2, 3, 4, 5].map((star) => (
+                                  <Star
+                                    key={star}
+                                    size={11.5}
+                                    className={
+                                      star <= numericRating
+                                        ? "fill-[#e6aa28] text-[#e6aa28]"
+                                        : "fill-[#e5d6bd]/60 text-[#d8c4a0]"
+                                    }
+                                    aria-hidden="true"
+                                  />
+                                ))}
+                                <span className="ml-0.5 text-[11px] font-bold tabular-nums text-[#530d3b]">
+                                  {numericRating.toFixed(1)}
+                                </span>
+                              </span>
+                            </div>
+
+                            <p className="mt-3 flex-1 whitespace-pre-line text-[13px] leading-[1.6] text-[#3d2532]">
+                              {review.comment}
+                            </p>
+
+                            {review.review_image && (
+                              <img
+                                src={resolveBackendImageUrl(review.review_image)}
+                                alt={`${review.user_name || "Customer"}'s review`}
+                                loading="lazy"
+                                className="mt-3 max-h-40 w-full rounded-xl border border-[#e3c894]/80 object-cover"
+                              />
+                            )}
+
+                            {review.admin_reply && (
+                              <div className="mt-3 rounded-xl border border-[#d9ae57]/60 bg-[#fff5e2] px-3 py-2 text-[11.5px] leading-5 text-[#5d424b]">
+                                <span className="font-bold text-[#5e1241]">Fashion Hub: </span>
+                                {review.admin_reply}
+                              </div>
+                            )}
+
+                            <div className="mt-3.5 flex items-center gap-1.5 border-t border-[#ebd7b4] pt-2.5 text-[10px] font-bold uppercase tracking-[0.06em] text-[#785e58]">
+                              <BadgeCheck size={13} className="shrink-0 text-[#c99021]" aria-hidden="true" />
+                              <span>Verified Customer</span>
+                            </div>
+                          </div>
+                        </article>
+                      );
+                    })}
                   </div>
                 )}
               </div>
             )}
           </div>
         </section>
+
+        {/* Write a Review Luxury Popup Modal */}
+        {showReviewForm && createPortal(
+          <div className="fixed inset-0 z-[90] flex items-center justify-center bg-[#2a061c]/55 p-3 backdrop-blur-[4px] sm:p-5">
+            <button
+              type="button"
+              aria-label="Close review modal"
+              onClick={() => {
+                if (!submittingReview) setShowReviewForm(false);
+              }}
+              className="absolute inset-0 h-full w-full cursor-default"
+            />
+            <section
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="write-review-modal-title"
+              className="relative z-10 flex max-h-[calc(100dvh-1.5rem)] w-full max-w-[520px] flex-col overflow-hidden rounded-[22px] border-[2px] border-[#d9ae57] bg-gradient-to-br from-[#fffdf8] via-[#fff8f0] to-[#f9eee0] shadow-[0_28px_72px_-12px_rgba(44,6,30,0.52),inset_0_1px_0_rgba(255,244,210,0.7)]"
+            >
+              {/* Royal plum header with golden silk swoop */}
+              <header className="relative flex shrink-0 items-center justify-between gap-3 overflow-hidden border-b-[2px] border-[#d9ae57] bg-gradient-to-r from-[#4b0933] via-[#6e164c] to-[#4b0933] px-5 py-3.5 text-white sm:px-6">
+                <svg
+                  viewBox="0 0 360 80"
+                  preserveAspectRatio="none"
+                  aria-hidden="true"
+                  className="pointer-events-none absolute right-0 top-0 h-full w-[60%] opacity-90"
+                >
+                  <defs>
+                    <linearGradient id={`rv-swoop-fill-${headerSwoopId}`} x1="0%" y1="0%" x2="100%" y2="0%">
+                      <stop offset="0%" stopColor="rgba(255,215,155,0)" />
+                      <stop offset="55%" stopColor="rgba(248,214,162,0.28)" />
+                      <stop offset="100%" stopColor="rgba(255,232,190,0.12)" />
+                    </linearGradient>
+                    <linearGradient id={`rv-swoop-line-${headerSwoopId}`} x1="0%" y1="100%" x2="100%" y2="0%">
+                      <stop offset="0%" stopColor="rgba(232,182,80,0)" />
+                      <stop offset="45%" stopColor="#f3cd72" />
+                      <stop offset="100%" stopColor="#d99c2e" />
+                    </linearGradient>
+                  </defs>
+                  <path d="M30 80 Q180 68 300 0 L360 0 L360 80 Z" fill={`url(#rv-swoop-fill-${headerSwoopId})`} />
+                  <path d="M30 80 Q180 68 300 0" fill="none" stroke={`url(#rv-swoop-line-${headerSwoopId})`} strokeWidth="2.4" />
+                </svg>
+
+                <div className="relative z-10 flex min-w-0 items-center gap-3">
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[#f3d17a]/75 bg-[#fffaf0]/12 text-[#f7da8a]">
+                    <MessageSquarePlus size={17} strokeWidth={2.1} aria-hidden="true" />
+                  </span>
+                  <div className="min-w-0">
+                    <h2 id="write-review-modal-title" className="font-serif text-[18px] font-bold leading-tight text-white sm:text-[20px]">
+                      Write a Review
+                    </h2>
+                    <p className="truncate text-[11.5px] font-medium text-[#f5dfb2]">
+                      {productName}
+                    </p>
+                  </div>
+                </div>
+
+                <button
+                  type="button"
+                  aria-label="Close review modal"
+                  disabled={submittingReview}
+                  onClick={() => setShowReviewForm(false)}
+                  className="relative z-10 flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[#e7c572] bg-[#fffaf0] text-[#450a2f] shadow-[0_3px_10px_rgba(24,2,16,0.3)] transition hover:scale-105 hover:bg-white disabled:opacity-50"
+                >
+                  <X size={15} strokeWidth={2.5} aria-hidden="true" />
+                </button>
+              </header>
+
+              {/* Form Body */}
+              <form onSubmit={handleReviewSubmit} className="overflow-y-auto p-5 sm:p-6">
+                {/* Product preview strip */}
+                <div className="mb-4 flex items-center gap-3 rounded-2xl border border-[#e3c894]/80 bg-[#fffaf2]/90 p-2.5">
+                  <img
+                    src={galleryImages[0] || getProductImageUrl(product)}
+                    alt=""
+                    className="h-12 w-11 shrink-0 rounded-lg border border-[#dfc082] object-cover object-top"
+                  />
+                  <div className="min-w-0">
+                    <p className="truncate font-serif text-[13.5px] font-bold text-[#4a0b33]">
+                      {productName}
+                    </p>
+                    <p className="text-[11px] font-medium text-[#755e59]">
+                      Share your experience with other shoppers
+                    </p>
+                  </div>
+                </div>
+
+                {/* Rating selector */}
+                <div className="mb-4">
+                  <p className="mb-2 text-[12.5px] font-bold text-[#3a0a29]">Your Rating</p>
+                  <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[#dfc28b] bg-white/90 px-3.5 py-2.5">
+                    <div className="flex items-center gap-1" role="radiogroup" aria-label="Choose a rating">
+                      {[1, 2, 3, 4, 5].map((star) => {
+                        const active = star <= reviewRating;
+                        return (
+                          <button
+                            key={star}
+                            type="button"
+                            onClick={() => setReviewRating(star)}
+                            role="radio"
+                            aria-checked={reviewRating === star}
+                            aria-label={`${star} star${star === 1 ? "" : "s"}`}
+                            className="rounded-full p-1 transition hover:scale-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c99021]"
+                          >
+                            <Star
+                              size={24}
+                              className={active ? "fill-[#f0b429] text-[#d99116]" : "text-[#d6c2ab]"}
+                            />
+                          </button>
+                        );
+                      })}
+                    </div>
+                    <span className="rounded-full border border-[#e3ba5a]/75 bg-[#fdf3d7] px-3 py-0.5 text-[11px] font-bold text-[#5e1241]">
+                      {RATING_LABELS[reviewRating] || `${reviewRating} / 5`}
+                    </span>
+                  </div>
+                </div>
+
+                {/* Name input */}
+                <div className="mb-4">
+                  <label className="mb-1.5 block text-[12.5px] font-bold text-[#3a0a29]" htmlFor="reviewer-name">
+                    Your Name
+                  </label>
+                  <input
+                    id="reviewer-name"
+                    value={reviewName}
+                    onChange={(event) => setReviewName(event.target.value)}
+                    placeholder="Enter your name"
+                    maxLength={150}
+                    required
+                    className="min-h-11 w-full rounded-xl border border-[#dfc28b] bg-white/95 px-3.5 text-[13.5px] text-[#351329] outline-none transition placeholder:text-[#9c867f] focus:border-[#6e164c] focus:ring-2 focus:ring-[#d9ae57]/35"
+                  />
+                </div>
+
+                {/* Comment textarea */}
+                <div>
+                  <div className="mb-1.5 flex items-center justify-between">
+                    <label className="text-[12.5px] font-bold text-[#3a0a29]" htmlFor="review-comment">
+                      Your Review
+                    </label>
+                    <span className="text-[11px] font-medium text-[#8b7670]">
+                      {reviewComment.length} / 2000
+                    </span>
+                  </div>
+                  <textarea
+                    id="review-comment"
+                    value={reviewComment}
+                    onChange={(event) => setReviewComment(event.target.value)}
+                    placeholder="Tell us about the fabric, fit, and overall quality..."
+                    maxLength={2000}
+                    rows={4}
+                    required
+                    className="w-full resize-y rounded-xl border border-[#dfc28b] bg-white/95 p-3.5 text-[13.5px] leading-6 text-[#351329] outline-none transition placeholder:text-[#9c867f] focus:border-[#6e164c] focus:ring-2 focus:ring-[#d9ae57]/35"
+                  />
+                </div>
+
+                <FiligreeDivider />
+
+                {/* Modal Footer Actions */}
+                <div className="grid grid-cols-2 gap-3">
+                  <button
+                    type="button"
+                    disabled={submittingReview}
+                    onClick={() => setShowReviewForm(false)}
+                    className="luxury-card-btn-light inline-flex min-h-[44px] items-center justify-center rounded-full px-4 text-[13px] font-bold text-[#4a0b33] transition hover:-translate-y-0.5 disabled:opacity-50"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={submittingReview}
+                    className="luxury-card-btn inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full px-4 text-[13px] font-bold text-white transition hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:translate-y-0"
+                  >
+                    <Star size={14} className="fill-current text-[#f7da8a]" aria-hidden="true" />
+                    {submittingReview ? "Submitting…" : "Submit Review"}
+                  </button>
+                </div>
+              </form>
+            </section>
+          </div>,
+          document.body,
+        )}
 
         <RelatedProducts
           product={product}
